@@ -38,7 +38,7 @@ window.KOA_FEEL = Object.assign(window.KOA_FEEL || {}, {
     before: `Quiet. Quieter than that. The wobble is someone working up to saying something.`, after: `Play the five-note wobble alone, five times, and each time take a fraction longer over the last E before the fall.`,
     listen: { piece: `Beethoven, "Für Elise", complete, in any good recording`, what: `Listen past the part everyone knows. Twice the piece breaks into something stormier, and each time the gentle theme comes back unchanged, which is what makes it moving.` } },
   'r1-10-elise-both': { arc: 'elise', ask: `With the left hand in, listen to how the two versions handle the gaps where the hands pass the notes between them.`, tell: `In the shaped one you cannot hear the join: the left hand rolls up and the right hand takes over as if it were one hand. That hand-over is the whole technique of this piece.`,
-    before: `One long line passed from hand to hand. Nobody should be able to tell where the left hand stops and the right begins.`, after: `Try the real thing in the Arcade when you are ready. The Hard version is every note Beethoven wrote.`,
+    before: `One long line passed from hand to hand. Nobody should be able to tell where the left hand stops and the right begins.`, after: `Try the real thing in the Arcade when you are ready. The Expert version is every note Beethoven wrote.`,
     listen: { piece: `Beethoven, "Moonlight" Sonata, first movement`, what: `The same idea as the left hand here, broken chords rolling upward in a minor key, sustained for six minutes. Written nine years before Für Elise.` } },
   _arcade: { ode: 'r1-07-boss-ode', elise: 'r1-09-elise-rh', clair: 'r1-08-heroic-ode', gym: 'r1-08-heroic-ode', prel: 'r1-13-three-homes' }
 });

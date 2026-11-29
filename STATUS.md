@@ -161,3 +161,11 @@ Stefan asked for the sustain pedal, loudness and realism, in the Arcade and in t
 - Backstage > Cards: ten "People" cards (Pythagoras to Debussy), each earned by a lesson, the boss or an Arcade star. Facts written from general knowledge and not checked against sources this pass.
 - Weekly goal: 1,200 XP per week (`save.week`), shown on the player card.
 - Fixed: Backstage crashed if opened from the Arcade before the Journey had been loaded.
+
+## 28 Nov, night: engraved sheet music, people cards checked, QC pass
+
+- Staff strip is now engraved by VexFlow 1.2.90 (`vendor/vexflow.min.js`, the ES5 "legacy" build, chosen for old Safari): key signatures, time signatures, correct note values with dots, beams, rests, ties within a bar, chords, accidentals by the usual rules, and a small clef change when a hand strays far from its staff. Each bar is laid out and drawn to its own small canvas on demand (ten kept in memory), scrolled under a pinned clef/key/time header; the playhead maps beat to position through each bar's note positions (`scInit`, `scBar`, `scX`, `drawStaffVF`). The old hand-drawn staff remains as the fallback if engraving throws (`G.scFail`).
+- Known engraving limits: notes that cross a barline are cut at the barline (no tie across it); triplets and other tuplets are approximated; one voice per hand; no slurs, articulations or brace; the lesson pages still use the old small staff pictures.
+- All 12 Arcade songs and 13 Journey pieces engrave end to end without falling back (tools/tests/t49.py).
+- People cards checked against sources: Grieg's letter, Für Elise's 1867 publication and lost manuscript, Cristofori and the 1700 Medici inventory, Joplin's dates, The Sting and the 1976 Pulitzer. Cristofori's card was wrong about him naming the instrument and is fixed; Satie, Burgmüller and Beethoven cards reworded to what is certain. Bach, Debussy, Guido and Pythagoras cards were not looked up this pass.
+- README rewritten. Stale "Hard is every note" line in the Feel text now says Expert.

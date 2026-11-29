@@ -21,6 +21,9 @@ s = s.replace(tagG, '<script>' + open('learn/glossary.js').read().replace('</scr
 tagS = '<script src="audio/samples.js"></script>\n'
 assert tagS in s
 s = s.replace(tagS, '<script>' + open('audio/samples.js').read() + '</script>\n', 1)
+tagV = '<script src="vendor/vexflow.min.js"></script>\n'
+assert tagV in s
+s = s.replace(tagV, '<script>' + open('vendor/vexflow.min.js').read().replace('</script', '<\\/script') + '</script>\n', 1)
 tagA = '<script src="arcade/songs.js"></script>\n'
 assert tagA in s
 s = s.replace(tagA, '<script>' + open('arcade/songs.js').read().replace('</script', '<\\/script') + '</script>\n', 1)
