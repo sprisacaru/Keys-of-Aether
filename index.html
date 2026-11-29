@@ -274,11 +274,11 @@ if (!window.PointerEvent) { (function () { var map = { touchstart: 'pointerdown'
   const SND = { grand: { p: [[1, 'triangle', 1], [2, 'sine', .35], [3, 'sine', .12]], k: 1 }, epiano: { p: [[1, 'sine', 1], [2, 'sine', .16], [4, 'sine', .1], [7, 'sine', .03]], k: 1.2 }, synth: { p: [[1, 'sawtooth', .55], [1.005, 'sawtooth', .35], [2, 'square', .08]], k: .9 }, musicbox: { p: [[2, 'sine', 1], [6, 'sine', .22], [10.8, 'sine', .08]], k: .55 } };
   const SMP = {}; let smpAsked = false;
   function loadSamples() { const S = window.KOA_SAMPLES; if (smpAsked || !S || !ctx) return; smpAsked = true; Object.keys(S).forEach(k => { try { const b = atob(S[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); ctx.decodeAudioData(u.buffer, buf => { const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; SMP[k] = { buf, off: Math.max(0, i / buf.sampleRate - .003) }; }, () => {}); } catch (e) {} }); }
-  function tone(m, vel, dur) {
+  function tone(m, vel, dur, exact) { /* exact: stop the note when dur is up (a real key release), instead of letting it ring */
     if (!ctx) return; stopTone(m, true); loadSamples();
     if ((save.sound || 'grand') === 'grand') { let best = null; for (const k in SMP) if (best === null || Math.abs(k - m) < Math.abs(best - m)) best = +k;
-      if (best !== null) { const now = ctx.currentTime, S = SMP[best], src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), v = (0.12 + 0.75 * vel * vel) * 1.5, hold = dur ? dur * 1.2 + .3 : 7; src.buffer = S.buf; src.playbackRate.value = Math.pow(2, (m - best) / 12); lp.type = 'lowpass'; lp.frequency.value = 1500 + 15000 * vel; src.connect(lp); lp.connect(g); g.connect(master);
-        g.gain.setValueAtTime(v, now); g.gain.setValueAtTime(v, now + Math.max(.05, hold - .35)); g.gain.exponentialRampToValueAtTime(.0008, now + hold); src.start(now, S.off); src.stop(now + hold + .05); voices[m] = { g, oscs: [src] }; return; } }
+      if (best !== null) { const now = ctx.currentTime, S = SMP[best], src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), v = (0.12 + 0.75 * vel * vel) * 1.5, hold = exact && dur ? dur + .09 : dur ? dur * 1.2 + .3 : 7, fadeAt = exact && dur ? dur : Math.max(.05, hold - .35); src.buffer = S.buf; src.playbackRate.value = Math.pow(2, (m - best) / 12); lp.type = 'lowpass'; lp.frequency.value = 1500 + 15000 * vel; src.connect(lp); lp.connect(g); g.connect(master);
+        g.gain.setValueAtTime(v, now); g.gain.setValueAtTime(v, now + fadeAt); g.gain.exponentialRampToValueAtTime(.0008, now + hold); src.start(now, S.off); src.stop(now + hold + .05); voices[m] = { g, oscs: [src] }; return; } }
     const f = 440 * Math.pow(2, (m - 69) / 12), now = ctx.currentTime, v = 0.15 + 0.5 * vel;
     const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * (4 + 8 * vel));
     const snd = SND[save.sound] || SND.grand, oscs = snd.p.map(([k, type, a]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f * k; og.gain.value = a; o.connect(og); og.connect(lp); o.start(now); return o; });
@@ -671,16 +671,16 @@ if (!window.PointerEvent) { (function () { var map = { touchstart: 'pointerdown'
   function feelStop() { feelT.forEach(clearTimeout); feelT = []; ['feelA', 'feelB', 'btnHear'].forEach(id => { const b = $(id); if (b && b.dataset.lbl) b.textContent = b.dataset.lbl; }); }
   function feelRun(evs, btn) { /* evs: [{at (s), m, vel, dur}] */ const was = btn.dataset.on === '1'; feelStop(); ['feelA', 'feelB', 'btnHear'].forEach(id => { $(id).dataset.on = ''; }); if (was) return;
     if (!ctx) initAudio(); if (ctx && ctx.state === 'suspended') ctx.resume(); btn.dataset.lbl = btn.dataset.lbl || btn.textContent; btn.dataset.on = '1'; btn.textContent = '■ Stop';
-    let end = 0; evs.forEach(e => { feelT.push(setTimeout(() => tone(e.m, e.vel, e.dur), e.at * 1000)); end = Math.max(end, e.at + Math.min(e.dur, 1.2)); });
+    let end = 0; evs.forEach(e => { feelT.push(setTimeout(() => tone(e.m, e.vel, e.dur, !!e.x), e.at * 1000)); end = Math.max(end, e.at + Math.min(e.dur, 1.2)); });
     feelT.push(setTimeout(() => { btn.dataset.on = ''; feelStop(); }, end * 1000 + 300)); }
   function feelPhrase(L, shaped) { /* the opening of the piece, either dead level and strict, or shaped the way a musician would */
     const bar = L.timeSig[0], spb = 60 / L.tempo, nb = 8 * bar * spb <= 17 ? 8 : 4, lim = nb * bar, ns = L.notes.filter(n => n.start < lim - 1e-6), hasR = ns.some(n => n.hand === 'R'), mel = n => !hasR || n.hand === 'R';
-    const lastStart = Math.max(...ns.map(n => n.start)), warp = b => { const s0 = lim - bar; return 0.15 + (b <= s0 || !shaped ? b * spb : s0 * spb + (b - s0) * spb * (1 + .3 * (b - s0) / bar)); };
+    const lastStart = Math.max(...ns.map(n => n.start)), warp = b => { const s0 = lim - bar; return 0.15 + (b <= s0 || !shaped ? b * spb : s0 * spb + (b - s0) * spb * (1 + .6 * (b - s0) / bar)); };
     const peaks = {}; if (shaped) for (let p = 0; p * 4 * bar < lim; p++) { const a = p * 4 * bar, z = Math.min(lim, a + 4 * bar), m = ns.filter(n => mel(n) && n.pitch !== 'any' && n.start >= a && n.start < z); let pk = .6; if (m.length) { const top = m.reduce((x, y) => y.pitch > x.pitch ? y : x), x = (top.start - a) / (z - a); if (x >= .25 && x <= .85) pk = x; } peaks[p] = pk; }
-    return ns.map(n => { const m = n.pitch === 'any' ? 72 : n.pitch, len = n.len * spb; if (!shaped) return { at: warp(n.start), m, vel: .55, dur: Math.max(.3, len * .8) };
+    return ns.map(n => { const m = n.pitch === 'any' ? 72 : n.pitch, len = n.len * spb; if (!shaped) return { at: warp(n.start), m, vel: .6, dur: Math.max(.11, len * .45), x: 1 };
       const p = Math.floor(n.start / (4 * bar) + 1e-6), a = p * 4 * bar, z = Math.min(lim, a + 4 * bar), x = (n.start - a) / (z - a), pk = peaks[p], sh = x <= pk ? x / pk : 1 - (x - pk) / (1 - pk), last = n.start === lastStart;
-      let vel = .36 + .36 * sh; if (n.pitch === 'any') { const inBar = n.start % bar; vel = inBar < 1e-6 ? .82 : Math.abs(inBar - Math.round(inBar)) < 1e-6 ? .5 : .32; } else if (!mel(n)) vel *= .6; if (last) vel *= .7;
-      return { at: warp(n.start) + (last ? .09 : 0), m, vel, dur: last ? Math.max(2.2, len * 1.5) : Math.max(.45, len * 1.25) }; });
+      let vel = .26 + .62 * sh * sh; if (n.pitch === 'any') { const inBar = n.start % bar; vel = inBar < 1e-6 ? .92 : Math.abs(inBar - Math.round(inBar)) < 1e-6 ? .5 : .26; } else if (!mel(n)) vel *= .5; if (last) vel *= .55;
+      return { at: warp(n.start) + (last ? .2 : 0), m, vel, dur: last ? Math.max(2.6, len * 1.8) : len * 1.12 + .04, x: last ? 0 : 1 }; });
   }
   function feelOpen(id) { const F = FEEL[id], L = lessons[id]; feelStop(); $('inFeel').style.display = F ? '' : 'none'; $('inCoach').textContent = F ? F.before : ''; $('inCoach').style.display = F ? '' : 'none'; if (!F) return;
     feelShaped = Math.random() < .5 ? 'A' : 'B'; $('feelAsk').textContent = F.ask; $('feelTell').textContent = F.tell; $('feelListen').innerHTML = `<b>${F.listen.piece}.</b> ${F.listen.what}`;
@@ -698,7 +698,7 @@ if (!window.PointerEvent) { (function () { var map = { touchstart: 'pointerdown'
   $('inSteps').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) stepShow(+b.dataset.step); };
   $('feelNext').onclick = () => stepShow(2);
   $('btnTake').onclick = () => { feelStop(); startGame('perform', 'take'); };
-  $('btnHear').onclick = () => { if (!lastTake || !lastTake.length) return; const t0 = lastTake[0].t; feelRun(lastTake.map(e => ({ at: .15 + (e.t - t0) / 1000, m: e.m, vel: e.vel, dur: Math.max(.5, Math.min(4, ((e.off || e.t + 900) - e.t) / 1000 * 1.25 + .25)) })), $('btnHear')); };
+  $('btnHear').onclick = () => { if (!lastTake || !lastTake.length) return; const t0 = lastTake[0].t; feelRun(lastTake.map(e => ({ at: .15 + (e.t - t0) / 1000, m: e.m, vel: e.vel, dur: Math.max(.12, Math.min(6, ((e.off || e.t + 900) - e.t) / 1000)), x: 1 })), $('btnHear')); /* played back with your real note lengths, so gaps and joins are audible */ };
   function coachAfter(G, show) { const F = G && G.L && FEEL[G.L.id]; $('resCoach').textContent = show && F ? F.after : ''; lastTake = G && G.rec && G.rec.length > 1 ? G.rec : null; $('btnHear').style.display = lastTake ? '' : 'none'; }
   const trialBase = () => ['r1-13-three-homes', 'r1-12-together', 'r1-03-five'].map(id => lessons[id]).find(L => L && makeReps(L));
   function startTrial() { const B = trialBase(); if (!B) return; current = B; const R = makeReps(B); R.notes.forEach(n => { n.finger = 0; }); startGame('perform', 'blind', Object.assign(R, { id: 'trial-r1', title: 'Region 1 reading trial', trial: true, reps: false })); }

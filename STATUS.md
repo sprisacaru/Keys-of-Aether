@@ -210,3 +210,8 @@ Engraving QC (tools/tests/t52.py audits every song and captures each score):
 - Stefan hit "k.an.getFloatTimeDomainData is not a function" on the iPad (iOS 12). Safari before 14.1 has only the 8-bit analyser reading; `micLoop` now falls back to `getByteTimeDomainData` and converts. tools/tests/t61.py removes the float method and checks the microphone starts and runs. 8-bit input is coarser, so quiet playing may be picked up less reliably on that iPad.
 - Arcade intro text said "Medium and Hard" need the cable; with four rungs it is Hard and Expert.
 - First report from the real device. The on-screen error bar did its job.
+
+## 29 Nov, evening: the two Feel players really differ now
+
+- Stefan could not hear a difference between Player A and B. Cause: when the piano became real recordings, every note rang on past its written length, so the "typed" player was no longer detached, and the loudness range was narrow. `tone()` now takes an `exact` flag that stops a note at its length. Typed player: level loudness, notes cut to 45% of their length (about 55% silence between notes), strict time. Sung player: notes overlap slightly, loudness swells from about .15 to .85 across each phrase, left hand at half, a clear slowing in the last bar and a late, soft final note. tools/tests/t62.py prints the measured difference per stop.
+- "Hear it back" now plays your take with your real note lengths, so your own gaps and joins are audible.
