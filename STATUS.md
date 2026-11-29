@@ -152,3 +152,12 @@ Stefan asked for the sustain pedal, loudness and realism, in the Arcade and in t
 ## 28 Nov: setlists removed
 
 - "Play a set" removed from the Arcade at Stefan's request (buttons, `setStart`, `setAfter`, `setRun`).
+
+## 28 Nov, evening: sound, feel and reasons to come back
+
+- Default "Grand" sound is now real recordings: 13 notes of the Salamander Grand Piano (Alexander Holm, CC BY 3.0) from the Tonejs/audio repo, kept in `audio/salamander/`, packed to `audio/samples.js` by `tools/make-samples.py`, pitch-shifted to the nearest key. Falls back to the synth until decoded. Adds about 1.2 MB to the page. One loudness layer only.
+- Streak callouts shake the highway, flash it and play a crowd swell (`juice`). Losing a boss life shakes and flashes red.
+- Arcade: needle crowd meter (top left) and multiplier dial with streak ring (top right), drawn on the canvas; the HTML crowd bar and multiplier text are hidden.
+- Backstage > Cards: ten "People" cards (Pythagoras to Debussy), each earned by a lesson, the boss or an Arcade star. Facts written from general knowledge and not checked against sources this pass.
+- Weekly goal: 1,200 XP per week (`save.week`), shown on the player card.
+- Fixed: Backstage crashed if opened from the Arcade before the Journey had been loaded.
