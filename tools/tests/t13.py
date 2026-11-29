@@ -18,7 +18,7 @@ async def main():
             for (const n of g.notes) if (!n.state && !n._p && g.beat >= n.start - 0.02) { n._p = 1; const p = n.pitch === 'any' ? 60 : n.pitch; k.press(p, .7, 'midi'); setTimeout(() => k.release(p), 90); } }, 8); }); }'''
         await pg.evaluate("() => window.__koa.openIntro('r1-01-landmarks')"); await pg.screenshot(path='/tmp/r0.png', full_page=True)
         print('reps in time ->', await pg.evaluate(BOT, 'btnRepsP')); print('another round ->', await pg.evaluate(BOT, 'btnMore'))
-        await pg.evaluate("() => window.__koa.openIntro('r1-12-together')"); print('two-hand reps, waits ->', await pg.evaluate(BOT, 'btnRepsW'))
+        await pg.evaluate("() => window.__koa.openIntro('r1-12-together')"); print('two-hand reps, waits ->', await pg.evaluate(BOT, 'btnRepsP'))
         await pg.evaluate("() => { const k=window.__koa; k.openIntro('r1-12-together'); document.getElementById('btnRepsP').click(); k.game.mode='listen'; }"); await pg.wait_for_timeout(9000); await pg.screenshot(path='/tmp/r1.png'); await pg.click('#btnQuit')
         print('stars untouched by reps:', await pg.evaluate("() => JSON.stringify(window.__koa.save.lessons)"), '| rounds:', await pg.evaluate("() => window.__koa.save.reps"))
         print('13 has no reps card:', await pg.evaluate("() => { window.__koa.openIntro('r1-13-three-homes'); return document.getElementById('inReps').style.display; }"))

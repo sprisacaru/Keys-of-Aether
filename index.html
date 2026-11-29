@@ -1,10 +1,13 @@
 <!DOCTYPE html>
+<!-- Keys of Aether. Copyright (c) 2026 Stefan Prisacaru. All rights reserved. Not open source: see LICENSE. Third-party components: see THIRD-PARTY-NOTICES.md. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Keys of Aether</title>
+<meta name="author" content="Stefan Prisacaru">
+<meta name="copyright" content="© 2026 Stefan Prisacaru. All rights reserved.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:99;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
@@ -25,8 +28,8 @@
   .screen{display:none;min-height:100%;flex-direction:column}
   .screen.on{display:flex}
   button{font:inherit;font-weight:700;letter-spacing:1px;color:var(--ink);background:rgba(46,242,255,.08);border:1px solid var(--cyan);border-radius:10px;padding:11px 16px;cursor:pointer}
-  .steps{display:flex;gap:8px;margin:4px 0 12px} .steps button{flex:1;text-align:left;padding:10px 12px;border-color:var(--line);background:none;color:var(--quiet)} .steps button b{display:block;font-size:10px;letter-spacing:2px;opacity:.8} .steps button.on{border-color:var(--cyan);color:var(--ink);background:rgba(46,242,255,.08)} .steps button.done b{color:var(--good)} .steps button:disabled{opacity:.4}
-  @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.7) rotate(8deg);opacity:1}100%{transform:scale(1)}} .starPop{display:inline-block;opacity:0;animation:starPop .45s cubic-bezier(.2,1.4,.4,1) forwards;text-shadow:0 0 18px var(--gold)}
+  .steps{display:flex;gap:8px;margin:4px 0 12px} #hubTabs{flex-wrap:wrap} #hubTabs button{flex:1 1 40%} .steps button{flex:1;text-align:left;padding:10px 12px;border-color:var(--line);background:none;color:var(--quiet)} .steps button b{display:block;font-size:10px;letter-spacing:2px;opacity:.8} .steps button.on{border-color:var(--cyan);color:var(--ink);background:rgba(46,242,255,.08)} .steps button.done b{color:var(--good)} .steps button:disabled{opacity:.4}
+  @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.7) rotate(8deg);opacity:1}100%{transform:scale(1);opacity:1}} .starPop{display:inline-block;opacity:0;animation:starPop .45s cubic-bezier(.2,1.4,.4,1) forwards;text-shadow:0 0 18px var(--gold)}
   #confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:50}
   .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
   #hub .card{margin-top:12px} #hub .grid2 .card{margin-top:0}
@@ -106,7 +109,7 @@
   <div class="sunCss"></div>
   <h1 class="glow">Keys of Aether</h1>
   <p style="color:#e6dcff">The grid has gone silent. Ride the neon path and wake the music, one key at a time.<br><br>Turn your silent switch off, then start.</p>
-  <div class="rowb" style="justify-content:center;position:relative;z-index:2"><button class="big" id="btnStart">▶ Journey</button><button class="big pink" id="btnArcade">★ Arcade</button></div><p class="small" style="position:relative;z-index:2;max-width:420px;text-align:center;color:#c9c3ee">Journey: learn it, then play it. Arcade: just play. Songs, scores, stars.</p>
+  <div class="rowb" style="justify-content:center;position:relative;z-index:2"><button class="big" id="btnStart">▶ Journey</button><button class="big pink" id="btnArcade">★ Arcade</button></div><p class="small" style="position:absolute;left:0;right:0;bottom:8px;text-align:center;opacity:.55;z-index:2;font-size:10px">© 2026 Stefan Prisacaru. All rights reserved.</p><p class="small" style="position:relative;z-index:2;max-width:420px;text-align:center;color:#c9c3ee">Journey: learn it, then play it. Arcade: just play. Songs, scores, stars.</p>
   <p id="titleNote"></p>
 </div>
 
@@ -186,7 +189,7 @@
   <div class="big2" id="arHead"></div>
   <div class="arScore" id="arScore"></div>
   <p id="arBody"></p>
-  <div class="rowb" style="justify-content:center"><button id="arAgain" class="pink">Again</button><button id="arNext" class="gold" style="display:none"></button><button id="arList" class="ghost">Setlist</button></div>
+  <div class="rowb" style="justify-content:center"><button id="arAgain" class="pink">Again</button><button id="arNext" class="gold" style="display:none"></button><button id="arList" class="ghost">Song list</button></div>
 </div>
 
 <div class="screen" id="hub" style="padding:16px 18px 30px">

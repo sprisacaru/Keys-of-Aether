@@ -198,3 +198,9 @@ Engraving QC (tools/tests/t52.py audits every song and captures each score):
 - Each hand's staff takes the clef that hand mostly plays in; bar-by-bar clef changes only for real excursions.
 - Still wrong or missing: Mountain King's very low left-hand notes run off the bottom of the strip; key signatures exist only for C, F and D flat (Gymnopédie shows accidentals where a score would use two sharps); one voice per hand; no slurs, staccato dots or tuplet brackets.
 - Fixed a crash-level drawing error (negative radius on the hit ring) found by the tests.
+
+## 29 Nov, late afternoon: end-to-end QC and a licence
+
+- New walk-through test (tools/tests/t60.py): 18 screens at iPad landscape, iPad portrait and phone, with automatic checks for page errors, horizontal overflow and off-screen buttons. Found and fixed: result stars vanished after their pop animation on both results screens (keyframes ended without an opacity, so they fell back to invisible); the Arcade results button still said "Setlist"; Backstage tabs overflowed on a phone.
+- Full regression run: 16 scripts pass. t32 (every song on three rungs) ran out of time partway with no failures up to that point. t13 was pressing a button removed with wait mode and is updated.
+- LICENSE added: all rights reserved, not open source. THIRD-PARTY-NOTICES.md lists three.js (MIT), VexFlow (MIT), Salamander piano (CC BY 3.0) and the Mutopia sources. All seven source scores were re-checked and are marked Public Domain by their typesetters. Copyright line in index.html (comment, meta, title screen) and README.
