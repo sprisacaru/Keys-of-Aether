@@ -204,3 +204,9 @@ Engraving QC (tools/tests/t52.py audits every song and captures each score):
 - New walk-through test (tools/tests/t60.py): 18 screens at iPad landscape, iPad portrait and phone, with automatic checks for page errors, horizontal overflow and off-screen buttons. Found and fixed: result stars vanished after their pop animation on both results screens (keyframes ended without an opacity, so they fell back to invisible); the Arcade results button still said "Setlist"; Backstage tabs overflowed on a phone.
 - Full regression run: 16 scripts pass. t32 (every song on three rungs) ran out of time partway with no failures up to that point. t13 was pressing a button removed with wait mode and is updated.
 - LICENSE added: all rights reserved, not open source. THIRD-PARTY-NOTICES.md lists three.js (MIT), VexFlow (MIT), Salamander piano (CC BY 3.0) and the Mutopia sources. All seven source scores were re-checked and are marked Public Domain by their typesetters. Copyright line in index.html (comment, meta, title screen) and README.
+
+## 29 Nov, evening: microphone on old Safari
+
+- Stefan hit "k.an.getFloatTimeDomainData is not a function" on the iPad (iOS 12). Safari before 14.1 has only the 8-bit analyser reading; `micLoop` now falls back to `getByteTimeDomainData` and converts. tools/tests/t61.py removes the float method and checks the microphone starts and runs. 8-bit input is coarser, so quiet playing may be picked up less reliably on that iPad.
+- Arcade intro text said "Medium and Hard" need the cable; with four rungs it is Hard and Expert.
+- First report from the real device. The on-screen error bar did its job.
