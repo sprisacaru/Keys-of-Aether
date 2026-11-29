@@ -215,3 +215,13 @@ Engraving QC (tools/tests/t52.py audits every song and captures each score):
 
 - Stefan could not hear a difference between Player A and B. Cause: when the piano became real recordings, every note rang on past its written length, so the "typed" player was no longer detached, and the loudness range was narrow. `tone()` now takes an `exact` flag that stops a note at its length. Typed player: level loudness, notes cut to 45% of their length (about 55% silence between notes), strict time. Sung player: notes overlap slightly, loudness swells from about .15 to .85 across each phrase, left hand at half, a clear slowing in the last bar and a late, soft final note. tools/tests/t62.py prints the measured difference per stop.
 - "Hear it back" now plays your take with your real note lengths, so your own gaps and joins are audible.
+
+## 29 Nov, night: QC that checks behaviour, and a game that reports on itself
+
+Why: three bugs reached Stefan that "no errors, layout fine" testing could not see (result stars invisible, microphone crash on iOS 12, the two Feel players sounding the same).
+
+- `node tools/check-compat.mjs`: scans the game for features Safari on iOS 12 lacks (unguarded). Clean now. Part of the ship routine.
+- `tools/tests/t60.py <size> --old`: the full 18-screen walk-through with old-Safari features deleted from the browser first (float analyser reading, pointer events, WebGL2, roundRect, clipboard, newer string/array methods). Passes.
+- Behaviour assertions added: result stars actually visible after the animation (both results screens), Hear it back offered after a run, the two Feel players measurably different on every stop (t62), the health log empty after a walk-through.
+- In the game: every error is written to a small log on the device (`koa_errlog`, last 25, duplicates counted) and shown in Backstage > Player card > Health with a copy button. The play loop now survives a failed frame (logs it, falls back to the simple staff after three, stops only if it keeps failing). The microphone switches itself off with a note if it fails, instead of crashing the game.
+- Still not covered by any test: how things sound, real Safari rendering differences, timing feel on a real keyboard.
