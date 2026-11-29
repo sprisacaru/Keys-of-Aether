@@ -169,3 +169,7 @@ Stefan asked for the sustain pedal, loudness and realism, in the Arcade and in t
 - All 12 Arcade songs and 13 Journey pieces engrave end to end without falling back (tools/tests/t49.py).
 - People cards checked against sources: Grieg's letter, Für Elise's 1867 publication and lost manuscript, Cristofori and the 1700 Medici inventory, Joplin's dates, The Sting and the 1976 Pulitzer. Cristofori's card was wrong about him naming the instrument and is fixed; Satie, Burgmüller and Beethoven cards reworded to what is certain. Bach, Debussy, Guido and Pythagoras cards were not looked up this pass.
 - README rewritten. Stale "Hard is every note" line in the Feel text now says Expert.
+
+## 29 Nov: cleaner highway
+
+- Round gems and the ring targets above the keys are gone. Notes are thin glowing bars again (60% of the key width, length = how long to hold, white leading edge, finger number near the front). The keys themselves light up on a press. Fretboard, fret lines, flames, gauges unchanged.
