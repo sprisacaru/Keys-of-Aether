@@ -177,3 +177,24 @@ Stefan asked for the sustain pedal, loudness and realism, in the Arcade and in t
 ## 29 Nov, later: five looks for the play screen
 
 - `LOOKS` + `save.look`, cycled with the Look button in the play HUD: Stage (perspective fretboard, as before), Clean stage (no lane lines, sun or stars), Noir (flat fall, black, white rounded bars, light bloom and sparks on a hit, no PERFECT text; inspired by YouTube piano visualisers), Neon flat (flat fall, coloured bars, flames), Ember (flat, orange bars, bigger flames). Flat looks switch `proj` to a straight vertical fall. Chosen to try out; expect to keep one or two.
+
+## 29 Nov, afternoon: the final play screen, and an engraving QC pass
+
+Play screen (one look, same in Journey and Arcade):
+- Flat neon: notes fall straight down as rounded bars on a dark purple gradient, with flames and streak callouts. The five-look switcher and the Look button are gone; `lookNow()` always returns the one look. Some unreachable perspective branches remain in `draw` and `proj`.
+- Order top to bottom: top bar, sheet music, falling notes, piano, each the full width. The mini "your 88 keys" strip is removed (`stripH` 0, `drawStrip` deleted).
+- Top bar (`#arcHud`, HTML/SVG, nothing on the highway): crowd needle and score on the left, overdrive bar in the middle, multiplier dial and streak on the right. Journey uses the same bar via `journeyHud`: accuracy needle (boss: "nerve" and hearts), notes hit, progress bar (boss: The Silence's health), stars-on-track dial, streak. The boss blob and hearts no longer draw on the highway.
+- Piano keys are labelled with octave numbers (C4). On screens 700px or wider every piece shows at least 22 white keys (`rangeOf`), so Journey and Arcade look alike.
+- Sheet-music toggle in the play header (`save.sheet`); forced on for staff-only runs.
+- Hand-position card before a run (`handCard`, `game.hold`): first note and range per hand, a small keyboard with the keys used and finger numbers where certain, black keys listed. Always on Journey, Easy and Medium; optional on Hard and Expert (`save.handSkip`). Automated browsers skip it unless `window.__koaCard` is set.
+- Note colours: two colours are the two hands, a third for the right hand's black keys. Five colour sets, chosen per song from its id (`palFor`).
+- Numbers on falling notes are finger numbers, shown only where fingering is certain; capped at 16px.
+
+Engraving QC (tools/tests/t52.py audits every song and captures each score):
+- Rhythm audit of all 12 Expert charts: only 2 rhythms (both in Clair de Lune) cannot be written exactly with the note values supported.
+- Notes held across a barline are now carried into the next bar and tied (27 cases across four pieces).
+- Beaming is done by the game, per beat group, and never across a leap larger than a sixth. This fixed Für Elise.
+- Detached notes are written at their full rhythmic value (as a score does), not as short notes plus rests. This fixed In the Hall of the Mountain King.
+- Each hand's staff takes the clef that hand mostly plays in; bar-by-bar clef changes only for real excursions.
+- Still wrong or missing: Mountain King's very low left-hand notes run off the bottom of the strip; key signatures exist only for C, F and D flat (Gymnopédie shows accidentals where a score would use two sharps); one voice per hand; no slurs, staccato dots or tuplet brackets.
+- Fixed a crash-level drawing error (negative radius on the hit ring) found by the tests.
