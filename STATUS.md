@@ -173,3 +173,7 @@ Stefan asked for the sustain pedal, loudness and realism, in the Arcade and in t
 ## 29 Nov: cleaner highway
 
 - Round gems and the ring targets above the keys are gone. Notes are thin glowing bars again (60% of the key width, length = how long to hold, white leading edge, finger number near the front). The keys themselves light up on a press. Fretboard, fret lines, flames, gauges unchanged.
+
+## 29 Nov, later: five looks for the play screen
+
+- `LOOKS` + `save.look`, cycled with the Look button in the play HUD: Stage (perspective fretboard, as before), Clean stage (no lane lines, sun or stars), Noir (flat fall, black, white rounded bars, light bloom and sparks on a hit, no PERFECT text; inspired by YouTube piano visualisers), Neon flat (flat fall, coloured bars, flames), Ember (flat, orange bars, bigger flames). Flat looks switch `proj` to a straight vertical fall. Chosen to try out; expect to keep one or two.
