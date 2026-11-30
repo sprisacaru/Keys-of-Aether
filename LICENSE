@@ -9,6 +9,12 @@ or make derivative works from this project or any part of it, including its code
 text, game design, level and song charts, artwork and name, without prior written
 permission from the copyright holder.
 
+Exception: shared song charts. Four Arcade song charts were made from engravings that their
+typesetters published under Creative Commons licences. Those charts (the entries with a "lic"
+field in arcade/real.json and arcade/songs.js) are not covered by the paragraph above: each is
+offered under the same Creative Commons licence as its source, with credit. arcade/LICENSES.md
+lists them. Everything else in this repository stays all rights reserved.
+
 Third-party components keep their own licences and are not covered by this notice.
 See THIRD-PARTY-NOTICES.md.
 

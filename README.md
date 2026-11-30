@@ -18,7 +18,7 @@ Start with `STATUS.md` (running log, newest at the bottom).
 `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`, `node tools/check-compat.mjs`, then `python3 tools/bundle.py OUT.html` and run the tests that touch what changed.
 
 ## Licence
-Copyright (c) 2026 Stefan Prisacaru. All rights reserved. This is not open source; see `LICENSE`. Third-party components are listed in `THIRD-PARTY-NOTICES.md`.
+Copyright (c) 2026 Stefan Prisacaru. All rights reserved. This is not open source; see `LICENSE`. Third-party components are listed in `THIRD-PARTY-NOTICES.md`. One exception: four Arcade song charts made from Creative Commons engravings are shared under those licences; see `arcade/LICENSES.md`.
 
 ## Credits
 - Scores: Mutopia Project (public domain engravings).

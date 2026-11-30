@@ -21,3 +21,5 @@ Recordings by Alexander Holm, as distributed in the Tonejs/audio repository. Cre
 The real piano scores were converted from LilyPond sources published by the Mutopia Project (https://www.mutopiaproject.org). Each source file used is marked Public Domain by its typesetter:
 Burgmüller, L'Arabesque Op. 100 No. 2; J. S. Bach, Prelude in C BWV 846; Grieg, In the Hall of the Mountain King; Joplin, The Entertainer; Beethoven, Für Elise WoO 59; Satie, Gymnopédie No. 1 and No. 3; Debussy, Clair de lune; Chopin, Preludes Op. 28 Nos. 4, 6, 7 and 15; Beethoven, Sonata No. 8 Op. 13, second movement.
 The compositions themselves are in the public domain.
+
+Four further charts were made from Mutopia engravings under Creative Commons licences and are shared under those same licences, with credit: Beethoven, Moonlight Sonata first movement (Stewart Holmes, CC BY-SA 2.5); Satie, Gnossienne No. 1 (Knute Snortum, CC BY-SA 4.0); Chopin, Nocturne Op. 9 No. 2 (Renato Biolcati Rinaldi, CC BY-SA 3.0); Liszt, Consolation No. 3 (Ryan Prince, CC BY 3.0). See `arcade/LICENSES.md`.

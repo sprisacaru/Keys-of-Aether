@@ -41,7 +41,19 @@ SONGS = [
   dict(id='path2', midi='path2', tier=2, title='Pathétique: Adagio cantabile', by='Beethoven', year=1799, key='Ab', unit=.5, bar=4, tempo=72, keep=[[0, 32]], easy=4, pulses=2, pedal='bar', easyMinLen=.9,
        blurb='Sonata no. 8, second movement, the theme: bars 1 to 16. One of the great slow tunes. The right hand sings on top and keeps the inner notes moving underneath.', src='ftp/BeethovenLv/O13/pathetique-2'),
   dict(id='rain', midi='p15', tier=2, title='Raindrop Prelude', by='Chopin', year=1839, key='Db', unit=1, bar=4, tempo=66, keep=[[0, 108]], easy=-1, pulses=2, easyBeats=64, pedal='source',
-       blurb='Op. 28 no. 15, the opening section: bars 1 to 27, in D flat as written. One repeated note, the raindrop, runs through every bar.', src='ftp/ChopinFF/O28/Chop-28-15'),
+       blurb='Op. 28 no. 15, the opening section: bars 1 to 27, in D flat as written. One repeated note, the raindrop, runs through every bar.', src='ftp/ChopinFF/O28/Chop-28-15'),  # added 30 Nov 2026, second batch: sources under Creative Commons licences. The charts made from them carry the same licence and a credit (see arcade/LICENSES.md).
+  dict(id='moon', midi='moon', tier=1, title='Moonlight Sonata', by='Beethoven', year=1801, key='E', unit=1, bar=4, tempo=54, keep=[[0, 276]], pulses=1, easyBeats=92, easyDrop=(.3, .4), dynAll=0, pedal='bar', lhRelease=True,
+       blurb='Sonata no. 14, first movement, complete. Three notes rolling over and over in the right hand, a slow tune on top, octaves far below. Beethoven asked for the pedal held throughout.', src='ftp/BeethovenLv/O27/moonlight',
+       lic='CC BY-SA 2.5', credit='Stewart Holmes'),
+  dict(id='gnos1', midi='gnos1', tier=1, title='Gnossienne No. 1', by='Satie', year=1890, key='Ab', unit=1, bar=4, tempo=92, keep=[[0, 328]], pulses=2, easyBeats=96, chordJoin=9, pedal='bar', lhRelease=True,
+       blurb='Complete. Satie wrote it with no bar lines and no time signature: a winding tune over one bass note and a soft chord, like a slow dance heard through a wall.', src='ftp/SatieE/Gnossienne/no_1',
+       lic='CC BY-SA 4.0', credit='Knute Snortum'),
+  dict(id='noct', midi='noct', tier=2, title='Nocturne in E flat', by='Chopin', year=1832, key='Eb', unit=.5, bar=12, pickup=1, tempo=132, keep=[[0, 96.5]], easy=-3, pulses=4, easyBeats=108,
+       blurb='Op. 9 no. 2, bars 1 to 16: the tune, the tune decorated, the middle strain, and the tune again. The left hand is a slow waltz; the right hand sings like an opera soprano.', src='ftp/ChopinFF/O9/chopin_nocturne_op9_n2',
+       lic='CC BY-SA 3.0', credit='Renato Biolcati Rinaldi'),
+  dict(id='cons3', midi='cons3', tier=2, title='Consolation No. 3', by='Liszt', year=1850, key='Db', unit=1, bar=4, tempo=60, keep=[[0, 244]], easy=-1, pulses=1, easyBeats=96, pedal='source', lhRelease=True,
+       blurb='Complete. A long, calm tune floating over left-hand waves in threes. Liszt at his quietest.', src='ftp/LisztF/S.172/liszt-consolation-no3',
+       lic='CC BY 3.0', credit='Ryan Prince'),
 ]
 
 def build(s, d):
@@ -55,6 +67,24 @@ def build(s, d):
         for n in raw:
             if n[3] == 'R' and abs(n[0] % bq - 1) < 1e-6 and n[1] >= 2 - 1e-6 and n[2] < 72: n[3] = 'L'
             elif n[3] == 'L' and n[0] % bq < 1e-6 and n[1] > 1: n[1] = 1
+    # chordJoin: upper-staff notes that sit within N semitones above a left-hand note struck at the same moment, and are not the top note there,
+    # are the top of the left hand's chord (Satie's Gnossiennes are printed that way)
+    if s.get('chordJoin'):
+        byt = {}
+        for n in raw: byt.setdefault(round(n[0], 4), []).append(n)
+        for t, grp in byt.items():
+            lo = [n for n in grp if n[3] == 'L']; up = [n for n in grp if n[3] == 'R']
+            if lo and len(up) > 1:
+                ltop = max(n[2] for n in lo); utop = max(n[2] for n in up)
+                for n in up:
+                    if n[2] != utop and n[2] - ltop <= s['chordJoin']: n[3] = 'L'
+    # lhRelease: a left-hand note written long (held by the pedal) ends when the hand has to jump more than an octave to its next note
+    if s.get('lhRelease'):
+        L0 = sorted([n for n in raw if n[3] == 'L'], key=lambda n: n[0])
+        for i, n in enumerate(L0):
+            for m in L0[i + 1:]:
+                if m[0] >= n[0] + n[1] - 1e-6: break
+                if m[0] > n[0] + 1e-6 and abs(m[2] - n[2]) > 12: n[1] = m[0] - n[0]; break
     # handFix: (from quarter, lowest pitch, hand) for places where one staff carries both hands
     for frm, lo, hand in s.get('handFix', []):
         for n in raw:
@@ -84,7 +114,8 @@ def build(s, d):
     for n in R:
         if n['start'] not in top or n['pitch'] > top[n['start']]['pitch']: top[n['start']] = n
     top = [top[k] for k in sorted(top)]
-    if s.get('easyMinLen'): top = [n for n in top if n['len'] >= s['easyMinLen']]   # the tune only, where the right hand also carries quick inner notes
+    if s.get('easyMinLen'): top = [n for n in top if n['len'] >= s['easyMinLen']]
+    if s.get('easyDrop'): top = [n for n in top if not (s['easyDrop'][0] < n['len'] < s['easyDrop'][1])]   # drop one kind of accompaniment note (Moonlight's triplets) and keep the tune   # the tune only, where the right hand also carries quick inner notes
     win = bar / s.get('pulses', 1); bass = {}
     for n in L:                                  # lowest left-hand note in each pulse window
         k = int(n['start'] // win)
@@ -105,7 +136,7 @@ def build(s, d):
             off += b2 - a
     pcap = lambda k: [p for p in ped if p[0] < s.get(k, 1e9)]
     tempo = s['tempo']; cap = lambda lst, k: [n for n in lst if n['start'] < s.get(k, 1e9) - 1e-6]
-    return dict(id=s['id'], title=s['title'], by=s['by'], year=s['year'], tier=s['tier'], timeSig=[bar, 4 if u == 1 else 8], key=s['key'], blurb=s['blurb'], real=True, src=s['src'], dyn=varied, pedalFrom=s.get('pedal'),
+    return dict(id=s['id'], title=s['title'], by=s['by'], year=s['year'], tier=s['tier'], timeSig=[bar, 4 if u == 1 else 8], key=s['key'], blurb=s['blurb'], real=True, src=s['src'], **({'lic': s['lic'], 'credit': s['credit']} if s.get('lic') else {}), dyn=varied, pedalFrom=s.get('pedal'),
                 levels=[dict(tempo=max(round(tempo * .6), min(tempo, 44)), notes=tidy(cap(top, 'easyBeats'), s.get('easy', 0)), key='C' if s.get('easy') else s['key'], part=bool(s.get('easyBeats'))), dict(tempo=round(tempo * .8), notes=tidy(cap(sorted(top + bass, key=lambda n: (n['start'], n['pitch'])), 'medBeats')), part=bool(s.get('medBeats')), pedal=pcap('medBeats')), dict(tempo=tempo, notes=tidy(ns), pedal=ped)])
 
 if __name__ == '__main__':
