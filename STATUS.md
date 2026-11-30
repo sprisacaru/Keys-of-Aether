@@ -225,3 +225,11 @@ Why: three bugs reached Stefan that "no errors, layout fine" testing could not s
 - Behaviour assertions added: result stars actually visible after the animation (both results screens), Hear it back offered after a run, the two Feel players measurably different on every stop (t62), the health log empty after a walk-through.
 - In the game: every error is written to a small log on the device (`koa_errlog`, last 25, duplicates counted) and shown in Backstage > Player card > Health with a copy button. The play loop now survives a failed frame (logs it, falls back to the simple staff after three, stops only if it keeps failing). The microphone switches itself off with a note if it fails, instead of crashing the game.
 - Still not covered by any test: how things sound, real Safari rendering differences, timing feel on a real keyboard.
+
+## 30 Nov: sheet-music reading is optional
+
+Stefan's decision: he is learning for fun, so reading is not required now and may be picked up later. Goals are three: play, understand the theory and history, feel it.
+- Sheet music is off by default in Journey and Arcade (`save.sheet` must be `true` to show it); the toggle stays in the play header; staff-only runs still force it on.
+- Mastery: Gold now needs only the fast run (was fast + staff-only). Player card shows three goal bars. Daily list says "Practise: a reps round". The reading trial button says "(optional)". Glossary wording updated.
+- Unchanged: the two lessons that explain the staff and clefs (light literacy), staff-only challenge runs, the reading trial, the Reader badge, the engraving itself.
+- Plan: chord symbols (lead sheets) from region 4 for the pop songs; a separate optional "Reader's path" later.
