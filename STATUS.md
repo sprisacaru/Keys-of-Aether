@@ -233,3 +233,7 @@ Stefan's decision: he is learning for fun, so reading is not required now and ma
 - Mastery: Gold now needs only the fast run (was fast + staff-only). Player card shows three goal bars. Daily list says "Practise: a reps round". The reading trial button says "(optional)". Glossary wording updated.
 - Unchanged: the two lessons that explain the staff and clefs (light literacy), staff-only challenge runs, the reading trial, the Reader badge, the engraving itself.
 - Plan: chord symbols (lead sheets) from region 4 for the pop songs; a separate optional "Reader's path" later.
+
+## 30 Nov: Interstellar added to the wish list
+
+- Shop: locked song slot "Interstellar · Hans Zimmer" (3,000 XP), same as the other copyrighted songs: needs song import of a file Stefan owns.
