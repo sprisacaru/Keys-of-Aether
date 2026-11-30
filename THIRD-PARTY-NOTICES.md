@@ -19,5 +19,5 @@ Recordings by Alexander Holm, as distributed in the Tonejs/audio repository. Cre
 
 ## Scores (arcade/real.json and the charts made from it)
 The real piano scores were converted from LilyPond sources published by the Mutopia Project (https://www.mutopiaproject.org). Each source file used is marked Public Domain by its typesetter:
-Burgmüller, L'Arabesque Op. 100 No. 2; J. S. Bach, Prelude in C BWV 846; Grieg, In the Hall of the Mountain King; Joplin, The Entertainer; Beethoven, Für Elise WoO 59; Satie, Gymnopédie No. 1; Debussy, Clair de lune.
+Burgmüller, L'Arabesque Op. 100 No. 2; J. S. Bach, Prelude in C BWV 846; Grieg, In the Hall of the Mountain King; Joplin, The Entertainer; Beethoven, Für Elise WoO 59; Satie, Gymnopédie No. 1 and No. 3; Debussy, Clair de lune; Chopin, Preludes Op. 28 Nos. 4, 6, 7 and 15; Beethoven, Sonata No. 8 Op. 13, second movement.
 The compositions themselves are in the public domain.

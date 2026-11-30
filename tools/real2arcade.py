@@ -26,16 +26,39 @@ SONGS = [
        blurb='Introduction and first strain from the 1902 edition. Octaves in the right hand, stride in the left.', src='ftp/JoplinS/entertainer'),
   dict(id='elise', midi='elise', tier=2, title='Für Elise', by='Beethoven', year=1810, key='C', unit=.5, bar=3, pickup=1, tempo=126, keep=[[0, 11], [12, 33], [34.5, 35.25]], pulses=1, dynAll=0, pedal='bar', pedalMin=3,
        blurb='The whole first section as Beethoven wrote it, from the 1888 Breitkopf edition.', src='ftp/BeethovenLv/WoO59/fur_Elise_WoO59'),
-  dict(id='gym', midi='gym', tier=2, title='Gymnopédie No. 1', by='Satie', year=1888, key='C', unit=1, bar=3, tempo=72, keep=[[0, 117]], easy=-2, pulses=1, easyBeats=63, pedal='bar',
+  dict(id='gym', midi='gym', tier=2, title='Gymnopédie No. 1', by='Satie', year=1888, key='C', unit=1, bar=3, tempo=72, keep=[[0, 117]], easy=-2, pulses=1, easyBeats=63, pedal='bar', chordL=True,
        blurb='The first half, as written. Slow, bare, and harder to play evenly than it looks.', src='ftp/SatieE/gymnopedie_1'),
   dict(id='clair', midi='clair', tier=2, title='Clair de Lune', by='Debussy', year=1905, key='Db', unit=.5, bar=9, tempo=132, keep=[[0, 117]], easy=-1, pulses=1, easyBeats=72, medBeats=126, dynAll=0, pedal='bar',
-       blurb='The opening section, bars 1 to 26, in D flat as written, from the 1905 first edition.', src='ftp/DebussyC/L75/debussy_Ste_Bergamesq_Clair'),
+       blurb='The opening section, bars 1 to 26, in D flat as written, from the 1905 first edition.', src='ftp/DebussyC/L75/debussy_Ste_Bergamesq_Clair'),  # added 30 Nov 2026: slow, singing pieces. All six sources are marked Public Domain on Mutopia.
+  dict(id='chop7', midi='p7', tier=1, title='Prelude in A major', by='Chopin', year=1839, key='A', unit=1, bar=3, pickup=1, tempo=88, keep=[[0, 48]], easy=3, pulses=1, pedal='source',
+       blurb='Op. 28 no. 7, complete: sixteen bars, the shortest famous piece there is. A slow mazurka that says its one sentence twice. The big chord in bar 12 is wider than most hands: Chopin meant it to be spread, bottom to top.', src='ftp/ChopinFF/O28/Chop-28-7'),
+  dict(id='gym3', midi='gym3', tier=1, title='Gymnopédie No. 3', by='Satie', year=1888, key='C', unit=1, bar=3, tempo=66, keep=[[0, 180]], pulses=1, easyBeats=72, pedal='bar', chordL=True,
+       blurb='Complete. The quiet sibling of No. 1, in A minor: almost all white keys, a bass note and a chord in every bar.', src='ftp/SatieE/gymnopedie_3'),
+  dict(id='chop4', midi='p4', tier=1, title='Prelude in E minor', by='Chopin', year=1839, key='G', unit=1, bar=4, pickup=1, tempo=56, keep=[[0, 98]], pulses=2, pedal='source', handFix=[(92.5, 52, 'R')],
+       blurb='Op. 28 no. 4, complete. The right hand barely moves; the left hand sinks, one note at a time, under it. Played at Chopin\'s own funeral.', src='ftp/ChopinFF/O28/Chop-28-4'),
+  dict(id='chop6', midi='p6', tier=2, title='Prelude in B minor', by='Chopin', year=1839, key='D', unit=1, bar=3, tempo=48, keep=[[0, 78]], pulses=1, pedal='bar',
+       blurb='Op. 28 no. 6, complete. The tune is in the LEFT hand, like a cello, while the right hand taps a repeated note above it.', src='ftp/ChopinFF/O28/Chop-28-6'),
+  dict(id='path2', midi='path2', tier=2, title='Pathétique: Adagio cantabile', by='Beethoven', year=1799, key='Ab', unit=.5, bar=4, tempo=72, keep=[[0, 32]], easy=4, pulses=2, pedal='bar', easyMinLen=.9,
+       blurb='Sonata no. 8, second movement, the theme: bars 1 to 16. One of the great slow tunes. The right hand sings on top and keeps the inner notes moving underneath.', src='ftp/BeethovenLv/O13/pathetique-2'),
+  dict(id='rain', midi='p15', tier=2, title='Raindrop Prelude', by='Chopin', year=1839, key='Db', unit=1, bar=4, tempo=66, keep=[[0, 108]], easy=-1, pulses=2, easyBeats=64, pedal='source',
+       blurb='Op. 28 no. 15, the opening section: bars 1 to 27, in D flat as written. One repeated note, the raindrop, runs through every bar.', src='ftp/ChopinFF/O28/Chop-28-15'),
 ]
 
 def build(s, d):
     raw = load(os.path.join(d, s['midi'] + '.midi'))
     for n in raw:
         if n[3] == 'R': n[0] += s.get('rshift', 0)
+    # Staff is not always hand. chordL: in Satie's Gymnopédies the chord on beat 2 is printed on the upper staff but played by the left hand
+    # (bass note, then up to the chord, pedal holding the bass); the right hand plays the tune alone.
+    if s.get('chordL'):
+        bq = s['bar'] * s['unit']
+        for n in raw:
+            if n[3] == 'R' and abs(n[0] % bq - 1) < 1e-6 and n[1] >= 2 - 1e-6 and n[2] < 72: n[3] = 'L'
+            elif n[3] == 'L' and n[0] % bq < 1e-6 and n[1] > 1: n[1] = 1
+    # handFix: (from quarter, lowest pitch, hand) for places where one staff carries both hands
+    for frm, lo, hand in s.get('handFix', []):
+        for n in raw:
+            if n[0] >= frm - 1e-6 and n[2] >= lo: n[3] = hand
     notes, off = [], 0.0
     for a, b in s['keep']:                      # join the kept ranges end to end
         for st, ln, p, h, v in raw:
@@ -61,6 +84,7 @@ def build(s, d):
     for n in R:
         if n['start'] not in top or n['pitch'] > top[n['start']]['pitch']: top[n['start']] = n
     top = [top[k] for k in sorted(top)]
+    if s.get('easyMinLen'): top = [n for n in top if n['len'] >= s['easyMinLen']]   # the tune only, where the right hand also carries quick inner notes
     win = bar / s.get('pulses', 1); bass = {}
     for n in L:                                  # lowest left-hand note in each pulse window
         k = int(n['start'] // win)
@@ -82,7 +106,7 @@ def build(s, d):
     pcap = lambda k: [p for p in ped if p[0] < s.get(k, 1e9)]
     tempo = s['tempo']; cap = lambda lst, k: [n for n in lst if n['start'] < s.get(k, 1e9) - 1e-6]
     return dict(id=s['id'], title=s['title'], by=s['by'], year=s['year'], tier=s['tier'], timeSig=[bar, 4 if u == 1 else 8], key=s['key'], blurb=s['blurb'], real=True, src=s['src'], dyn=varied, pedalFrom=s.get('pedal'),
-                levels=[dict(tempo=round(tempo * .6), notes=tidy(cap(top, 'easyBeats'), s.get('easy', 0)), key='C' if s.get('easy') else s['key'], part=bool(s.get('easyBeats'))), dict(tempo=round(tempo * .8), notes=tidy(cap(sorted(top + bass, key=lambda n: (n['start'], n['pitch'])), 'medBeats')), part=bool(s.get('medBeats')), pedal=pcap('medBeats')), dict(tempo=tempo, notes=tidy(ns), pedal=ped)])
+                levels=[dict(tempo=max(round(tempo * .6), min(tempo, 44)), notes=tidy(cap(top, 'easyBeats'), s.get('easy', 0)), key='C' if s.get('easy') else s['key'], part=bool(s.get('easyBeats'))), dict(tempo=round(tempo * .8), notes=tidy(cap(sorted(top + bass, key=lambda n: (n['start'], n['pitch'])), 'medBeats')), part=bool(s.get('medBeats')), pedal=pcap('medBeats')), dict(tempo=tempo, notes=tidy(ns), pedal=ped)])
 
 if __name__ == '__main__':
     d = sys.argv[1]; built = [build(s, d) for s in SONGS]
