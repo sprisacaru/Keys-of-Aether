@@ -305,3 +305,12 @@ Stefan tried Blinding Lights on Easy and it was far too fast (Easy was a flat 70
 - **New difficulty rating, shown on every card** (built-in ones too): notes a second in the busiest bars at full speed, eased when the same pattern keeps returning, raised for black keys, big or wide chords and a fast pulse. Built-in songs keep their hand-set tier; imported songs are placed by the rating.
 - **"Good one to unlock first"** marks the gentlest locked song in an open tier.
 - Guesses: every threshold above. The rating cannot see syncopation or leaps. Simulated browser only.
+
+## 30 Nov, evening: pedalling on imported songs, and a full QC pass
+
+- **Pedal marks are read from MusicXML** (`<pedal type="start|change|stop">`), unrolled through repeats, with a short lift at every change. Stored with the song (`pd`), shown as "pedal marks from your file". Nine of Stefan's files carry them, among them the G major All of Me, Imagine and Chasing Cars. Songs already in the library get them when the file is picked again (refresh in place).
+- **Suggested pedalling for files without marks** (`myPedal`, worked out at load, not stored): down with the left hand at the start of each bar, up just before the next, and a change mid-bar when the bass moves to a different note there. Used too when a file has marks in fewer than a quarter of its bars. No suggestion for the hardest (level 5) songs, which are mostly played dry.
+- Pedal brackets appear on Hard and Expert only; they count for the Expression line, not the score.
+- `check-import` gained a pedal case (start, change, stop, a repeat, storage round trip).
+- Not verified: with a real pedal. MIDI files carry no pedal marks here (controller 64 is not read from files).
+- **QC pass, whole game:** the four checkers; all 26 browser tests one at a time, including the old-Safari variants; and a private sweep of Stefan's 22 files (every song started on all five rungs with the right hands, sane tempos, pedal spans in order and only on Hard and Expert). All clean. Found and fixed: two Shop lines that still pointed at the old "Your songs" section. Removed `t50.py`, a test for the Look button that was taken out of the game earlier. The only error any test prints is the web font failing to load in the sandbox.

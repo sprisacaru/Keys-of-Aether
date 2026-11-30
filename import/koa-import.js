@@ -64,10 +64,10 @@
     kids(score, 'part').forEach(function (part, pi) {
       var div = 1, measures = [], staves = 1;
       kids(part, 'measure').forEach(function (me, mi) {
-        var cur = 0, maxc = 0, last = 0, M = { notes: [], len: 0 }, st = structure[mi] || (structure[mi] = { fwd: false, back: 0, ends: null });
+        var cur = 0, maxc = 0, last = 0, M = { notes: [], len: 0, ped: [] }, st = structure[mi] || (structure[mi] = { fwd: false, back: 0, ends: null });
         me.c.forEach(function (el) {
           if (el.n === 'attributes') { var d = kid(el, 'divisions'); if (d) div = +txt(d) || 1; var sv = kid(el, 'staves'); if (sv) staves = Math.max(staves, +txt(sv) || 1); var t = kid(el, 'time'); if (t) { var nt = [+txt(kid(t, 'beats')) || 4, +txt(kid(t, 'beat-type')) || 4]; if (!ts) ts = nt; else if (pi === 0 && (nt[0] !== ts[0] || nt[1] !== ts[1])) tsChanges++; } var k = kid(el, 'key'); if (k && fifths === null) fifths = +txt(kid(k, 'fifths')) || 0; }
-          else if (el.n === 'direction' || el.n === 'sound') { var snd = el.n === 'sound' ? el : kid(el, 'sound'), tq = snd && attr(snd, 'tempo'); if (tq && tempoQ === null) tempoQ = +tq; var mt = find(el, 'metronome'); if (mt && tempoQ === null) { var pm = parseFloat(txt(kid(mt, 'per-minute'))), bu = UNITQ[txt(kid(mt, 'beat-unit'))] || 1; if (kid(mt, 'beat-unit-dot')) bu *= 1.5; if (pm > 0) tempoQ = pm * bu; } }
+          else if (el.n === 'direction' || el.n === 'sound') { var pd = el.n === 'direction' && find(el, 'pedal'); if (pd && attr(pd, 'type')) M.ped.push({ t: cur, k: attr(pd, 'type') }); var snd = el.n === 'sound' ? el : kid(el, 'sound'), tq = snd && attr(snd, 'tempo'); if (tq && tempoQ === null) tempoQ = +tq; var mt = find(el, 'metronome'); if (mt && tempoQ === null) { var pm = parseFloat(txt(kid(mt, 'per-minute'))), bu = UNITQ[txt(kid(mt, 'beat-unit'))] || 1; if (kid(mt, 'beat-unit-dot')) bu *= 1.5; if (pm > 0) tempoQ = pm * bu; } }
           else if (el.n === 'barline') { var rp = kid(el, 'repeat'), en = kid(el, 'ending'); if (rp) { if (attr(rp, 'direction') === 'forward') st.fwd = true; else st.back = Math.max(st.back, +(attr(rp, 'times') || 2)); } if (en && attr(en, 'type') === 'start') st.ends = (attr(en, 'number') || '1').split(/[\s,]+/).map(Number).filter(function (x) { return x > 0; }); }
           else if (el.n === 'backup') { cur -= (+txt(kid(el, 'duration')) || 0) / div; if (cur < 0) cur = 0; }
           else if (el.n === 'forward') { cur += (+txt(kid(el, 'duration')) || 0) / div; maxc = Math.max(maxc, cur); }
@@ -88,6 +88,9 @@
     if (seq.length >= 5000) { endless = true; seq = []; for (i = 0; i < nMeas; i++) seq.push(i); warn.push('The repeats in this score could not be followed, so it is played straight through once.'); }
     var full = ts[0] * 4 / ts[1], lens = []; for (i = 0; i < nMeas; i++) { var L = 0; partsRaw.forEach(function (p) { if (p.measures[i]) L = Math.max(L, p.measures[i].len); }); lens[i] = L || full; }
     var f = ts[1] === 2 ? 1 : ts[1] / 4, tsOut = ts[1] === 2 ? [ts[0] * 2, 4] : ts, parts = [], lead = lens[seq[0]] < full - 1e-6 && seq.length > 2 ? full - lens[seq[0]] : 0;
+    /* sustain pedal marks, where the score has them: the part with the most marks, unrolled through the repeats like the notes */
+    var pedal = [], pbest = null; partsRaw.forEach(function (P) { var n = 0; P.measures.forEach(function (M) { n += M.ped.length; }); if (n > 1 && (!pbest || n > pbest.n)) pbest = { P: P, n: n }; });
+    if (pbest) { var pT = lead, down = null; seq.forEach(function (mi) { var M = pbest.P.measures[mi]; if (M) M.ped.forEach(function (e) { var t = pT + e.t; if (e.k === 'start') { if (down === null) down = t; } else if (e.k === 'stop' || e.k === 'change') { if (down !== null && t - down > .2) pedal.push([r96(down * f), r96((e.k === 'change' ? t - .125 : t) * f)]); down = e.k === 'change' ? t : null; } }); pT += lens[mi]; }); pedal.forEach(function (x, i) { var nx = pedal[i + 1]; if (nx && x[1] > nx[0] - .125) x[1] = Math.max(x[0] + .125, nx[0] - .125); }); /* the foot lifts briefly at every change */ }
     partsRaw.forEach(function (P) {
       for (var sn = 1; sn <= P.staves; sn++) {
         var T = lead, notes = [], lyr = [], open = {};
@@ -102,7 +105,7 @@
     if (graces) warn.push(graces + ' grace note' + (graces === 1 ? ' was' : 's were') + ' left out (tiny ornament notes).');
     var bars = 0; seq.forEach(function () { bars++; });
     by = by.replace(/\s+/g, ' ').replace(/^ | $/g, ''); if (by.length > 60) by = by.slice(0, 57) + '…';
-    return { fmt: 'MusicXML', title: title, alts: alts, by: by, timeSig: tsOut, key: KEYN[(fifths || 0) + 7] || 'C', tempo: Math.round((tempoQ || 120) * f), tempoKnown: tempoQ !== null, bars: bars, parts: parts, warn: warn };
+    return { fmt: 'MusicXML', title: title, alts: alts, by: by, timeSig: tsOut, key: KEYN[(fifths || 0) + 7] || 'C', tempo: Math.round((tempoQ || 120) * f), tempoKnown: tempoQ !== null, bars: bars, parts: parts, pedal: pedal, warn: warn };
   }
   /* ---------- MIDI ---------- */
   function parseMidi(b) {
@@ -194,14 +197,14 @@
     notes.forEach(function (n) { var b = Math.floor(n.start / bar + 1e-6) % 8; if (b === 2 || b === 3 || b === 6) n.sp = Math.floor(n.start / bar / 8 + 1e-6) * 2 + (b === 6 ? 1 : 0); });
     var tempo = Math.max(30, Math.min(600, Math.round(opt.tempo || R.tempo))), rh = notes.filter(function (n) { return n.hand === 'R'; }), lh = notes.length - rh.length;
     return { id: opt.id || 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), m: opt.m || opt.at || Date.now(), mine: true, slot: opt.slot || '', title: opt.title || R.title, by: opt.by || R.by || '', ver: opt.ver || '', timeSig: R.timeSig, key: R.key, tempo: tempo, bars: R.bars, src: { file: R.file, fmt: R.fmt }, at: opt.at || 0,
-      sing: guide.length > 0, guide: guide, lyr: lines(syl, bar), stats: { r: rh.length, l: lh, g: guide.length, words: syl.length }, notes: notes };
+      sing: guide.length > 0, guide: guide, lyr: lines(syl, bar), stats: { r: rh.length, l: lh, g: guide.length, words: syl.length, ped: (R.pedal || []).length }, pedal: lh ? R.pedal || [] : [], notes: notes };
   }
   /* compact form for storage, and back to the shape the Arcade plays */
-  function pack(S) { return { id: S.id, slot: S.slot, title: S.title, by: S.by, ver: S.ver, timeSig: S.timeSig, key: S.key, tempo: S.tempo, bars: S.bars, src: S.src, at: S.at, m: S.m || S.at || 0, sing: S.sing, n: S.notes.map(function (n) { return [n.pitch, r4(n.start), r4(n.len), n.hand === 'R' ? 1 : 0, Math.round(n.vel * 100), n.sp == null ? -1 : n.sp]; }), g: S.guide.map(function (a) { return [a[0], r4(a[1]), r4(a[2])]; }), ly: S.lyr.map(function (L) { return [L.a, L.w]; }) }; }
+  function pack(S) { return { id: S.id, slot: S.slot, title: S.title, by: S.by, ver: S.ver, timeSig: S.timeSig, key: S.key, tempo: S.tempo, bars: S.bars, src: S.src, at: S.at, m: S.m || S.at || 0, sing: S.sing, n: S.notes.map(function (n) { return [n.pitch, r4(n.start), r4(n.len), n.hand === 'R' ? 1 : 0, Math.round(n.vel * 100), n.sp == null ? -1 : n.sp]; }), g: S.guide.map(function (a) { return [a[0], r4(a[1]), r4(a[2])]; }), ly: S.lyr.map(function (L) { return [L.a, L.w]; }), pd: (S.pedal || []).map(function (a) { return [r4(a[0]), r4(a[1])]; }) }; }
   function unpack(P) {
     var notes = P.n.map(function (a) { var n = { pitch: a[0], start: a[1], len: a[2], hand: a[3] ? 'R' : 'L', finger: 0, vel: a[4] / 100 }; if (a[5] >= 0) n.sp = a[5]; return n; }), rh = notes.filter(function (n) { return n.hand === 'R'; }), lo = rh.length ? rh : notes, slow = Math.round(P.tempo * .7), guide = P.g || [], lyr = (P.ly || []).map(function (a) { return { a: a[0], w: a[1] }; });
     return { id: P.id, mine: true, slot: P.slot || '', tier: -1, title: P.title + (P.ver ? ' · ' + P.ver : ''), name: P.title, ver: P.ver || '', by: P.by || 'your file', year: '', timeSig: P.timeSig, key: P.key, blurb: '', real: true, sing: !!P.sing, guide: guide, lyr: lyr, src: P.src, bars: P.bars, hands: { r: rh.length, l: notes.length - rh.length },
-      levels: [{ tempo: slow, notes: lo }, { tempo: P.tempo, notes: lo }, { tempo: P.tempo, notes: notes }] };
+      levels: [{ tempo: slow, notes: lo }, { tempo: P.tempo, notes: lo }, { tempo: P.tempo, notes: notes, pedal: P.pd || [] }], pedalFrom: P.pd && P.pd.length ? 'source' : '' };
   }
   root.KOA_IMPORT = { parse: parse, build: build, pack: pack, unpack: unpack, guess: guess, inflate: inflate, nname: nname };
 })(typeof window !== 'undefined' ? window : global);
