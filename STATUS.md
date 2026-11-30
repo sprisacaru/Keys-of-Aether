@@ -239,3 +239,17 @@ Stefan's decision: he is learning for fun, so reading is not required now and ma
 - Shop: locked song slot "Interstellar · Hans Zimmer" (3,000 XP), same as the other copyrighted songs: needs song import of a file Stefan owns.
 
 - Later the same day: song slots are now earned with XP (All of Me, Firestone, Nuvole Bianche, Interstellar at 3,000; the Ravel at 8,000). Buying one marks it "Earned" (`save.owned`); it does not add the song. The song still arrives through song import of a file Stefan buys himself, which is not built. tools/tests/t63.py covers the purchase.
+
+## 30 Nov, afternoon: song import
+
+Stefan has his first real files (All of Me from MuseScore: two solo arrangements, a simplified one, and a piano-and-voice score). Import is built.
+
+- `import/koa-import.js`: reads MusicXML (.musicxml, .xml, compressed .mxl) and MIDI (.mid) on the device. Own unzip and inflate (no browser API needed, so it works on old Safari), own small XML reader. Handles repeats and first/second endings, ties, chords, several voices, backup/forward, pickup bars, 2/2 counted in 4, lyrics. MIDI: tracks and channels, running status, tempo, time and key, lyric and karaoke text, drum track dropped, duplicate tracks dropped, key guessed from the notes when the file gives none, a warning when the notes are off the beat grid (recorded performance or machine transcription).
+- Arcade: a "Your songs" section at the top with "Bring in a song file". A check screen shows what is in the file and gives every line a job: right hand, left hand, split by pitch, lowest note left and rest right, guide (played softly by the game, not scored), or left out. The game makes the first guess. Title, version name, speed and which wish-list song it fills are editable. Several versions of one song can sit side by side.
+- Sing and play: a guide line is the tune you sing. The game plays it softly, and the words from the file show above the falling notes, lit syllable by syllable, with the next line underneath.
+- Earn first: a song filed under a wish-list slot can be saved and listened to at once, but its four rungs stay locked until the slot is earned in the Shop. "Another song" has no lock.
+- Privacy and rights: imported songs live in the browser's storage on that device only (`koa_songs_v1`). They are not in the repo, not in the bundle and not in the cloud save; only the scores for them sync. So a song has to be brought in once on each device.
+- Checks: `node tools/check-import.mjs` (fixtures in three formats must give the same song; inflate checked against zlib; refusals are plain). `tools/tests/t64.py` walks the whole flow in the browser, also with `--old`; give it paths to your own files to try them. Fixtures are Ode to Joy with Schiller's words, public domain, built by `tools/make-import-fixtures.py`.
+- Tried on Stefan's five files in the simulated browser: all four playable ones import and play; the MuseScore project file (.mscz) is refused with a note to use the MusicXML download.
+- Not built: changing the jobs after saving (remove and bring the file in again), a note-by-note fix screen, fingering, loud and soft from a second file, slurs and pedal marks from MusicXML, tempo changes inside a piece, D.S. and coda jumps, syncing the songs between devices, a Journey stop for an imported song.
+- Not verified: the file picker on the real iPad (Files app), real sound, how the guide voice balances against his own playing.
