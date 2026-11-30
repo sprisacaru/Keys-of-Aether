@@ -297,3 +297,11 @@ Stefan asked for the fixes to be made for him, and for his songs to sit in the s
 - **Picking a file that is already in the library refreshes it in place** (same id, scores, name) instead of adding a copy. This is how the older Phantom of the Opera copy gets its sung line corrected.
 - Tests: t64 and t65 updated (cards inside tier 1, refresh in place). Checked privately with his 24 files, starting from the older state: 22 songs remain, spread 5 / 6 / 6 / 5 over the four tiers; an Encore song with XP but too few stars does not start; listening does.
 - Guesses: the tier mapping, the 40 ★ for World tour. Not run on his devices.
+
+## 30 Nov, after his first try: gentler slow rungs for his files, one difficulty rating for every song
+
+Stefan tried Blinding Lights on Easy and it was far too fast (Easy was a flat 70% of 168). He also asked for the difficulty label on every song and a hint on what to unlock first.
+- **Slow rungs on imported songs follow how busy the song is**, not a flat percentage (`peak`, `myF`). Easy aims at about 1.5 right-hand notes a second in the busiest bars (between 35% and 70% of full speed); Left hand the same for the left hand (35% to 60%); Hard starts at about 2.2 notes a second for both hands (30% to 50%). Easy and Hard climb in three steps to 80% each time they are passed with three stars; the card shows the current percentage. Blinding Lights Easy is now 72 instead of 118. Built-in songs are unchanged: their easy charts are simplified by hand.
+- **New difficulty rating, shown on every card** (built-in ones too): notes a second in the busiest bars at full speed, eased when the same pattern keeps returning, raised for black keys, big or wide chords and a fast pulse. Built-in songs keep their hand-set tier; imported songs are placed by the rating.
+- **"Good one to unlock first"** marks the gentlest locked song in an open tier.
+- Guesses: every threshold above. The rating cannot see syncopation or leaps. Simulated browser only.
