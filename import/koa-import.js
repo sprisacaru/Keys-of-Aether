@@ -87,10 +87,10 @@
     while (i < nMeas && seq.length < 5000) { var S = structure[i] || {}; if (S.fwd && repStart !== i) { repStart = i; pass = 1; } if (S.ends && S.ends.indexOf(pass) < 0) { i++; continue; } seq.push(i); if (S.back) { if (pass < S.back) { pass++; i = repStart; continue; } pass = 1; repStart = i + 1; } i++; }
     if (seq.length >= 5000) { endless = true; seq = []; for (i = 0; i < nMeas; i++) seq.push(i); warn.push('The repeats in this score could not be followed, so it is played straight through once.'); }
     var full = ts[0] * 4 / ts[1], lens = []; for (i = 0; i < nMeas; i++) { var L = 0; partsRaw.forEach(function (p) { if (p.measures[i]) L = Math.max(L, p.measures[i].len); }); lens[i] = L || full; }
-    var f = ts[1] === 2 ? 1 : ts[1] / 4, tsOut = ts[1] === 2 ? [ts[0] * 2, 4] : ts, parts = [];
+    var f = ts[1] === 2 ? 1 : ts[1] / 4, tsOut = ts[1] === 2 ? [ts[0] * 2, 4] : ts, parts = [], lead = lens[seq[0]] < full - 1e-6 && seq.length > 2 ? full - lens[seq[0]] : 0;
     partsRaw.forEach(function (P) {
       for (var sn = 1; sn <= P.staves; sn++) {
-        var T = 0, notes = [], lyr = [], open = {};
+        var T = lead, notes = [], lyr = [], open = {};
         seq.forEach(function (mi) { var M = P.measures[mi]; if (M) M.notes.forEach(function (n) { if (n.st !== sn && !(sn === P.staves && n.st > P.staves)) return; var s = T + n.s, o = open[n.p];
           if (n.te && o && Math.abs(o.s + o.l - s) < 1e-4) { o.l += n.l; if (!n.ts) delete open[n.p]; } else { var N = { p: n.p, s: s, l: n.l }; notes.push(N); if (n.ts) open[n.p] = N; else delete open[n.p]; }
           if (n.ly) lyr.push({ s: r96(s * f), t: n.ly.t, j: n.ly.j }); }); T += lens[mi]; });
@@ -106,7 +106,7 @@
   /* ---------- MIDI ---------- */
   function parseMidi(b) {
     if (u32be(b, 0) !== 0x4d546864) throw new Error('This does not look like a MIDI file.');
-    var ntr = (b[10] << 8) | b[11], tpq = (b[12] << 8) | b[13], o = 8 + u32be(b, 4), warn = [], tempoQ = null, ts = null, fifths = null, groups = {}, order = [], lyr = [], t, title = '';
+    var ntr = (b[10] << 8) | b[11], tpq = (b[12] << 8) | b[13], o = 8 + u32be(b, 4), warn = [], tempoQ = null, ts = null, fifths = null, groups = {}, order = [], lyr = [], t, title = '', tss = [], pick = 0;
     if (tpq & 0x8000) throw new Error('This MIDI file uses film-style timing, which the game cannot read.');
     for (t = 0; t < ntr && o + 8 <= b.length; t++) {
       if (u32be(b, o) !== 0x4d54726b) { o += 8 + u32be(b, o + 4); t--; ntr--; continue; }
@@ -115,7 +115,7 @@
         var dv = 0, c; do { c = b[p++]; dv = (dv << 7) | (c & 127); } while (c & 128 && p < end); tick += dv;
         var s = b[p]; if (s & 128) { p++; if (s < 0xf0) run = s; } else s = run;
         if (s === 0xff) { var mt = b[p++], ml = 0; do { c = b[p++]; ml = (ml << 7) | (c & 127); } while (c & 128); var md = b.subarray(p, p + ml); p += ml;
-          if (mt === 0x51 && tempoQ === null && ml === 3) tempoQ = 6e7 / ((md[0] << 16) | (md[1] << 8) | md[2]); else if (mt === 0x58 && !ts) ts = [md[0], 1 << md[1]]; else if (mt === 0x59 && fifths === null) fifths = md[0] > 127 ? md[0] - 256 : md[0]; else if (mt === 0x03 && !tname) tname = utf8(md).replace(/\0/g, '');
+          if (mt === 0x51 && tempoQ === null && ml === 3) tempoQ = 6e7 / ((md[0] << 16) | (md[1] << 8) | md[2]); else if (mt === 0x58) { tss.push({ k: tick, n: md[0], d: 1 << md[1] }); if (!ts) ts = [md[0], 1 << md[1]]; } else if (mt === 0x59 && fifths === null) fifths = md[0] > 127 ? md[0] - 256 : md[0]; else if (mt === 0x03 && !tname) tname = utf8(md).replace(/\0/g, '');
           else if (mt === 0x05 || mt === 0x01) { var w = mtext(md); if (w && w.charAt(0) !== '@' && (tick > 0 || mt === 0x05)) words.push({ k: tick, t: w, lyric: mt === 0x05 }); } continue; }
         if (s === 0xf0 || s === 0xf7) { var sl = 0; do { c = b[p++]; sl = (sl << 7) | (c & 127); } while (c & 128); p += sl; continue; }
         var hi = s & 0xf0, ch = s & 15, d1 = b[p++], d2 = (hi === 0xc0 || hi === 0xd0) ? 0 : b[p++], key = t + ':' + ch, G;
@@ -126,8 +126,12 @@
       order.forEach(function (k) { var g = groups[k]; if (g.t === t) { g.name = tname; g.prog = progs[g.ch]; } });
       if (words.length > lyr.length) lyr = words; if (t === 0 && tname) title = tname; o = end;
     }
-    ts = ts || [4, 4]; if (ts[0] < 2 || ts[0] > 12) { warn.push('The file gives an unusual time signature (' + ts[0] + '/' + ts[1] + '), so the game counts it in 4.'); ts = [4, 4]; } var f = ts[1] === 2 ? 1 : ts[1] / 4, tsOut = ts[1] === 2 ? [ts[0] * 2, 4] : ts, conv = function (k) { return r96(k / tpq * f); }, parts = [], drums = 0;
-    order.forEach(function (k, i) { var g = groups[k]; if (g.ch === 9) { drums++; return; } var notes = g.notes.map(function (n) { var s = conv(n.k); return { p: n.p, s: s, l: Math.max(.0625, conv(n.e < 0 ? n.k + tpq : n.e) - s), v: n.v }; }); parts.push({ name: (g.name || 'Track ' + (g.t + 1)).replace(/\s+/g, ' ') + (order.filter(function (x) { return groups[x].t === g.t; }).length > 1 ? ' (channel ' + (g.ch + 1) + ')' : ''), notes: notes, lyr: [], prog: g.prog, dyn: g.vmax - g.vmin > 20 }); });
+    tss.sort(function (a, b) { return a.k - b.k; }); tss = tss.filter(function (x, i) { return i === tss.length - 1 || tss[i + 1].k > x.k; });
+    if (tss.length > 1 && tss[1].k > 0 && tss[1].k < tss[1].n * 4 / tss[1].d * tpq - 1 && (tss.length === 2 || tss[2].k - tss[1].k > tss[1].k * 4)) { pick = tss[1].k; ts = [tss[1].n, tss[1].d]; } /* a short first bar, then the real time signature: a pickup */
+    else if (tss.length > 2) warn.push('The time signature changes during this piece. The notes are placed correctly, but the bar lines follow the opening time signature.');
+    ts = ts || [4, 4]; if (ts[0] < 2 || ts[0] > 12) { warn.push('The file gives an unusual time signature (' + ts[0] + '/' + ts[1] + '), so the game counts it in 4.'); ts = [4, 4]; } var f = ts[1] === 2 ? 1 : ts[1] / 4, tsOut = ts[1] === 2 ? [ts[0] * 2, 4] : ts, conv = function (k) { return r96(k / tpq * f); }, parts = [], drums = 0, early = false, shiftK = 0;
+    if (pick) { order.forEach(function (k) { if (groups[k].ch !== 9 && groups[k].notes.some(function (n) { return n.k < pick - 2; })) early = true; }); shiftK = early ? Math.round(ts[0] * 4 / ts[1] * tpq) - pick : -pick; conv = function (k) { return r96(Math.max(0, k + shiftK) / tpq * f); }; }
+    order.forEach(function (k, i) { var g = groups[k]; if (g.ch === 9) { drums++; return; } var notes = g.notes.map(function (n) { var s = conv(n.k); var l = Math.max(.0625, conv(n.e < 0 ? n.k + tpq : n.e) - s), q = Math.round(l * 4) / 4; if (q > 0 && Math.abs(l - q) < .06) l = q; return { p: n.p, s: s, l: l, v: n.v }; }); parts.push({ name: (g.name || 'Track ' + (g.t + 1)).replace(/\s+/g, ' ') + (order.filter(function (x) { return groups[x].t === g.t; }).length > 1 ? ' (channel ' + (g.ch + 1) + ')' : ''), notes: notes, lyr: [], prog: g.prog, dyn: g.vmax - g.vmin > 20 }); });
     if (!parts.length) throw new Error('This MIDI file has no notes to play.');
     if (drums) warn.push('The drum track was left out.'); if (drums || parts.length > 3) warn.push('This file has several instruments in it, so it is probably a band or karaoke arrangement, not a piano score. Check below which lines the hands should play.');
     /* duplicate tracks (karaoke files often carry a second copy of each line) */
@@ -181,6 +185,7 @@
         var N = { pitch: n.p, start: n.s, len: n.l, hand: h, finger: 0, vel: h === 'R' ? .7 : .5 }; if (p.dyn && n.v) { N.vel = Math.max(.2, Math.min(1, n.v / 110)); anyDyn = true; } seen[k] = N; notes.push(N); }); });
     if (!notes.length) throw new Error('No line is set to a hand, so there is nothing to play. Set at least one line to Right hand, Left hand or Split.');
     notes.sort(function (a, b) { return a.start - b.start || a.pitch - b.pitch; });
+    var lastOf = {}; notes.forEach(function (n) { var k = n.hand + n.pitch, p = lastOf[k]; if (p && p.start + p.len > n.start + 1e-6) p.len = Math.max(.0625, n.start - p.start); lastOf[k] = n; });
     notes.forEach(function (n) { var b = Math.floor(n.start / bar + 1e-6) % 8; if (b === 2 || b === 3 || b === 6) n.sp = Math.floor(n.start / bar / 8 + 1e-6) * 2 + (b === 6 ? 1 : 0); });
     var tempo = Math.max(30, Math.min(260, Math.round(opt.tempo || R.tempo))), rh = notes.filter(function (n) { return n.hand === 'R'; }), lh = notes.length - rh.length;
     return { id: opt.id || 'my-' + Date.now().toString(36), mine: true, slot: opt.slot || '', title: opt.title || R.title, by: opt.by || R.by || '', ver: opt.ver || '', timeSig: R.timeSig, key: R.key, tempo: tempo, bars: R.bars, src: { file: R.file, fmt: R.fmt }, at: opt.at || 0,
