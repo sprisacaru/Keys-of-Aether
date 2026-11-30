@@ -314,3 +314,15 @@ Stefan tried Blinding Lights on Easy and it was far too fast (Easy was a flat 70
 - `check-import` gained a pedal case (start, change, stop, a repeat, storage round trip).
 - Not verified: with a real pedal. MIDI files carry no pedal marks here (controller 64 is not read from files).
 - **QC pass, whole game:** the four checkers; all 26 browser tests one at a time, including the old-Safari variants; and a private sweep of Stefan's 22 files (every song started on all five rungs with the right hands, sane tempos, pedal spans in order and only on Hard and Expert). All clean. Found and fixed: two Shop lines that still pointed at the old "Your songs" section. Removed `t50.py`, a test for the Look button that was taken out of the game earlier. The only error any test prints is the web font failing to load in the sandbox.
+
+## 30 Nov, late: Warm-up, a third door on the menu
+
+Stefan sent a ten-minute daily routine for beginners (Zach Evans: a five-finger drill, chord changes, improvising, a five-days-a-week goal sheet) and asked for it in the game, the same drills every day.
+- **Menu:** Journey, Arcade, **Warm-up**. Always optional, never a gate.
+- **1. Five-finger drill.** Thumb on C, up to the pinky and back twice, then one white key higher, eight positions; right hand and left hand as separate runs (`warmFive`). Scored for evenness as well as right notes (`warmEven`: spread of the gaps between notes; quietest finger from key velocity, cable only; late finger; rushing). Starts at 60 a minute, +6 after a run with 95% of the notes and 80% evenness, up to 132. The wrist-circle instruction is on the card; the game cannot see a wrist.
+- **2. Chord changes.** Four chords in close positions, built up by his added-chord method in eight steps (`WSTAGE`): right hand two, three, four chords; left-hand root notes; together two, three, four; then the chord on every beat. The next step opens at 90%. Three sets (`PROGS`): Em C G D (the chords under All of Me in G), C G Am F, G D Em C; each keeps its own step.
+- **3. Improvise.** Four minutes; the left hand's C and G fall as a guide, any other key is welcome and nothing is scored (`L.improv`).
+- **Goal sheet:** twelve weeks by three drills, a tally per day, a tick at five. 20 XP per drill the first time each day; 100 more for a week with five days of all three. XP goes to the Journey total, so it counts toward song unlocks.
+- Save: `save.warm = {start, days:{date: bits}, bpm:{R,L}, stage:{set: step}, prog, bonus}`; `mergeWarm` in `mergeSaves` (days are OR-ed, speeds and steps take the higher, earliest start).
+- Test: `t67.py` (even run speeds up, uneven or missed run does not, the eight chord steps, improvising marks nothing wrong, tallies, XP once a day, week bonus once, quit returns to Warm-up, merge both ways, reload), also with the old-Safari user agent.
+- Guesses: every threshold, the chord voicings, the XP amounts. Not built: hands together on drill 1, chord names shown over the falling notes, drills in other keys. Simulated browser only.

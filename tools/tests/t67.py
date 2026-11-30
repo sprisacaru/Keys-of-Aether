@@ -1,0 +1,41 @@
+# Warm-up: the three daily drills, the speed and chord ladders, the tally grid, XP once a day, and merging between devices.
+import asyncio, sys
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        ctx = await b.new_context(viewport={'width':1112,'height':834}, has_touch=True, **({'user_agent': 'Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 Version/12.1 Safari/604.1'} if '--old' in sys.argv else {})); pg = await ctx.new_page(); errs = []; fails = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        def ok(c, m):
+            if not c: fails.append(m); print('FAIL', m)
+        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnWarm'); await pg.wait_for_selector('#warm.on')
+        st = await pg.evaluate("() => ({ cards: [...document.querySelectorAll('#warmBody .song .t')].map(e => e.textContent), btns: [...document.querySelectorAll('#warmBody [data-warm]')].map(e => e.textContent), grid: document.querySelectorAll('#warmBody table tr').length, chip: document.getElementById('warmChip').textContent, wide: document.documentElement.scrollWidth <= window.innerWidth + 1 })"); print('warm-up screen:', st)
+        ok(len(st['cards']) == 3 and st['grid'] == 4 and '0 of 3 today' in st['chip'] and st['wide'] and 'Right hand · 60 a minute' in st['btns'][0], 'screen: ' + str(st)); await pg.screenshot(path='/tmp/warm.png', full_page=True)
+        # a bot plays; jitter makes the run uneven, late adds a lag on one finger
+        BOT = '''async ([kind, arg, jitter, skip, speed]) => { const k = window.__koa; k.startWarm(kind, arg); const g0 = k.game; if (!g0) return 'did not start'; g0.spb = g0.spb / speed; const info = g0.notes.length + ' notes @' + g0.L.tempo + ' hands ' + [...new Set(g0.notes.map(n => n.hand))].join('') + ' | ';
+          return await new Promise(r => { let i = 0; const iv = setInterval(() => { const g = k.game; if (!g) { clearInterval(iv); r(info + document.getElementById('warmMsg').innerText); return; }
+            for (const n of g.notes) if (!n.state && !n._p && g.beat >= n.start - 0.01) { n._p = 1; i++; if (skip && i % skip === 0) continue; const d = jitter ? (i % 2) * jitter : 0; setTimeout(() => { k.press(n.pitch, n.finger === 5 ? .35 : .7, 'midi'); setTimeout(() => k.release(n.pitch), 40); }, d); } }, 3); }); }'''
+        x0 = await pg.evaluate("() => window.__koa.save.xp")
+        r = await pg.evaluate(BOT, ['five', 'R', 0, 0, 2]); print('five-finger, even ->', r); bpm = await pg.evaluate("() => window.__koa.warmSave().bpm"); ok(r.startswith('136 notes @60 hands R') and '136 of 136' in r and 'evenness' in r and 'pinky is the quietest' in r and bpm['R'] == 66 and '+20 XP' in r, 'even run: ' + r + str(bpm))
+        r = await pg.evaluate(BOT, ['five', 'R', 90, 0, 2]); print('five-finger, uneven ->', r); bpm = await pg.evaluate("() => window.__koa.warmSave().bpm"); ok('@66' in r and bpm['R'] == 66 and 'XP' not in r, 'an uneven run should not speed up or pay twice: ' + r)
+        r = await pg.evaluate(BOT, ['five', 'L', 0, 3, 4]); print('five-finger left, a third missed ->', r); ok('hands L' in r and (await pg.evaluate("() => window.__koa.warmSave().bpm"))['L'] == 60, 'left hand with misses: ' + r)
+        # chords: the added-chord ladder
+        steps = []
+        for i in range(8):
+            r = await pg.evaluate(BOT, ['chords', None, 0, 0, 5]); steps.append(r.split(' | ')[0]); 
+            if i == 0: ok('+20 XP' in r and 'Got it' in r, 'first chord step: ' + r)
+        print('chord ladder:', steps); stage = await pg.evaluate("() => window.__koa.warmSave().stage"); ok(stage.get('0') == 7 and steps[0].endswith('hands R') and steps[3].endswith('hands L') and ('RL' in steps[6] or 'LR' in steps[6]) and int(steps[7].split()[0]) > int(steps[6].split()[0]), 'chord ladder: ' + str(steps) + str(stage))
+        await pg.click('#warmBody [data-prog]'); ok('C · G · Am · F' in await pg.evaluate("() => document.getElementById('warmBody').innerText") and 'step 1' in (await pg.evaluate("() => document.querySelector('#warmBody [data-warm=chords]').textContent")).lower(), 'other chords')
+        # improvising: any key is welcome, nothing is scored, quitting returns to the warm-up
+        await pg.evaluate("() => { const k = window.__koa; k.startWarm('improv'); k.game.spb /= 40; }"); imp = await pg.evaluate("() => { const k = window.__koa, g = k.game; k.press(72, .7, 'midi'); k.release(72); k.press(74, .7, 'midi'); k.release(74); return { strays: g.strays, bad: Object.values(g.flash).some(f => f.bad), n: g.notes.length, lo: g.lo, hi: g.hi }; }"); print('improv:', imp); ok(imp['strays'] == 0 and not imp['bad'] and imp['n'] == 160 and imp['hi'] >= 84, 'improv marks free notes as wrong')
+        await pg.wait_for_selector('#warm.on', timeout=20000); r = await pg.evaluate("() => document.getElementById('warmMsg').innerText"); print('improv end ->', r); ok('Improvising done' in r and '+20 XP' in r, 'improv end: ' + r)
+        g = await pg.evaluate("() => ({ chip: document.getElementById('warmChip').textContent, cells: [...document.querySelectorAll('#warmBody table tr')].slice(1).map(tr => tr.children[1].innerText.trim()), xp: window.__koa.save.xp, wallet: window.__koa.wallet() })"); print('grid:', g, '| xp gained', g['xp'] - x0); ok('3 of 3 today' in g['chip'] and g['cells'] == ['1', '1', '1'] and g['xp'] - x0 == 60, 'tally or XP: ' + str(g))
+        # five days of all three in one week pays the bonus once; a quit mid-drill returns to the warm-up
+        wk = await pg.evaluate("() => { const k = window.__koa, w = k.warmSave(), d0 = new Date(w.start + 'T12:00:00'); for (let i = 1; i <= 3; i++) w.days[new Date(+d0 + i * 864e5).toLocaleDateString('en-CA')] = 7; const x = k.save.xp; w.days[w.start] = 3; return x; }")
+        # a fifth day needs the week to hold 5; simulate four full days plus today, then finish improv again today
+        await pg.evaluate("() => { const k = window.__koa, w = k.warmSave(), d0 = new Date(w.start + 'T12:00:00'); w.days[new Date(+d0 + 4 * 864e5).toLocaleDateString('en-CA')] = 7; k.startWarm('improv'); k.game.spb /= 60; }"); await pg.wait_for_selector('#warm.on', timeout=20000); x1 = await pg.evaluate("() => window.__koa.save.xp"); print('week bonus: xp', wk, '->', x1); ok(x1 - wk == 120, 'week bonus should be 20 + 100, got ' + str(x1 - wk)); ok('✓' in await pg.evaluate("() => document.querySelector('#warmBody table tr:nth-child(2) td:nth-child(2)').innerText"), 'week box not ticked')
+        await pg.evaluate("() => window.__koa.startWarm('five', 'R')"); await pg.click('#btnQuit'); ok(await pg.evaluate("() => document.getElementById('warm').classList.contains('on')"), 'quit did not return to the warm-up')
+        # two devices: nothing is lost in a merge
+        m = await pg.evaluate("() => { const k = window.__koa, a = JSON.parse(JSON.stringify(k.save)), b = JSON.parse(JSON.stringify(k.save)); b.warm.days = { '2026-01-05': 4 }; b.warm.bpm = { R: 90, L: 60 }; b.warm.stage = { 0: 2, 1: 5 }; b.warm.start = '2026-01-05'; a.warm.days['2026-01-05'] = 1; const o = k.mergeSaves(a, b).warm, o2 = k.mergeSaves(b, a).warm; return { d: o.days['2026-01-05'], bpm: o.bpm, stage: o.stage, start: o.start, same: JSON.stringify(Object.keys(o.days).sort().map(d => d + o.days[d])) === JSON.stringify(Object.keys(o2.days).sort().map(d => d + o2.days[d])) && o2.bpm.R === 90, kept: Object.keys(o.days).length, none: k.mergeSaves({ ...a, warm: undefined }, b).warm.bpm.R }; }"); print('merge:', m); ok(m['d'] == 5 and m['bpm']['R'] == 90 and m['stage']['0'] == 7 and m['stage']['1'] == 5 and m['start'] == '2026-01-05' and m['same'] and m['kept'] >= 6 and m['none'] == 90, 'merge: ' + str(m))
+        await pg.reload(); await pg.click('#btnWarm'); ok('3 of 3 today' in await pg.evaluate("() => document.getElementById('warmChip').textContent"), 'tallies lost on reload')
+        print('failed checks:', fails); print('errors', errs); await b.close()
+asyncio.run(main())
