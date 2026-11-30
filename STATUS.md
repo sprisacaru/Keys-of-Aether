@@ -288,3 +288,12 @@ Stefan brought in 20 more files and asked that uploads be locked until earned, p
 - Parser: titles from the movement title or credit when the work title does not match the file name; scores with three or more staves; the sung line is the part with the most words; tempo up to 600; a warning over about 12 minutes.
 - Tests: `t64.py` (locked on arrival, below the built-ins, unlock charges once, second version opens free, wish-list lock), `t65.py` (per-file layout, rename travels as one file, idle sync writes nothing, old `songs.json` carried over, public repo refused).
 - The difficulty formula and the prices are guesses. It rates by note density, so a slow piece with awkward stretches reads easier than it is. Songs already on his devices were filed by the older parser and keep their old labels until renamed or brought in again. Nothing here was run on his devices.
+
+## 30 Nov, last: your files live inside the tiers, and a one-time tidy-up
+
+Stefan asked for the fixes to be made for him, and for his songs to sit in the same tiers as the built-in ones.
+- **No separate section.** An imported song is placed in a tier by its difficulty: 1 and 2 Opening act, 3 Headliners, 4 Encore, 5 a fourth tier, **World tour** (40 ★, shown only when one of his files is that hard). Cards are gold and marked "Your file", after the built-in songs of the tier. To play one, the tier must be open (stars) and the song unlocked (XP). Listening is always free. The import box and the backup note are at the foot of the Arcade, with a jump button at the top.
+- **One-time tidy-up** (`TIDY`, by file name, each song once): clearer titles for six songs, He's a Pirate from the capped 260 to 414, the G major All of Me filed as "All of Me · Easy in G" in the All of Me group; The Four Seasons and the EASY .mid of All of Me are removed if they were filed by the older version. Scores are kept.
+- **Picking a file that is already in the library refreshes it in place** (same id, scores, name) instead of adding a copy. This is how the older Phantom of the Opera copy gets its sung line corrected.
+- Tests: t64 and t65 updated (cards inside tier 1, refresh in place). Checked privately with his 24 files, starting from the older state: 22 songs remain, spread 5 / 6 / 6 / 5 over the four tiers; an Encore song with XP but too few stars does not start; listening does.
+- Guesses: the tier mapping, the 40 ★ for World tour. Not run on his devices.
