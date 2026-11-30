@@ -237,3 +237,5 @@ Stefan's decision: he is learning for fun, so reading is not required now and ma
 ## 30 Nov: Interstellar added to the wish list
 
 - Shop: locked song slot "Interstellar · Hans Zimmer" (3,000 XP), same as the other copyrighted songs: needs song import of a file Stefan owns.
+
+- Later the same day: song slots are now earned with XP (All of Me, Firestone, Nuvole Bianche, Interstellar at 3,000; the Ravel at 8,000). Buying one marks it "Earned" (`save.owned`); it does not add the song. The song still arrives through song import of a file Stefan buys himself, which is not built. tools/tests/t63.py covers the purchase.
