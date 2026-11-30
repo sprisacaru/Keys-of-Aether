@@ -58,8 +58,8 @@
   function parseXml(text) {
     var doc = xmlTree(text), score = find(doc, 'score-partwise'), warn = [];
     if (!score) { if (find(doc, 'score-timewise')) throw new Error('This MusicXML file is in the rare "timewise" layout. Export it again as ordinary MusicXML.'); throw new Error('No music found in this file. Is it a MusicXML score?'); }
-    var names = {}, order = []; kids(kid(score, 'part-list'), 'score-part').forEach(function (sp) { names[attr(sp, 'id')] = txt(kid(sp, 'part-name')) || 'Part'; });
-    var title = txt(kid(kid(score, 'work'), 'work-title')) || txt(kid(score, 'movement-title')), by = ''; kids(kid(score, 'identification'), 'creator').forEach(function (c) { if (!by || attr(c, 'type') === 'composer') by = txt(c); });
+    var names = {}, order = []; kids(kid(score, 'part-list'), 'score-part').forEach(function (sp) { names[attr(sp, 'id')] = unent(txt(kid(sp, 'part-name'))) || 'Part'; });
+    var title = txt(kid(kid(score, 'work'), 'work-title')) || txt(kid(score, 'movement-title')), alts = [txt(kid(score, 'movement-title'))], by = ''; kids(score, 'credit').slice(0, 4).forEach(function (c) { var w = kids(c, 'credit-words').map(txt).join(' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''); if (w && w.length < 70) alts.push(w); }); kids(kid(score, 'identification'), 'creator').forEach(function (c) { if (!by || attr(c, 'type') === 'composer') by = txt(c); });
     var ts = null, tsChanges = 0, fifths = null, tempoQ = null, structure = [], partsRaw = [], graces = 0;
     kids(score, 'part').forEach(function (part, pi) {
       var div = 1, measures = [], staves = 1;
@@ -95,13 +95,14 @@
           if (n.te && o && Math.abs(o.s + o.l - s) < 1e-4) { o.l += n.l; if (!n.ts) delete open[n.p]; } else { var N = { p: n.p, s: s, l: n.l }; notes.push(N); if (n.ts) open[n.p] = N; else delete open[n.p]; }
           if (n.ly) lyr.push({ s: r96(s * f), t: n.ly.t, j: n.ly.j }); }); T += lens[mi]; });
         notes.forEach(function (n) { n.s = r96(n.s * f); n.l = Math.max(.0625, r96(n.l * f)); });
-        if (notes.length) parts.push({ name: P.staves > 1 ? P.name + (sn === 1 ? ': upper staff' : sn === 2 ? ': lower staff' : ': staff ' + sn) : P.name, notes: notes, lyr: lyr, staff: P.staves > 1 ? sn : 0 });
+        if (notes.length) parts.push({ name: P.staves > 2 ? P.name + ': staff ' + sn : P.staves > 1 ? P.name + (sn === 1 ? ': upper staff' : ': lower staff') : P.name, notes: notes, lyr: lyr, staff: P.staves > 1 ? sn : 0 });
       }
     });
     if (tsChanges) warn.push('The time signature changes during this piece. The notes are placed correctly, but the bar lines and the count-in follow the opening time signature.');
     if (graces) warn.push(graces + ' grace note' + (graces === 1 ? ' was' : 's were') + ' left out (tiny ornament notes).');
     var bars = 0; seq.forEach(function () { bars++; });
-    return { fmt: 'MusicXML', title: title, by: by, timeSig: tsOut, key: KEYN[(fifths || 0) + 7] || 'C', tempo: Math.round((tempoQ || 120) * f), tempoKnown: tempoQ !== null, bars: bars, parts: parts, warn: warn };
+    by = by.replace(/\s+/g, ' ').replace(/^ | $/g, ''); if (by.length > 60) by = by.slice(0, 57) + '…';
+    return { fmt: 'MusicXML', title: title, alts: alts, by: by, timeSig: tsOut, key: KEYN[(fifths || 0) + 7] || 'C', tempo: Math.round((tempoQ || 120) * f), tempoKnown: tempoQ !== null, bars: bars, parts: parts, warn: warn };
   }
   /* ---------- MIDI ---------- */
   function parseMidi(b) {
@@ -157,9 +158,11 @@
       if (m && /\.(xml|musicxml)$/i.test(m[1]) && z.names.indexOf(m[1]) >= 0) pick = m[1]; if (!pick) pick = z.names.filter(function (n) { return /\.(xml|musicxml)$/i.test(n) && n.indexOf('META-INF') < 0; })[0];
       if (!pick) throw new Error('There is no score inside this file. The game reads .mxl, .musicxml and .mid files.'); R = parseXml(utf8(z.read(pick))); }
     else { var head = utf8(b.subarray(0, 600)); if (head.indexOf('<') < 0) throw new Error(/\.pdf$/.test(low) || head.indexOf('%PDF') === 0 ? 'This is a PDF: a picture of the page. The game needs the notes themselves, as a MusicXML (.mxl) or MIDI (.mid) file.' : 'The game cannot read this kind of file. It reads .mxl, .musicxml and .mid files.'); R = parseXml(utf8(b)); }
-    R.file = name || ''; if (!R.title) R.title = (name || 'My song').replace(/^[0-9a-f]{8}-/, '').replace(/(\.(mxl|musicxml|xml|midi?|kar))+$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    R.file = name || ''; if (R.alts) { /* a file can carry a wrong work title and the right one in its heading: trust the one that matches the file's own name */ var words = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(function (w) { return w.length > 2; }); }, fw = words(low), hits = function (t) { return words(t).filter(function (w) { return fw.indexOf(w) >= 0; }).length; }, pick = null; if (R.title && !hits(R.title)) R.alts.forEach(function (t) { if (t && t.length <= 40 && hits(t) >= 2 && (!pick || t.length < pick.length)) pick = t; }); if (pick) R.title = pick; delete R.alts; }
+    if (!R.title) R.title = (name || 'My song').replace(/^[0-9a-f]{8}-/, '').replace(/(\.(mxl|musicxml|xml|midi?|kar))+$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
     R.parts.forEach(function (p, i) { var lo = 127, hi = 0, sum = 0; p.notes.sort(function (a, b) { return a.s - b.s || a.p - b.p; }); p.notes.forEach(function (n) { lo = Math.min(lo, n.p); hi = Math.max(hi, n.p); sum += n.p; }); p.n = p.notes.length; p.lo = lo; p.hi = hi; p.mean = sum / p.n; p.poly = poly(p.notes); p.range = nname(lo) + ' to ' + nname(hi); p.words = p.lyr.length; });
     if (!R.key) { /* no key in the file: pick the key signature that fits the most notes */ var pc = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], best = -1, bf = 0, sc = [0, 2, 4, 5, 7, 9, 11]; R.parts.forEach(function (p) { p.notes.forEach(function (n) { pc[n.p % 12]++; }); }); [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6].forEach(function (fi) { var tonic = ((fi * 7) % 12 + 12) % 12, tot = 0; sc.forEach(function (d) { tot += pc[(tonic + d) % 12]; }); if (tot > best) { best = tot; bf = fi; } }); R.key = KEYN[bf + 7]; }
+    var endB = 0; R.parts.forEach(function (p) { p.notes.forEach(function (n) { if (n.s + n.l > endB) endB = n.s + n.l; }); }); if (endB / R.tempo > 12) R.warn.push('This is a very long file: about ' + Math.round(endB / R.tempo) + ' minutes. It will work, but a single movement or a shorter arrangement is easier to practise and to get stars on.');
     R.roles = guess(R.parts); return R;
   }
   /* which line is which hand: a first guess the player can change */
@@ -167,7 +170,9 @@
     var n = parts.length, roles = parts.map(function () { return 'skip'; }), i;
     if (n === 1) { roles[0] = 'split'; return roles; }
     var staffed = parts.filter(function (p) { return p.staff; });
-    if (staffed.length >= 2) { var up = parts.indexOf(staffed.filter(function (p) { return p.staff === 1; })[0]), lw = parts.indexOf(staffed.filter(function (p) { return p.staff === 2; })[0]); if (up >= 0 && lw >= 0) { roles[up] = 'R'; roles[lw] = 'L'; for (i = 0; i < n; i++) if (roles[i] === 'skip' && parts[i].poly === 1 && (parts[i].words || !parts[i].staff)) { roles[i] = 'guide'; break; } return roles; } }
+    if (staffed.length >= 2) { var up = parts.indexOf(staffed.filter(function (p) { return p.staff === 1; })[0]), lw = parts.indexOf(staffed.filter(function (p) { return p.staff === 2; })[0]); if (up >= 0 && lw >= 0) { var low = staffed.slice().sort(function (a, b) { return a.mean - b.mean; })[0]; staffed.forEach(function (p) { roles[parts.indexOf(p)] = p === low ? 'L' : 'R'; }); /* three staves: the lowest is the left hand, the rest the right */
+      var cand = parts.map(function (p, j) { return j; }).filter(function (j) { return roles[j] === 'skip'; }), sung = cand.filter(function (j) { return parts[j].words; }).sort(function (a, b) { return parts[b].words - parts[a].words; })[0]; cand = cand.filter(function (j) { return parts[j].poly === 1; }); /* the line with the most words is the voice */
+      if (sung === undefined && cand.length === 1) sung = cand[0]; if (sung !== undefined) roles[sung] = 'guide'; return roles; } }
     if (n === 2) { var a = parts[0].mean >= parts[1].mean ? 0 : 1; roles[a] = 'R'; roles[1 - a] = 'L'; return roles; }
     var idx = parts.map(function (p, j) { return j; }), g = idx.filter(function (j) { return parts[j].poly === 1 && parts[j].words; })[0]; if (g === undefined) g = idx.filter(function (j) { return parts[j].poly === 1 && parts[j].prog >= 8; }).sort(function (x, y) { return parts[y].n - parts[x].n; })[0];
     if (g !== undefined) roles[g] = 'guide'; var rest = idx.filter(function (j) { return j !== g; }), piano = rest.filter(function (j) { return (parts[j].prog || 0) < 8; }); if (piano.length >= 2) rest = piano; rest.sort(function (x, y) { return parts[y].n - parts[x].n; });
@@ -187,12 +192,12 @@
     notes.sort(function (a, b) { return a.start - b.start || a.pitch - b.pitch; });
     var lastOf = {}; notes.forEach(function (n) { var k = n.hand + n.pitch, p = lastOf[k]; if (p && p.start + p.len > n.start + 1e-6) p.len = Math.max(.0625, n.start - p.start); lastOf[k] = n; });
     notes.forEach(function (n) { var b = Math.floor(n.start / bar + 1e-6) % 8; if (b === 2 || b === 3 || b === 6) n.sp = Math.floor(n.start / bar / 8 + 1e-6) * 2 + (b === 6 ? 1 : 0); });
-    var tempo = Math.max(30, Math.min(260, Math.round(opt.tempo || R.tempo))), rh = notes.filter(function (n) { return n.hand === 'R'; }), lh = notes.length - rh.length;
-    return { id: opt.id || 'my-' + Date.now().toString(36), mine: true, slot: opt.slot || '', title: opt.title || R.title, by: opt.by || R.by || '', ver: opt.ver || '', timeSig: R.timeSig, key: R.key, tempo: tempo, bars: R.bars, src: { file: R.file, fmt: R.fmt }, at: opt.at || 0,
+    var tempo = Math.max(30, Math.min(600, Math.round(opt.tempo || R.tempo))), rh = notes.filter(function (n) { return n.hand === 'R'; }), lh = notes.length - rh.length;
+    return { id: opt.id || 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), m: opt.m || opt.at || Date.now(), mine: true, slot: opt.slot || '', title: opt.title || R.title, by: opt.by || R.by || '', ver: opt.ver || '', timeSig: R.timeSig, key: R.key, tempo: tempo, bars: R.bars, src: { file: R.file, fmt: R.fmt }, at: opt.at || 0,
       sing: guide.length > 0, guide: guide, lyr: lines(syl, bar), stats: { r: rh.length, l: lh, g: guide.length, words: syl.length }, notes: notes };
   }
   /* compact form for storage, and back to the shape the Arcade plays */
-  function pack(S) { return { id: S.id, slot: S.slot, title: S.title, by: S.by, ver: S.ver, timeSig: S.timeSig, key: S.key, tempo: S.tempo, bars: S.bars, src: S.src, at: S.at, sing: S.sing, n: S.notes.map(function (n) { return [n.pitch, r4(n.start), r4(n.len), n.hand === 'R' ? 1 : 0, Math.round(n.vel * 100), n.sp == null ? -1 : n.sp]; }), g: S.guide.map(function (a) { return [a[0], r4(a[1]), r4(a[2])]; }), ly: S.lyr.map(function (L) { return [L.a, L.w]; }) }; }
+  function pack(S) { return { id: S.id, slot: S.slot, title: S.title, by: S.by, ver: S.ver, timeSig: S.timeSig, key: S.key, tempo: S.tempo, bars: S.bars, src: S.src, at: S.at, m: S.m || S.at || 0, sing: S.sing, n: S.notes.map(function (n) { return [n.pitch, r4(n.start), r4(n.len), n.hand === 'R' ? 1 : 0, Math.round(n.vel * 100), n.sp == null ? -1 : n.sp]; }), g: S.guide.map(function (a) { return [a[0], r4(a[1]), r4(a[2])]; }), ly: S.lyr.map(function (L) { return [L.a, L.w]; }) }; }
   function unpack(P) {
     var notes = P.n.map(function (a) { var n = { pitch: a[0], start: a[1], len: a[2], hand: a[3] ? 'R' : 'L', finger: 0, vel: a[4] / 100 }; if (a[5] >= 0) n.sp = a[5]; return n; }), rh = notes.filter(function (n) { return n.hand === 'R'; }), lo = rh.length ? rh : notes, slow = Math.round(P.tempo * .7), guide = P.g || [], lyr = (P.ly || []).map(function (a) { return { a: a[0], w: a[1] }; });
     return { id: P.id, mine: true, slot: P.slot || '', tier: -1, title: P.title + (P.ver ? ' · ' + P.ver : ''), name: P.title, ver: P.ver || '', by: P.by || 'your file', year: '', timeSig: P.timeSig, key: P.key, blurb: '', real: true, sing: !!P.sing, guide: guide, lyr: lyr, src: P.src, bars: P.bars, hands: { r: rh.length, l: notes.length - rh.length },
