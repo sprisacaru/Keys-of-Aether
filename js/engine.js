@@ -38,7 +38,7 @@ function baseGame(o) {
         this.best = Math.max(this.best, this.combo);
         this.flash[m] = { t: performance.now(), bad: false };
         this.fx.push({ m, t: performance.now(), q });
-        this.burst(m, q === 'perfect' ? '#3dff9a' : '#ffd24a');
+        this.burst(m, q === 'perfect' ? UI.good : UI.gold);
         if (this.arc) arcHit(this, n, q);
         const c = this.cur || {};
         if (c.src && c.src !== 'mic' && n.len * this.spb >= 0.45) this.live[m] = n;
@@ -359,11 +359,11 @@ function layout() {
 }
 const LOOK = 4;
 const PALS = [
-    ['#2ef2ff', '#a98bff', '#ff3fd2'],
-    ['#ff5fd2', '#ffd24a', '#ff9a3d'],
+    [UI.cyan, '#a98bff', UI.violet],
+    ['#ff5fd2', UI.gold, UI.warn],
     ['#5ad1ff', '#ffb35a', '#ff7a5a'],
     ['#b59bff', '#5affd6', '#ff7ad9'],
-    ['#ff9a3d', '#7aa8ff', '#ffd24a'],
+    [UI.warn, '#7aa8ff', UI.gold],
   ],
   palFor = (id) => {
     let h = 0;
@@ -536,11 +536,11 @@ function draw(now) {
       cy = topY + r * 0.9,
       sg = g2.createLinearGradient(0, cy - r, 0, cy + r);
     sg.addColorStop(0, '#fff27a');
-    sg.addColorStop(0.5, '#ff9a3c');
+    sg.addColorStop(0.5, UI.warn);
     sg.addColorStop(1, '#ff2fa8');
     g2.save();
     g2.globalAlpha = 0.8;
-    g2.shadowColor = '#ff3fd2';
+    g2.shadowColor = UI.violet;
     g2.shadowBlur = 40;
     g2.fillStyle = sg;
     g2.beginPath();
@@ -559,8 +559,8 @@ function draw(now) {
   if (heat > 0.1) {
     for (const side of [0, 1]) {
       const gr = g2.createLinearGradient(side ? W : 0, 0, side ? W - 70 : 70, 0);
-      gr.addColorStop(0, `rgba(46,242,255,${0.45 * heat})`);
-      gr.addColorStop(1, 'rgba(46,242,255,0)');
+      gr.addColorStop(0, `rgba(${UI.cyanRgb},${0.45 * heat})`);
+      gr.addColorStop(1, 'rgba(' + UI.cyanRgb + ',0)');
       g2.fillStyle = gr;
       g2.fillRect(side ? W - 70 : 0, topY, 70, hitY - topY);
     }
@@ -581,7 +581,7 @@ function draw(now) {
     for (let m = G.lo; m <= G.hi; m++)
       if (m % 12 === 0 || m % 12 === 5) {
         const x = lay.keyX(m) - ww / 2;
-        g2.strokeStyle = m % 12 === 0 ? 'rgba(46,242,255,.24)' : 'rgba(255,255,255,.07)';
+        g2.strokeStyle = m % 12 === 0 ? 'rgba(' + UI.cyanRgb + ',.24)' : 'rgba(255,255,255,.07)';
         g2.beginPath();
         g2.moveTo(x, topY);
         g2.lineTo(x, hitY);
@@ -605,7 +605,7 @@ function draw(now) {
     g2.closePath();
     g2.fill();
     g2.lineWidth = 1;
-    g2.strokeStyle = od ? 'rgba(46,242,255,.3)' : 'rgba(255,255,255,.09)';
+    g2.strokeStyle = od ? 'rgba(' + UI.cyanRgb + ',.3)' : 'rgba(255,255,255,.09)';
     for (let k = 1; k < (lk.lite ? 0 : lay.whites.length); k++) {
       const p = proj(lay, k * ww, 0),
         q = proj(lay, k * ww, LOOK);
@@ -615,8 +615,8 @@ function draw(now) {
       g2.stroke();
     }
     g2.lineWidth = 5;
-    g2.strokeStyle = od ? '#2ef2ff' : '#d5d8e2';
-    g2.shadowColor = od ? '#2ef2ff' : '#8b5cff';
+    g2.strokeStyle = od ? UI.cyan : '#d5d8e2';
+    g2.shadowColor = od ? UI.cyan : UI.violetDeep;
     g2.shadowBlur = od ? 26 + 10 * Math.sin(now / 60) : 12;
     g2.beginPath();
     g2.moveTo(a.x + 2, a.y);
@@ -664,11 +664,11 @@ function draw(now) {
           n.state === 3
             ? '#5a3a4a'
             : n.state
-              ? '#3dff9a'
+              ? UI.good
               : star
                 ? '#fff3b0'
                 : any
-                  ? '#ffd24a'
+                  ? UI.gold
                   : n.hand === 'L'
                     ? G.pal[1]
                     : isBlack(n.pitch)
@@ -736,7 +736,7 @@ function draw(now) {
           if (!any && n.finger) {
             const pf = proj(lay, cxk, A + 0.16),
               fs = Math.max(9, Math.min(16, Math.round(tw * pf.s * 1.25)));
-            g2.fillStyle = '#07060f';
+            g2.fillStyle = UI.bg;
             g2.font = `800 ${fs}px sans-serif`;
             g2.textAlign = 'center';
             g2.fillText(n.finger, pf.x, pf.y + fs * 0.35);
@@ -746,7 +746,7 @@ function draw(now) {
       }
     }
   if (blind) {
-    g2.fillStyle = '#9a93c9';
+    g2.fillStyle = UI.quiet;
     g2.font = '700 14px sans-serif';
     g2.textAlign = 'center';
     g2.fillText('Read the staff. The highway is dark.', W / 2, (topY + hitY) / 2);
@@ -756,7 +756,7 @@ function draw(now) {
     for (const t of G.trail) {
       const k = (now - t.t) / 2600,
         p0 = proj(lay, lay.keyX(Math.max(G.lo, Math.min(G.hi, t.m))), k * LOOK),
-        col = isBlack(t.m) ? '#ff3fd2' : '#2ef2ff';
+        col = isBlack(t.m) ? UI.violet : UI.cyan;
       g2.globalAlpha = 1 - k;
       g2.fillStyle = col;
       g2.shadowColor = col;
@@ -768,7 +768,7 @@ function draw(now) {
       g2.globalAlpha = 1;
     }
     if (!G.trail.length) {
-      g2.fillStyle = '#9a93c9';
+      g2.fillStyle = UI.quiet;
       g2.font = '700 14px sans-serif';
       g2.textAlign = 'center';
       g2.fillText('Tap or slide across the keys', W / 2, (topY + hitY) / 2);
@@ -800,7 +800,7 @@ function draw(now) {
   if (G.call && now - G.call.t < 1500) {
     const k = (now - G.call.t) / 1500;
     g2.globalAlpha = k < 0.15 ? k / 0.15 : 1 - Math.max(0, k - 0.6) / 0.4;
-    g2.fillStyle = '#ffd24a';
+    g2.fillStyle = UI.gold;
     g2.shadowColor = '#ff8a00';
     g2.shadowBlur = 24;
     g2.font = `900 ${Math.round(Math.min(46, W / 14) * (1 + 0.25 * Math.max(0, 0.2 - k)))}px sans-serif`;
@@ -817,7 +817,7 @@ function draw(now) {
   }
   const pulse = 1 - (((G.beat % 1) + 1) % 1);
   g2.strokeStyle = '#fff';
-  g2.shadowColor = heat > 0.5 ? '#ff3fd2' : '#2ef2ff';
+  g2.shadowColor = heat > 0.5 ? UI.violet : UI.cyan;
   g2.shadowBlur = 10 + 18 * pulse;
   g2.lineWidth = 3 + 2 * heat;
   g2.beginPath();
@@ -841,7 +841,7 @@ function draw(now) {
       x = lay.keyX(Math.max(G.lo, Math.min(G.hi, f.m)));
     if (lk.mono) continue;
     g2.globalAlpha = 1 - k;
-    g2.strokeStyle = f.q === 'perfect' ? '#3dff9a' : '#ffd24a';
+    g2.strokeStyle = f.q === 'perfect' ? UI.good : UI.gold;
     g2.lineWidth = 3;
     g2.beginPath();
     g2.arc(x, hitY, Math.max(1, 10 + k * 46), Math.PI, 2 * Math.PI);
@@ -871,13 +871,13 @@ function draw(now) {
     const f = fl(m);
     g2.fillStyle = f
       ? f.bad
-        ? '#ff4d6d'
-        : '#3dff9a'
+        ? UI.bad
+        : UI.good
       : held[m]
-        ? '#2ef2ff'
+        ? UI.cyan
         : targets.includes(m)
-          ? '#ffd24a'
-          : '#ece9ff';
+          ? UI.gold
+          : UI.ink;
     g2.fillRect(i * ww + 1, hitY + 2, ww - 2, kbH - 4);
     g2.fillStyle = m === 60 ? '#b8860b' : '#5b548a';
     g2.font = `700 ${ww < 30 ? 10 : 12}px sans-serif`;
@@ -894,13 +894,13 @@ function draw(now) {
         x = lay.keyX(m);
       g2.fillStyle = f
         ? f.bad
-          ? '#ff4d6d'
-          : '#3dff9a'
+          ? UI.bad
+          : UI.good
         : held[m]
-          ? '#ff3fd2'
+          ? UI.violet
           : targets.includes(m)
             ? '#c79a00'
-            : '#15122a';
+            : UI.panel;
       g2.fillRect(x - lay.bw / 2, hitY + 2, lay.bw, kbH * 0.6);
     }
   if (!free && lay.staffH > 0) drawStaff(lay);
@@ -908,7 +908,7 @@ function draw(now) {
     const heard = performance.now() - mic.noteT < 700 && mic.note > 0;
     g2.textAlign = 'right';
     g2.font = '700 11px sans-serif';
-    g2.fillStyle = heard ? '#3dff9a' : '#6a648f';
+    g2.fillStyle = heard ? UI.good : UI.dim;
     g2.fillText(heard ? '🎤 hearing you' : '🎤 listening', W - 10, topY + 16);
   }
 }
@@ -1249,7 +1249,7 @@ function drawStaffVF(lay) {
       headX = S.hdrW * k + 18,
       xNow = scX(G, G.beat),
       toX = (u) => headX + (u - xNow) * k;
-    g2.fillStyle = '#0d0b1c';
+    g2.fillStyle = UI.inset;
     g2.fillRect(0, 0, W, h);
     const b0 = Math.max(0, Math.floor((xNow - headX / k) / S.barW)),
       b1 = Math.min(S.nb, Math.floor((xNow + (W - headX) / k) / S.barW));
@@ -1266,11 +1266,11 @@ function drawStaffVF(lay) {
       const y = n._sy * k;
       const col =
         n.state === 3
-          ? '#ff4d6d'
+          ? UI.bad
           : n.state
-            ? '#3dff9a'
+            ? UI.good
             : G.arc && n.sp != null && !G.arc.broken[n.sp]
-              ? '#ffd24a'
+              ? UI.gold
               : null;
       if (col) {
         g2.fillStyle = col;
@@ -1281,7 +1281,7 @@ function drawStaffVF(lay) {
       if (n.finger) {
         g2.font = `700 ${Math.max(10, 11 * k)}px sans-serif`;
         g2.textAlign = 'center';
-        g2.fillStyle = '#9a93c9';
+        g2.fillStyle = UI.quiet;
         g2.fillText(n.finger, x, (n.hand === 'L' && G.two ? bot.y + 106 : top.y + 22) * k);
       }
       if (n.mark) {
@@ -1302,7 +1302,7 @@ function drawStaffVF(lay) {
         if (sp.b < bL || sp.a > bR) continue;
         const xa = toX(scX(G, Math.max(sp.a, bL))),
           xb = toX(scX(G, Math.min(sp.b, bR)));
-        const c = sp.j === 1 ? '#3dff9a' : sp.j === 2 ? '#ff4d6d' : '#ffd24a';
+        const c = sp.j === 1 ? UI.good : sp.j === 2 ? UI.bad : UI.gold;
         g2.strokeStyle = c;
         g2.fillStyle = c;
         g2.beginPath();
@@ -1314,7 +1314,7 @@ function drawStaffVF(lay) {
         if (sp.a >= bL) g2.fillText('Ped.', xa + 3, py - 3);
       }
     }
-    g2.fillStyle = '#0d0b1c';
+    g2.fillStyle = UI.inset;
     g2.fillRect(0, 0, S.hdrW * k + 6, h);
     g2.drawImage(
       S.hc,
@@ -1328,12 +1328,12 @@ function drawStaffVF(lay) {
       h,
     );
     if (G.ped && G.ped.length) {
-      g2.fillStyle = pedalDown ? '#3dff9a' : '#6a648f';
+      g2.fillStyle = pedalDown ? UI.good : UI.dim;
       g2.font = '700 10px sans-serif';
       g2.textAlign = 'left';
       g2.fillText(pedalDown ? '● PEDAL' : pedalSeen ? '○ pedal' : '', 6, h - 4);
     }
-    g2.strokeStyle = '#2ef2ff';
+    g2.strokeStyle = UI.cyan;
     g2.lineWidth = 2;
     g2.beginPath();
     g2.moveTo(headX, 6);
@@ -1355,7 +1355,7 @@ function drawStaff(lay) {
     h = lay.staffH,
     two = G.two,
     sp = two ? Math.min(7.5, h / 22) : Math.min(9, h / 11);
-  g2.fillStyle = '#0d0b1c';
+  g2.fillStyle = UI.inset;
   g2.fillRect(0, 0, W, h);
   const staves = two
     ? [
@@ -1367,7 +1367,7 @@ function drawStaff(lay) {
     pxBeat = Math.max(38, (W - headX) / 7),
     flats = FLAT_KEYS.includes(G.L.key);
   for (const S of staves) {
-    g2.strokeStyle = '#6d66a3';
+    g2.strokeStyle = UI.dim;
     g2.lineWidth = 1;
     for (let i = 0; i < 5; i++) {
       const y = S.bottom - i * sp;
@@ -1376,7 +1376,7 @@ function drawStaff(lay) {
       g2.lineTo(W, y);
       g2.stroke();
     }
-    g2.fillStyle = '#9a93c9';
+    g2.fillStyle = UI.quiet;
     g2.textAlign = 'left';
     if (S.clef === '𝄞') {
       g2.font = `${sp * 5.2}px serif`;
@@ -1388,7 +1388,7 @@ function drawStaff(lay) {
     for (let b = Math.ceil((G.beat - 1) / G.bar) * G.bar; b < G.beat + 8; b += G.bar) {
       const x = headX + (b - G.beat) * pxBeat - pxBeat * 0.28;
       if (x < 52) continue;
-      g2.strokeStyle = '#6d66a3';
+      g2.strokeStyle = UI.dim;
       g2.lineWidth = 1;
       g2.beginPath();
       g2.moveTo(x, S.bottom - 4 * sp);
@@ -1404,12 +1404,12 @@ function drawStaff(lay) {
         y = S.bottom - ((info.d - S.base) * sp) / 2;
       const col =
         n.state === 3
-          ? '#ff4d6d'
+          ? UI.bad
           : n.state
-            ? '#3dff9a'
+            ? UI.good
             : G.arc && n.sp != null && !G.arc.broken[n.sp]
-              ? '#ffd24a'
-              : '#ece9ff';
+              ? UI.gold
+              : UI.ink;
       g2.strokeStyle = col;
       g2.fillStyle = col;
       g2.lineWidth = 1.6;
@@ -1458,7 +1458,7 @@ function drawStaff(lay) {
       if (n.finger) {
         g2.font = `700 ${Math.max(10, sp * 1.2)}px sans-serif`;
         g2.textAlign = 'center';
-        g2.fillStyle = '#9a93c9';
+        g2.fillStyle = UI.quiet;
         g2.fillText(n.finger, x, S.hand === 'L' ? S.bottom + sp * 2.6 : S.bottom - sp * 6.4);
       }
       if (n.mark) {
@@ -1478,7 +1478,7 @@ function drawStaff(lay) {
       const xa = headX + (s.a - G.beat) * pxBeat,
         xb = headX + (s.b - G.beat) * pxBeat;
       if (xb < 52 || xa > W) continue;
-      const c = s.j === 1 ? '#3dff9a' : s.j === 2 ? '#ff4d6d' : '#ffd24a';
+      const c = s.j === 1 ? UI.good : s.j === 2 ? UI.bad : UI.gold;
       g2.strokeStyle = c;
       g2.fillStyle = c;
       g2.beginPath();
@@ -1489,11 +1489,11 @@ function drawStaff(lay) {
       g2.stroke();
       if (xa >= 52) g2.fillText('Ped', xa + 4, py - 3);
     }
-    g2.fillStyle = pedalDown ? '#3dff9a' : '#6a648f';
+    g2.fillStyle = pedalDown ? UI.good : UI.dim;
     g2.font = '700 10px sans-serif';
     g2.fillText(pedalDown ? '● PEDAL' : pedalSeen ? '○ pedal' : '', 6, h - 4);
   }
-  g2.strokeStyle = '#2ef2ff';
+  g2.strokeStyle = UI.cyan;
   g2.lineWidth = 2;
   g2.beginPath();
   g2.moveTo(headX, 6);

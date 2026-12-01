@@ -170,8 +170,8 @@ function renderShrine() {
     sh.doSt = { i: 0, seen: {}, first: null };
     if (p.do)
       $('shFb').innerHTML = sh.doOk
-        ? '<span style="color:#3dff9a">Done.</span>'
-        : '<b style="color:#ffd24a">' + p.do.text + '</b>';
+        ? '<span style="color:' + UI.good + '">Done.</span>'
+        : '<b style="color:' + UI.gold + '">' + p.do.text + '</b>';
     sh.viz = p.viz || null;
     sh.hl = p.hl || {};
     sh.circle = !!p.circle;
@@ -250,7 +250,7 @@ function doDone() {
   const sh = shrine;
   sh.doOk = true;
   (sh.doneDo = sh.doneDo || {})[sh.step] = 1;
-  $('shFb').innerHTML = '<span style="color:#3dff9a">Done.</span>';
+  $('shFb').innerHTML = '<span style="color:' + UI.good + '">Done.</span>';
   const b = $('shNext');
   if (b) {
     b.disabled = false;
@@ -289,7 +289,7 @@ function doStep(m) {
     if (st.i >= d.seq.length) return doDone();
     left = `${st.i} of ${d.seq.length}.`;
   }
-  $('shFb').innerHTML = '<b style="color:#ffd24a">' + d.text + '</b> ' + left;
+  $('shFb').innerHTML = '<b style="color:' + UI.gold + '">' + d.text + '</b> ' + left;
 }
 function answer(ok) {
   const sh = shrine,
@@ -299,11 +299,11 @@ function answer(ok) {
       sh.tried = true;
       sh.miss++;
     }
-    $('shFb').innerHTML = '<span style="color:#ff4d6d">Not quite.</span> ' + it.hint;
+    $('shFb').innerHTML = '<span style="color:' + UI.bad + '">Not quite.</span> ' + it.hint;
     return;
   }
   sh.lock = true;
-  $('shFb').innerHTML = '<span style="color:#3dff9a">Correct.</span> ' + (it.why || '');
+  $('shFb').innerHTML = '<span style="color:' + UI.good + '">Correct.</span> ' + (it.why || '');
   [79, 84].forEach((m, i) => setTimeout(() => tone(m, 0.4, 0.4), i * 90));
   setTimeout(() => {
     if (shrine !== sh) return;
@@ -354,12 +354,12 @@ function shLoop(now) {
           strong = i === 0 && !sh.plain;
         x.beginPath();
         x.arc(cx, H * 0.45, (strong ? 22 : 15) + (on ? 8 : 0), 0, 2 * Math.PI);
-        x.fillStyle = on ? (strong ? '#ff3fd2' : '#2ef2ff') : '#1d1838';
+        x.fillStyle = on ? (strong ? UI.violet : UI.cyan) : UI.track;
         x.shadowColor = x.fillStyle;
         x.shadowBlur = on ? 22 : 0;
         x.fill();
         x.shadowBlur = 0;
-        x.fillStyle = '#9a93c9';
+        x.fillStyle = UI.quiet;
         x.font = `${strong ? 800 : 600} ${strong ? 15 : 12}px sans-serif`;
         x.textAlign = 'center';
         x.fillText(strong ? 'ONE' : ['one', 'two', 'three', 'four'][i], cx, H - 14);
@@ -374,14 +374,14 @@ function shLoop(now) {
         lit[m % 12] = 1;
       });
       const pt = (i) => [cx + R * Math.sin((i * Math.PI) / 6), cy - R * Math.cos((i * Math.PI) / 6)];
-      x.strokeStyle = '#2a2450';
+      x.strokeStyle = UI.line;
       x.lineWidth = 1.5;
       x.beginPath();
       x.arc(cx, cy, R, 0, 2 * Math.PI);
       x.stroke();
-      x.strokeStyle = '#ffd24a';
+      x.strokeStyle = UI.gold;
       x.lineWidth = 2;
-      x.shadowColor = '#ffd24a';
+      x.shadowColor = UI.gold;
       x.shadowBlur = 8;
       for (let i = 0; i < 12; i++) {
         const a = ORD[i],
@@ -402,17 +402,17 @@ function shLoop(now) {
           on = lit[pc];
         x.beginPath();
         x.arc(px, py, on ? 11 : 8, 0, 2 * Math.PI);
-        x.fillStyle = on ? (bl ? '#ff3fd2' : '#ffe9a0') : '#1d1838';
+        x.fillStyle = on ? (bl ? UI.violet : '#ffe9a0') : UI.track;
         x.shadowColor = x.fillStyle;
         x.shadowBlur = on ? 12 : 0;
         x.fill();
         x.shadowBlur = 0;
-        x.fillStyle = on ? '#120f24' : '#6d66a3';
+        x.fillStyle = on ? UI.panel : UI.dim;
         x.font = '700 9px sans-serif';
         x.textAlign = 'center';
         x.fillText(NAMES[pc], px, py + 3);
       });
-      x.fillStyle = '#9a93c9';
+      x.fillStyle = UI.quiet;
       x.font = '600 10px sans-serif';
       x.textAlign = 'left';
       x.fillText('each step clockwise', 8, 16);
@@ -422,7 +422,7 @@ function shLoop(now) {
     } else if (sh.viz) {
       const ns = sh.viz,
         base = Math.min(...ns),
-        cols = ['#2ef2ff', '#ff3fd2'],
+        cols = [UI.cyan, UI.violet],
         rows = ns.length + (ns.length > 1 ? 1 : 0),
         band = H / rows,
         ph = now / 500;
@@ -445,7 +445,7 @@ function shLoop(now) {
         const P = { 12: 1, 7: 2, 5: 3, 4: 4, 3: 5 }[Math.abs(ns[1] - ns[0])];
         if (P) {
           x.save();
-          x.strokeStyle = 'rgba(255,210,74,.55)';
+          x.strokeStyle = 'rgba(' + UI.goldRgb + ',.55)';
           x.lineWidth = 1;
           x.setLineDash([4, 5]);
           for (let k = Math.ceil(-ph / (2 * Math.PI) / P) * P; ; k += P) {
@@ -487,7 +487,7 @@ function shLoop(now) {
           2.4,
         );
         const d = Math.abs(ns[1] - ns[0]);
-        x.fillStyle = '#ece9ff';
+        x.fillStyle = UI.ink;
         x.font = '700 11px sans-serif';
         x.fillText(
           `Together${RATIO[d] ? ' · ratio ' + RATIO[d] : ''}${BLEND[d] ? ' · ' + BLEND[d] : ''}`,
@@ -506,16 +506,16 @@ function shLoop(now) {
     kx = (m) => (!isBlack(m) ? (whites.indexOf(m) + 0.5) * ww : whites.indexOf(m - 1) * ww + ww);
   const lit = (m) => sh.flash[m] && now - sh.flash[m] < 320;
   whites.forEach((m, i) => {
-    k.fillStyle = lit(m) || held[m] ? '#2ef2ff' : sh.hl[m] ? '#ffe9a0' : '#ece9ff';
+    k.fillStyle = lit(m) || held[m] ? UI.cyan : sh.hl[m] ? '#ffe9a0' : UI.ink;
     k.fillRect(i * ww + 1, 0, ww - 2, H - 2);
-    k.fillStyle = sh.hl[m] ? '#7a5a00' : '#8a84b5';
+    k.fillStyle = sh.hl[m] ? '#7a5a00' : UI.dim;
     k.font = '700 11px sans-serif';
     k.textAlign = 'center';
     k.fillText(sh.hl[m] || (m % 12 === 0 ? 'C' : ''), (i + 0.5) * ww, H - 10);
   });
   for (let m = SKLO; m <= SKHI; m++)
     if (isBlack(m)) {
-      k.fillStyle = lit(m) || held[m] ? '#ff3fd2' : sh.hl[m] ? '#c79a00' : '#15122a';
+      k.fillStyle = lit(m) || held[m] ? UI.violet : sh.hl[m] ? '#c79a00' : UI.panel;
       k.fillRect(kx(m) - bw / 2, 0, bw, H * 0.6);
       if (sh.hl[m]) {
         k.fillStyle = '#fff';
@@ -575,17 +575,17 @@ function finderSVG(lo, hi) {
     if (isBlack(m)) continue;
     const on = m >= lo && m <= hi;
     if (m === 60) mcX = wi * ww + ww / 2;
-    s += `<rect x="${(wi * ww).toFixed(1)}" y="14" width="${(ww - 0.8).toFixed(1)}" height="34" rx="1.5" fill="${on ? '#2ef2ff' : '#d8d3f3'}"/>`;
+    s += `<rect x="${(wi * ww).toFixed(1)}" y="14" width="${(ww - 0.8).toFixed(1)}" height="34" rx="1.5" fill="${on ? UI.cyan : '#d8d3f3'}"/>`;
     wi++;
   }
   wi = 0;
   for (let m = 21; m <= 108; m++) {
     if (isBlack(m)) {
       const on = m >= lo && m <= hi;
-      s += `<rect x="${(wi * ww - ww * 0.3).toFixed(1)}" y="14" width="${(ww * 0.6).toFixed(1)}" height="21" fill="${on ? '#ff3fd2' : '#15122a'}"/>`;
+      s += `<rect x="${(wi * ww - ww * 0.3).toFixed(1)}" y="14" width="${(ww * 0.6).toFixed(1)}" height="21" fill="${on ? UI.violet : UI.panel}"/>`;
     } else wi++;
   }
-  s += `<path d="M${mcX} 50l-5 8h10z" fill="#ffd24a"/><text x="${mcX}" y="70" text-anchor="middle" fill="#ffd24a" font-size="11" font-weight="700">Middle C</text><text x="0" y="9" fill="#9a93c9" font-size="9">low</text><text x="${W}" y="9" text-anchor="end" fill="#9a93c9" font-size="9">high</text>`;
+  s += `<path d="M${mcX} 50l-5 8h10z" fill="${UI.gold}"/><text x="${mcX}" y="70" text-anchor="middle" fill="${UI.gold}" font-size="11" font-weight="700">Middle C</text><text x="0" y="9" fill="${UI.quiet}" font-size="9">low</text><text x="${W}" y="9" text-anchor="end" fill="${UI.quiet}" font-size="9">high</text>`;
   return `<svg viewBox="0 0 ${W} 74" style="width:100%;display:block">${s}</svg>`;
 }
 const rangeOf = (L) => {
@@ -630,10 +630,10 @@ function staffSVG(o) {
     flats = FLAT_KEYS.includes(o.key);
   let s = '';
   for (let i = 0; i < 5; i++)
-    s += `<line x1="8" x2="${W - 8}" y1="${bottom - i * sp}" y2="${bottom - i * sp}" stroke="#8a84b5" stroke-width="1"/>`;
+    s += `<line x1="8" x2="${W - 8}" y1="${bottom - i * sp}" y2="${bottom - i * sp}" stroke="${UI.dim}" stroke-width="1"/>`;
   s += bass
-    ? `<text x="12" y="${bottom - sp * 0.9}" font-size="${sp * 3.6}" fill="#c9c3ee" font-family="serif">𝄢</text>`
-    : `<text x="10" y="${bottom + sp * 0.9}" font-size="${sp * 5.2}" fill="#c9c3ee" font-family="serif">𝄞</text>`;
+    ? `<text x="12" y="${bottom - sp * 0.9}" font-size="${sp * 3.6}" fill="${UI.soft}" font-family="serif">𝄢</text>`
+    : `<text x="10" y="${bottom + sp * 0.9}" font-size="${sp * 5.2}" fill="${UI.soft}" font-family="serif">𝄞</text>`;
   notes.forEach((m, i) => {
     const x = x0 + i * dx,
       info = dia(m, flats),
@@ -641,28 +641,28 @@ function staffSVG(o) {
       len = (o.lens || [])[i] || 1,
       name = (flats ? NAMESF : NAMES)[m % 12] + (m === 60 ? ' (Middle C)' : '');
     for (let d = base - 2; d >= info.d; d -= 2)
-      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="#8a84b5" stroke-width="1.4"/>`;
+      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="${UI.dim}" stroke-width="1.4"/>`;
     for (let d = base + 10; d <= info.d; d += 2)
-      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="#8a84b5" stroke-width="1.4"/>`;
-    s += `<ellipse cx="${x}" cy="${y}" rx="${sp * 0.64}" ry="${sp * 0.47}" transform="rotate(-20 ${x} ${y})" fill="${len >= 2 ? 'none' : '#ffd24a'}" stroke="#ffd24a" stroke-width="1.8"/>`;
+      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="${UI.dim}" stroke-width="1.4"/>`;
+    s += `<ellipse cx="${x}" cy="${y}" rx="${sp * 0.64}" ry="${sp * 0.47}" transform="rotate(-20 ${x} ${y})" fill="${len >= 2 ? 'none' : UI.gold}" stroke="${UI.gold}" stroke-width="1.8"/>`;
     const up = info.d < base + 4;
     if (len < 4) {
       s += up
-        ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 0.58}" y1="${y}" y2="${y - sp * 3}" stroke="#ffd24a" stroke-width="1.6"/>`
-        : `<line x1="${x - sp * 0.58}" x2="${x - sp * 0.58}" y1="${y}" y2="${y + sp * 3}" stroke="#ffd24a" stroke-width="1.6"/>`;
+        ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 0.58}" y1="${y}" y2="${y - sp * 3}" stroke="${UI.gold}" stroke-width="1.6"/>`
+        : `<line x1="${x - sp * 0.58}" x2="${x - sp * 0.58}" y1="${y}" y2="${y + sp * 3}" stroke="${UI.gold}" stroke-width="1.6"/>`;
       if (len < 1)
         s += up
-          ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 1.45}" y1="${y - sp * 3}" y2="${y - sp * 1.7}" stroke="#ffd24a" stroke-width="1.6"/>`
-          : `<line x1="${x - sp * 0.58}" x2="${x + sp * 0.3}" y1="${y + sp * 3}" y2="${y + sp * 1.7}" stroke="#ffd24a" stroke-width="1.6"/>`;
+          ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 1.45}" y1="${y - sp * 3}" y2="${y - sp * 1.7}" stroke="${UI.gold}" stroke-width="1.6"/>`
+          : `<line x1="${x - sp * 0.58}" x2="${x + sp * 0.3}" y1="${y + sp * 3}" y2="${y + sp * 1.7}" stroke="${UI.gold}" stroke-width="1.6"/>`;
     }
     if (info.acc)
-      s += `<text x="${x - sp * 0.9}" y="${y + sp * 0.6}" text-anchor="end" font-size="${sp * 1.9}" fill="#ffd24a" font-family="serif">${info.acc}</text>`;
+      s += `<text x="${x - sp * 0.9}" y="${y + sp * 0.6}" text-anchor="end" font-size="${sp * 1.9}" fill="${UI.gold}" font-family="serif">${info.acc}</text>`;
     if (len === 1.5 || len === 3)
-      s += `<circle cx="${x + sp * 1.2}" cy="${y - ((info.d - base) % 2 === 0 ? sp * 0.3 : 0)}" r="1.9" fill="#ffd24a"/>`;
+      s += `<circle cx="${x + sp * 1.2}" cy="${y - ((info.d - base) % 2 === 0 ? sp * 0.3 : 0)}" r="1.9" fill="${UI.gold}"/>`;
     if (!o.noLabel)
-      s += `<text x="${x}" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd24a">${o.lens ? (len === 1 ? '1 beat' : len === 0.5 ? '½ beat' : len + ' beats') : name}</text>`;
+      s += `<text x="${x}" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="${UI.gold}">${o.lens ? (len === 1 ? '1 beat' : len === 0.5 ? '½ beat' : len + ' beats') : name}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} 124" style="display:block;width:${W}px;max-width:100%;margin:6px 0 4px;background:#0a0818;border-radius:10px">${s}</svg>`;
+  return `<svg viewBox="0 0 ${W} 124" style="display:block;width:${W}px;max-width:100%;margin:6px 0 4px;background:${UI.inset};border-radius:10px">${s}</svg>`;
 }
 
 // ---------------- Intro ----------------

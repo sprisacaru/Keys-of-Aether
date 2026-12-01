@@ -22,4 +22,14 @@ def inline(m):
         head = '<script>window.KOA_BUNDLE=' + json.dumps({'index': idx, 'lessons': ls}) + ';</script>\n'
     return head + '<script>' + code + '</script>\n'
 out = tag.sub(inline, s)
+# Fonts and pictures the stylesheet loads from assets/ go in as data, so the one file stands alone (the preview
+# is served from another folder, where a relative path would not find them).
+import base64
+MIME = {'.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml'}
+def asset(m):
+    path = m.group(1); ext = os.path.splitext(path)[1].lower()
+    assert ext in MIME, 'bundle.py does not know how to inline ' + path
+    return 'url(data:' + MIME[ext] + ';base64,' + base64.b64encode(open(os.path.join(root, path), 'rb').read()).decode() + ')'
+out = re.sub(r'url\(["\']?(assets/[^"\')]+)["\']?\)', asset, out)
+assert 'assets/' not in re.sub(r'data:[^)]*', '', out), 'something still points at assets/'
 open(sys.argv[1], 'w', encoding='utf-8').write(out)

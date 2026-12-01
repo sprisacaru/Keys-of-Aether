@@ -269,14 +269,14 @@ function warmFinish(G) {
       up = acc >= 0.95 && E && E.even >= 80 && w.bpm[K.hand] < WBPM1;
     if (up) w.bpm[K.hand] = Math.min(WBPM1, w.bpm[K.hand] + 6);
     persist();
-    h = `<b>Five-finger drill, ${K.hand === 'R' ? 'right' : 'left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:#3dff9a">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
+    h = `<b>Five-finger drill, ${K.hand === 'R' ? 'right' : 'left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:' + UI.good + '">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
   } else {
     xp = warmTally(2);
     const cur = w.stage[w.prog] || 0,
       up = acc >= 0.9 && K.st === cur && cur < WSTAGE.length - 1;
     if (up) w.stage[w.prog] = cur + 1;
     persist();
-    h = `<b>${PROGS[w.prog].name}: ${hit} of ${total} notes.</b> ${up ? '<span style="color:#3dff9a">Got it. Next: ' + WSTAGE[cur + 1][0].toLowerCase() + '.</span>' : acc >= 0.9 && K.st >= WSTAGE.length - 1 ? 'That is the whole ladder for these chords. Keep them warm, or pick the next set of four.' : acc < 0.9 ? 'The next step opens at 90%. Same again tomorrow is fine: he suggests a week per song.' : ''}`;
+    h = `<b>${PROGS[w.prog].name}: ${hit} of ${total} notes.</b> ${up ? '<span style="color:' + UI.good + '">Got it. Next: ' + WSTAGE[cur + 1][0].toLowerCase() + '.</span>' : acc >= 0.9 && K.st >= WSTAGE.length - 1 ? 'That is the whole ladder for these chords. Keep them warm, or pick the next set of four.' : acc < 0.9 ? 'The next step opens at 90%. Same again tomorrow is fine: he suggests a week per song.' : ''}`;
   }
   renderWarm();
   $('warmMsg').innerHTML =
@@ -292,13 +292,15 @@ function renderWarm() {
     P = PROGS[w.prog],
     cnt = (wkI, b) => Object.keys(w.days).filter((x) => wWeek(x) === wkI && w.days[x] & b).length,
     tick = (b) =>
-      had & b ? '<b style="color:#3dff9a">✓ done today</b>' : '<span style="opacity:.7">not yet today</span>';
+      had & b
+        ? '<b style="color:' + UI.good + '">✓ done today</b>'
+        : '<span style="opacity:.7">not yet today</span>';
   $('warmChip').textContent =
     'Week ' + (k + 1) + ' · ' + [1, 2, 4].filter((b) => had & b).length + ' of 3 today';
   $('warmNote').textContent =
     'Ten minutes, the same three drills every day. The drills never change; only the speed and the chords do. Each one earns 20 XP the first time each day, and a week with five days of all three earns 100 more.';
   const card = (n, title, mins, bit, body, btns) =>
-    `<div class="card song" style="border-color:${had & bit ? '#3dff9a' : 'var(--line)'}"><div class="t">${n}. ${title}</div><div class="small"><b style="color:var(--gold)">${mins}</b> · ${tick(bit)}</div><p class="small" style="margin:8px 0">${body}</p><div class="rowb">${btns}</div></div>`;
+    `<div class="card song" style="border-color:${had & bit ? UI.good : 'var(--line)'}"><div class="t">${n}. ${title}</div><div class="small"><b style="color:var(--gold)">${mins}</b> · ${tick(bit)}</div><p class="small" style="margin:8px 0">${body}</p><div class="rowb">${btns}</div></div>`;
   $('warmBody').innerHTML =
     '<div class="tierSongs">' +
     card(
@@ -337,7 +339,7 @@ function renderWarm() {
             { length: 12 },
             (_, i) => {
               const c = cnt(i, r[1]);
-              return `<td style="padding:2px"><div style="width:34px;height:26px;border-radius:6px;border:1px solid ${c >= 5 ? '#3dff9a' : i === k ? 'var(--gold)' : 'var(--line)'};background:${c >= 5 ? 'rgba(61,255,154,.18)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:${c >= 5 ? '#3dff9a' : '#c9c3ee'}">${c >= 5 ? '✓' + (c > 5 ? c : '') : c || ''}</div></td>`;
+              return `<td style="padding:2px"><div style="width:34px;height:26px;border-radius:6px;border:1px solid ${c >= 5 ? UI.good : i === k ? 'var(--gold)' : 'var(--line)'};background:${c >= 5 ? 'rgba(' + UI.goodRgb + ',.18)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:${c >= 5 ? UI.good : UI.soft}">${c >= 5 ? '✓' + (c > 5 ? c : '') : c || ''}</div></td>`;
             },
           ).join('')}</tr>`,
       )

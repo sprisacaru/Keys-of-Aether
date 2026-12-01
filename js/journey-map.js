@@ -95,9 +95,9 @@ function renderMap(walk) {
   }
   s += `<circle cx="318" cy="92" r="60" fill="url(#moon)" opacity=".5"/><circle cx="318" cy="92" r="24" fill="#fff3c4"/>`;
   [
-    ['#3dff9a', 150],
-    ['#2ef2ff', 210],
-    ['#8b5cff', 270],
+    [UI.good, 150],
+    [UI.cyan, 210],
+    [UI.violetDeep, 270],
   ].forEach(([c, y0], i) => {
     let dd = `M-20 ${y0}`;
     for (let x = 0; x <= W + 20; x += 40)
@@ -116,7 +116,7 @@ function renderMap(walk) {
     by = py(bi),
     bossDown = starsOf(bossId()) >= 1,
     keepX = bx > 195 ? bx - 120 : bx + 120;
-  s += `<g transform="translate(${keepX.toFixed(0)},${(by - 86).toFixed(0)})"><path d="M-34 40V-8l8-8v-14h8v10h8v-22l10-12l10 12v22h8v-10h8v14l8 8v48z" fill="${bossDown ? '#2b5d57' : '#1a1030'}" stroke="${bossDown ? '#3dff9a' : '#ff3fd2'}" stroke-width="1.5"/><rect x="-6" y="14" width="12" height="26" rx="6" fill="${bossDown ? '#ffd24a' : '#ff3fd2'}" opacity=".8"/></g>`;
+  s += `<g transform="translate(${keepX.toFixed(0)},${(by - 86).toFixed(0)})"><path d="M-34 40V-8l8-8v-14h8v10h8v-22l10-12l10 12v22h8v-10h8v14l8 8v48z" fill="${bossDown ? '#2b5d57' : '#1a1030'}" stroke="${bossDown ? UI.good : UI.violet}" stroke-width="1.5"/><rect x="-6" y="14" width="12" height="26" rx="6" fill="${bossDown ? UI.gold : UI.violet}" opacity=".8"/></g>`;
   s +=
     `<g transform="translate(${px(0) > 195 ? 30 : 200},${Hh - 128})">` +
     [
@@ -127,18 +127,18 @@ function renderMap(walk) {
     ]
       .map(
         ([x, y, w]) =>
-          `<path d="M${x} ${y + 30}v-${w * 0.55}l${w / 2}-${w * 0.45}l${w / 2} ${w * 0.45}v${w * 0.55}z" fill="#1d2a44" stroke="#2ef2ff" stroke-opacity=".5"/><rect x="${x + w / 2 - 4}" y="${y + 14}" width="8" height="9" fill="#ffd24a" opacity=".9"/>`,
+          `<path d="M${x} ${y + 30}v-${w * 0.55}l${w / 2}-${w * 0.45}l${w / 2} ${w * 0.45}v${w * 0.55}z" fill="#1d2a44" stroke="${UI.cyan}" stroke-opacity=".5"/><rect x="${x + w / 2 - 4}" y="${y + 14}" width="8" height="9" fill="${UI.gold}" opacity=".9"/>`,
       )
       .join('') +
     `</g>`;
-  s += `<text x="195" y="${Hh - 52}" text-anchor="middle" fill="#9a93c9" font-size="12" letter-spacing="3">MIDDLE C VILLAGE</text>`;
+  s += `<text x="195" y="${Hh - 52}" text-anchor="middle" fill="${UI.quiet}" font-size="12" letter-spacing="3">MIDDLE C VILLAGE</text>`;
   let d = `M${px(-0.6).toFixed(1)} ${py(-0.6).toFixed(1)}`;
   for (let t = -0.5; t <= n - 0.7; t += 0.1) d += ` L${px(t).toFixed(1)} ${py(t).toFixed(1)}`;
   let dl = `M${px(-0.6).toFixed(1)} ${py(-0.6).toFixed(1)}`;
   for (let t = -0.5; t <= Math.max(ci, 0) + 0.001; t += 0.1)
     dl += ` L${px(t).toFixed(1)} ${py(t).toFixed(1)}`;
   s += `<path d="${d}" fill="none" stroke="#2a2840" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3b3760" stroke-width="2" stroke-dasharray="3 9"/>`;
-  s += `<path d="${dl}" fill="none" stroke="#2ef2ff" stroke-opacity=".28" stroke-width="20" stroke-linecap="round"/><path d="${dl}" fill="none" stroke="#bffaff" stroke-width="2" stroke-dasharray="3 9"/>`;
+  s += `<path d="${dl}" fill="none" stroke="${UI.cyan}" stroke-opacity=".28" stroke-width="20" stroke-linecap="round"/><path d="${dl}" fill="none" stroke="#bffaff" stroke-width="2" stroke-dasharray="3 9"/>`;
   const trees = [];
   for (let i = 0; i < 80; i++) {
     const y = 150 + R() * (Hh - 300),
@@ -153,7 +153,7 @@ function renderMap(walk) {
     .forEach((t, i) => {
       const lit = t.y > litY,
         c1 = lit ? (t.hue < 0.5 ? '#1f8f6a' : '#16a3a3') : '#232238',
-        c2 = lit ? (t.hue < 0.5 ? '#3dff9a' : '#2ef2ff') : '#2f2d48';
+        c2 = lit ? (t.hue < 0.5 ? UI.good : UI.cyan) : '#2f2d48';
       s += `<g transform="translate(${t.x.toFixed(0)},${t.y.toFixed(0)}) scale(${t.sc.toFixed(2)})"><g class="tree" style="animation-delay:-${(i % 7) * 0.7}s"><rect x="-2.5" y="-6" width="5" height="12" fill="#2a1f2e"/><path d="M0-56L17-22H-17z" fill="${c1}"/><path d="M0-42L21-6H-21z" fill="${c1}"/><path d="M0-56L17-22H-17z" fill="none" stroke="${c2}" stroke-opacity="${lit ? 0.8 : 0.25}"/></g></g>`;
     });
   for (let i = 0; i < 26; i++) {
@@ -168,15 +168,7 @@ function renderMap(walk) {
       x = px(i),
       y = py(i),
       r = rec(id);
-    const col = !open
-        ? '#3a3658'
-        : l.boss
-          ? '#ff3fd2'
-          : l.heroic
-            ? '#ffd24a'
-            : st >= 1
-              ? '#3dff9a'
-              : '#2ef2ff',
+    const col = !open ? '#3a3658' : l.boss ? UI.violet : l.heroic ? UI.gold : st >= 1 ? UI.good : UI.cyan,
       left = x > 195;
     let tx = left ? x - 34 : x + 34,
       anchor = left ? 'end' : 'start';
@@ -199,11 +191,11 @@ function renderMap(walk) {
     s += `<g class="nodeG" data-id="${id}" opacity="${open ? 1 : 0.5}">`;
     if (id === cur)
       s += `<circle class="ring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="33" fill="none" stroke="${col}" stroke-width="2"/>`;
-    s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="24" fill="#120f24" stroke="${col}" stroke-width="3" ${open ? 'filter="url(#gl)"' : ''}/>`;
+    s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="24" fill="${UI.panel}" stroke="${col}" stroke-width="3" ${open ? 'filter="url(#gl)"' : ''}/>`;
     s += `<text x="${x.toFixed(0)}" y="${(y + 6).toFixed(0)}" text-anchor="middle" fill="${col}" font-size="17" font-weight="800">${!open ? '🔒' : l.boss ? '☠' : l.heroic ? '♛' : i + 1}</text>`;
-    s += `<text x="${tx.toFixed(0)}" y="${(ty - 12).toFixed(0)}" text-anchor="${anchor}" fill="#b9b3e6" font-size="10" letter-spacing="1.5" paint-order="stroke" stroke="#07060f" stroke-width="3">${tag.toUpperCase()}</text>`;
-    s += `<text x="${tx.toFixed(0)}" y="${(ty + 5).toFixed(0)}" text-anchor="${anchor}" fill="#ece9ff" font-size="14" font-weight="700" paint-order="stroke" stroke="#07060f" stroke-width="3">${title}</text>`;
-    s += `<text x="${tx.toFixed(0)}" y="${(ty + 22).toFixed(0)}" text-anchor="${anchor}" fill="#ffd24a" font-size="13" letter-spacing="2" paint-order="stroke" stroke="#07060f" stroke-width="3">${'★'.repeat(st)}${'☆'.repeat(3 - st)}${r.fast ? ' ⚡' : ''}${r.blind ? ' 👁' : ''}</text></g>`;
+    s += `<text x="${tx.toFixed(0)}" y="${(ty - 12).toFixed(0)}" text-anchor="${anchor}" fill="#b9b3e6" font-size="10" letter-spacing="1.5" paint-order="stroke" stroke="${UI.bg}" stroke-width="3">${tag.toUpperCase()}</text>`;
+    s += `<text x="${tx.toFixed(0)}" y="${(ty + 5).toFixed(0)}" text-anchor="${anchor}" fill="${UI.ink}" font-size="14" font-weight="700" paint-order="stroke" stroke="${UI.bg}" stroke-width="3">${title}</text>`;
+    s += `<text x="${tx.toFixed(0)}" y="${(ty + 22).toFixed(0)}" text-anchor="${anchor}" fill="${UI.gold}" font-size="13" letter-spacing="2" paint-order="stroke" stroke="${UI.bg}" stroke-width="3">${'★'.repeat(st)}${'☆'.repeat(3 - st)}${r.fast ? ' ⚡' : ''}${r.blind ? ' 👁' : ''}</text></g>`;
   });
   SHRINES.filter((S) => S.after && !S.retired).forEach((S) => {
     const t = o.indexOf(S.after) + 0.5,
@@ -211,19 +203,19 @@ function renderMap(walk) {
       y = py(t),
       open = shrineOpen(S),
       done = !!save.shrines[S.id],
-      col = !open ? '#3a3658' : done ? '#3dff9a' : '#ffd24a',
+      col = !open ? '#3a3658' : done ? UI.good : UI.gold,
       left = x > 195,
       tw = S.short.length * 6.6,
       side = left ? x - 24 - tw > 4 : x + 24 + tw < W - 4;
     const tx = side ? (left ? x - 24 : x + 24) : Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, x)),
       anchor = side ? (left ? 'end' : 'start') : 'middle',
       ty = side ? y : y + 34;
-    s += `<g class="shG" data-sh="${S.id}" opacity="${open ? 1 : 0.45}"><g class="${open && !done ? 'rune' : ''}"><path d="M${x.toFixed(0)} ${(y - 17).toFixed(0)}l13 17l-13 17l-13-17z" fill="#120f24" stroke="${col}" stroke-width="2.5" ${open ? 'filter="url(#gl)"' : ''}/><text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" fill="${col}" font-size="13" font-weight="800">${done ? '✓' : '✦'}</text></g>
-        <text x="${tx.toFixed(0)}" y="${(ty - 3).toFixed(0)}" text-anchor="${anchor}" fill="${col}" font-size="9" letter-spacing="1.5" paint-order="stroke" stroke="#07060f" stroke-width="3">RUNE SHRINE</text><text x="${tx.toFixed(0)}" y="${(ty + 11).toFixed(0)}" text-anchor="${anchor}" fill="#ece9ff" font-size="12" font-weight="600" paint-order="stroke" stroke="#07060f" stroke-width="3">${S.short}</text></g>`;
+    s += `<g class="shG" data-sh="${S.id}" opacity="${open ? 1 : 0.45}"><g class="${open && !done ? 'rune' : ''}"><path d="M${x.toFixed(0)} ${(y - 17).toFixed(0)}l13 17l-13 17l-13-17z" fill="${UI.panel}" stroke="${col}" stroke-width="2.5" ${open ? 'filter="url(#gl)"' : ''}/><text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" fill="${col}" font-size="13" font-weight="800">${done ? '✓' : '✦'}</text></g>
+        <text x="${tx.toFixed(0)}" y="${(ty - 3).toFixed(0)}" text-anchor="${anchor}" fill="${col}" font-size="9" letter-spacing="1.5" paint-order="stroke" stroke="${UI.bg}" stroke-width="3">RUNE SHRINE</text><text x="${tx.toFixed(0)}" y="${(ty + 11).toFixed(0)}" text-anchor="${anchor}" fill="${UI.ink}" font-size="12" font-weight="600" paint-order="stroke" stroke="${UI.bg}" stroke-width="3">${S.short}</text></g>`;
   });
-  s += `<text x="195" y="34" text-anchor="middle" fill="#6d66a3" font-size="11" letter-spacing="3">BASS WOODS LIE BEYOND · SILENT</text>`;
+  s += `<text x="195" y="34" text-anchor="middle" fill="${UI.dim}" font-size="11" letter-spacing="3">BASS WOODS LIE BEYOND · SILENT</text>`;
   const bxy = [px(ci), py(ci) + 44];
-  s += `<g id="bard" style="transform:translate(${(lastBard || bxy)[0].toFixed(0)}px,${(lastBard || bxy)[1].toFixed(0)}px)"><g class="in"><ellipse cx="0" cy="20" rx="12" ry="3.5" fill="#000" opacity=".4"/><path d="M-11 18Q-13-2 0-8Q13-2 11 18Z" fill="#8b5cff" stroke="#c9b6ff"/><circle cx="0" cy="-13" r="7" fill="#ffd9b0"/><path d="M-8-15Q0-27 8-15Q0-19-8-15Z" fill="#ff3fd2"/><ellipse cx="9" cy="6" rx="5" ry="6.5" fill="#ffd24a" stroke="#7a5a00"/><rect x="11" y="-8" width="2" height="12" fill="#7a5a00" transform="rotate(25 12 -2)"/></g></g>`;
+  s += `<g id="bard" style="transform:translate(${(lastBard || bxy)[0].toFixed(0)}px,${(lastBard || bxy)[1].toFixed(0)}px)"><g class="in"><ellipse cx="0" cy="20" rx="12" ry="3.5" fill="#000" opacity=".4"/><path d="M-11 18Q-13-2 0-8Q13-2 11 18Z" fill="${UI.violetDeep}" stroke="#c9b6ff"/><circle cx="0" cy="-13" r="7" fill="#ffd9b0"/><path d="M-8-15Q0-27 8-15Q0-19-8-15Z" fill="${UI.violet}"/><ellipse cx="9" cy="6" rx="5" ry="6.5" fill="${UI.gold}" stroke="#7a5a00"/><rect x="11" y="-8" width="2" height="12" fill="#7a5a00" transform="rotate(25 12 -2)"/></g></g>`;
   $('sceneWrap').innerHTML =
     `<svg id="scene" viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   document.querySelectorAll('#scene .nodeG').forEach((g) => {
@@ -416,8 +408,8 @@ $('btnTest').onclick = () => {
     if (now - armed > 4000) {
       armed = now;
       b.textContent = 'Tap again to erase all progress';
-      b.style.borderColor = '#ff4d6d';
-      b.style.color = '#ff4d6d';
+      b.style.borderColor = UI.bad;
+      b.style.color = UI.bad;
       setTimeout(() => {
         if (Date.now() - armed >= 4000) {
           b.textContent = 'Reset progress';
@@ -499,7 +491,7 @@ function map3D(walk, o, cur, ci) {
       const sun = mk(256, 256, (x) => {
         const g = x.createLinearGradient(0, 20, 0, 236);
         g.addColorStop(0, '#fff27a');
-        g.addColorStop(0.45, '#ff9a3c');
+        g.addColorStop(0.45, UI.warn);
         g.addColorStop(1, '#ff2fa8');
         x.fillStyle = g;
         x.beginPath();
@@ -522,7 +514,7 @@ function map3D(walk, o, cur, ci) {
           x.shadowBlur = 10;
           x.strokeRect(0, 0, 128, 128);
         });
-      const gLit = grid('#2ef2ff'),
+      const gLit = grid(UI.cyan),
         gDark = grid('#5e5e5e');
       [gLit, gDark].forEach((t) => {
         t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -873,7 +865,7 @@ function map3D(walk, o, cur, ci) {
         v: new T.Vector3(v.x, l.boss ? 2.6 : 2.2, v.z),
         open,
         go: () => openIntro(id),
-        html: `<div style="font-size:9px;letter-spacing:1.5px;color:${hex}">${open ? '' : '🔒 '}${tag.toUpperCase()}</div><div style="font-weight:800;font-size:14px">${title}</div><div style="color:#ffd24a;font-size:13px;letter-spacing:2px">${'★'.repeat(st)}${'☆'.repeat(3 - st)}${r.fast ? ' ⚡' : ''}${r.blind ? ' 👁' : ''}</div>`,
+        html: `<div style="font-size:9px;letter-spacing:1.5px;color:${hex}">${open ? '' : '🔒 '}${tag.toUpperCase()}</div><div style="font-weight:800;font-size:14px">${title}</div><div style="color:${UI.gold};font-size:13px;letter-spacing:2px">${'★'.repeat(st)}${'☆'.repeat(3 - st)}${r.fast ? ' ⚡' : ''}${r.blind ? ' 👁' : ''}</div>`,
       });
     });
     // rune shrines beside the path
@@ -1042,7 +1034,13 @@ function map3D(walk, o, cur, ci) {
     m.picks.forEach((p) => {
       const d = document.createElement('div');
       d.style.cssText =
-        'position:absolute;left:0;top:0;text-align:center;white-space:nowrap;color:#ece9ff;text-shadow:0 0 4px #07060f,0 0 8px #07060f,0 1px 2px #000;will-change:transform';
+        'position:absolute;left:0;top:0;text-align:center;white-space:nowrap;color:' +
+        UI.ink +
+        ';text-shadow:0 0 4px ' +
+        UI.bg +
+        ',0 0 8px ' +
+        UI.bg +
+        ',0 1px 2px #000;will-change:transform';
       d.innerHTML = p.html;
       L.appendChild(d);
       p.el = d;

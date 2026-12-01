@@ -104,7 +104,7 @@ function handCard(G, mode, tier) {
   wk.forEach((m, i) => {
     const u = use[m];
     x.fillStyle = u ? (u.h === 'L' ? '#ddd3ff' : '#c4f9ff') : '#f1efff';
-    x.strokeStyle = '#1d1838';
+    x.strokeStyle = UI.track;
     x.fillRect(i * w + 1, 0, w - 2, H);
     x.strokeRect(i * w + 1, 0, w - 2, H);
     if (w >= 15) {
@@ -120,13 +120,13 @@ function handCard(G, mode, tier) {
       x.arc(i * w + w / 2, H - 42, r, 0, 2 * Math.PI);
       x.fill();
       if (first[m]) {
-        x.strokeStyle = '#ffd24a';
+        x.strokeStyle = UI.gold;
         x.lineWidth = 3;
         x.stroke();
         x.lineWidth = 1;
       }
       if (u.f) {
-        x.fillStyle = '#07060f';
+        x.fillStyle = UI.bg;
         x.font = `800 ${Math.round(r * 1.15)}px sans-serif`;
         x.fillText(u.f, i * w + w / 2, H - 42 + r * 0.4);
       }
@@ -139,7 +139,7 @@ function handCard(G, mode, tier) {
       x.fillStyle = u ? (u.h === 'L' ? G.pal[1] : G.pal[2]) : '#17122e';
       x.fillRect((i + 1) * w - w * 0.3, 0, w * 0.6, H * 0.58);
       if (u && u.f && w >= 12) {
-        x.fillStyle = '#07060f';
+        x.fillStyle = UI.bg;
         x.font = `800 ${Math.round(Math.min(13, w * 0.4))}px sans-serif`;
         x.textAlign = 'center';
         x.fillText(u.f, (i + 1) * w, H * 0.46);
@@ -183,7 +183,7 @@ function journeyHud(G) {
     : G.mode === 'listen'
       ? 'listening'
       : '';
-  $('arcGhost').style.color = '#ff4d6d';
+  $('arcGhost').style.color = UI.bad;
   $('arcNdlCap').textContent = S ? 'NERVE' : 'ACCURACY';
   $('arcNdl').setAttribute(
     'transform',
@@ -192,12 +192,12 @@ function journeyHud(G) {
   $('arcMidCap').textContent = boss ? 'THE SILENCE' : 'PROGRESS';
   $('arcPower').style.width =
     Math.round(100 * (boss ? 1 - hit / total : Math.max(0, Math.min(1, G.beat / (G.end || 1))))) + '%';
-  $('arcPower').style.background = boss ? '#ff3fd2' : '';
+  $('arcPower').style.background = boss ? UI.violet : '';
   $('arcPower').style.boxShadow = 'none';
   const P = G.L.pass || {},
     st =
       hit + miss === 0 ? 0 : acc >= (P.stars3 || 0.9) ? 3 : acc >= (P.stars2 || 0.7) ? 2 : acc >= 0.4 ? 1 : 0,
-    mc = ['#cfc9f2', '#ffd24a', '#ff9a3d', '#ff3fd2'][st];
+    mc = [UI.soft, UI.gold, UI.warn, UI.violet][st];
   $('arcMult').textContent = '★' + st;
   $('arcMult').style.color = mc;
   $('arcDial').style.borderColor = mc;

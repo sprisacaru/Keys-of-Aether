@@ -403,3 +403,12 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Stefan opened the preview, said it looked good, and approved the merge. `main` now has everything in the six sections above: the split into `js/`, the reformat, automatic checks, the save copy before a cloud merge, old-Safari support removed, and the preview tooling.
 - Run just before the merge, on exactly what was merged, headless Chromium: the checkers, the format check, `t66` (every song, five rungs), `t69`, `t65`, `t19`. All clean.
 - Still true: none of this has been run by me in Safari. What is known from the iPad is Stefan's own look at the preview.
+
+## 1 Dec, night: redesign step 1, shared colours and type (on a branch, not merged)
+
+- **One palette for everything.** The colours live as settings at the top of the stylesheet (`:root` in `index.html`): near-black blue ground, cyan first, violet second, magenta kept for sparing use, gold for "yours" and XP. The drawn parts of the game read the same settings through `UI` in `js/core.js`. About 240 hard-coded colours in the stylesheet and the code now point at them.
+- **Type.** Titles in Cormorant Garamond (light, wide-tracked capitals), everything else in Inter, labels as wide-tracked small capitals. Both are open-licence (SIL OFL) and served from `assets/fonts/`; the game no longer loads a font from Google. Credited in `THIRD-PARTY-NOTICES.md`.
+- **Panels and buttons** are thin-bordered and slightly glassy with a soft glow. The scan-line overlay is gone. The old pink is now violet; the old sunset title colours are cyan and violet.
+- **No layout changed** in this step. The menu still has its sun and grid (recoloured); it is redesigned in its own step.
+- `tools/bundle.py` embeds anything the stylesheet loads from `assets/` so the single-file bundle and the preview stand alone.
+- Guesses: every colour value and the two typefaces are my choices from the brief; say if any is off.

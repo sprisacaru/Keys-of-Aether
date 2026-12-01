@@ -23,3 +23,10 @@ Burgmüller, L'Arabesque Op. 100 No. 2; J. S. Bach, Prelude in C BWV 846; Grieg,
 The compositions themselves are in the public domain.
 
 Four further charts were made from Mutopia engravings under Creative Commons licences and are shared under those same licences, with credit: Beethoven, Moonlight Sonata first movement (Stewart Holmes, CC BY-SA 2.5); Satie, Gnossienne No. 1 (Knute Snortum, CC BY-SA 4.0); Chopin, Nocturne Op. 9 No. 2 (Renato Biolcati Rinaldi, CC BY-SA 3.0); Liszt, Consolation No. 3 (Ryan Prince, CC BY 3.0). See `arcade/LICENSES.md`.
+
+## Typefaces
+
+- **Cormorant Garamond** (titles). Copyright 2015 The Cormorant Project Authors. SIL Open Font License 1.1. Files in `assets/fonts/`, licence text in `assets/fonts/OFL-Cormorant-Garamond.txt`. Latin subset as packaged by Fontsource 5.3.0.
+- **Inter** (all other text). Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1. File in `assets/fonts/`, licence text in `assets/fonts/OFL-Inter.txt`. Latin subset, variable weight, as packaged by Fontsource 5.3.0.
+
+Both are served from this site; the game loads no font from another site.

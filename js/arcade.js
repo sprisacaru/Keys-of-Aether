@@ -130,7 +130,7 @@ function arcFrame(G, adv, now) {
     else {
       const df = a.score - gh;
       el.textContent = 'vs your best ' + (df >= 0 ? '+' : '−') + Math.abs(df).toLocaleString();
-      el.style.color = df >= 0 ? '#3dff9a' : '#ff4d6d';
+      el.style.color = df >= 0 ? UI.good : UI.bad;
     }
   }
   if (a.on) {
@@ -158,15 +158,15 @@ function arcFrame(G, adv, now) {
     'rotate(' + Math.round(-90 + 180 * Math.max(0, Math.min(1, a.meter))) + ' 38 40)',
   );
   {
-    const mc = a.on ? '#2ef2ff' : ['#cfc9f2', '#ffd24a', '#ff9a3d', '#ff3fd2'][Math.min(3, a.mult - 1)];
+    const mc = a.on ? UI.cyan : [UI.soft, UI.gold, UI.warn, UI.violet][Math.min(3, a.mult - 1)];
     $('arcDial').style.borderColor = mc;
     $('arcMult').style.color = mc;
   }
   const c = $('arcCrowd');
   c.style.width = Math.round(a.meter * 100) + '%';
-  c.style.background = a.meter < 0.25 ? '#ff4d6d' : a.meter < 0.5 ? '#ffd24a' : '#3dff9a';
+  c.style.background = a.meter < 0.25 ? UI.bad : a.meter < 0.5 ? UI.gold : UI.good;
   $('arcPower').style.width = Math.round(a.power * 100) + '%';
-  $('arcPower').style.boxShadow = a.on ? '0 0 10px #2ef2ff' : 'none';
+  $('arcPower').style.boxShadow = a.on ? '0 0 10px ' + UI.cyan : 'none';
   return a.failed
     ? 'The crowd is leaving…'
     : now - a.popT < 1400
@@ -237,7 +237,7 @@ function arcFinish(G) {
       : '') +
     (exLine(G) ? '<br>' + exLine(G) : '') +
     `<br>+${gain} arcade XP` +
-    (news.length ? '<br><b style="color:#ffd24a">' + news.join('<br>') + '</b>' : '');
+    (news.length ? '<br><b style="color:' + UI.gold + '">' + news.join('<br>') + '</b>' : '');
   $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
@@ -301,7 +301,9 @@ function renderArcade() {
     (nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} XP. ` : '') +
     'Five rungs a song: right hand slow, right hand, left hand, both hands slow, both hands.' +
     (mic
-      ? ' <span style="color:#ff9a3d">On the microphone, Hard and Expert will miss notes you played: both hands need the cable.</span>'
+      ? ' <span style="color:' +
+        UI.warn +
+        '">On the microphone, Hard and Expert will miss notes you played: both hands need the cable.</span>'
       : '') +
     '<details class="more"><summary>How the rungs and the scoring work</summary><b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor.</details>';
   myDraw();
@@ -323,7 +325,7 @@ function arcCards() {
       ARC.filter((s) => !s.mine && s.tier === ti)
         .map(
           (s) =>
-            `<div class="card song${open ? '' : ' locked'}"><div class="t">${s.title}</div><div class="small"><b style="color:${s.real ? '#3dff9a' : '#a98bff'}">${s.real ? 'Real piano score' : 'Arrangement'}</b> · ${lvDots(s)} · ${s.by}, ${s.year}<details class="more"><summary>About this piece</summary>${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''}</details></div><div class="lv">` +
+            `<div class="card song${open ? '' : ' locked'}"><div class="t">${s.title}</div><div class="small"><b style="color:${s.real ? UI.good : '#a98bff'}">${s.real ? 'Real piano score' : 'Arrangement'}</b> · ${lvDots(s)} · ${s.by}, ${s.year}<details class="more"><summary>About this piece</summary>${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''}</details></div><div class="lv">` +
             RUNGS.map((d) => {
               const r = arcRec(s.id, d),
                 none = d === 4 && !hasL(s);
@@ -349,7 +351,7 @@ function myDraw() {
   $('arcJump').innerHTML = mine.length
     ? `<button class="ghost" id="arcJumpB" style="font-size:12px;padding:6px 10px;margin:0 0 8px">＋ Bring in a song file ↓</button> <span class="small" style="color:var(--gold)">Your files: ${nOpen} unlocked, ${mine.length - nOpen} to earn · ${wallet().toLocaleString()} XP to spend</span>`
     : '';
-  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="small" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</span></div><div class="card" style="margin:0 0 10px"><div class="rowb" style="align-items:center"><button class="gold" id="impPick">＋ Bring in a song file</button><span class="small" style="flex:1;min-width:200px">A MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</span></div><p class="small" id="impMsg" style="color:#ff9a3d;margin-top:6px">${impNote}</p></div>`;
+  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="small" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</span></div><div class="card" style="margin:0 0 10px"><div class="rowb" style="align-items:center"><button class="gold" id="impPick">＋ Bring in a song file</button><span class="small" style="flex:1;min-width:200px">A MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</span></div><p class="small" id="impMsg" style="color:${UI.warn};margin-top:6px">${impNote}</p></div>`;
 }
 function myCard(s, open, t, tot, first) {
   const lock = myLocked(s),
@@ -358,7 +360,7 @@ function myCard(s, open, t, tot, first) {
     can = wallet() >= pr,
     nv = myGroup(s).length;
   return (
-    `<div class="card song mine" style="border-color:${lock || !open ? 'rgba(255,200,87,.35)' : 'var(--gold)'}">${renId === s.id ? `<div class="small" style="font-weight:700">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="gold" data-rensave="${s.id}" style="font-size:12px;padding:6px 10px">Save</button><button class="ghost" data-rencancel="1" style="font-size:12px;padding:6px 10px">Cancel</button></div>` : `<div class="t">${hesc(s.title)}</div>`}<div class="small"><b style="color:var(--gold)">Your file · ${s.sing ? 'sing and play' : 'solo piano'}</b> · ${lvDots(s)}</div>${lock ? `<div class="rowb" style="margin:8px 0;align-items:center"><button class="gold" data-unlock="${s.id}" ${can ? '' : 'disabled'} style="font-size:12px;padding:6px 10px${can ? '' : ';opacity:.45'}">🔒 Unlock · ${pr.toLocaleString()} XP</button><span class="small" style="color:#ff9a3d">${can ? '' : (pr - wallet()).toLocaleString() + ' more XP to go. '}${nv > 1 ? 'Opens all ' + nv + ' versions. ' : ''}Listening is free.</span></div>${first === myKey(s) ? '<div class="small" style="color:#3dff9a;font-weight:700;margin:0 0 6px">★ Good one to unlock first: the gentlest of your locked songs.</div>' : ''}` : ''}${open ? '' : `<div class="small" style="color:#ff9a3d;margin:6px 0">🔒 ${t.name} opens at ${t.need} ★: ${t.need - tot} more to go${lock ? ', as well as the XP' : ''}.</div>`}<div class="lv">` +
+    `<div class="card song mine" style="border-color:${lock || !open ? 'rgba(255,200,87,.35)' : 'var(--gold)'}">${renId === s.id ? `<div class="small" style="font-weight:700">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="gold" data-rensave="${s.id}" style="font-size:12px;padding:6px 10px">Save</button><button class="ghost" data-rencancel="1" style="font-size:12px;padding:6px 10px">Cancel</button></div>` : `<div class="t">${hesc(s.title)}</div>`}<div class="small"><b style="color:var(--gold)">Your file · ${s.sing ? 'sing and play' : 'solo piano'}</b> · ${lvDots(s)}</div>${lock ? `<div class="rowb" style="margin:8px 0;align-items:center"><button class="gold" data-unlock="${s.id}" ${can ? '' : 'disabled'} style="font-size:12px;padding:6px 10px${can ? '' : ';opacity:.45'}">🔒 Unlock · ${pr.toLocaleString()} XP</button><span class="small" style="color:${UI.warn}">${can ? '' : (pr - wallet()).toLocaleString() + ' more XP to go. '}${nv > 1 ? 'Opens all ' + nv + ' versions. ' : ''}Listening is free.</span></div>${first === myKey(s) ? '<div class="small" style="color:' + UI.good + ';font-weight:700;margin:0 0 6px">★ Good one to unlock first: the gentlest of your locked songs.</div>' : ''}` : ''}${open ? '' : `<div class="small" style="color:${UI.warn};margin:6px 0">🔒 ${t.name} opens at ${t.need} ★: ${t.need - tot} more to go${lock ? ', as well as the XP' : ''}.</div>`}<div class="lv">` +
     RUNGS.map((d) => {
       const r = arcRec(s.id, d),
         off = lock || !open || (d < 2 && !s.hands.r) || (d > 1 && !s.hands.l);
@@ -429,7 +431,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     } else {
       b.dataset.sure = '1';
       b.textContent = 'Tap again to remove';
-      b.style.color = '#ff4d6d';
+      b.style.color = UI.bad;
     }
   }
 };
@@ -525,9 +527,13 @@ async function impMany(files) {
     songsSync();
   }
   impNote =
-    (added.length ? '<span style="color:#3dff9a">Added: ' + added.map(hesc).join(', ') + '.</span> ' : '') +
+    (added.length
+      ? '<span style="color:' + UI.good + '">Added: ' + added.map(hesc).join(', ') + '.</span> '
+      : '') +
     (fresh.length
-      ? '<span style="color:#3dff9a">Already here, refreshed from the file (scores kept): ' +
+      ? '<span style="color:' +
+        UI.good +
+        '">Already here, refreshed from the file (scores kept): ' +
         fresh.map(hesc).join(', ') +
         '.</span> '
       : '') +
@@ -580,7 +586,7 @@ function impOpen(bytes, name) {
   $('impWarn').innerHTML = R.warn
     .map(
       (w) =>
-        `<div class="card" style="border-color:#ff9a3d"><p class="small" style="color:#ffcf9a;margin:0">${hesc(w)}</p></div>`,
+        `<div class="card" style="border-color:${UI.warn}"><p class="small" style="color:#ffcf9a;margin:0">${hesc(w)}</p></div>`,
     )
     .join('');
   $('impErr').textContent = '';
@@ -604,7 +610,7 @@ function impSum() {
   try {
     S = impBuild();
   } catch (e) {
-    $('impHands').innerHTML = `<b style="color:#ff4d6d">${hesc(e.message)}</b>`;
+    $('impHands').innerHTML = `<b style="color:${UI.bad}">${hesc(e.message)}</b>`;
     $('impSave').disabled = true;
     return null;
   }
@@ -621,7 +627,9 @@ function impSum() {
       : '') +
     (S.lyr.length ? ` The words show on screen as they are sung (${S.lyr.length} lines).` : '') +
     (!(save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
-      ? ' <b style="color:#ff9a3d">Not earned yet: you can save it and listen now. It is placed in an Arcade tier by how hard it is, as a gold card, and you unlock it there with XP.</b>'
+      ? ' <b style="color:' +
+        UI.warn +
+        '">Not earned yet: you can save it and listen now. It is placed in an Arcade tier by how hard it is, as a gold card, and you unlock it there with XP.</b>'
       : '');
   return S;
 }

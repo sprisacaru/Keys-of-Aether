@@ -7,13 +7,13 @@ function renderToday() {
   const w = save.warm || {},
     had = (w.days || {})[today()] || 0,
     D = save.daily && save.daily.d === today() ? save.daily : {},
-    dot = (on) => `<span style="color:${on ? '#3dff9a' : 'inherit'};opacity:${on ? 1 : 0.45}">●</span>`,
+    dot = (on) => `<span style="color:${on ? UI.good : 'inherit'};opacity:${on ? 1 : 0.45}">●</span>`,
     n = (save.streak || {}).count || 0;
   el.innerHTML =
     (n ? `<span class="chip">🔥 ${n}-day streak</span>` : '') +
     `<button class="chip" id="tsWarm" style="border-color:var(--gold);color:var(--gold)">♨ Warm-up today ${[1, 2, 4].map((b) => dot(had & b)).join('')}</button>` +
     `<span class="chip" title="Today's setlist: practise, feel, arcade">Setlist ${['r', 'f', 'a'].map((k) => dot(D[k])).join('')}</span>` +
-    `<span class="chip" id="tsSave" style="${cloud && cloudOk === false ? 'border-color:#ff9a3d;color:#ff9a3d' : ''}">${!cloud ? 'Saved on this device only' : cloudOk === true ? '☁ Backed up ' + cloudAt : cloudOk === false ? '⚠ Not backed up yet · saved on this device' : '☁ Cloud save on · checking…'}</span>`;
+    `<span class="chip" id="tsSave" style="${cloud && cloudOk === false ? 'border-color:' + UI.warn + ';color:' + UI.warn : ''}">${!cloud ? 'Saved on this device only' : cloudOk === true ? '☁ Backed up ' + cloudAt : cloudOk === false ? '⚠ Not backed up yet · saved on this device' : '☁ Cloud save on · checking…'}</span>`;
   $('tsWarm').onclick = () => $('btnWarm').click();
 }
 setInterval(() => {
