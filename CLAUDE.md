@@ -43,7 +43,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 ## Things that have bitten before
 
 - **Patch `index.html` with asserted replacements.** The file has very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
-- **Old Safari.** The iPad is now on iPadOS 17 and is the only device he plays on, so this support can go; confirm with him once, then drop it as its own commit. Until then: the iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
+- **Old Safari.** The iPad is now on iPadOS 17 and is the only device he plays on, so this support can go (he confirmed on 1 Dec); drop it as its own commit. Until then: the iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
 - **Declarations inside the one big function.** A `function` and a `const` of the same name in that scope is a syntax error that blanks the game; grep before naming a helper.
 - **Imported-song cache.** Per-song computed values (`_lv`, `_pk`) are cached on the song object and reset when songs reload; anything derived from tempo or notes must not be stored in the packed song.
 - **Sync is one file per song** in the save repo (`songs/<id>.json`, `songs/_gone.json` for removals), and the game refuses to sync songs if that repo is public.
@@ -62,7 +62,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 Not wanted: a framework rewrite or a heavy toolchain.
 
-**B. The visual redesign.** Read `design/DESIGN.md`, and ask Stefan for the current design brief (a PDF of mockups he is still revising; it is not in the repo). Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
+**B. The visual redesign.** Read `design/DESIGN.md` and the brief beside it (`design/Keys_of_Aether_Design_Brief_Final.pdf`); the backdrop images are in `design/backdrops/`. Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
 
 ## How he likes updates
 
@@ -71,6 +71,6 @@ Short and plain, leading with what is live. Describe changes in his terms, not c
 ## Open items when this file was written (1 Dec 2026)
 
 - Nothing has been verified on real hardware: the sustain pedal, the iPad file picker, the microphone, how the slowed Easy rungs and the warm-up evenness score feel under real hands.
-- Waiting on his answer: whether hit and miss feedback feels flat; whether the Journey map needs a "stop 2 of 12" line and a stronger glow on the next stop.
+- Hit feedback and the Journey map are now settled by the redesign (`design/DESIGN.md`): a hit word with early or late in milliseconds, and a flat glowing path with a progress count.
 - Offered, not built: a loop-a-section practice tool; more free styles for the Arcade (ragtime, early jazz and blues, carols); both hands together on the five-finger drill; chord names over the falling notes in the chord drill; drills in other keys; staff-reading quiz questions that do not count.
 - Later: All of Me as a Journey stop, chord symbols from region 4 on, regions 2 to 7, a note-fix screen for imports, fingering and dynamics for imported songs.

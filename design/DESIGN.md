@@ -1,6 +1,6 @@
 # Keys of Aether: visual redesign
 
-Stefan has a design brief: a PDF of mockups ("Design Brief Final", 1 Dec 2026). He calls it inspiration: he wants a big visual lift with a more realistic, premium feel, kept functional and true to what the game is. The PDF is not kept in this repo; he will hand it to you, so ask for it before starting. This file says how to read it and how to carry it out. Where the two disagree, ask him.
+Stefan has a design brief: a PDF of mockups ("Design Brief Final", 1 Dec 2026). He calls it inspiration: he wants a big visual lift with a more realistic, premium feel, kept functional and true to what the game is. The PDF is `Keys_of_Aether_Design_Brief_Final.pdf` in this folder. This file says how to read it and how to carry it out. Where the two disagree, ask him.
 
 ## What the brief asks for
 
@@ -10,7 +10,7 @@ Stefan has a design brief: a PDF of mockups ("Design Brief Final", 1 Dec 2026). 
 - Keep every current mode, and all progression, XP, stars and ranks. Keep all current functionality.
 - **The play screen mockup is the style anchor.** Every other screen should look as if it belongs to that one.
 - Hard rule: falling notes line up exactly with their piano keys.
-- Hard rule: notes only, no long vertical lane lines. Read this as: remove the lane and grid lines behind the notes. A note's length must still show how long to hold it, so long notes stay long; the mockup's uniformly short blocks are an artefact of the picture.
+- Hard rule: notes only, no long vertical lane lines (see "Decisions made" for exactly what that means).
 - Hard rule: the real piano is the input. No wording about a mouse or a computer keyboard.
 
 ## How to read the mockups
@@ -77,9 +77,13 @@ They are **direction, not specification**. They were made as pictures, one scree
 6. **Check the two hard rules mechanically:** a test that compares each falling bar's x position with its key's x position, and a search of all on-screen text for "click", "mouse", "press space", "keyboard shortcut" and similar.
 7. **Performance:** the iPad Pro 10.5 is the target. Glows and blurs are the expensive part; measure the play screen's frame rate before and after.
 
-## Open questions for Stefan
+## Decisions made (Stefan, 1 Dec 2026; he left the judgment calls to the plan)
 
-- One display typeface and one logo: which of the mockups' versions? (The menu's light serif title is the most premium of them.)
-- Confirm the reading of "no lane lines": note length still shows duration.
-- Should the Journey map keep its 3D scene restyled, or become the flat glowing path of the mockup?
-- Does any old device still need to run the game? (It currently avoids newer browser features for iOS 12.)
+- **Title and logo:** the light, wide serif "AETHER" wordmark from the menu mockup, with small wide-tracked capitals for "KEYS OF" and labels. One open-licence display face and one text face, self-hosted. No emblem or crest; the wordmark is the logo.
+- **Note length shows how long to hold.** Long notes are long. Do not shorten notes to match the mockup's small blocks.
+- **Lanes:** no vertical lane lines. To keep the link between a falling note and its key, the target key glows softly in the note's colour as the note approaches, and brightens on the hit. Keep the horizontal bar lines, very faint, because they show the beat; drop the lines for individual beats.
+- **Journey map:** a flat glowing path with stop markers laid over `backdrops/journey.jpg`, replacing the 3D scene. Keep every behaviour of the current map (done, current and locked stops, the stop card, colours that carry meaning).
+- **Devices:** the iPad on iPadOS 17 is the only device he plays on. Old-Safari support is dropped.
+- **Backdrops:** use the three supplied images.
+
+There are no open questions. If something in the brief is not covered here, choose the option that keeps the game functional and the instrument the focus, say what you chose, and carry on; he reviews each screen in the preview before it is merged.
