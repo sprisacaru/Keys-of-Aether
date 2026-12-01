@@ -1,0 +1,75 @@
+// Sound and input: the piano sound, MIDI, the sustain pedal, the microphone.
+'use strict';
+  // ---------------- Audio ----------------
+  let ctx = null, master = null; const voices = {};
+  function initAudio() { try { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); const comp = ctx.createDynamicsCompressor(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(comp); comp.connect(ctx.destination); ctx.resume(); } catch (e) {} }
+  const SND = { grand: { p: [[1, 'triangle', 1], [2, 'sine', .35], [3, 'sine', .12]], k: 1 }, epiano: { p: [[1, 'sine', 1], [2, 'sine', .16], [4, 'sine', .1], [7, 'sine', .03]], k: 1.2 }, synth: { p: [[1, 'sawtooth', .55], [1.005, 'sawtooth', .35], [2, 'square', .08]], k: .9 }, musicbox: { p: [[2, 'sine', 1], [6, 'sine', .22], [10.8, 'sine', .08]], k: .55 } };
+  const SMP = {}; let smpAsked = false;
+  function loadSamples() { const S = window.KOA_SAMPLES; if (smpAsked || !S || !ctx) return; smpAsked = true; Object.keys(S).forEach(k => { try { const b = atob(S[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); ctx.decodeAudioData(u.buffer, buf => { const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; SMP[k] = { buf, off: Math.max(0, i / buf.sampleRate - .003) }; }, () => {}); } catch (e) {} }); }
+  function tone(m, vel, dur, exact) { /* exact: stop the note when dur is up (a real key release), instead of letting it ring */
+    if (!ctx) return; stopTone(m, true); loadSamples();
+    if ((save.sound || 'grand') === 'grand') { let best = null; for (const k in SMP) if (best === null || Math.abs(k - m) < Math.abs(best - m)) best = +k;
+      if (best !== null) { const now = ctx.currentTime, S = SMP[best], src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), v = (0.12 + 0.75 * vel * vel) * 1.5, hold = exact && dur ? dur + .09 : dur ? dur * 1.2 + .3 : 7, fadeAt = exact && dur ? dur : Math.max(.05, hold - .35); src.buffer = S.buf; src.playbackRate.value = Math.pow(2, (m - best) / 12); lp.type = 'lowpass'; lp.frequency.value = 1500 + 15000 * vel; src.connect(lp); lp.connect(g); g.connect(master);
+        g.gain.setValueAtTime(v, now); g.gain.setValueAtTime(v, now + fadeAt); g.gain.exponentialRampToValueAtTime(.0008, now + hold); src.start(now, S.off); src.stop(now + hold + .05); voices[m] = { g, oscs: [src] }; return; } }
+    const f = 440 * Math.pow(2, (m - 69) / 12), now = ctx.currentTime, v = 0.15 + 0.5 * vel;
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * (4 + 8 * vel));
+    const snd = SND[save.sound] || SND.grand, oscs = snd.p.map(([k, type, a]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f * k; og.gain.value = a; o.connect(og); og.connect(lp); o.start(now); return o; });
+    lp.connect(g); g.connect(master);
+    const decay = (dur || Math.max(.8, 3 - (m - 40) * .03)) * snd.k;
+    g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(v, now + .006); g.gain.exponentialRampToValueAtTime(v * .35, now + Math.min(.25, decay * .5)); g.gain.exponentialRampToValueAtTime(.0008, now + decay);
+    oscs.forEach(o => o.stop(now + decay + .05)); voices[m] = { g, oscs };
+  }
+  function stopTone(m, hard) { const vc = voices[m]; if (!vc || !ctx) return; delete voices[m]; const now = ctx.currentTime, rel = hard ? .03 : .2; try { vc.g.gain.cancelScheduledValues(now); vc.g.gain.setValueAtTime(Math.max(vc.g.gain.value, .0008), now); vc.g.gain.exponentialRampToValueAtTime(.0005, now + rel); vc.oscs.forEach(o => o.stop(now + rel + .02)); } catch (e) {} }
+  function click(strong, soft) { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime; o.frequency.value = strong ? 1500 : 1000; g.gain.setValueAtTime((strong ? .25 : .14) * (soft ? .45 : 1), now); g.gain.exponentialRampToValueAtTime(.0005, now + (soft ? .03 : .05)); o.connect(g); g.connect(master); o.start(now); o.stop(now + .06); }
+  let noiseBuf = null;
+  function noise(dur, type, freq, v) { if (!ctx) return; if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), now = ctx.currentTime; s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(.0005, now + dur); s.connect(f); f.connect(g); g.connect(master); s.start(now); s.stop(now + dur + .02); }
+  function kick(v) { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(42, now + .13); g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(.0005, now + .22); o.connect(g); g.connect(master); o.start(now); o.stop(now + .24); }
+  const hat = v => noise(.045, 'highpass', 7500, v), snare = v => { noise(.13, 'bandpass', 1900, v); };
+  function drums(G, beat, bar) { if (G.L && G.L.timeSig && G.L.timeSig[1] === 8) { const f9 = Math.floor(beat + 1e-6); if (f9 !== G.lastClick) { G.lastClick = f9; const i = ((f9 % bar) + bar) % bar; if (i % 3 === 0) { click(i === 0, true); if (mic) mic.muteUntil = performance.now() + 150; } } return; } /* 3/8, 9/8: a soft click on the main pulses, no drum kit */
+    const fb = Math.floor(beat + 1e-6), hb = Math.floor(beat * 2 + 1e-6); if (fb !== G.lastClick) { G.lastClick = fb; const i = ((fb % bar) + bar) % bar; if (save.beat && beat >= 0) { kick(i === 0 ? .95 : .7); if (bar === 4 ? (i === 1 || i === 3) : i === bar - 1) snare(.3); } else { click(i === 0, !!mic); if (mic) mic.muteUntil = performance.now() + 150; } } if (save.beat && beat >= 0 && hb !== G.lastHat) { G.lastHat = hb; if (((hb % 2) + 2) % 2 === 1) hat(.1); } }
+  function chime(ok) { if (!ctx) return; (ok ? [72, 76, 79, 84] : [60, 58]).forEach((m, i) => setTimeout(() => tone(m, .5, .5), i * 110)); }
+
+  // ---------------- Input ----------------
+  let midiName = ''; const held = {};
+  const echoOn = src => src !== 'mic' && (save.echo === 'on' || (save.echo === 'auto' && src !== 'midi'));
+  /* Expression: how hard (vel), how long (release), and the sustain pedal. Loudness and pedal only arrive over the cable. */
+  let pedalDown = false, pedalSeen = false; const pedalHeld = [];
+  const DYN = ['pp', 'p', 'mp', 'mf', 'f', 'ff'], DYNV = [.3, .42, .55, .66, .8, .92];
+  function setPedal(on) { if (on === pedalDown) return; pedalDown = on; pedalSeen = true; if (!on) { pedalHeld.splice(0).forEach(m => { if (!held[m]) stopTone(m); }); } if (game && game.onPedal) game.onPedal(on); }
+  function press(m, vel, src) { if (echoOn(src)) tone(m, vel); held[m] = true; if (game && game.rec) game.rec.push({ m, vel: vel || .6, t: performance.now(), off: 0 }); if (game) { game.cur = { src, vel }; game.onPress(m, performance.now(), src); } shrine && shrine.onPress(m); }
+  function release(m) { delete held[m]; if (game && game.rec) { for (let i = game.rec.length - 1; i >= 0; i--) if (game.rec[i].m === m) { if (!game.rec[i].off) game.rec[i].off = performance.now(); break; } } if (pedalDown) pedalHeld.push(m); else stopTone(m); if (game && game.onRelease) game.onRelease(m); }
+  async function initMidi() {
+    if (!navigator.requestMIDIAccess) return;
+    try {
+      const acc = await navigator.requestMIDIAccess({ sysex: false });
+      const hook = () => { const names = []; acc.inputs.forEach(inp => { names.push(inp.name || 'keyboard'); inp.onmidimessage = ev => { const [st, d1, d2] = ev.data, c = st & 0xf0; if (c === 0x90 && d2 > 0) press(d1, d2 / 127, 'midi'); else if (c === 0x80 || (c === 0x90 && d2 === 0)) release(d1); else if (c === 0xB0 && d1 === 64) setPedal(d2 >= 64); }; }); midiName = names.join(', '); chipIn(); };
+      acc.onstatechange = hook; hook();
+    } catch (e) {}
+  }
+  function chipIn() { const c = $('chipIn'); if (midiName) { c.textContent = '🎹 ' + midiName; c.classList.add('ok'); } else if (mic) { c.textContent = '🎤 Mic listening'; c.classList.add('ok'); } else { c.textContent = 'Touch keys'; c.classList.remove('ok'); } }
+
+  // ---------------- Microphone input (single notes; for playing without a cable) ----------------
+  let mic = null; const micLag = () => typeof save.micLag === 'number' ? save.micLag : .2; /* seconds between a key going down and the mic reporting it; learns as you play */
+  function yin(b, sr) { const W = 1024, tMin = Math.floor(sr / 1100), tMax = Math.min(Math.floor(sr / 170), b.length - W - 1), d = new Float32Array(tMax + 2); let run = 0, best = -1;
+    for (let tau = 1; tau <= tMax + 1; tau++) { let s = 0; for (let i = 0; i < W; i++) { const x = b[i] - b[i + tau]; s += x * x; } run += s; d[tau] = s * tau / (run || 1); }
+    for (let tau = tMin; tau < tMax; tau++) if (d[tau] < .15) { while (tau + 1 < tMax && d[tau + 1] < d[tau]) tau++; best = tau; break; }
+    if (best < 2) return -1; const a = d[best - 1], c = d[best + 1], den = a - 2 * d[best] + c, sh = den ? (a - c) / (2 * den) : 0; return sr / (best + (Math.abs(sh) < 1 ? sh : 0)); }
+  async function startMic() {
+    if (mic) return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'unsupported';
+    try { const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); if (!ctx) initAudio(); await ctx.resume();
+      const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+      mic = { stream, an, buf: new Float32Array(2048), last: -1, stable: 0, cur: -1, prev: 0, armed: false, onsetT: 0, level: 0, note: -1, noteT: 0 }; requestAnimationFrame(micLoop); return true;
+    } catch (e) { return e.name || 'error'; }
+  }
+  function stopMic() { if (!mic) return; try { mic.stream.getTracks().forEach(t => t.stop()); } catch (e) {} mic = null; }
+  function micLoop() { try { micLoop1(); } catch (e) { window.koaLog('microphone', e && e.message); try { mic.stream.getTracks().forEach(t => t.stop()); } catch (x) {} mic = null; try { $('btnMic').textContent = 'Microphone: off'; $('micNote').textContent = 'The microphone hit a problem and was switched off. It is in the health log in Backstage.'; chipIn(); } catch (x) {} } }
+  function micLoop1() {
+    const k = mic; if (!k) return; const now = performance.now(), b = k.buf; if (now < (k.muteUntil || 0)) { requestAnimationFrame(micLoop); return; } /* ignore the game's own click */ if (k.an.getFloatTimeDomainData) k.an.getFloatTimeDomainData(b); else { /* Safari before 14.1 only has the 8-bit reading */ const u = k.u8 || (k.u8 = new Uint8Array(b.length)); k.an.getByteTimeDomainData(u); for (let i = 0; i < b.length; i++) b[i] = (u[i] - 128) / 128; } let r = 0; for (let i = 0; i < b.length; i++) r += b[i] * b[i]; r = Math.sqrt(r / b.length); k.level = r;
+    if (r > .012 && r > k.prev * 1.45 && now - k.onsetT > 90) { k.armed = true; k.onsetT = now; k.stable = 0; k.last = -1; } // a new attack
+    if (k.armed && now - k.onsetT > 260) k.armed = false; k.prev = k.prev * .7 + r * .3;
+    let m = -1; if (r > .01) { const f = yin(b, ctx.sampleRate); if (f > 0) m = Math.round(69 + 12 * Math.log2(f / 440)); }
+    if (m > 0 && m === k.last) k.stable++; else k.stable = 0; k.last = m;
+    if (m > 0 && k.stable >= 1 && (k.armed || (m !== k.cur && now - k.onsetT > 160)) && !(m === k.note && now - k.noteT < 220)) { k.armed = false; k.cur = m; k.note = m; k.noteT = now; press(m, .7, 'mic'); setTimeout(() => release(m), 180); }
+    if (r < .006) k.cur = -1; requestAnimationFrame(micLoop);
+  }
+
