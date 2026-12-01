@@ -2,10 +2,10 @@ import asyncio, json
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         for vp in [(1112,740),(390,780)]:
             ctx = await b.new_context(viewport={'width':vp[0],'height':vp[1]}, has_touch=True); pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-            await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.screenshot(path=f'/tmp/A_title_{vp[0]}.png'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on'); await pg.screenshot(path=f'/tmp/A_list0_{vp[0]}.png', full_page=True)
+            await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.screenshot(path=f'/tmp/A_title_{vp[0]}.png'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on'); await pg.screenshot(path=f'/tmp/A_list0_{vp[0]}.png', full_page=True)
             BOT = '''async ([id, d, skip, speed]) => { const k = window.__koa; k.startArcade(id, d); let c = 0; const g0 = k.game; g0.spb = g0.spb / speed;
               return await new Promise(r => { const iv = setInterval(() => { const g = k.game; if (!g) { clearInterval(iv); r(document.getElementById('arStars').textContent+' '+document.getElementById('arHead').textContent+' | '+document.getElementById('arScore').textContent+' | '+document.getElementById('arBody').innerText.replace(/\\n/g,' / ')); return; }
                 for (const n of g.notes) if (!n.state && !n._p && g.beat >= n.start - 0.01) { n._p = 1; if (skip && (c++ % skip) < skip - 1) continue; k.press(n.pitch, .7, 'midi'); setTimeout(() => k.release(n.pitch), 40); } }, 4); }); }'''

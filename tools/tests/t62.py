@@ -2,9 +2,9 @@ import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width':1112,'height':740}); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on')
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on')
         print(await pg.evaluate('''() => { const k = window.__koa, out = []; for (const id of Object.keys(k.lessons)) { const L = k.lessons[id], spb = 60 / L.tempo, A = k.feelPhrase(L, false), B = k.feelPhrase(L, true);
           const gap = P => { let g = 0, c = 0; for (let i = 0; i + 1 < P.length; i++) { const d = P[i + 1].at - P[i].at; if (d > .01 && P[i].x) { g += (d - P[i].dur) / d; c++; } } return c ? Math.round(100 * g / c) : 0; };
           const vr = P => Math.min(...P.map(e => e.vel)).toFixed(2) + '-' + Math.max(...P.map(e => e.vel)).toFixed(2);

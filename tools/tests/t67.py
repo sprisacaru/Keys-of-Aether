@@ -3,11 +3,11 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         ctx = await b.new_context(viewport={'width':1112,'height':834}, has_touch=True, **({'user_agent': 'Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 Version/12.1 Safari/604.1'} if '--old' in sys.argv else {})); pg = await ctx.new_page(); errs = []; fails = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         def ok(c, m):
             if not c: fails.append(m); print('FAIL', m)
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.wait_for_timeout(200)
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.wait_for_timeout(200)
         ts = await pg.evaluate("() => [...document.querySelectorAll('#todayStrip .chip')].map(c => c.textContent)"); print('menu strip:', ts); ok(len(ts) == 3 and 'Warm-up today' in ts[0] and 'Setlist' in ts[1] and ts[2] == 'Saved on this device only', 'menu strip: ' + str(ts))
         await pg.click('#tsWarm'); await pg.wait_for_selector('#warm.on')
         st = await pg.evaluate("() => ({ cards: [...document.querySelectorAll('#warmBody .song .t')].map(e => e.textContent), btns: [...document.querySelectorAll('#warmBody [data-warm]')].map(e => e.textContent), grid: document.querySelectorAll('#warmBody table tr').length, chip: document.getElementById('warmChip').textContent, wide: document.documentElement.scrollWidth <= window.innerWidth + 1 })"); print('warm-up screen:', st)

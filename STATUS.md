@@ -335,3 +335,8 @@ From an outside UI review Stefan passed on. Done, because they fit a one-player 
 - **Sound notice:** a small chip in the corner whenever the browser has the sound paused; a tap resumes it. It cannot detect the iPad's silent switch.
 - Not done, by choice: first-run overlay, cloud save on by default (it needs his own private repo and token), theme previews, phone spacing. Open with Stefan: whether hit feedback feels flat, and a "stop 2 of 12" line on the Journey map.
 - Tests: t67 gained the menu strip and the sound notice; t64/t65 open the folded details before using what is inside; t66 reads the credit from the folded text.
+
+## 1 Dec: handover file for Claude Code
+
+- `CLAUDE.md` added at the top of the repo: the standing rules (his song files never enter this repo, no transcribing copyrighted music, never lose progress, the token stays out of chat, say what was tested), the layout, the ship routine, known traps and the open items. It names no private repo.
+- Tests no longer hard-code the sandbox paths: `KOA_BUNDLE` (path of the bundle) and `KOA_CHROME` (Chrome binary) override the defaults, so they can run on his Mac. Checked here with `KOA_BUNDLE` pointing at a copy; not run on a Mac.

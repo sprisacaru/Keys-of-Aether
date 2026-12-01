@@ -1,0 +1,61 @@
+# Keys of Aether: working notes for Claude
+
+Keys of Aether is Stefan's own piano and music-theory game: a synthwave, Guitar-Hero-style web game he plays on an 88-key Alesis keyboard over a MIDI cable, on an iPad and a Mac. It is a personal learning project with one player. His goals, in his words: play, understand the theory and history, and feel the music. Reading sheet music is optional. The headline goal is to play and sing All of Me well.
+
+Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. They say what exists, what was removed, and what is known to be unfinished or unverified.
+
+## Rules that are not negotiable
+
+1. **His song files never enter this repo.** The repo and its GitHub Pages site are public. Songs he imports (MusicXML or MIDI he bought or downloaded) live in his browser and, with cloud save on, in his own private save repo. Never commit them, never put them in the bundle, fixtures, tests, logs or docs, and never reproduce their notes or lyrics. Test fixtures are public-domain only (`tools/make-import-fixtures.py` builds Ode to Joy).
+2. **No transcribing copyrighted music.** Built-in songs are public domain, or CC BY / CC BY-SA with credit (no NC, no ND). Pop songs come in only through his own files.
+3. **Never lose his progress.** Saves are in `localStorage` (`koa_save_v1`) and sync through a file in his private repo. Every new saved field must be handled in `mergeSaves` (and `mergeArc` for Arcade records, `mergeWarm` for the warm-up), or it is silently dropped when two devices merge. Prefer deriving state over storing it. Changing the meaning of a stored field needs a migration.
+4. **Secrets stay out of chat and out of the repo.** His GitHub token for cloud save is pasted into the game only. Do not ask for it, print it, or name his private save repo in anything committed here.
+5. **Say what was really tested.** State plainly whether something was run in a headless browser, in a real browser on his Mac, or on the iPad with the keyboard. Until this file was written, everything had been tested in a simulated browser only: not on his devices, not with a real pedal or microphone.
+6. **He decides scope.** If he asks for something to be removed, remove it fully (markup, handlers, functions, tests, docs) and say so. Flag guesses (difficulty numbers, prices, speeds, thresholds) as guesses.
+
+## How the code is laid out
+
+- `index.html`: the whole game, one script wrapped in one function. No build system, no framework. `window.__koa` exposes hooks for the tests.
+- `import/koa-import.js`: song import (`window.KOA_IMPORT`): its own unzip, XML reader and MIDI reader; `parse`, `build`, `pack`, `unpack`, `guess`.
+- `lessons/*.json`: Journey pieces, written by `node tools/make-lessons.mjs`. `learn/r1.js`, `learn/feel-r1.js`, `learn/glossary.js`: lessons, the Feel part, glossary.
+- `arcade/songs.js`: built-in Arcade songs, written by `node tools/make-arcade.mjs`, which merges `arcade/real.json` (real scores, from `tools/real2arcade.py`). **Edit the generators, never their output.**
+- `tools/bundle.py`: makes the single-file bundle the tests run against. A new data file with its own script tag must be taught to `bundle.py`, or the bundle silently lacks it.
+- `tools/tests/*.py`: browser tests (Playwright driving Chrome).
+- `LICENSE`, `THIRD-PARTY-NOTICES.md`, `arcade/LICENSES.md`: all rights reserved, except four CC-licensed song charts that are documented there and credited on their cards.
+
+The three doors on the menu:
+- **Journey**: stops on a map; each has Learn, Feel and Play. Region 1 is built; regions 2 to 7 are planned.
+- **Arcade**: every song has five rungs, shown in this order: Easy (right hand, slow), Medium (right hand, full speed), Left hand (alone, slow), Hard (both hands, slow, climbing as it is passed with three stars), Expert (both hands, full speed). Built-in songs sit in hand-set tiers. His imported songs are gold "Your file" cards placed in a tier by a computed difficulty; to play one he needs the tier's stars and an XP unlock. Listening is always free.
+- **Warm-up**: the same three drills daily (five-finger drill scored on evenness, chord changes built up step by step, free improvising), with a twelve-week goal sheet.
+
+## Ship routine
+
+1. Checks, all must pass: `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`, `node tools/check-compat.mjs`.
+2. Bundle: `python3 tools/bundle.py <somewhere>/index.html`.
+3. Syntax-check every inline script in the bundle (extract each and run it through `new Function(...)` in node). A typo here is a blank game.
+4. Browser tests against the bundle. Set `KOA_BUNDLE` to the bundle's path and `KOA_CHROME` to the Chrome binary (on a Mac: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`); the defaults are the paths of the cloud sandbox this was built in. Run the tests that touch what changed, plus one Journey test (`t19.py`) and one Arcade test (`t33.py`). **Run them one at a time**: they play the game in real time and report false misses when they compete for the processor. Each ends with `errors []` or `failed checks: []` when clean. Some take several minutes (`t66.py` plays every song). `t60.py` takes a screen size (`ipad-land`, `phone`); several tests accept `--old` for an old-Safari user agent.
+5. Look at a screenshot for anything visual.
+6. Append a dated section to `STATUS.md`: what changed, what was removed, what is not built or not verified.
+7. Commit and push to `main`. GitHub Pages serves the repo root, so a push is a release.
+
+Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots.
+
+## Things that have bitten before
+
+- **Patch `index.html` with asserted replacements.** The file has very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
+- **Old Safari.** The iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
+- **Declarations inside the one big function.** A `function` and a `const` of the same name in that scope is a syntax error that blanks the game; grep before naming a helper.
+- **Imported-song cache.** Per-song computed values (`_lv`, `_pk`) are cached on the song object and reset when songs reload; anything derived from tempo or notes must not be stored in the packed song.
+- **Sync is one file per song** in the save repo (`songs/<id>.json`, `songs/_gone.json` for removals), and the game refuses to sync songs if that repo is public.
+- **Do not special-case a song** in scoring, speeds or difficulty. Tune the rule.
+
+## How he likes updates
+
+Short and plain, leading with what is live. Describe changes in his terms, not code terms. Say what was tested and how. End with the one decision or next step that is his.
+
+## Open items when this file was written (1 Dec 2026)
+
+- Nothing has been verified on real hardware: the sustain pedal, the iPad file picker, the microphone, how the slowed Easy rungs and the warm-up evenness score feel under real hands.
+- Waiting on his answer: whether hit and miss feedback feels flat; whether the Journey map needs a "stop 2 of 12" line and a stronger glow on the next stop.
+- Offered, not built: a loop-a-section practice tool; more free styles for the Arcade (ragtime, early jazz and blues, carols); both hands together on the five-finger drill; chord names over the falling notes in the chord drill; drills in other keys; staff-reading quiz questions that do not count.
+- Later: All of Me as a Journey stop, chord symbols from region 4 on, regions 2 to 7, a note-fix screen for imports, fingering and dynamics for imported songs.

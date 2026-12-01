@@ -2,7 +2,7 @@
 
 A piano and music-theory game. Personal learning project. Journey teaches (Learn, Feel, Play per stop); Arcade is Guitar Hero for real piano scores.
 
-Start with `STATUS.md` (running log, newest at the bottom).
+Start with `STATUS.md` (running log, newest at the bottom). `CLAUDE.md` holds the working rules and the ship routine.
 
 ## Layout
 - `index.html`: the whole game, one script.

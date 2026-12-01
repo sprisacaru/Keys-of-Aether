@@ -6,13 +6,13 @@ from playwright.async_api import async_playwright
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         old = '--old' in sys.argv; files = [a for a in sys.argv[1:] if not a.startswith('--')]
         ctx = await b.new_context(viewport={'width':1112,'height':834}, has_touch=True); pg = await ctx.new_page(); errs=[]; fails=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         def ok(c, m):
             if not c: fails.append(m); print('FAIL', m)
         if old: await pg.add_init_script("delete window.DecompressionStream; delete window.TextDecoder; delete window.PointerEvent; delete Array.prototype.flat; delete Array.prototype.at; delete String.prototype.replaceAll; delete Object.fromEntries;")
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
         ok(await pg.evaluate("() => !!document.getElementById('impPick')"), 'no import button on the Arcade screen')
         # a file the game must refuse, with a plain message
         await pg.set_input_files('#impFile', {'name': 'score.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.4 nothing'}); await pg.wait_for_timeout(300)

@@ -3,11 +3,11 @@ from playwright.async_api import async_playwright
 OLD = json.dumps({"xp":310,"stats":{"technique":6,"reading":6,"ear":1,"theory":3,"rhythm":1},"lessons":{"r1-01-landmarks":{"stars":3,"best":0.97},"r1-02-steps":{"stars":2,"best":0.8}},"shrines":{"sh-sound":True,"sh-letters":True,"ln-r1-01":True},"streak":{"last":"2026-11-23","count":2},"reps":3})
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         for vp in [(1112,740)]:
             ctx = await b.new_context(viewport={'width':vp[0],'height':vp[1]}, has_touch=True); pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
             await pg.add_init_script(f"if(!sessionStorage.getItem('s')) {{ sessionStorage.setItem('s',1); localStorage.setItem('koa_save_v1', {json.dumps(OLD)}); }}")
-            await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on'); await pg.wait_for_timeout(1200); await pg.screenshot(path=f'/tmp/Z_map_{vp[0]}.png')
+            await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on'); await pg.wait_for_timeout(1200); await pg.screenshot(path=f'/tmp/Z_map_{vp[0]}.png')
             print(vp, 'old save kept:', await pg.evaluate("() => JSON.stringify([window.__koa.save.xp, Object.keys(window.__koa.save.lessons).length, window.__koa.save.reps])"))
             K = "async (ms) => { for (const m of ms) { window.__koa.press(m,.7,'touch'); await new Promise(r=>setTimeout(r,25)); window.__koa.release(m); await new Promise(r=>setTimeout(r,15)); } }"
             LS = await pg.evaluate("() => window.KOA_LEARN.map(L => [L.id, L.learn, L.pages.length, L.quiz.length, L.pass])")

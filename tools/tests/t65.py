@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         repo = {'private': True, 'files': {}, 'n': 0, 'puts': [], 'dels': []}; fails = []; errs = []
         def ok(c, m):
             if not c: fails.append(m); print('FAIL', m)
@@ -26,7 +26,7 @@ async def main():
             repo['n'] += 1; repo['files'][name] = {'sha': 's%d' % repo['n'], 'content': body['content']}; repo['puts'].append(name); await route.fulfill(status=200, content_type='application/json', body=json.dumps({'content': {'sha': 's%d' % repo['n']}}))
         async def device(name):
             ctx = await b.new_context(viewport={'width':1112,'height':834}, has_touch=True); await ctx.route('https://api.github.com/**', gh); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(name + ': ' + str(e)[:300]))
-            await pg.add_init_script("localStorage.setItem('koa_cloud_v1', JSON.stringify({ repo: 'me/koa-save', token: 't' }))"); await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on'); await pg.wait_for_timeout(900); return pg
+            await pg.add_init_script("localStorage.setItem('koa_cloud_v1', JSON.stringify({ repo: 'me/koa-save', token: 't' }))"); await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on'); await pg.wait_for_timeout(900); return pg
         dec = lambda n: json.loads(base64.b64decode(repo['files'][n]['content'])); sfiles = lambda: sorted(n for n in repo['files'] if n.startswith('songs/') and not n.endswith('_gone.json')); OPEN = "() => { const k = window.__koa; k.save.owned = k.save.owned || {}; k.arcade.filter(x => x.mine).forEach(s => { k.save.owned[k.myKey(s)] = true; }); k.renderArcade(); }"
         mac = await device('mac'); ok(not sfiles(), 'an empty library wrote a songs file')
         # several files at once on the "Mac": two good ones, one the game must refuse, all without a check screen

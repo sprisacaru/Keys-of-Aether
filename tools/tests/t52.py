@@ -3,9 +3,9 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width':1400,'height':740}, has_touch=True); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append('console: ' + m.text[:160]) if 'engraving' in m.text else None)
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on'); await pg.evaluate("() => { window.__koa.save.sheet = true; }")
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on'); await pg.evaluate("() => { window.__koa.save.sheet = true; }")
         ids = await pg.evaluate("() => window.KOA_ARCADE.songs.map(s => s.id)"); shots = []
         # rhythm audit: how much of each Expert chart the engraver has to approximate
         print(await pg.evaluate('''() => window.KOA_ARCADE.songs.map(s => { const L = s.levels[2], qf = 4 / s.timeSig[1], bar = s.timeSig[0]; let odd = 0, cross = 0; const ok = [4,3,2,1.5,1,.75,.5,.375,.25,.125]; const byHand = {}; for (const n of L.notes) (byHand[n.hand] = byHand[n.hand] || []).push(n);

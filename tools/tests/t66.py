@@ -3,11 +3,11 @@ import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width':1112,'height':834}, has_touch=True); errs=[]; fails=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         def ok(c, m):
             if not c: fails.append(m); print('FAIL', m)
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
         card = await pg.evaluate("() => [...document.querySelector('#arcList .song .lv').querySelectorAll('button')].map(b => b.innerText.split('\\n').slice(0, 2).join(' / '))"); print('rungs on a card:', card); ok([c.split(' / ')[0] for c in card] == ['EASY', 'MEDIUM', 'LEFT HAND', 'HARD', 'EXPERT'] and '50%' in card[3], 'rung order or Hard speed: ' + str(card))
         # every song, every rung: starts, has the right hands, a sane tempo
         rep = await pg.evaluate('''() => { const k = window.__koa, out = [], bad = []; window.__koaCard = 0; for (const s of k.arcade) { const full = s.levels[2], anyL = full.notes.some(n => n.hand === 'L'), row = [s.id];

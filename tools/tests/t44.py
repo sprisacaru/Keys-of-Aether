@@ -2,9 +2,9 @@ import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width':1112,'height':740}, has_touch=True); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on')
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on')
         print('map filter at start:', await pg.eval_on_selector('#sceneWrap', 'e => e.style.filter'))
         BOT = '''async ([btn, play, shot]) => { const k = window.__koa; if (btn) document.getElementById(btn).click(); 
           return await new Promise(r => { const iv = setInterval(() => { const g = k.game; if (!g) { clearInterval(iv); const a = document.getElementById('arcRes').classList.contains('on'); r(a ? document.getElementById('arHead').textContent + ' | ' + document.getElementById('arBody').textContent.slice(-120) + ' | next:' + document.getElementById('arNext').textContent : document.getElementById('resStars').textContent + ' | ' + document.getElementById('resHead').textContent + ' | ' + document.getElementById('resBody').textContent.slice(0, 90)); return; }

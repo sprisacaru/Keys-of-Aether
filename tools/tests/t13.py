@@ -2,9 +2,9 @@ import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width':390,'height':780}, device_scale_factor=2, has_touch=True); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e.stack)[:300]))
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on')
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnStart'); await pg.wait_for_selector('#map.on')
         # generated exercises must obey the same rules as authored lessons: bars add up, fingering consistent, only the lesson's notes
         chk = await pg.evaluate('''() => { const k = window.__koa, out = {}; for (const id in k.lessons) { const L = k.lessons[id]; let ok = 0, bad = []; const allowed = new Set(L.notes.map(n => n.pitch)), lens = new Set(L.notes.map(n => n.len));
             for (let t = 0; t < 200; t++) { const R = k.makeReps(L); if (!R) { ok = null; break; } const end = Math.max(...R.notes.map(n => n.start + n.len)); if (end !== 64) bad.push('end ' + end);

@@ -2,9 +2,9 @@ import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width':1112,'height':740}, has_touch=True); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append('console: ' + m.text[:160]) if 'engraving' in m.text else None)
-        await pg.add_init_script('window.__koaCard = true'); await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
+        await pg.add_init_script('window.__koaCard = true'); await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
         await pg.evaluate("() => window.__koa.startArcade('elise', 0)"); await pg.wait_for_timeout(500); await pg.screenshot(path='/tmp/Z_card.png')
         b0 = await pg.evaluate("() => window.__koa.game.beat"); await pg.wait_for_timeout(700); print('held while card is up:', b0 == await pg.evaluate("() => window.__koa.game.beat"), '|', (await pg.inner_text('#hcText'))[:150].replace('\n',' / '), '|', await pg.inner_text('#hcBlack'))
         await pg.click('#hcGo'); await pg.wait_for_timeout(400); print('running after OK:', await pg.evaluate("() => window.__koa.game.beat") > b0); await pg.click('#btnQuit')

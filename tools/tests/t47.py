@@ -2,11 +2,11 @@ import asyncio, json
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
         cx = await b.new_context(viewport={'width':1112,'height':740}, has_touch=True)
         await cx.add_init_script("if (!localStorage.getItem('koa_save_v1')) localStorage.setItem('koa_save_v1', JSON.stringify({xp:50,stats:{},lessons:{},shrines:{},streak:{last:'',count:0},arcade:{xp:300,theme:'neon',songs:{ode:{0:{stars:5,score:9000},1:{stars:4,score:8000},2:{stars:3,score:7000,fc:true}}}}}))")
         pg = await cx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-        await pg.goto('file:///home/claude/koa-bundle/index.html'); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on'); await pg.screenshot(path='/tmp/L1.png')
+        await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on'); await pg.screenshot(path='/tmp/L1.png')
         print('migrated ode:', await pg.evaluate("() => JSON.stringify(window.__koa.save.arcade.songs.ode) + ' v' + window.__koa.save.arcade.v"))
         for d in range(4):
             await pg.evaluate(f"() => window.__koa.startArcade('elise', {d})"); await pg.wait_for_timeout(300)
