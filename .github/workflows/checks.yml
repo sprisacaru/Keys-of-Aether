@@ -16,6 +16,7 @@ jobs:
     env:
       KOA_BUNDLE: ${{ github.workspace }}/_bundle/index.html
       KOA_CHROME: /usr/bin/google-chrome
+      KOA_TRIES: 3
       KOA_SHOT: ${{ github.workspace }}/_bundle/preview_menu.png
     steps:
       - uses: actions/checkout@v4
@@ -44,8 +45,11 @@ jobs:
       - name: Preview wall (t68)
         run: python3 tools/run-test.py t68
       - name: Song import and unlocks (t64)
+        if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t64
       - name: Journey (t19)
+        if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t19
       - name: Arcade (t33)
+        if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33

@@ -256,7 +256,6 @@ if (!window.PointerEvent) { (function () { var map = { touchstart: 'pointerdown'
 <script src="vendor/three-post.js"></script>
 <script src="vendor/vexflow.min.js"></script>
 <script>
-(() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const NAMES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'], NAMESF = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
@@ -1292,7 +1291,6 @@ if (!window.PointerEvent) { (function () { var map = { touchstart: 'pointerdown'
   function celebrate(screen) { const el = $(screen === 'arcRes' ? 'arStars' : 'resStars'), tn = el.firstChild; if (!tn || tn.nodeType !== 3) return; const txt = tn.nodeValue, n = (txt.match(/★/g) || []).length; if (!n) return; let k = 0; const frag = document.createElement('span'); frag.innerHTML = [...txt].map(ch => ch === '★' ? `<span class="starPop" style="animation-delay:${(k++ * .28).toFixed(2)}s">★</span>` : ch).join(''); el.replaceChild(frag, tn);
     for (let i = 0; i < n; i++) setTimeout(() => tone(76 + [0, 4, 7, 12, 16][i % 5], .55, .5), 280 * i + 120); const big = screen === 'arcRes' ? n >= 3 : n >= 2; if (big) setTimeout(confetti, 280 * (n - 1) + 200); }
   window.__koa = { ctxNow: () => ctx, startWarm, renderWarm, warmSave, mergeWarm, myF, peak, myLevel, myKey, myPrice, myTier, hardStep, arcLv, songsSync, get songsNote() { return songsNote; }, impOpen, impSave, impSum, get imp() { return imp; }, get mySongs() { return mySongs; }, myLocked, scBar, get engraved() { return !!(game && game.sc && !game.scFail); }, get samples() { return Object.keys(SMP).length; }, mapColour, openHub, mastery, wallet, dailyGet, confetti, makeReps, setPedal, release, startArcade, renderArcade, get arcade() { return ARC; }, feelPhrase, startTrial, get take() { return lastTake; }, shrineState: () => shrine && ({ quiz: shrine.quiz, do: !shrine.quiz && shrine.S.pages[shrine.step].do || null, quizAll: shrine.S.quiz }), cloudSync, mergeSaves, get cloud() { return cloud; }, startMic, get mic() { return mic; }, get m3() { return M3; }, openShrine, answer, get shrine() { return shrine; }, get game() { return game; }, press, release, lessons, startGame, openIntro, renderMap, get save() { return save; } };
-})();
 </script>
 </body>
 </html>
