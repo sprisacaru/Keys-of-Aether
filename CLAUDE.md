@@ -49,6 +49,19 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 - **Sync is one file per song** in the save repo (`songs/<id>.json`, `songs/_gone.json` for removals), and the game refuses to sync songs if that repo is public.
 - **Do not special-case a song** in scoring, speeds or difficulty. Tune the rule.
 
+## Agreed next work, in this order (1 Dec 2026)
+
+**A. Make changes safe before making them big.** One step at a time, tests passing after each.
+1. Stop releasing on every push: work on a branch, merge to `main` only after Stefan has seen it. `main` is what his iPad loads.
+2. Run the four checkers and a fast subset of the browser tests automatically on every push (GitHub Actions), so a broken commit is marked.
+3. Split `index.html` by area into plain script files, with no framework and no build step, so GitHub Pages keeps working: engine and drawing, Journey, Arcade, Warm-up, saving and cloud sync, menus. `import/koa-import.js` is the model. Teach `tools/bundle.py` each new file. Move one area, test, commit, repeat.
+4. Reformat the code with a standard formatter, as its own commit with no other change, so later diffs are small.
+5. Keep a copy of the previous save on the device before each merge with the cloud, so a bad sync can be undone without digging through the save repo's history.
+
+Not wanted: a framework rewrite or a heavy toolchain.
+
+**B. The visual redesign.** Read `design/DESIGN.md` and the brief beside it. Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
+
 ## How he likes updates
 
 Short and plain, leading with what is live. Describe changes in his terms, not code terms. Say what was tested and how. End with the one decision or next step that is his.
