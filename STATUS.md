@@ -376,3 +376,10 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Kept on purpose: the copy button's older fallback in Backstage > Health (it also covers a page not served over https), the song importer's own unzip (the checker runs the same code outside a browser), the ES5 build of VexFlow, and the flat map for a browser without 3D. None is Safari-12-specific any more.
 - Code written from now on may use what Safari 17 has. Nothing existing was rewritten to newer syntax.
 - Not verified on the iPad. iPadOS 17 has all four things the removed fallbacks stood in for.
+
+## 1 Dec, later: the code is reformatted (section A, item 4)
+
+- All hand-written code (`js/`, `import/`, `learn/`, the node tools) was run through Prettier 3.10.1, as one commit with nothing else in it. The game's code went from about 1,000 very long lines to about 7,000 ordinary ones, so future changes show up as small, readable differences.
+- Proof that only the layout changed: each of the 24 files was parsed before and after, and the code structure is identical. The two generators give the same `arcade/songs.js` and `lessons/*.json` as before.
+- Not formatted: `index.html` (markup and styles; reformatting it could shift the layout), the Python tools, generated and vendor files.
+- The automatic checks now fail a commit whose code is not formatted.

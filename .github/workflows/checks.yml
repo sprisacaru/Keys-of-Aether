@@ -31,6 +31,8 @@ jobs:
           node tools/check-lessons.mjs
           node tools/check-learn.mjs
           node tools/check-import.mjs
+      - name: Formatting (the code must already be formatted, so diffs stay small)
+        run: npx --yes prettier@3.10.1 --check .
       - name: Bundle and syntax check
         run: |
           mkdir -p _bundle

@@ -31,7 +31,7 @@ The three doors on the menu:
 
 ## Ship routine
 
-1. Checks, all must pass: `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`.
+1. Checks, all must pass: `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`, and `npx prettier@3.10.1 --check .`.
 2. Bundle: `python3 tools/bundle.py <somewhere>/index.html`.
 3. Syntax-check every inline script in the bundle: `node tools/check-syntax.mjs <bundle>`. A typo here is a blank game.
 4. Browser tests against the bundle. Set `KOA_BUNDLE` to the bundle's path and `KOA_CHROME` to the Chrome binary (on a Mac: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`); the defaults are the paths of the cloud sandbox this was built in. Run the tests that touch what changed, plus one Journey test (`t19.py`) and one Arcade test (`t33.py`). **Run them one at a time**: they play the game in real time and report false misses when they compete for the processor. Each ends with `errors []` or `failed checks: []` when clean. Some take several minutes (`t66.py` plays every song). `t60.py` takes a screen size (`ipad-land`, `phone`).
@@ -42,7 +42,7 @@ The three doors on the menu:
 
 ## Automatic checks
 
-`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the bundle, the syntax check, then `t68`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
+`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
 
 ## Preview build
 
@@ -55,7 +55,8 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 ## Things that have bitten before
 
-- **Patch the game files with asserted replacements.** Until they are reformatted they have very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
+- **Formatting.** The hand-written code (`js/`, `import/`, `learn/`, `tools/*.mjs`, `tools/*.js`) is formatted with Prettier 3.10.1 (settings in `.prettierrc.json`, scope in `.prettierignore`). After editing, run `npx prettier@3.10.1 --write .`; the automatic checks fail a commit that is not formatted. `index.html`, the Python tools and generated files are not formatted.
+- **`index.html` still has very long lines** (markup and styles). Patch it with a script that asserts each target string occurs exactly once. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
 - **Browser support is the iPad on iPadOS 17 (Safari 17) and current Chrome.** Old-Safari support (iOS 12) was dropped on 1 Dec 2026 at his say-so: the fallbacks, `check-compat.mjs` and the `--old` test switches are gone. Newer syntax and CSS are fine if Safari 17 has them.
 - **Declarations share one scope across all of `js/`.** A `function` and a `const` of the same name, even in two different files, is a syntax error that stops the second file loading; grep all of `js/` before naming a helper. A top-level `const` or `let` also must not reuse a name the browser fixes on the page (`top`, `location`, `document`, `window`).
 - **Load order matters.** Code that runs while a file loads (button wiring, start-up) can only use functions from files listed before it in `index.html`; code inside functions can call anything. The order was kept exactly as it was in the single script.
