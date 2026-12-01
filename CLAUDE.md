@@ -8,7 +8,7 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 
 1. **His song files never enter this repo.** The repo and its GitHub Pages site are public. Songs he imports (MusicXML or MIDI he bought or downloaded) live in his browser and, with cloud save on, in his own private save repo. Never commit them, never put them in the bundle, fixtures, tests, logs or docs, and never reproduce their notes or lyrics. Test fixtures are public-domain only (`tools/make-import-fixtures.py` builds Ode to Joy).
 2. **No transcribing copyrighted music.** Built-in songs are public domain, or CC BY / CC BY-SA with credit (no NC, no ND). Pop songs come in only through his own files.
-3. **Never lose his progress.** Saves are in `localStorage` (`koa_save_v1`) and sync through a file in his private repo. Every new saved field must be handled in `mergeSaves` (and `mergeArc` for Arcade records, `mergeWarm` for the warm-up), or it is silently dropped when two devices merge. Prefer deriving state over storing it. Changing the meaning of a stored field needs a migration.
+3. **Never lose his progress.** Saves are in `localStorage` (`koa_save_v1`) and sync through a file in his private repo. Every new saved field must be handled in `mergeSaves` (and `mergeArc` for Arcade records, `mergeWarm` for the warm-up), or it is silently dropped when two devices merge. Prefer deriving state over storing it. Changing the meaning of a stored field needs a migration. Before a cloud merge changes the save, the game keeps the device's previous save (`koa_save_before_sync`, last three, device only, not part of the save); "Backup save" on the Journey map offers to bring it back, which works like undoing a reset (a newer `resetAt` wins the merge outright, so the cloud and other devices follow).
 4. **Secrets stay out of chat and out of the repo.** His GitHub token for cloud save is pasted into the game only. Do not ask for it, print it, or name his private save repo in anything committed here.
 5. **Say what was really tested.** State plainly whether something was run in a headless browser, in a real browser on his Mac, or on the iPad with the keyboard. Until this file was written, everything had been tested in a simulated browser only: not on his devices, not with a real pedal or microphone.
 6. **He decides scope.** If he asks for something to be removed, remove it fully (markup, handlers, functions, tests, docs) and say so. Flag guesses (difficulty numbers, prices, speeds, thresholds) as guesses.
@@ -42,7 +42,7 @@ The three doors on the menu:
 
 ## Automatic checks
 
-`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
+`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t69`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
 
 ## Preview build
 
@@ -51,7 +51,7 @@ The three doors on the menu:
 - `t68.py` serves the live bundle and the preview from one address and checks that nothing done in the preview changes a byte of the real storage. Run it before every publish.
 - Each publish adds about 4 MB to the repo's history. If that becomes a nuisance, the fix is to deploy Pages from an Actions workflow instead; that needs a change in the repo's Pages settings, which is Stefan's to make.
 
-Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall.
+Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall, `t69` the save copy kept before a cloud merge and its undo.
 
 ## Things that have bitten before
 
@@ -66,14 +66,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 ## Agreed next work, in this order (1 Dec 2026)
 
-**A. Make changes safe before making them big.** One step at a time, tests passing after each.
-1. Stop releasing on every push: work on a branch, merge to `main` only after Stefan has seen it. `main` is what his iPad loads.
-   - **He only ever plays on the iPad**, and work happens in a cloud session that cannot reach his devices. So he needs a way to try a branch on the iPad before it is merged. Build a preview: the single-file bundle of the branch, published at a `preview/` address beside the live game (GitHub Pages serves one branch, so the bundle is committed to `main` under `preview/` and nothing else on `main` changes).
-   - The preview is on the same site as the live game, so it would share the browser's storage. **It must not be able to touch his real save or songs**: give the preview its own storage keys, copy his real save and songs into them on first load so he can test with his own progress, never write back to the real keys, and turn cloud sync off in the preview. Show a clear "PREVIEW" mark on its menu. Test all of this before he opens it.
-2. Run the checkers and a fast subset of the browser tests automatically on every push (GitHub Actions), so a broken commit is marked.
-3. Split `index.html` by area into plain script files, with no framework and no build step, so GitHub Pages keeps working: engine and drawing, Journey, Arcade, Warm-up, saving and cloud sync, menus. `import/koa-import.js` is the model. Teach `tools/bundle.py` each new file. Move one area, test, commit, repeat.
-4. Reformat the code with a standard formatter, as its own commit with no other change, so later diffs are small.
-5. Keep a copy of the previous save on the device before each merge with the cloud, so a bad sync can be undone without digging through the save repo's history.
+**A. Make changes safe before making them big.** Done on 1 Dec 2026 on a branch: preview build walled off from the real save, automatic checks on every push, `index.html` split into `js/`, the code reformatted, a save copy before each cloud merge; old-Safari support dropped. See `STATUS.md` for what each does and what is still unverified on the iPad. The standing rule from it: work on a branch, publish a preview, merge to `main` only after Stefan has seen it.
 
 Not wanted: a framework rewrite or a heavy toolchain.
 

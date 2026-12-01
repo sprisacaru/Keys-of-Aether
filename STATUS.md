@@ -383,3 +383,11 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Proof that only the layout changed: each of the 24 files was parsed before and after, and the code structure is identical. The two generators give the same `arcade/songs.js` and `lessons/*.json` as before.
 - Not formatted: `index.html` (markup and styles; reformatting it could shift the layout), the Python tools, generated and vendor files.
 - The automatic checks now fail a commit whose code is not formatted.
+
+## 1 Dec, later: a copy of the save before each cloud merge (section A, item 5)
+
+- When a cloud sync is about to change the save on the device, the game first keeps the save as it was (`koa_save_before_sync`, the last three, on the device only; it is not part of the save and is never sent anywhere). A sync that changes nothing, or only fills in missing fields, keeps no copy.
+- **Journey map > Backup save** shows "Bring back the save from before the last cloud sync that changed it (date, time)" when there is a copy. It brings that save back and makes it the truth everywhere, the same way undoing a reset does: the cloud copy is replaced, and another device follows at its next sync (keeping its own copy of what it had). The save it replaces is kept in turn, so the button then offers to put that one back.
+- This is one new button in an existing box; nothing else on screen changed. The wording is mine.
+- It covers progress only. Imported songs are not copied (they are large); song sync already keeps one file per song and remembers removals.
+- Test: `tools/tests/t69.py` against a simulated GitHub: copy kept on a real merge, none on an idle sync, undo replaces the cloud copy, the bad merge does not come back, a second device follows, undo of the undo, only three kept, a damaged copy ignored. Headless Chromium only; never run against the real GitHub or on the iPad.

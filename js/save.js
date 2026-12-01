@@ -180,6 +180,52 @@ const cloudSay = (t) => {
   const b = $('btnCloud');
   if (b) b.textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
 };
+/* A copy of this device's save from just before each cloud merge that changed it (the last three), so a bad
+   sync can be undone from "Backup save" without digging through the save repo's history. It stays on the
+   device: it is not part of the save, so it is never merged or sent anywhere. */
+const SNAPKEY = 'koa_save_before_sync';
+const syncSnaps = () => {
+  try {
+    const L = JSON.parse(localStorage.getItem(SNAPKEY) || '[]');
+    return Array.isArray(L) ? L.filter((x) => x && typeof x.save === 'string') : [];
+  } catch (e) {
+    return [];
+  }
+};
+function syncSnapStore(L) {
+  let keep = L.slice(-3);
+  for (;;) {
+    try {
+      localStorage.setItem(SNAPKEY, JSON.stringify(keep));
+      return keep.length > 0 || !L.length;
+    } catch (e) {
+      if (!keep.length) return false;
+      keep = keep.slice(1); /* storage is full: give up the oldest copy first */
+    }
+  }
+}
+function syncSnapKeep(json, why) {
+  const L = syncSnaps();
+  L.push({ at: Date.now(), why, save: json });
+  return syncSnapStore(L);
+}
+/* Undo: bring the newest copy back and make it the truth everywhere, the way undoing a reset does (a newer
+   resetAt wins a merge outright). The save it replaces is kept as a copy in its turn, so nothing is lost. */
+function syncUndo() {
+  const L = syncSnaps(),
+    last = L.pop();
+  if (!last) return false;
+  let s = null;
+  try {
+    s = JSON.parse(last.save);
+  } catch (e) {}
+  if (!s || !s.stats) return false;
+  L.push({ at: Date.now(), why: 'undo', save: JSON.stringify(save) });
+  if (!syncSnapStore(L)) return false;
+  save = Object.assign(blank(), s, { resetAt: Date.now() });
+  persist();
+  return true;
+}
 async function cloudSync(tries) {
   if (!cloud || cloudBusy) return false;
   cloudBusy = true;
@@ -207,11 +253,19 @@ async function cloudSync(tries) {
             ? 'The token is not allowed to read that repo'
             : 'GitHub answered ' + r.status,
       );
-    const before = JSON.stringify(shared(save));
+    const before = JSON.stringify(shared(save)),
+      beforeAll = JSON.stringify(save);
     if (remote && remote.stats) save = mergeSaves(save, remote);
     const mine = JSON.stringify(shared(save)),
       pulled = mine !== before;
     if (pulled) {
+      /* keep a copy only if the merge brought something in: merging a save with itself shows what a merge
+         merely tidies (missing fields filled in), and that alone is not worth a copy */
+      let tidy = '';
+      try {
+        tidy = JSON.stringify(shared(mergeSaves(JSON.parse(beforeAll), JSON.parse(beforeAll))));
+      } catch (e) {}
+      if (tidy !== mine) syncSnapKeep(beforeAll, 'sync');
       try {
         localStorage.setItem(KEY, JSON.stringify(save));
       } catch (e) {}

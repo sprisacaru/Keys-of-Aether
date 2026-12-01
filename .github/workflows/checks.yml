@@ -45,6 +45,9 @@ jobs:
       # One at a time: they play the game in real time and report false misses when they compete for the processor.
       - name: Preview wall (t68)
         run: python3 tools/run-test.py t68
+      - name: Save copy before a cloud merge, and undo (t69)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t69
       - name: Song import and unlocks (t64)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t64

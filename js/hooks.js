@@ -1,6 +1,8 @@
 // Hooks the browser tests use (window.__koa). Loaded last.
 'use strict';
 window.__koa = {
+  syncSnaps,
+  syncUndo,
   ctxNow: () => ctx,
   startWarm,
   renderWarm,

@@ -354,6 +354,26 @@ $('btnBackup').onclick = () => {
     old = localStorage.getItem('koa_save_before_reset');
   } catch (e) {}
   $('btnUndoReset').style.display = old ? '' : 'none';
+  const snap = syncSnaps().pop(),
+    us = $('btnUndoSync');
+  us.style.display = snap ? '' : 'none';
+  if (snap) {
+    const when = new Date(snap.at).toLocaleString([], {
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    us.textContent =
+      snap.why === 'undo'
+        ? 'Put back the save I just replaced (' + when + ')'
+        : 'Bring back the save from before the last cloud sync that changed it (' + when + ')';
+  }
+};
+$('btnUndoSync').onclick = () => {
+  if (!syncUndo()) return;
+  $('backupBox').style.display = 'none';
+  renderMap();
 };
 $('btnUndoReset').onclick = () => {
   try {
