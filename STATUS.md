@@ -326,3 +326,12 @@ Stefan sent a ten-minute daily routine for beginners (Zach Evans: a five-finger 
 - Save: `save.warm = {start, days:{date: bits}, bpm:{R,L}, stage:{set: step}, prog, bonus}`; `mergeWarm` in `mergeSaves` (days are OR-ed, speeds and steps take the higher, earliest start).
 - Test: `t67.py` (even run speeds up, uneven or missed run does not, the eight chord steps, improvising marks nothing wrong, tallies, XP once a day, week bonus once, quit returns to Warm-up, merge both ways, reload), also with the old-Safari user agent.
 - Guesses: every threshold, the chord voicings, the XP amounts. Not built: hands together on drill 1, chord names shown over the falling notes, drills in other keys. Simulated browser only.
+
+## 1 Dec: menu "today" strip, a lighter Arcade, save and sound status
+
+From an outside UI review Stefan passed on. Done, because they fit a one-player game: 
+- **Menu strip:** day streak, Warm-up today (three dots, tap to open), today's setlist (three dots), and the save state: "Backed up 11:02", "Not backed up yet", "Cloud save on · checking…" or "Saved on this device only". Cloud save now also syncs when the game opens, not only on entering Journey or Arcade.
+- **Arcade text:** the rung and scoring explanation is one line with the rest behind "How the rungs and the scoring work". Built-in cards show type, difficulty, composer and year; the blurb, lesson link, credit and marks sit behind "About this piece". Your-file cards show type and difficulty; counts, pedal note, Rename · speed and Remove sit behind "Details · rename · remove".
+- **Sound notice:** a small chip in the corner whenever the browser has the sound paused; a tap resumes it. It cannot detect the iPad's silent switch.
+- Not done, by choice: first-run overlay, cloud save on by default (it needs his own private repo and token), theme previews, phone spacing. Open with Stefan: whether hit feedback feels flat, and a "stop 2 of 12" line on the Journey map.
+- Tests: t67 gained the menu strip and the sound notice; t64/t65 open the folded details before using what is inside; t66 reads the credit from the folded text.
