@@ -412,3 +412,19 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - **No layout changed** in this step. The menu still has its sun and grid (recoloured); it is redesigned in its own step.
 - `tools/bundle.py` embeds anything the stylesheet loads from `assets/` so the single-file bundle and the preview stand alone.
 - Guesses: every colour value and the two typefaces are my choices from the brief; say if any is off.
+
+## 1 Dec, night: redesign step 2, the play screen (on a branch, in the preview, not merged)
+
+The style anchor. Same in Journey, Arcade and Warm-up, since they share one play screen.
+- **Backdrop:** Stefan's night sky and ridge (`assets/backdrops/play.jpg`) behind the top bar and the upper field, darkened so nothing in it is brighter than a note; near black behind the lower field and the keys.
+- **Notes:** soft glowing rounded bars, cyan for the right hand, violet for the left, a bluer tone for the right hand's black keys, pale gold for gold-phrase notes. Length still shows how long to hold. The glow is layered fills, not blur.
+- **No lane lines.** The key under an approaching note glows in the note's colour, stays lit while the note sounds, and flashes white on the hit (red on a wrong key). Only bar lines cross the field, very faint; beat lines are gone.
+- **Keyboard** drawn like an instrument: key gaps, rounded fronts, a lit left edge and shaded right edge on each white key, black keys with a top face and a shadow. Note names and Middle C are still marked.
+- **Hit word:** "Perfect", "Good" or "Miss" in the middle of the field with "23 ms late" or "18 ms early" (or "on the beat"), gone in about two thirds of a second. No number with the microphone, where the timing is not exact. The old per-key PERFECT/GOOD text and the orange flames are removed; a hit gives a soft bloom on the key and a few sparks on a Perfect.
+- **Top bar:** two glass panels (crowd needle and score; multiplier and streak), the song title in small capitals, the overdrive or progress bar, and a new line with tempo and bar count ("54 BPM · BAR 3 / 69").
+- **Removed:** the five per-song colour sets (`palFor`); every song now uses the one cyan and violet scheme. Also removed: unreachable perspective drawing code, the twinkling drawn stars, the vertical guide lines at C and F.
+- **Kept and working:** the sheet-music strip with loudness marks and pedal brackets, the words line, crowd meter and multiplier, hand card, count-in, streak callouts, the shop and Arcade colour themes (they still tint the notes and keys, not the sky).
+- **Frame rate**, headless Chromium, iPad-landscape size at double density, Clair de Lune on Expert with a bot playing: about 54 frames a second before, about 60 after (the old notes used a blur each; the new ones do not, and the keyboard is drawn once and copied). This is a same-machine comparison, not a measurement on the iPad.
+- **Test:** `tools/tests/t70.py`, also in the automatic checks: on five songs at iPad and phone sizes every falling note is centred on its key and no wider than it; an empty field has no long vertical strokes; no hand-written text mentions a mouse or computer keyboard. `t67` now recognises a "done" dot by its look, not by the old green's colour code.
+- Guesses: note width (68% of a white key), glow strengths, how fast the key glow builds (from 1.25 beats out), the hit word's size, position and timing, the wording "on the beat" under 8 ms.
+- Not verified: on the iPad; the frame rate there; the look in Safari.

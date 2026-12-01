@@ -21,6 +21,8 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 - `lessons/*.json`: Journey pieces, written by `node tools/make-lessons.mjs`. `learn/r1.js`, `learn/feel-r1.js`, `learn/glossary.js`: lessons, the Feel part, glossary.
 - `arcade/songs.js`: built-in Arcade songs, written by `node tools/make-arcade.mjs`, which merges `arcade/real.json` (real scores, from `tools/real2arcade.py`). **Edit the generators, never their output.**
 - `tools/bundle.py`: makes the single-file bundle the tests run against. It inlines every local script tag in `index.html` by itself, so a new file needs only its tag; `tools/check-syntax.mjs` fails if one is left behind.
+- `assets/`: what the page itself loads: `fonts/` (Cormorant Garamond and Inter, SIL OFL) and `backdrops/` (Stefan's pictures, copied from `design/backdrops/` as each is used). The stylesheet refers to them as `url(assets/...)` and `tools/bundle.py` embeds them.
+- Colours and type are settings in `:root` at the top of the stylesheet; drawing code reads them through `UI` in `js/core.js`. Do not hard-code a palette colour.
 - `tools/tests/*.py`: browser tests (Playwright driving Chrome).
 - `LICENSE`, `THIRD-PARTY-NOTICES.md`, `arcade/LICENSES.md`: all rights reserved, except four CC-licensed song charts that are documented there and credited on their cards.
 
@@ -42,7 +44,7 @@ The three doors on the menu:
 
 ## Automatic checks
 
-`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t69`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
+`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t69`, `t70`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
 
 ## Preview build
 
@@ -52,7 +54,7 @@ The three doors on the menu:
 - He will also open the preview in a browser on his Mac to look around, without the keyboard. Every screen must still lay out properly at desktop sizes, and the on-screen keys must still work with a pointer. (The Mac's browser has no save of his, so the preview starts empty there.)
 - Each publish adds about 4 MB to the repo's history. If that becomes a nuisance, the fix is to deploy Pages from an Actions workflow instead; that needs a change in the repo's Pages settings, which is Stefan's to make.
 
-Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall, `t69` the save copy kept before a cloud merge and its undo.
+Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall, `t69` the save copy kept before a cloud merge and its undo, `t70` the play screen's two hard rules (every falling note centred on its key with no lane lines; no wording about a mouse or computer keyboard).
 
 ## Things that have bitten before
 
@@ -71,7 +73,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 Not wanted: a framework rewrite or a heavy toolchain.
 
-**B. The visual redesign.** Read `design/DESIGN.md` and the brief beside it (`design/Keys_of_Aether_Design_Brief_Final.pdf`); the backdrop images are in `design/backdrops/`. Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
+**B. The visual redesign.** In progress on a branch (see the end of `STATUS.md` for which screens are done and approved). Read `design/DESIGN.md` and the brief beside it (`design/Keys_of_Aether_Design_Brief_Final.pdf`); the backdrop images are in `design/backdrops/`. Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
 
 ## How he likes updates
 

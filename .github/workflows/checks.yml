@@ -48,6 +48,9 @@ jobs:
       - name: Save copy before a cloud merge, and undo (t69)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t69
+      - name: Play screen rules, notes over their keys and piano-only wording (t70)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t70
       - name: Song import and unlocks (t64)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t64
