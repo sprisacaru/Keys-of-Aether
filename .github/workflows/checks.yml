@@ -1,4 +1,4 @@
-# Runs on every push: the four checkers, the bundle, a syntax check, and a fast subset of the browser tests.
+# Runs on every push: the three checkers, the bundle, a syntax check, and a fast subset of the browser tests.
 # A red cross on a commit means do not merge it to main. Nothing here deploys anything.
 name: checks
 on:
@@ -31,7 +31,6 @@ jobs:
           node tools/check-lessons.mjs
           node tools/check-learn.mjs
           node tools/check-import.mjs
-          node tools/check-compat.mjs
       - name: Bundle and syntax check
         run: |
           mkdir -p _bundle

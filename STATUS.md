@@ -367,3 +367,12 @@ From an outside UI review Stefan passed on. Done, because they fit a one-player 
 - `tools/bundle.py` now inlines every local script tag by itself.
 - What this does not do: the files still depend on each other freely (it is a cut, not an untangling), and song sync lives in `js/songs.js`, not with cloud save, because that is where it sat in the original order.
 - One thing to know for a release: the page and the script files are now cached separately by the browser, so for a few minutes after a merge the iPad could hold a new page with an old script or the other way round. A reload fixes it.
+
+## 1 Dec, later: old-Safari support removed
+
+Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
+- Removed from the game: the stand-in for pointer events (index.html), the 8-bit microphone reading for Safari before 14.1, the old `webkitAudioContext` name, and two `webkitFilter` style lines.
+- Removed from the tools: `tools/check-compat.mjs` and its place in the ship routine and the automatic checks; the `--old` switches in `t60`, `t64` and `t67`. `t61` stays as a plain "the microphone starts" test.
+- Kept on purpose: the copy button's older fallback in Backstage > Health (it also covers a page not served over https), the song importer's own unzip (the checker runs the same code outside a browser), the ES5 build of VexFlow, and the flat map for a browser without 3D. None is Safari-12-specific any more.
+- Code written from now on may use what Safari 17 has. Nothing existing was rewritten to newer syntax.
+- Not verified on the iPad. iPadOS 17 has all four things the removed fallbacks stood in for.

@@ -31,10 +31,10 @@ The three doors on the menu:
 
 ## Ship routine
 
-1. Checks, all must pass: `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`, `node tools/check-compat.mjs`.
+1. Checks, all must pass: `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`.
 2. Bundle: `python3 tools/bundle.py <somewhere>/index.html`.
 3. Syntax-check every inline script in the bundle: `node tools/check-syntax.mjs <bundle>`. A typo here is a blank game.
-4. Browser tests against the bundle. Set `KOA_BUNDLE` to the bundle's path and `KOA_CHROME` to the Chrome binary (on a Mac: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`); the defaults are the paths of the cloud sandbox this was built in. Run the tests that touch what changed, plus one Journey test (`t19.py`) and one Arcade test (`t33.py`). **Run them one at a time**: they play the game in real time and report false misses when they compete for the processor. Each ends with `errors []` or `failed checks: []` when clean. Some take several minutes (`t66.py` plays every song). `t60.py` takes a screen size (`ipad-land`, `phone`); several tests accept `--old` for an old-Safari user agent.
+4. Browser tests against the bundle. Set `KOA_BUNDLE` to the bundle's path and `KOA_CHROME` to the Chrome binary (on a Mac: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`); the defaults are the paths of the cloud sandbox this was built in. Run the tests that touch what changed, plus one Journey test (`t19.py`) and one Arcade test (`t33.py`). **Run them one at a time**: they play the game in real time and report false misses when they compete for the processor. Each ends with `errors []` or `failed checks: []` when clean. Some take several minutes (`t66.py` plays every song). `t60.py` takes a screen size (`ipad-land`, `phone`).
 5. Look at a screenshot for anything visual.
 6. Append a dated section to `STATUS.md`: what changed, what was removed, what is not built or not verified.
 7. Commit and push to the work branch, never straight to `main`. `main` is the live game on his iPad.
@@ -42,7 +42,7 @@ The three doors on the menu:
 
 ## Automatic checks
 
-`.github/workflows/checks.yml` runs on every push to any branch: the four checkers, the bundle, the syntax check, then `t68`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
+`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the bundle, the syntax check, then `t68`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
 
 ## Preview build
 
@@ -56,7 +56,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 ## Things that have bitten before
 
 - **Patch the game files with asserted replacements.** Until they are reformatted they have very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
-- **Old Safari.** The iPad is now on iPadOS 17 and is the only device he plays on, so this support can go (he confirmed on 1 Dec); drop it as its own commit. Until then: the iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
+- **Browser support is the iPad on iPadOS 17 (Safari 17) and current Chrome.** Old-Safari support (iOS 12) was dropped on 1 Dec 2026 at his say-so: the fallbacks, `check-compat.mjs` and the `--old` test switches are gone. Newer syntax and CSS are fine if Safari 17 has them.
 - **Declarations share one scope across all of `js/`.** A `function` and a `const` of the same name, even in two different files, is a syntax error that stops the second file loading; grep all of `js/` before naming a helper. A top-level `const` or `let` also must not reuse a name the browser fixes on the page (`top`, `location`, `document`, `window`).
 - **Load order matters.** Code that runs while a file loads (button wiring, start-up) can only use functions from files listed before it in `index.html`; code inside functions can call anything. The order was kept exactly as it was in the single script.
 - **Imported-song cache.** Per-song computed values (`_lv`, `_pk`) are cached on the song object and reset when songs reload; anything derived from tempo or notes must not be stored in the packed song.
@@ -69,7 +69,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 1. Stop releasing on every push: work on a branch, merge to `main` only after Stefan has seen it. `main` is what his iPad loads.
    - **He only ever plays on the iPad**, and work happens in a cloud session that cannot reach his devices. So he needs a way to try a branch on the iPad before it is merged. Build a preview: the single-file bundle of the branch, published at a `preview/` address beside the live game (GitHub Pages serves one branch, so the bundle is committed to `main` under `preview/` and nothing else on `main` changes).
    - The preview is on the same site as the live game, so it would share the browser's storage. **It must not be able to touch his real save or songs**: give the preview its own storage keys, copy his real save and songs into them on first load so he can test with his own progress, never write back to the real keys, and turn cloud sync off in the preview. Show a clear "PREVIEW" mark on its menu. Test all of this before he opens it.
-2. Run the four checkers and a fast subset of the browser tests automatically on every push (GitHub Actions), so a broken commit is marked.
+2. Run the checkers and a fast subset of the browser tests automatically on every push (GitHub Actions), so a broken commit is marked.
 3. Split `index.html` by area into plain script files, with no framework and no build step, so GitHub Pages keeps working: engine and drawing, Journey, Arcade, Warm-up, saving and cloud sync, menus. `import/koa-import.js` is the model. Teach `tools/bundle.py` each new file. Move one area, test, commit, repeat.
 4. Reformat the code with a standard formatter, as its own commit with no other change, so later diffs are small.
 5. Keep a copy of the previous save on the device before each merge with the cloud, so a bad sync can be undone without digging through the save repo's history.

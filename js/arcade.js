@@ -10,7 +10,7 @@
   const themeOpen = t => t.price ? !!(save.owned || {})[t.id] : t.fc ? arcAnyFC() : arcStars() >= t.need;
   const stars5 = n => '★'.repeat(n) + '☆'.repeat(5 - n), starsH = n => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span>';
   function arcSetup(G) {
-    const th = THEMES.find(t => t.id === arcSave().theme) || THEMES[0]; $('cv').style.filter = th.f; $('cv').style.webkitFilter = th.f; $('arcHud').style.display = G ? 'flex' : 'none'; $('arcNdlCap').textContent = 'CROWD'; $('arcMidCap').textContent = 'OVERDRIVE'; $('arcPower').style.background = ''; if (!G) return;
+    const th = THEMES.find(t => t.id === arcSave().theme) || THEMES[0]; $('cv').style.filter = th.f; $('arcHud').style.display = G ? 'flex' : 'none'; $('arcNdlCap').textContent = 'CROWD'; $('arcMidCap').textContent = 'OVERDRIVE'; $('arcPower').style.background = ''; if (!G) return;
     let ideal = 0; G.notes.forEach((n, i) => { ideal += 100 * Math.min(4, 1 + Math.floor(i / 10)); }); const size = {}; G.notes.forEach(n => { if (n.sp != null) size[n.sp] = (size[n.sp] || 0) + 1; });
     G.arc = { score: 0, streak: 0, best: 0, mult: 1, meter: .6, power: 0, on: false, ideal, size, got: {}, broken: {}, misses: 0, lose: [.05, .06, .07, .09, .05][G.L.arcade.d], pop: '', popT: 0, failed: false, trace: [], ghost: arcRec(G.L.arcade.id, G.L.arcade.d).ghost || null };
   }

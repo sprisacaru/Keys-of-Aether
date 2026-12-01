@@ -1,6 +1,6 @@
 /* Keys of Aether: song import. Reads a MusicXML (.musicxml, .xml, .mxl) or MIDI (.mid) file the player owns and turns it into an Arcade song.
    Everything happens on the device: the file is never uploaded and never becomes part of the game's own files.
-   Pure functions, no page access, so tools/check-import.mjs can run the same code in node. Written for old Safari: no optional chaining, no newer APIs. */
+   Pure functions, no page access, so tools/check-import.mjs can run the same code in node. */
 (function (root) {
   'use strict';
   /* ---------- raw deflate (for .mxl, which is a zip) ---------- */

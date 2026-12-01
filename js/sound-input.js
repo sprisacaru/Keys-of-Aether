@@ -2,7 +2,7 @@
 'use strict';
   // ---------------- Audio ----------------
   let ctx = null, master = null; const voices = {};
-  function initAudio() { try { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); const comp = ctx.createDynamicsCompressor(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(comp); comp.connect(ctx.destination); ctx.resume(); } catch (e) {} }
+  function initAudio() { try { ctx = new AudioContext(); const comp = ctx.createDynamicsCompressor(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(comp); comp.connect(ctx.destination); ctx.resume(); } catch (e) {} }
   const SND = { grand: { p: [[1, 'triangle', 1], [2, 'sine', .35], [3, 'sine', .12]], k: 1 }, epiano: { p: [[1, 'sine', 1], [2, 'sine', .16], [4, 'sine', .1], [7, 'sine', .03]], k: 1.2 }, synth: { p: [[1, 'sawtooth', .55], [1.005, 'sawtooth', .35], [2, 'square', .08]], k: .9 }, musicbox: { p: [[2, 'sine', 1], [6, 'sine', .22], [10.8, 'sine', .08]], k: .55 } };
   const SMP = {}; let smpAsked = false;
   function loadSamples() { const S = window.KOA_SAMPLES; if (smpAsked || !S || !ctx) return; smpAsked = true; Object.keys(S).forEach(k => { try { const b = atob(S[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); ctx.decodeAudioData(u.buffer, buf => { const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; SMP[k] = { buf, off: Math.max(0, i / buf.sampleRate - .003) }; }, () => {}); } catch (e) {} }); }
@@ -64,7 +64,7 @@
   function stopMic() { if (!mic) return; try { mic.stream.getTracks().forEach(t => t.stop()); } catch (e) {} mic = null; }
   function micLoop() { try { micLoop1(); } catch (e) { window.koaLog('microphone', e && e.message); try { mic.stream.getTracks().forEach(t => t.stop()); } catch (x) {} mic = null; try { $('btnMic').textContent = 'Microphone: off'; $('micNote').textContent = 'The microphone hit a problem and was switched off. It is in the health log in Backstage.'; chipIn(); } catch (x) {} } }
   function micLoop1() {
-    const k = mic; if (!k) return; const now = performance.now(), b = k.buf; if (now < (k.muteUntil || 0)) { requestAnimationFrame(micLoop); return; } /* ignore the game's own click */ if (k.an.getFloatTimeDomainData) k.an.getFloatTimeDomainData(b); else { /* Safari before 14.1 only has the 8-bit reading */ const u = k.u8 || (k.u8 = new Uint8Array(b.length)); k.an.getByteTimeDomainData(u); for (let i = 0; i < b.length; i++) b[i] = (u[i] - 128) / 128; } let r = 0; for (let i = 0; i < b.length; i++) r += b[i] * b[i]; r = Math.sqrt(r / b.length); k.level = r;
+    const k = mic; if (!k) return; const now = performance.now(), b = k.buf; if (now < (k.muteUntil || 0)) { requestAnimationFrame(micLoop); return; } /* ignore the game's own click */ k.an.getFloatTimeDomainData(b); let r = 0; for (let i = 0; i < b.length; i++) r += b[i] * b[i]; r = Math.sqrt(r / b.length); k.level = r;
     if (r > .012 && r > k.prev * 1.45 && now - k.onsetT > 90) { k.armed = true; k.onsetT = now; k.stable = 0; k.last = -1; } // a new attack
     if (k.armed && now - k.onsetT > 260) k.armed = false; k.prev = k.prev * .7 + r * .3;
     let m = -1; if (r > .01) { const f = yin(b, ctx.sampleRate); if (f > 0) m = Math.round(69 + 12 * Math.log2(f / 440)); }

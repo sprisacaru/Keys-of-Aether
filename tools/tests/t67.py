@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
-        ctx = await b.new_context(viewport={'width':1112,'height':834}, has_touch=True, **({'user_agent': 'Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 Version/12.1 Safari/604.1'} if '--old' in sys.argv else {})); pg = await ctx.new_page(); errs = []; fails = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        ctx = await b.new_context(viewport={'width':1112,'height':834}, has_touch=True); pg = await ctx.new_page(); errs = []; fails = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         def ok(c, m):
             if not c: fails.append(m); print('FAIL', m)
         await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.wait_for_timeout(200)
