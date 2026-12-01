@@ -43,7 +43,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 ## Things that have bitten before
 
 - **Patch `index.html` with asserted replacements.** The file has very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
-- **Old Safari.** The iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
+- **Old Safari.** The iPad is now on iPadOS 17 and is the only device he plays on, so this support can go; confirm with him once, then drop it as its own commit. Until then: the iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
 - **Declarations inside the one big function.** A `function` and a `const` of the same name in that scope is a syntax error that blanks the game; grep before naming a helper.
 - **Imported-song cache.** Per-song computed values (`_lv`, `_pk`) are cached on the song object and reset when songs reload; anything derived from tempo or notes must not be stored in the packed song.
 - **Sync is one file per song** in the save repo (`songs/<id>.json`, `songs/_gone.json` for removals), and the game refuses to sync songs if that repo is public.
@@ -53,6 +53,8 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 **A. Make changes safe before making them big.** One step at a time, tests passing after each.
 1. Stop releasing on every push: work on a branch, merge to `main` only after Stefan has seen it. `main` is what his iPad loads.
+   - **He only ever plays on the iPad**, and work happens in a cloud session that cannot reach his devices. So he needs a way to try a branch on the iPad before it is merged. Build a preview: the single-file bundle of the branch, published at a `preview/` address beside the live game (GitHub Pages serves one branch, so the bundle is committed to `main` under `preview/` and nothing else on `main` changes).
+   - The preview is on the same site as the live game, so it would share the browser's storage. **It must not be able to touch his real save or songs**: give the preview its own storage keys, copy his real save and songs into them on first load so he can test with his own progress, never write back to the real keys, and turn cloud sync off in the preview. Show a clear "PREVIEW" mark on its menu. Test all of this before he opens it.
 2. Run the four checkers and a fast subset of the browser tests automatically on every push (GitHub Actions), so a broken commit is marked.
 3. Split `index.html` by area into plain script files, with no framework and no build step, so GitHub Pages keeps working: engine and drawing, Journey, Arcade, Warm-up, saving and cloud sync, menus. `import/koa-import.js` is the model. Teach `tools/bundle.py` each new file. Move one area, test, commit, repeat.
 4. Reformat the code with a standard formatter, as its own commit with no other change, so later diffs are small.
