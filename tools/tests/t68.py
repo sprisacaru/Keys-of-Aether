@@ -80,6 +80,12 @@ async def main():
         time.sleep(1.1); build(site); pv = await game('/preview/'); st = await pv.evaluate("() => ({ xp: window.__koa.save.xp, songs: window.__koa.mySongs.length })"); print('new build ->', st)
         ok(st == {'xp': 4321, 'songs': 2}, 'a new preview build starts from the real save again'); await pv.close(); ok(same(await spy.evaluate(REAL)), 'a new preview build changed nothing real')
 
+        # 6b. a browser where the wall cannot be put up, or does not hold: the preview must refuse to start
+        for how, script in (('storage calls locked', "Object.defineProperty(Storage.prototype, 'setItem', { value: Storage.prototype.setItem, writable: false, configurable: false });"), ('wall bypassed', "(() => { const real = Storage.prototype.setItem; Object.defineProperty(Storage.prototype, 'setItem', { get() { return real; }, set() {}, configurable: true }); })();")):
+            bp = await ctx.new_page(); berr = []; bp.on('pageerror', lambda e: berr.append(str(e)[:200])); await bp.add_init_script(script); await bp.goto(base + '/preview/'); await bp.wait_for_timeout(1500)
+            st = await bp.evaluate("() => ({ game: typeof window.__koa, blocked: window.KOA_PREVIEW_BLOCKED || '', text: document.body.innerText.slice(0, 60), start: !!document.getElementById('btnStart') })"); print(how, '->', st, berr[:1])
+            ok(st['game'] == 'undefined' and st['blocked'] and not st['start'] and 'preview not started' in st['text'].lower(), 'the preview refuses to start when ' + how); await bp.close()
+            ok(same(await spy.evaluate(REAL)), 'and nothing real changed (' + how + ')')
         # 7. the real game afterwards: same progress, same songs, cloud save still set up
         ok(not hub, 'nothing reached GitHub during the whole preview visit: ' + str(hub))
         live = await game('/'); st = await live.evaluate("() => ({ xp: window.__koa.save.xp, songs: window.__koa.mySongs.length, cloud: window.__koa.cloud && window.__koa.cloud.repo, mark: !!document.getElementById('koaPreviewMark'), pv: !!window.KOA_PREVIEW })"); print('real game afterwards ->', st)

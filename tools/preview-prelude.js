@@ -17,6 +17,27 @@
     TOMB = '\u0000koa_pv_removed',
     BIG = 300000;
   var NEVER = { koa_cloud_v1: 1, koa_songs_sha: 1 };
+  // If the wall cannot be put up, or does not hold when tried, nothing after this script may run:
+  // the rest of the page is turned into inert text, so the game never starts against the real save.
+  function refuse(why) {
+    window.KOA_PREVIEW_BLOCKED = why;
+    try {
+      if (document.body) document.body.innerHTML = ''; // the page's markup comes before this script: take it away
+    } catch (e) {}
+    try {
+      document.write(
+        '<div style="position:fixed;left:0;top:0;right:0;bottom:0;background:#12082a;color:#fff;font:16px/1.5 system-ui,sans-serif">' +
+          '<div style="max-width:520px;margin:18vh auto;padding:0 20px;text-align:center">' +
+          '<h1 style="color:#ffd23f;font-size:22px">Preview not started</h1>' +
+          '<p>This browser would not let the preview be walled off from your real save, so it did not start. ' +
+          'Nothing was changed. Your game is safe at its usual address.</p>' +
+          '<p style="opacity:.6;font-size:12px">' +
+          String(why).replace(/[<&]/g, ' ') +
+          '</p></div></div><plaintext style="display:none">',
+      );
+    } catch (e) {}
+    throw new Error('Preview refused to start: ' + why);
+  }
   var SP = Storage.prototype,
     rGet = SP.getItem,
     rSet = SP.setItem,
@@ -50,7 +71,7 @@
   try {
     cleared = rGet.call(ls, P + '#cleared') === '1';
   } catch (e) {}
-  SP.getItem = function (k) {
+  var pGet = function (k) {
     k = String(k);
     if (this !== ls) return rGet.call(this, P + k);
     if (Object.prototype.hasOwnProperty.call(mem, k)) return mem[k];
@@ -59,7 +80,7 @@
     if (cleared || NEVER[k]) return null;
     return rGet.call(ls, k);
   };
-  SP.setItem = function (k, v) {
+  var pSet = function (k, v) {
     k = String(k);
     v = String(v);
     if (this !== ls) return rSet.call(this, P + k, v);
@@ -77,7 +98,7 @@
       mem[k] = v;
     }
   };
-  SP.removeItem = function (k) {
+  var pDel = function (k) {
     k = String(k);
     if (this !== ls) return rDel.call(this, P + k);
     delete mem[k];
@@ -87,7 +108,7 @@
       mem[k] = null;
     }
   };
-  SP.clear = function () {
+  var pClear = function () {
     if (this !== ls) return;
     wipe();
     cleared = true;
@@ -96,6 +117,40 @@
       rSet.call(ls, P + '#cleared', '1');
     } catch (e) {}
   };
+
+  try {
+    SP.getItem = pGet;
+    SP.setItem = pSet;
+    SP.removeItem = pDel;
+    SP.clear = pClear;
+  } catch (e) {
+    refuse('storage calls are locked: ' + (e && e.message));
+  }
+
+  // Try the wall before trusting it: a write through the page's own storage call must land under the
+  // preview's prefix and nowhere else.
+  (function () {
+    var C = 'koa_wall_check',
+      v = String(Date.now()),
+      bad = '';
+    try {
+      window.localStorage.setItem(C, v);
+      if (rGet.call(ls, C) !== null) bad = 'a write reached the real storage';
+      else if (rGet.call(ls, P + C) !== v) bad = 'a write did not reach the preview storage';
+      else if (window.localStorage.getItem(C) !== v) bad = 'a read did not come from the preview storage';
+      else {
+        window.localStorage.removeItem(C);
+        if (window.localStorage.getItem(C) !== null) bad = 'a removal did not take';
+      }
+    } catch (e) {
+      bad = 'storage check failed: ' + (e && e.message);
+    }
+    try {
+      rDel.call(ls, C);
+      rDel.call(ls, P + C);
+    } catch (e) {}
+    if (bad) refuse(bad);
+  })();
 
   // No cloud save from the preview, whatever the game asks for.
   function isGitHub(u) {

@@ -391,3 +391,9 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - This is one new button in an existing box; nothing else on screen changed. The wording is mine.
 - It covers progress only. Imported songs are not copied (they are large); song sync already keeps one file per song and remembers removals.
 - Test: `tools/tests/t69.py` against a simulated GitHub: copy kept on a real merge, none on an idle sync, undo replaces the cloud copy, the bad merge does not come back, a second device follows, undo of the undo, only three kept, a damaged copy ignored. Headless Chromium only; never run against the real GitHub or on the iPad.
+
+## 1 Dec, evening: the preview refuses to start if its wall does not hold
+
+- Before the game starts, the preview now tries its own wall: a test write through the page's storage call must land in the preview's storage and nowhere else. If the wall cannot be put up or fails that test, the page is emptied, a "Preview not started" notice is shown, and no game code runs.
+- `t68` gained two cases for this (storage calls locked; wall silently bypassed): 31 checks, clean in headless Chromium. Safari on the iPad is still untested; this check exists so that a difference there stops the preview instead of reaching the real save.
+- `CLAUDE.md` on `main` gained a note that he also opens the preview on the Mac to look around; merged into the branch. That Mac browser has no save of his, so the preview starts empty there.
