@@ -55,7 +55,12 @@ They are **direction, not specification**. They were made as pictures, one scree
 - The Journey path as a glowing line with stop markers, in the existing 3D scene or flat.
 - Motion: short fades and eases on screen changes and on hits. No long animations between him and the keys.
 
-**Needs an image file that Stefan supplies** (made however he made the mockups, and his to use):
+**Stefan has supplied three backdrops** (1 Dec 2026), in `design/backdrops/`: `menu.jpg` (a grand piano on the right, the left half empty), `play.jpg` (night sky, a ridge at mid-height, the lower half near black) and `journey.jpg` (a misty valley with an open centre). They are 1152 by 864, generated images with their hidden file data removed. They are not wired into the game yet; when you use one, copy it to where the game loads its assets and add it to `tools/bundle.py`.
+- They are small for a 2224 by 1668 screen. They are dark and soft, so scaling them to cover the screen is fine; do not sharpen them. Anchor `menu.jpg` to the right edge and `play.jpg` so its ridge sits behind the upper part of the note area, never behind the keyboard.
+- Lay a dark gradient over each so text and notes stay readable, and check the falling notes against `play.jpg` in particular: nothing in the picture may be brighter than a note.
+- `journey.jpg` has rocks in the foreground: the path and its stop markers must stay readable over them, so dim the picture further under the path if needed.
+
+**The rules for any further image he supplies:**
 - A menu backdrop (for example the grand piano), a play-screen backdrop (sky and ridge), and a Journey backdrop (terrain). Three to five images in all.
 - Each one with **no text, logo or interface drawn into it**, dark and quiet in the lower third where the keyboard and controls sit, at 2224 by 1668 or larger, saved as WebP or JPEG under about 400 KB.
 - The game lays its live interface over them. Every screen must still look finished with the drawn backdrop alone, so the images are an upgrade and never a dependency. Until he supplies them, build with the drawn versions.
@@ -66,7 +71,7 @@ They are **direction, not specification**. They were made as pictures, one scree
 
 1. **Not before the safety work.** Branch workflow, automatic checks, the file split and the reformat come first (see `CLAUDE.md`). A redesign across one 4,000-characters-a-line file is how things break.
 2. **Tokens first.** Put the palette, type, spacing, radius and glow into CSS variables and one set of canvas constants, and move the existing screens onto them without changing layout. That alone delivers most of the new look and is easy to review.
-3. **Then one screen at a time**, each on a branch, in this order: play screen (the style anchor, and where he spends his time; get it approved before touching anything else), menu, Arcade list, results, Warm-up, Journey map, lesson screens, Backstage, settings, song import.
+3. **Then one screen at a time**, using the supplied backdrop where there is one,, each on a branch, in this order: play screen (the style anchor, and where he spends his time; get it approved before touching anything else), menu, Arcade list, results, Warm-up, Journey map, lesson screens, Backstage, settings, song import.
 4. **For every screen:** a before and an after screenshot at iPad landscape (1112 by 834) and phone size, shown to Stefan before merging. `tools/tests/t60.py` already walks every screen at a given size.
 5. **Tests stay green.** They find elements by id and data attributes; keep those. If a test must change, say why.
 6. **Check the two hard rules mechanically:** a test that compares each falling bar's x position with its key's x position, and a search of all on-screen text for "click", "mouse", "press space", "keyboard shortcut" and similar.
@@ -75,7 +80,6 @@ They are **direction, not specification**. They were made as pictures, one scree
 ## Open questions for Stefan
 
 - One display typeface and one logo: which of the mockups' versions? (The menu's light serif title is the most premium of them.)
-- Will he supply backdrop images, and for which screens?
 - Confirm the reading of "no lane lines": note length still shows duration.
 - Should the Journey map keep its 3D scene restyled, or become the flat glowing path of the mockup?
 - Does any old device still need to run the game? (It currently avoids newer browser features for iOS 12.)
