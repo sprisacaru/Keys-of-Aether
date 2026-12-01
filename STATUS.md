@@ -345,3 +345,11 @@ From an outside UI review Stefan passed on. Done, because they fit a one-player 
 - `CLAUDE.md`: Stefan plays only on the iPad and the build sessions run in the cloud, so the branch workflow now includes a `preview/` build he can open on the iPad, walled off from his real save and songs. Old-Safari support can be dropped once he confirms.
 - `design/backdrops/`: three backdrop images Stefan generated for the redesign (menu, play, journey), with hidden file data removed. Not used by the game yet; `DESIGN.md` says how to use them.
 - The final design brief PDF is now in `design/` at Stefan's request, and `DESIGN.md` records the decisions he made or delegated: the serif wordmark, long notes stay long, no lane lines but the target key glows as a note approaches, faint bar lines kept, a flat Journey path over the backdrop, iPad only. No open questions remain for the redesign.
+
+## 1 Dec, later: a preview he can open on the iPad (section A, item 1)
+
+- Work now happens on a branch. The live game changes only when a branch is merged to `main` after Stefan has seen it.
+- **Preview:** the branch's game as one file at the game's address plus `preview/`. It is committed to `main` as `preview/index.html` by `tools/publish-preview.sh`; nothing else on `main` changes.
+- **Walled off from the real save** (`tools/preview-prelude.js`, placed ahead of all game code; the game itself is unchanged): the preview opens with his real progress and songs, keeps everything it changes under its own storage keys, never reads the cloud-save settings, and refuses every request to GitHub. A yellow PREVIEW banner on the menu, a small tag elsewhere. Each new preview build starts again from the real save.
+- A song library too large to copy safely (over 300,000 characters) is shown in the preview but changes to it last only until the page is reloaded. This is so the preview cannot fill the iPad's storage and stop the live game saving. The limit is a guess.
+- Test: `tools/tests/t68.py`, 27 checks, live game and preview served from one address: playing, removing and adding songs, reset, trying to connect cloud save, raw storage calls, clearing storage, a new build; the real storage is compared byte for byte after each. Run in headless Chromium in the cloud session only. **Not yet opened on the iPad**; Safari's storage behaviour is assumed to match.

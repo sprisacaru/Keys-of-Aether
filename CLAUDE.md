@@ -36,9 +36,17 @@ The three doors on the menu:
 4. Browser tests against the bundle. Set `KOA_BUNDLE` to the bundle's path and `KOA_CHROME` to the Chrome binary (on a Mac: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`); the defaults are the paths of the cloud sandbox this was built in. Run the tests that touch what changed, plus one Journey test (`t19.py`) and one Arcade test (`t33.py`). **Run them one at a time**: they play the game in real time and report false misses when they compete for the processor. Each ends with `errors []` or `failed checks: []` when clean. Some take several minutes (`t66.py` plays every song). `t60.py` takes a screen size (`ipad-land`, `phone`); several tests accept `--old` for an old-Safari user agent.
 5. Look at a screenshot for anything visual.
 6. Append a dated section to `STATUS.md`: what changed, what was removed, what is not built or not verified.
-7. Commit and push to `main`. GitHub Pages serves the repo root, so a push is a release.
+7. Commit and push to the work branch, never straight to `main`. `main` is the live game on his iPad.
+8. Publish a preview for him: `python3 tools/tests/t68.py` must pass, then `tools/publish-preview.sh`. Tell him it is at the game's address plus `preview/`. Merge the branch to `main` only after he says so.
 
-Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots.
+## Preview build
+
+- `tools/preview.py OUTDIR` makes the single-file bundle with `tools/preview-prelude.js` as its first script. `tools/publish-preview.sh` commits that one file to `main` as `preview/index.html` and refuses if anything else on `main` would change.
+- The wall is in the prelude, not in the game: it redirects every storage write to `koa_pv:` keys, lets reads fall through to the real save and songs until the preview writes its own, never reads the cloud settings, refuses every request to GitHub, keeps values over 300,000 characters in memory only (so the preview cannot fill the device's storage), and starts again from the real save with each new build. Do not add preview special cases to the game code.
+- `t68.py` serves the live bundle and the preview from one address and checks that nothing done in the preview changes a byte of the real storage. Run it before every publish.
+- Each publish adds about 4 MB to the repo's history. If that becomes a nuisance, the fix is to deploy Pages from an Actions workflow instead; that needs a change in the repo's Pages settings, which is Stefan's to make.
+
+Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall.
 
 ## Things that have bitten before
 
