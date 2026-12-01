@@ -32,12 +32,16 @@ The three doors on the menu:
 
 1. Checks, all must pass: `node tools/check-lessons.mjs`, `node tools/check-learn.mjs`, `node tools/check-import.mjs`, `node tools/check-compat.mjs`.
 2. Bundle: `python3 tools/bundle.py <somewhere>/index.html`.
-3. Syntax-check every inline script in the bundle (extract each and run it through `new Function(...)` in node). A typo here is a blank game.
+3. Syntax-check every inline script in the bundle: `node tools/check-syntax.mjs <bundle>`. A typo here is a blank game.
 4. Browser tests against the bundle. Set `KOA_BUNDLE` to the bundle's path and `KOA_CHROME` to the Chrome binary (on a Mac: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`); the defaults are the paths of the cloud sandbox this was built in. Run the tests that touch what changed, plus one Journey test (`t19.py`) and one Arcade test (`t33.py`). **Run them one at a time**: they play the game in real time and report false misses when they compete for the processor. Each ends with `errors []` or `failed checks: []` when clean. Some take several minutes (`t66.py` plays every song). `t60.py` takes a screen size (`ipad-land`, `phone`); several tests accept `--old` for an old-Safari user agent.
 5. Look at a screenshot for anything visual.
 6. Append a dated section to `STATUS.md`: what changed, what was removed, what is not built or not verified.
 7. Commit and push to the work branch, never straight to `main`. `main` is the live game on his iPad.
 8. Publish a preview for him: `python3 tools/tests/t68.py` must pass, then `tools/publish-preview.sh`. Tell him it is at the game's address plus `preview/`. Merge the branch to `main` only after he says so.
+
+## Automatic checks
+
+`.github/workflows/checks.yml` runs on every push to any branch: the four checkers, the bundle, the syntax check, then `t68`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
 
 ## Preview build
 

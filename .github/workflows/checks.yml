@@ -1,0 +1,51 @@
+# Runs on every push: the four checkers, the bundle, a syntax check, and a fast subset of the browser tests.
+# A red cross on a commit means do not merge it to main. Nothing here deploys anything.
+name: checks
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      KOA_BUNDLE: ${{ github.workspace }}/_bundle/index.html
+      KOA_CHROME: /usr/bin/google-chrome
+      KOA_SHOT: ${{ github.workspace }}/_bundle/preview_menu.png
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Checkers
+        run: |
+          node tools/check-lessons.mjs
+          node tools/check-learn.mjs
+          node tools/check-import.mjs
+          node tools/check-compat.mjs
+      - name: Bundle and syntax check
+        run: |
+          mkdir -p _bundle
+          python3 tools/bundle.py _bundle/index.html
+          node tools/check-syntax.mjs _bundle/index.html
+      - name: Browser test tools
+        run: |
+          pip install playwright
+          "$KOA_CHROME" --version
+      # One at a time: they play the game in real time and report false misses when they compete for the processor.
+      - name: Preview wall (t68)
+        run: python3 tools/run-test.py t68
+      - name: Song import and unlocks (t64)
+        run: python3 tools/run-test.py t64
+      - name: Journey (t19)
+        run: python3 tools/run-test.py t19
+      - name: Arcade (t33)
+        run: python3 tools/run-test.py t33

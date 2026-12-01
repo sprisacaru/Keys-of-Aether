@@ -353,3 +353,9 @@ From an outside UI review Stefan passed on. Done, because they fit a one-player 
 - **Walled off from the real save** (`tools/preview-prelude.js`, placed ahead of all game code; the game itself is unchanged): the preview opens with his real progress and songs, keeps everything it changes under its own storage keys, never reads the cloud-save settings, and refuses every request to GitHub. A yellow PREVIEW banner on the menu, a small tag elsewhere. Each new preview build starts again from the real save.
 - A song library too large to copy safely (over 300,000 characters) is shown in the preview but changes to it last only until the page is reloaded. This is so the preview cannot fill the iPad's storage and stop the live game saving. The limit is a guess.
 - Test: `tools/tests/t68.py`, 27 checks, live game and preview served from one address: playing, removing and adding songs, reset, trying to connect cloud save, raw storage calls, clearing storage, a new build; the real storage is compared byte for byte after each. Run in headless Chromium in the cloud session only. **Not yet opened on the iPad**; Safari's storage behaviour is assumed to match.
+
+## 1 Dec, later: automatic checks on every push (section A, item 2)
+
+- `.github/workflows/checks.yml`: on every push, GitHub runs the four checkers, builds the bundle, syntax-checks it (`tools/check-syntax.mjs`, new), and runs four browser tests one at a time: the preview wall (`t68`), song import (`t64`), a Journey stop (`t19`) and the Arcade (`t33`). A broken commit gets a red cross. Nothing is deployed by it.
+- `tools/run-test.py` is new: the tests only print their verdict, so this turns "FAIL", a non-empty failed list or a crash into a real failure.
+- Not in the automatic run, because they take minutes each: `t66`, `t67`, `t60`, `t65`. Still run by hand.
