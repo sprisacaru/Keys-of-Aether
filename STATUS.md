@@ -397,3 +397,9 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Before the game starts, the preview now tries its own wall: a test write through the page's storage call must land in the preview's storage and nowhere else. If the wall cannot be put up or fails that test, the page is emptied, a "Preview not started" notice is shown, and no game code runs.
 - `t68` gained two cases for this (storage calls locked; wall silently bypassed): 31 checks, clean in headless Chromium. Safari on the iPad is still untested; this check exists so that a difference there stops the preview instead of reaching the real save.
 - `CLAUDE.md` on `main` gained a note that he also opens the preview on the Mac to look around; merged into the branch. That Mac browser has no save of his, so the preview starts empty there.
+
+## 1 Dec, evening: the safety work is merged and live
+
+- Stefan opened the preview, said it looked good, and approved the merge. `main` now has everything in the six sections above: the split into `js/`, the reformat, automatic checks, the save copy before a cloud merge, old-Safari support removed, and the preview tooling.
+- Run just before the merge, on exactly what was merged, headless Chromium: the checkers, the format check, `t66` (every song, five rungs), `t69`, `t65`, `t19`. All clean.
+- Still true: none of this has been run by me in Safari. What is known from the iPad is Stefan's own look at the preview.
