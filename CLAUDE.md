@@ -60,7 +60,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 Not wanted: a framework rewrite or a heavy toolchain.
 
-**B. The visual redesign.** Read `design/DESIGN.md` and the brief beside it. Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
+**B. The visual redesign.** Read `design/DESIGN.md`, and ask Stefan for the current design brief (a PDF of mockups he is still revising; it is not in the repo). Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
 
 ## How he likes updates
 

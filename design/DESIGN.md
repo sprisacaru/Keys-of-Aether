@@ -1,6 +1,6 @@
 # Keys of Aether: visual redesign
 
-Stefan's design brief is `Keys_of_Aether_Full_Design_Brief.pdf` in this folder (nine pages of mockups, 1 Dec 2026). He is still adjusting it. This file says how to read it and how to carry it out. Where the two disagree, ask him.
+Stefan has a design brief: a PDF of mockups, first version 1 Dec 2026, which he is still revising. It is not kept in this repo yet; ask him for the current version before starting. This file says how to read it and how to carry it out. Where the two disagree, ask him.
 
 ## What the brief asks for
 
