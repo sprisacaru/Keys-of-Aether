@@ -1,60 +1,275 @@
 // Menu: the today strip, the sound notice, and the start of the game.
 'use strict';
-  /* ---------- the menu's "today" strip, and a notice when the browser has paused the sound ---------- */
-  function renderToday() { const el = $('todayStrip'); if (!el) return; const w = save.warm || {}, had = (w.days || {})[today()] || 0, D = save.daily && save.daily.d === today() ? save.daily : {}, dot = on => `<span style="color:${on ? '#3dff9a' : 'inherit'};opacity:${on ? 1 : .45}">●</span>`, n = (save.streak || {}).count || 0;
-    el.innerHTML = (n ? `<span class="chip">🔥 ${n}-day streak</span>` : '') + `<button class="chip" id="tsWarm" style="border-color:var(--gold);color:var(--gold)">♨ Warm-up today ${[1, 2, 4].map(b => dot(had & b)).join('')}</button>` + `<span class="chip" title="Today's setlist: practise, feel, arcade">Setlist ${['r', 'f', 'a'].map(k => dot(D[k])).join('')}</span>` + `<span class="chip" id="tsSave" style="${cloud && cloudOk === false ? 'border-color:#ff9a3d;color:#ff9a3d' : ''}">${!cloud ? 'Saved on this device only' : cloudOk === true ? '☁ Backed up ' + cloudAt : cloudOk === false ? '⚠ Not backed up yet · saved on this device' : '☁ Cloud save on · checking…'}</span>`;
-    $('tsWarm').onclick = () => $('btnWarm').click(); }
-  setInterval(() => { const c = $('audChip'); if (c) c.style.display = ctx && ctx.state !== 'running' ? 'block' : 'none'; }, 1500);
-  $('audChip').onclick = () => { if (ctx) ctx.resume(); };
+/* ---------- the menu's "today" strip, and a notice when the browser has paused the sound ---------- */
+function renderToday() {
+  const el = $('todayStrip');
+  if (!el) return;
+  const w = save.warm || {},
+    had = (w.days || {})[today()] || 0,
+    D = save.daily && save.daily.d === today() ? save.daily : {},
+    dot = (on) => `<span style="color:${on ? '#3dff9a' : 'inherit'};opacity:${on ? 1 : 0.45}">●</span>`,
+    n = (save.streak || {}).count || 0;
+  el.innerHTML =
+    (n ? `<span class="chip">🔥 ${n}-day streak</span>` : '') +
+    `<button class="chip" id="tsWarm" style="border-color:var(--gold);color:var(--gold)">♨ Warm-up today ${[1, 2, 4].map((b) => dot(had & b)).join('')}</button>` +
+    `<span class="chip" title="Today's setlist: practise, feel, arcade">Setlist ${['r', 'f', 'a'].map((k) => dot(D[k])).join('')}</span>` +
+    `<span class="chip" id="tsSave" style="${cloud && cloudOk === false ? 'border-color:#ff9a3d;color:#ff9a3d' : ''}">${!cloud ? 'Saved on this device only' : cloudOk === true ? '☁ Backed up ' + cloudAt : cloudOk === false ? '⚠ Not backed up yet · saved on this device' : '☁ Cloud save on · checking…'}</span>`;
+  $('tsWarm').onclick = () => $('btnWarm').click();
+}
+setInterval(() => {
+  const c = $('audChip');
+  if (c) c.style.display = ctx && ctx.state !== 'running' ? 'block' : 'none';
+}, 1500);
+$('audChip').onclick = () => {
+  if (ctx) ctx.resume();
+};
 
-  function finish() {
-    const G = game; if (!G) return; cancelAnimationFrame(raf); game = null;
-    if (G.endHold) { Object.keys(G.live || {}).forEach(m => G.endHold(G.live[m])); (G.sus || []).forEach(n => G.endHold(n)); }
-    if (G.L.warm) { warmFinish(G); return; }
-    if (G.L.arcade) { G.arc ? arcFinish(G) : renderArcade(); return; }
-    if (G.mode === 'listen') { openIntro(G.L.id); return; }
-    const total = G.notes.length, perfect = G.notes.filter(n => n.state === 1).length, good = G.notes.filter(n => n.state === 2).length, miss = total - perfect - good;
-    moreFn = null; coachAfter(G, false);
-    if (G.tier === 'take') { save.stats.feeling = (save.stats.feeling || 0) + 1; touchStreak(); persist(); dailyMark('f'); coachAfter(G, true); $('btnMore').style.display = 'none'; $('btnNextStop').style.display = 'none';
-      $('resStars').textContent = '♪'; $('resHead').textContent = 'Your take'; $('resBody').innerHTML = 'Nobody was counting. Now press <b>Hear it back</b> and listen the way you listened to the two players: where does it lean, where does it rest, and is the last note an arrival?' + (exLine(G) ? '<br>' + exLine(G) : ''); show('results'); return; }
-    if (G.stakes && G.stakes.dead) { coachAfter(G, false); $('btnMore').style.display = 'none'; $('btnNextStop').style.display = 'none'; $('resStars').textContent = '☆☆☆'; $('resHead').textContent = 'The Silence holds'; $('resBody').innerHTML = `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The slow run has no stakes: use it to learn the notes, then come back.`; show('results'); return; }
-    let acc, stars;
-    if (G.mode === 'wait') { acc = total / (total + G.strays); stars = 1; }
-    else { acc = Math.max(0, (perfect + .7 * good) / total - G.strays * .02); stars = acc >= G.L.pass.stars3 ? 3 : acc >= G.L.pass.stars2 ? 2 : acc >= .4 ? 1 : 0; }
-    $('btnMore').style.display = G.reps ? '' : 'none'; $('btnNextStop').style.display = 'none';
-    if (G.L.trial) { const st = acc >= .9 ? 3 : acc >= .8 ? 2 : acc >= .65 ? 1 : 0, r = save.lessons['trial-r1'] || { stars: 0, best: 0 }, firstPass = st >= 1 && !r.stars, gain = Math.round(30 + 70 * acc) + (firstPass ? 100 : 0); r.stars = Math.max(r.stars, st); r.best = Math.max(r.best, Math.round(acc * 100)); save.lessons['trial-r1'] = r; save.xp += gain; save.stats.reading = (save.stats.reading || 0) + (st ? 4 : 1); touchStreak(); persist(); dailyMark('r'); chime(st >= 1); moreFn = startTrial; $('btnMore').style.display = '';
-      $('resStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st) + ' 👁'; $('resHead').textContent = st ? 'You can read music' : 'Not yet. The page will still be there tomorrow';
-      $('resBody').innerHTML = `Accuracy ${Math.round(acc * 100)}% on a piece that did not exist until you pressed the button, with no falling notes · ${perfect} perfect, ${good} good, ${miss} missed. +${gain} XP.<br>` + (st ? 'That was reading: eyes on the staff, hands finding the keys. Every round is a new piece, so this never becomes memory.' : 'Pass mark is 65%. Look one note ahead of the one you are playing, and keep going after a slip.'); show('results'); return; }
-    if (G.reps) { const gain = G.mode === 'wait' ? 12 : Math.round(12 + 36 * acc); save.xp += gain; save.reps = (save.reps || 0) + 1; G.L.skills.forEach(s => { save.stats[s] = (save.stats[s] || 0) + 1; }); touchStreak(); persist(); dailyMark('r'); lastReps = G.mode; chime(true);
-      $('resStars').textContent = '∞'; $('resHead').textContent = 'Reps round ' + save.reps + ' done'; $('resBody').innerHTML = (G.mode === 'wait' ? `${total} fresh notes read, ${G.strays} wrong key${G.strays === 1 ? '' : 's'}.` : `Accuracy ${Math.round(acc * 100)}% on music you had never seen · ${perfect} perfect, ${good} good, ${miss} missed.`) + ` +${gain} XP.<br>Every round is new, so this is real sight-reading practice.`; show('results'); return; }
-    const slow = G.tier === 'slow'; if (slow) stars = Math.min(stars, 1); if (slow && acc >= .4 && !G.L.reps && save.lessons) { const r1 = save.lessons[G.L.id] || (save.lessons[G.L.id] = { stars: 0, best: 0 }); r1.slow = true; }
-    const r = save.lessons[G.L.id] || { stars: 0, best: 0 }, first = stars > r.stars, passedTier = G.tier && !slow && stars >= 2, newBadge = passedTier && !r[G.tier];
-    const gain = Math.round((G.mode === 'wait' ? 15 : 20 + 60 * acc) * (G.bossy ? 2 : 1) * (slow ? .6 : G.tier ? 1.5 : 1)) + (first && (!G.tier || slow) ? 25 * (stars - r.stars) : 0) + (newBadge ? 60 : 0);
-    if (!G.tier || slow) { r.stars = Math.max(r.stars, stars); if (!slow) r.best = Math.max(r.best, Math.round(acc * 100)); } if (passedTier) r[G.tier] = true;
-    save.lessons[G.L.id] = r; save.xp += gain;
-    G.L.skills.forEach(s => { save.stats[s] = (save.stats[s] || 0) + Math.max(1, Math.round(gain / 20)); }); if (G.tier === 'blind' && passedTier) save.stats.reading += 3;
-    touchStreak();
-    persist(); if (G.tier === 'blind' && stars >= 1) dailyMark('r'); chime(stars >= 2 || G.mode === 'wait');
-    $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars) + (passedTier ? (G.tier === 'fast' ? ' ⚡' : G.tier === 'slow' ? ' (slow)' : ' 👁') : '');
-    $('resHead').textContent = G.mode === 'wait' ? 'Practice complete' : stars >= 2 ? (G.tier ? 'Challenge passed!' : G.L.boss ? 'The Silence breaks!' : G.L.heroic ? 'Heroic clear!' : G.L.quest ? 'Song cleared!' : 'The grid lights up') : stars === 1 ? (slow ? 'Cleared at slow speed. Now full speed' : 'Cleared. Tighten the timing for more stars') : 'Not yet. Again, a little calmer';
-    $('resBody').innerHTML = G.mode === 'wait'
-      ? `${total} notes, ${G.strays} wrong key${G.strays === 1 ? '' : 's'}. +${gain} XP.<br>The next stop is open. Come back and Perform when you want more stars.`
-      : `Accuracy ${Math.round(acc * 100)}% · ${perfect} perfect, ${good} good, ${miss} missed · best combo ${G.best}. +${gain} XP.` + (miss > 2 ? '<br>Tip: try the slow run, and count out loud.' : stars >= 2 && !G.tier ? '<br>Want more? Try the ⚡ and 👁 challenge runs.' : '');
-    { const o = order(), n = o[o.indexOf(G.L.id) + 1]; $('btnNextStop').style.display = n && unlocked(n) ? '' : 'none'; }
-    if (exLine(G)) $('resBody').innerHTML += '<br>' + exLine(G);
-    coachAfter(G, G.mode !== 'wait');
-    show('results');
+function finish() {
+  const G = game;
+  if (!G) return;
+  cancelAnimationFrame(raf);
+  game = null;
+  if (G.endHold) {
+    Object.keys(G.live || {}).forEach((m) => G.endHold(G.live[m]));
+    (G.sus || []).forEach((n) => G.endHold(n));
   }
-  $('btnAgain').onclick = () => { feelStop(); openIntro(current.id); };
-  $('btnMore').onclick = () => { if (moreFn) return moreFn(); const R = makeReps(current); if (R) startGame(lastReps, null, R); };
-  $('btnMap').onclick = () => { feelStop(); renderMap(true); };
-  $('btnNextStop').onclick = () => { feelStop(); const o = order(), n = o[o.indexOf(current.id) + 1]; if (n && unlocked(n)) openIntro(n); else renderMap(true); };
+  if (G.L.warm) {
+    warmFinish(G);
+    return;
+  }
+  if (G.L.arcade) {
+    G.arc ? arcFinish(G) : renderArcade();
+    return;
+  }
+  if (G.mode === 'listen') {
+    openIntro(G.L.id);
+    return;
+  }
+  const total = G.notes.length,
+    perfect = G.notes.filter((n) => n.state === 1).length,
+    good = G.notes.filter((n) => n.state === 2).length,
+    miss = total - perfect - good;
+  moreFn = null;
+  coachAfter(G, false);
+  if (G.tier === 'take') {
+    save.stats.feeling = (save.stats.feeling || 0) + 1;
+    touchStreak();
+    persist();
+    dailyMark('f');
+    coachAfter(G, true);
+    $('btnMore').style.display = 'none';
+    $('btnNextStop').style.display = 'none';
+    $('resStars').textContent = '♪';
+    $('resHead').textContent = 'Your take';
+    $('resBody').innerHTML =
+      'Nobody was counting. Now press <b>Hear it back</b> and listen the way you listened to the two players: where does it lean, where does it rest, and is the last note an arrival?' +
+      (exLine(G) ? '<br>' + exLine(G) : '');
+    show('results');
+    return;
+  }
+  if (G.stakes && G.stakes.dead) {
+    coachAfter(G, false);
+    $('btnMore').style.display = 'none';
+    $('btnNextStop').style.display = 'none';
+    $('resStars').textContent = '☆☆☆';
+    $('resHead').textContent = 'The Silence holds';
+    $('resBody').innerHTML =
+      `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The slow run has no stakes: use it to learn the notes, then come back.`;
+    show('results');
+    return;
+  }
+  let acc, stars;
+  if (G.mode === 'wait') {
+    acc = total / (total + G.strays);
+    stars = 1;
+  } else {
+    acc = Math.max(0, (perfect + 0.7 * good) / total - G.strays * 0.02);
+    stars = acc >= G.L.pass.stars3 ? 3 : acc >= G.L.pass.stars2 ? 2 : acc >= 0.4 ? 1 : 0;
+  }
+  $('btnMore').style.display = G.reps ? '' : 'none';
+  $('btnNextStop').style.display = 'none';
+  if (G.L.trial) {
+    const st = acc >= 0.9 ? 3 : acc >= 0.8 ? 2 : acc >= 0.65 ? 1 : 0,
+      r = save.lessons['trial-r1'] || { stars: 0, best: 0 },
+      firstPass = st >= 1 && !r.stars,
+      gain = Math.round(30 + 70 * acc) + (firstPass ? 100 : 0);
+    r.stars = Math.max(r.stars, st);
+    r.best = Math.max(r.best, Math.round(acc * 100));
+    save.lessons['trial-r1'] = r;
+    save.xp += gain;
+    save.stats.reading = (save.stats.reading || 0) + (st ? 4 : 1);
+    touchStreak();
+    persist();
+    dailyMark('r');
+    chime(st >= 1);
+    moreFn = startTrial;
+    $('btnMore').style.display = '';
+    $('resStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st) + ' 👁';
+    $('resHead').textContent = st ? 'You can read music' : 'Not yet. The page will still be there tomorrow';
+    $('resBody').innerHTML =
+      `Accuracy ${Math.round(acc * 100)}% on a piece that did not exist until you pressed the button, with no falling notes · ${perfect} perfect, ${good} good, ${miss} missed. +${gain} XP.<br>` +
+      (st
+        ? 'That was reading: eyes on the staff, hands finding the keys. Every round is a new piece, so this never becomes memory.'
+        : 'Pass mark is 65%. Look one note ahead of the one you are playing, and keep going after a slip.');
+    show('results');
+    return;
+  }
+  if (G.reps) {
+    const gain = G.mode === 'wait' ? 12 : Math.round(12 + 36 * acc);
+    save.xp += gain;
+    save.reps = (save.reps || 0) + 1;
+    G.L.skills.forEach((s) => {
+      save.stats[s] = (save.stats[s] || 0) + 1;
+    });
+    touchStreak();
+    persist();
+    dailyMark('r');
+    lastReps = G.mode;
+    chime(true);
+    $('resStars').textContent = '∞';
+    $('resHead').textContent = 'Reps round ' + save.reps + ' done';
+    $('resBody').innerHTML =
+      (G.mode === 'wait'
+        ? `${total} fresh notes read, ${G.strays} wrong key${G.strays === 1 ? '' : 's'}.`
+        : `Accuracy ${Math.round(acc * 100)}% on music you had never seen · ${perfect} perfect, ${good} good, ${miss} missed.`) +
+      ` +${gain} XP.<br>Every round is new, so this is real sight-reading practice.`;
+    show('results');
+    return;
+  }
+  const slow = G.tier === 'slow';
+  if (slow) stars = Math.min(stars, 1);
+  if (slow && acc >= 0.4 && !G.L.reps && save.lessons) {
+    const r1 = save.lessons[G.L.id] || (save.lessons[G.L.id] = { stars: 0, best: 0 });
+    r1.slow = true;
+  }
+  const r = save.lessons[G.L.id] || { stars: 0, best: 0 },
+    first = stars > r.stars,
+    passedTier = G.tier && !slow && stars >= 2,
+    newBadge = passedTier && !r[G.tier];
+  const gain =
+    Math.round(
+      (G.mode === 'wait' ? 15 : 20 + 60 * acc) * (G.bossy ? 2 : 1) * (slow ? 0.6 : G.tier ? 1.5 : 1),
+    ) +
+    (first && (!G.tier || slow) ? 25 * (stars - r.stars) : 0) +
+    (newBadge ? 60 : 0);
+  if (!G.tier || slow) {
+    r.stars = Math.max(r.stars, stars);
+    if (!slow) r.best = Math.max(r.best, Math.round(acc * 100));
+  }
+  if (passedTier) r[G.tier] = true;
+  save.lessons[G.L.id] = r;
+  save.xp += gain;
+  G.L.skills.forEach((s) => {
+    save.stats[s] = (save.stats[s] || 0) + Math.max(1, Math.round(gain / 20));
+  });
+  if (G.tier === 'blind' && passedTier) save.stats.reading += 3;
+  touchStreak();
+  persist();
+  if (G.tier === 'blind' && stars >= 1) dailyMark('r');
+  chime(stars >= 2 || G.mode === 'wait');
+  $('resStars').textContent =
+    '★'.repeat(stars) +
+    '☆'.repeat(3 - stars) +
+    (passedTier ? (G.tier === 'fast' ? ' ⚡' : G.tier === 'slow' ? ' (slow)' : ' 👁') : '');
+  $('resHead').textContent =
+    G.mode === 'wait'
+      ? 'Practice complete'
+      : stars >= 2
+        ? G.tier
+          ? 'Challenge passed!'
+          : G.L.boss
+            ? 'The Silence breaks!'
+            : G.L.heroic
+              ? 'Heroic clear!'
+              : G.L.quest
+                ? 'Song cleared!'
+                : 'The grid lights up'
+        : stars === 1
+          ? slow
+            ? 'Cleared at slow speed. Now full speed'
+            : 'Cleared. Tighten the timing for more stars'
+          : 'Not yet. Again, a little calmer';
+  $('resBody').innerHTML =
+    G.mode === 'wait'
+      ? `${total} notes, ${G.strays} wrong key${G.strays === 1 ? '' : 's'}. +${gain} XP.<br>The next stop is open. Come back and Perform when you want more stars.`
+      : `Accuracy ${Math.round(acc * 100)}% · ${perfect} perfect, ${good} good, ${miss} missed · best combo ${G.best}. +${gain} XP.` +
+        (miss > 2
+          ? '<br>Tip: try the slow run, and count out loud.'
+          : stars >= 2 && !G.tier
+            ? '<br>Want more? Try the ⚡ and 👁 challenge runs.'
+            : '');
+  {
+    const o = order(),
+      n = o[o.indexOf(G.L.id) + 1];
+    $('btnNextStop').style.display = n && unlocked(n) ? '' : 'none';
+  }
+  if (exLine(G)) $('resBody').innerHTML += '<br>' + exLine(G);
+  coachAfter(G, G.mode !== 'wait');
+  show('results');
+}
+$('btnAgain').onclick = () => {
+  feelStop();
+  openIntro(current.id);
+};
+$('btnMore').onclick = () => {
+  if (moreFn) return moreFn();
+  const R = makeReps(current);
+  if (R) startGame(lastReps, null, R);
+};
+$('btnMap').onclick = () => {
+  feelStop();
+  renderMap(true);
+};
+$('btnNextStop').onclick = () => {
+  feelStop();
+  const o = order(),
+    n = o[o.indexOf(current.id) + 1];
+  if (n && unlocked(n)) openIntro(n);
+  else renderMap(true);
+};
 
-  ['cv', 'skb'].forEach(id => { const c = $(id); c.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); c.addEventListener('contextmenu', e => e.preventDefault()); });
-  document.addEventListener('contextmenu', e => { if (!/TEXTAREA|INPUT/.test(e.target.tagName)) e.preventDefault(); }); document.addEventListener('selectstart', e => { if (!/TEXTAREA|INPUT/.test(e.target.tagName)) e.preventDefault(); });
-  window.addEventListener('orientationchange', () => setTimeout(() => { if (game) resize(); }, 250));
-  document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume(); }, true);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume(); if (!document.hidden && cloud && index) cloudSync(); });
-  // ---------------- Boot ----------------
-  setTimeout(() => { try { renderToday(); } catch (e) {} if (cloud) cloudSync(); }, 50);
-  $('btnStart').onclick = async () => { initAudio(); initMidi(); try { await loadLessons(); renderMap(); if (cloud) cloudSync(); } catch (e) { $('titleNote').textContent = 'Could not load lessons: ' + e.message; } };
+['cv', 'skb'].forEach((id) => {
+  const c = $(id);
+  c.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  c.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+document.addEventListener('contextmenu', (e) => {
+  if (!/TEXTAREA|INPUT/.test(e.target.tagName)) e.preventDefault();
+});
+document.addEventListener('selectstart', (e) => {
+  if (!/TEXTAREA|INPUT/.test(e.target.tagName)) e.preventDefault();
+});
+window.addEventListener('orientationchange', () =>
+  setTimeout(() => {
+    if (game) resize();
+  }, 250),
+);
+document.addEventListener(
+  'pointerdown',
+  () => {
+    if (ctx && ctx.state !== 'running') ctx.resume();
+  },
+  true,
+);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume();
+  if (!document.hidden && cloud && index) cloudSync();
+});
+// ---------------- Boot ----------------
+setTimeout(() => {
+  try {
+    renderToday();
+  } catch (e) {}
+  if (cloud) cloudSync();
+}, 50);
+$('btnStart').onclick = async () => {
+  initAudio();
+  initMidi();
+  try {
+    await loadLessons();
+    renderMap();
+    if (cloud) cloudSync();
+  } catch (e) {
+    $('titleNote').textContent = 'Could not load lessons: ' + e.message;
+  }
+};
