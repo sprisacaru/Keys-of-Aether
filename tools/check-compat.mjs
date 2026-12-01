@@ -1,7 +1,7 @@
 // Flags features that Safari on iOS 12 (Stefan's iPad) does not have, unless the line guards for them.
 // Run: node tools/check-compat.mjs   Exit code 1 if anything is found.
 import fs from 'fs';
-const files = ['index.html', ...fs.readdirSync('learn').filter(f => f.endsWith('.js')).map(f => 'learn/' + f)];
+const files = ['index.html', ...['js', 'learn'].flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.js')).map(f => d + '/' + f))];
 const RULES = [
   [/\?\.[A-Za-z_$\[(]/, 'optional chaining (?.)'], [/[^?]\?\?[^?]/, 'nullish coalescing (??)'], [/\.replaceAll\(/, 'String.replaceAll'], [/\.matchAll\(/, 'String.matchAll'], [/\.at\(/, '.at()'],
   [/Object\.fromEntries/, 'Object.fromEntries'], [/Promise\.allSettled|Promise\.any/, 'Promise.allSettled / any'], [/structuredClone|queueMicrotask|globalThis/, 'structuredClone / queueMicrotask / globalThis'],

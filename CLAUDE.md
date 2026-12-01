@@ -15,11 +15,12 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 
 ## How the code is laid out
 
-- `index.html`: the whole game, one script wrapped in one function. No build system, no framework. `window.__koa` exposes hooks for the tests.
+- `index.html`: the page, the styles, a small error-logging script, and one script tag per file below. No build system, no framework.
+- `js/*.js`: the game, split by area on 1 Dec 2026, loaded in this order: `core.js` (shared helpers), `save.js` (save, merge, cloud save), `sound-input.js` (piano sound, MIDI, pedal, microphone), `journey-map.js`, `journey.js` (Learn, stop page, Feel), `engine.js` (play loop, judging, drawing, engraved staff), `journey-results.js`, `songs.js` (built-in list and rungs, his own files, song sync, difficulty), `arcade.js`, `warmup.js`, `menu.js` (today strip, start-up), `backstage.js`, `hooks.js` (`window.__koa`, the hooks the tests use). **These are plain scripts that share one top-level scope**, exactly as when they were one script: a name declared in one file is visible in all of them. The split was a straight cut, so the files still lean on each other; untangling them is later work.
 - `import/koa-import.js`: song import (`window.KOA_IMPORT`): its own unzip, XML reader and MIDI reader; `parse`, `build`, `pack`, `unpack`, `guess`.
 - `lessons/*.json`: Journey pieces, written by `node tools/make-lessons.mjs`. `learn/r1.js`, `learn/feel-r1.js`, `learn/glossary.js`: lessons, the Feel part, glossary.
 - `arcade/songs.js`: built-in Arcade songs, written by `node tools/make-arcade.mjs`, which merges `arcade/real.json` (real scores, from `tools/real2arcade.py`). **Edit the generators, never their output.**
-- `tools/bundle.py`: makes the single-file bundle the tests run against. A new data file with its own script tag must be taught to `bundle.py`, or the bundle silently lacks it.
+- `tools/bundle.py`: makes the single-file bundle the tests run against. It inlines every local script tag in `index.html` by itself, so a new file needs only its tag; `tools/check-syntax.mjs` fails if one is left behind.
 - `tools/tests/*.py`: browser tests (Playwright driving Chrome).
 - `LICENSE`, `THIRD-PARTY-NOTICES.md`, `arcade/LICENSES.md`: all rights reserved, except four CC-licensed song charts that are documented there and credited on their cards.
 
@@ -54,9 +55,10 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 ## Things that have bitten before
 
-- **Patch `index.html` with asserted replacements.** The file has very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
+- **Patch the game files with asserted replacements.** Until they are reformatted they have very long lines. Use a script that asserts each target string occurs exactly once and writes only if every assertion passed. A blind search-and-replace has corrupted it before.
 - **Old Safari.** The iPad is now on iPadOS 17 and is the only device he plays on, so this support can go (he confirmed on 1 Dec); drop it as its own commit. Until then: the iPad was on iOS 12 for a while and the game still supports it: no CSS `inset`, no optional chaining or other newer syntax without checking. `check-compat.mjs` scans for the known offenders.
-- **Declarations inside the one big function.** A `function` and a `const` of the same name in that scope is a syntax error that blanks the game; grep before naming a helper.
+- **Declarations share one scope across all of `js/`.** A `function` and a `const` of the same name, even in two different files, is a syntax error that stops the second file loading; grep all of `js/` before naming a helper. A top-level `const` or `let` also must not reuse a name the browser fixes on the page (`top`, `location`, `document`, `window`).
+- **Load order matters.** Code that runs while a file loads (button wiring, start-up) can only use functions from files listed before it in `index.html`; code inside functions can call anything. The order was kept exactly as it was in the single script.
 - **Imported-song cache.** Per-song computed values (`_lv`, `_pk`) are cached on the song object and reset when songs reload; anything derived from tempo or notes must not be stored in the packed song.
 - **Sync is one file per song** in the save repo (`songs/<id>.json`, `songs/_gone.json` for removals), and the game refuses to sync songs if that repo is public.
 - **Do not special-case a song** in scoring, speeds or difficulty. Tune the rule.

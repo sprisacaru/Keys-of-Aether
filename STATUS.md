@@ -359,3 +359,11 @@ From an outside UI review Stefan passed on. Done, because they fit a one-player 
 - `.github/workflows/checks.yml`: on every push, GitHub runs the four checkers, builds the bundle, syntax-checks it (`tools/check-syntax.mjs`, new), and runs four browser tests one at a time: the preview wall (`t68`), song import (`t64`), a Journey stop (`t19`) and the Arcade (`t33`). A broken commit gets a red cross. Nothing is deployed by it.
 - `tools/run-test.py` is new: the tests only print their verdict, so this turns "FAIL", a non-empty failed list or a crash into a real failure.
 - Not in the automatic run, because they take minutes each: `t66`, `t67`, `t60`, `t65`. Still run by hand.
+
+## 1 Dec, later: the game is split into files (section A, item 3)
+
+- `index.html` was one script of about 1,000 very long lines. It is now the page plus thirteen plain script files in `js/`, one per area: shared helpers, saving and cloud save, sound and input, Journey map, Journey, engine and drawing, Journey results, songs (library and song sync), Arcade, Warm-up, menu, Backstage, test hooks. No framework, no build step; GitHub Pages serves them as they are.
+- How it was done: the wrapper function was removed so the files share one scope, then each area was cut out in place, one commit per area. A script checked after every cut that the code, joined back together, is character for character what it was. Nothing was rewritten or reordered.
+- `tools/bundle.py` now inlines every local script tag by itself.
+- What this does not do: the files still depend on each other freely (it is a cut, not an untangling), and song sync lives in `js/songs.js`, not with cloud save, because that is where it sat in the original order.
+- One thing to know for a release: the page and the script files are now cached separately by the browser, so for a few minutes after a merge the iPad could hold a new page with an old script or the other way round. A reload fixes it.

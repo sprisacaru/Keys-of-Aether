@@ -1,0 +1,14 @@
+# Only hand-written code is formatted. Generated files, vendor code, data and the page itself are left alone.
+*
+!*/
+!js/*.js
+!import/*.js
+!learn/*.js
+!tools/*.mjs
+!tools/*.js
+vendor/
+audio/
+arcade/
+lessons/
+design/
+preview/
