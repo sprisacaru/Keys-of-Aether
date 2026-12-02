@@ -97,5 +97,5 @@ async def main():
         lost = [x for x, v in fm['rungs'].items() if gm['rungs'].get(x, 0) < v]; ok(not lost, 'nothing lost moving the iPad to this version: %s' % lost)
         ok(gi['theme'] == gm['theme'] and gi['sound'] == gm['sound'], 'theme and sound agree on both: %s %s' % (gm['theme'], gm['sound']))
         await b.close()
-    print('failed checks:', fails, '| errors', errs)
+    print('failed checks:', fails); print('errors', errs)
 asyncio.run(main())

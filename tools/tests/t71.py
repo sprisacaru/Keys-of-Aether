@@ -122,6 +122,8 @@ async def main():
           m = M(t2, t1).lessons.x; out.push(['a stop keeps every badge and the best of each number', m.take === true && m.stars === 3 && m.best === 80]);
           const r5 = Object.assign(B(), { arcade: { xp: 0, theme: 'neon', v: 2, songs: { s: { 5: { stars: 2, score: 10 } } } } });
           out.push(['an Arcade rung this version does not list is kept', M(B(), r5).arcade.songs.s[5].stars === 2 && M(r5, Object.assign(B(), { arcade: { xp: 0, songs: { s: { 0: { stars: 1 } } }, v: 2 } })).arcade.songs.s[5].stars === 2]);
+          const noSound = Object.assign(B(), { xp: 1 }); delete noSound.sound; m = M(B(), noSound);
+          out.push(['a choice neither side made keeps its starting value', m.sound === 'grand' && M(noSound, B()).sound === 'grand']);
           return out; }'''
         for m, good in await pg.evaluate(CASES):
             print(('ok   ' if good else 'FAIL ') + m)
@@ -129,5 +131,5 @@ async def main():
         await b.close()
     print(N, 'random pairs merged both ways and with themselves')
     for m, c in sorted(fails.items(), key=lambda x: -x[1])[:25]: print('FAIL', m, '(%d pairs)' % c)
-    print('failed checks:', sorted(fails)[:10], '| errors', errs)
+    print('failed checks:', sorted(fails)[:10]); print('errors', errs)
 asyncio.run(main())

@@ -145,6 +145,7 @@ function mergePrefs(out, a, b) {
     let v;
     if (ta !== tb) v = ta > tb ? va : vb;
     else if (real(va) !== real(vb)) v = real(va) ? va : vb;
+    else if ((va === undefined) !== (vb === undefined)) v = va === undefined ? vb : va;
     else v = mergePick(va, vb);
     if (Math.max(ta, tb)) at[k] = Math.max(ta, tb);
     if (k === 'theme') {
@@ -278,6 +279,16 @@ function syncUndo() {
   persist();
   return true;
 }
+/* the save as text with its fields in a fixed order, so two saves that hold the same things compare equal
+   whatever order a merge happened to put the fields in */
+const saveText = (o) =>
+  JSON.stringify(o, function (k, v) {
+    return v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.keys(v)
+          .sort()
+          .reduce((a, x) => ((a[x] = v[x]), a), {})
+      : v;
+  });
 async function cloudSync(tries) {
   if (!cloud || cloudBusy) return false;
   cloudBusy = true;
@@ -305,24 +316,24 @@ async function cloudSync(tries) {
             ? 'The token is not allowed to read that repo'
             : 'GitHub answered ' + r.status,
       );
-    const before = JSON.stringify(shared(save)),
+    const before = saveText(shared(save)),
       beforeAll = JSON.stringify(save);
     if (remote && remote.stats) save = mergeSaves(save, remote);
-    const mine = JSON.stringify(shared(save)),
+    const mine = saveText(shared(save)),
       pulled = mine !== before;
     if (pulled) {
       /* keep a copy only if the merge brought something in: merging a save with itself shows what a merge
          merely tidies (missing fields filled in), and that alone is not worth a copy */
       let tidy = '';
       try {
-        tidy = JSON.stringify(shared(mergeSaves(JSON.parse(beforeAll), JSON.parse(beforeAll))));
+        tidy = saveText(shared(mergeSaves(JSON.parse(beforeAll), JSON.parse(beforeAll))));
       } catch (e) {}
       if (tidy !== mine) syncSnapKeep(beforeAll, 'sync');
       try {
         localStorage.setItem(KEY, JSON.stringify(save));
       } catch (e) {}
     }
-    if (!remote || JSON.stringify(shared(remote)) !== mine) {
+    if (!remote || saveText(shared(remote)) !== mine) {
       const w = await cloudApi(
         'PUT',
         Object.assign(

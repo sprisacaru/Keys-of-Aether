@@ -58,5 +58,5 @@ async def main():
         await pg.wait_for_selector('#arcRes.on', timeout=120000); await pg.wait_for_timeout(500)
         bad = []; covers(json.loads(await pg.evaluate("() => localStorage.getItem('koa_save_v1')")), OLD, 'save', bad); ok(not bad, 'after a run played here, the save still holds everything: ' + '; '.join(bad[:6]))
         await b.close()
-    print('failed checks:', fails, '| errors', errs)
+    print('failed checks:', fails); print('errors', errs)
 asyncio.run(main())
