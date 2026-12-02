@@ -27,6 +27,13 @@ The first attempt at the play screen, built from the mockup picture and the writ
   - A 2px landing line across the top of the keyboard, violet to cyan to violet, glowing; a soft radial burst where a note meets it.
   - Hit word: 26px, letter-spacing 0.42em, with a violet glow, and the early or late figure under it in cyan, at 150px from the top, clear of the panels. No large streak banner; the streak is a number in the right panel.
   - Two glass panels in the top corners (score, multiplier and crowd bar; song, rung, tempo, bar and streak with a progress bar), a 44px close button, and the small wordmark between them.
+- **Journey map** (`journey.html`, redrawn 2 Dec after Stefan found the first version too plain: "just dots on the map"). It is now a lit road winding into the distance, not a line of dots:
+  - The road is one smooth curve from the foreground to the horizon. In the file it is the function `x = 560 + (d + 0.05)^0.6 * (1 - d) * 540 * sin(2.8 * pi * d + 5.6)`, `y = 786 - 446 * (1 - (1 - d)^1.1)`, with `d` running 0 to 1 and stop `i` of `n` at `d = i / (n - 1)`. Everything shrinks with distance by `1 - 0.6 * d`: stop size, road width, glow.
+  - The travelled part is three strokes on top of each other: a wide blurred violet one, a blurred cyan one, and a thin near-white core. The part ahead is a faint wide haze with a thin dotted line.
+  - Each stop stands on a flat oval of light on the ground and has a column of light rising from it. Done stops are cyan spheres with their number and their stars underneath. The current stop is larger and violet, with two thin rings on the ground, a tall column, and a small floating name card joined to it by a hairline. Locked stops are small dark discs with a lock. A boss stop is a diamond, not a circle. The last stop of the region has a thin tall beam so the destination can be seen.
+  - Far stops are drawn first so near ones overlap them. Two soft bands of mist sit across the valley behind the road.
+  - Small stops still need a touch target of at least 44px: make the tappable area larger than the drawn disc.
+  - The same function must work for a region with a different number of stops.
 - **Arcade** (`arcade.html`): one row per song, not a card grid. Title, kind and difficulty on the left; the five rungs as connected nodes with stars or the rung's speed under each; best score or the gold unlock button on the right; a round Listen button. His files have a gold border and a "YOUR FILE" tag. Tier headings are a spaced label with a hairline.
 
 ## What the brief asks for

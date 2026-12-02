@@ -411,3 +411,8 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - `design/screens/`: the ten screens as plain HTML (`play`, `menu`, `arcade`, `results`, `warmup`, `journey`, `lesson`, `backstage`, `settings`, `import`) and a rendered shot of each. `design/DESIGN.md` opens with how to use them and the exact values. `CLAUDE.md` section B points there.
 - Stefan has seen the play screen rendered on the canvas. The other nine were rendered and checked here in headless Chromium (no overflow, no overlaps after three fixes); he has not reviewed them yet. The display font did not load in the sandbox shots.
 - Nothing in the game changed in this entry.
+
+## 2 Dec: Journey map redrawn in the specification
+
+- Stefan reviewed the rebuilt screens in the preview: all matched what he wanted except the Journey map, which read as dots on a photograph. That was the design's fault, not the build's; the build matched it.
+- `design/screens/journey.html` (and its shot) is redrawn as a lit road winding into the distance, with stops as spheres on pools of light with columns rising from them, a diamond for the boss, rings and a floating name card on the current stop. `design/DESIGN.md` has the curve and the rules. Rendered here in headless Chromium; Stefan has not seen it yet. The game is unchanged.
