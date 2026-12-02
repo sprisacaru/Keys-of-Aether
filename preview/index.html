@@ -86,8 +86,15 @@
   #kbTilt{position:absolute;left:0;top:0;width:100%;height:calc(var(--kbh) * 1.2041);transform-origin:50% 0%;transform:rotateX(24deg);background:#04050c}
   #kb{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
   #kbShade{position:absolute;left:0;top:0;width:100%;height:26px;background:linear-gradient(180deg,rgba(3,4,10,.85),transparent);pointer-events:none}
-  #landLine{position:absolute;left:0;bottom:calc(var(--kbh) - 1px);width:100%;height:2px;background:linear-gradient(90deg,transparent 0%,#9a6bff 18%,#35d7ff 50%,#9a6bff 82%,transparent 100%);box-shadow:0 0 14px #35d7ff,0 0 30px rgba(154,107,255,.7);pointer-events:none}
-  #landLine.od{box-shadow:0 0 18px #35d7ff,0 0 44px #35d7ff,0 0 30px rgba(154,107,255,.7)}
+  #landLine{--lR:#35d7ff;--lL:#9a6bff;position:absolute;left:0;bottom:calc(var(--kbh) - 1px);width:100%;height:2px;background:linear-gradient(90deg,transparent 0%,var(--lL) 18%,var(--lR) 50%,var(--lL) 82%,transparent 100%);box-shadow:0 0 14px var(--lR),0 0 30px color-mix(in srgb,var(--lL) 70%,transparent);pointer-events:none}
+  #landLine.od{box-shadow:0 0 18px var(--lR),0 0 44px var(--lR),0 0 30px color-mix(in srgb,var(--lL) 70%,transparent)}
+#arcThemes{display:inline-flex;gap:2px;align-items:flex-start;margin-right:4px}
+.thSw{width:36px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:500 8.5px/1 Inter,sans-serif;letter-spacing:0;color:#8890b8;white-space:nowrap}
+.thSw i{display:block;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);box-shadow:0 0 0 1px rgba(160,170,230,.3)}
+.thSw.on i{box-shadow:0 0 0 2px #0a0c1c,0 0 0 3.5px #f4f1ea,0 0 12px var(--a)}
+.thSw.lock i{opacity:.32;filter:saturate(.5)}
+.thSw:focus-visible{outline:none}.thSw:focus-visible i{box-shadow:0 0 0 2px #0a0c1c,0 0 0 3.5px var(--a)}
+.stR{flex-wrap:wrap;justify-content:flex-end}
   #kbFade{position:absolute;left:0;bottom:0;width:100%;height:60px;background:linear-gradient(180deg,transparent,rgba(2,3,8,.75));pointer-events:none}
   #hitWord{position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;z-index:3}
   #hitWord line{stroke:#6f7aa8;stroke-width:1} #hitWord line.on{stroke:#35d7ff;stroke-width:2}
@@ -141,7 +148,8 @@
   .scrTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:34px;line-height:44px;letter-spacing:.3em;color:#f3f1ff;text-shadow:0 0 20px rgba(154,107,255,.5);text-transform:uppercase}
   .scrBody{position:relative;z-index:1;margin:26px 28px 40px;display:flex;flex-direction:column;gap:10px}
   .chipX{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font-size:12px;font-weight:500;letter-spacing:.04em;color:#aab2d6;display:inline-flex;align-items:center;gap:8px;white-space:nowrap} .chipX .xp{color:#f2c14e} .chipX .sep{color:#7c85b0}
-  .mBtn.gold{border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e} .mBtn:disabled{opacity:.45}
+  .mBtn.gold{border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e}
+#setFx .mBtn[aria-pressed="true"]{border-color:#f4f1ea;color:#f4f1ea;background:rgba(244,241,234,.1)} .mBtn:disabled{opacity:.45}
   .chipRow{display:flex;flex-wrap:wrap;gap:8px} .chipRow:empty{display:none} .chipB{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font:500 12px var(--font-text);letter-spacing:.04em;color:#aab2d6;text-transform:none;display:inline-flex;align-items:center;gap:6px} .chipB.on{border-color:rgba(242,193,78,.6);color:#f2c14e} .chipB:disabled{opacity:.4}
   /* ---- The Arcade, copied from design/screens/arcade.html. ---- */
   #arcade{display:none;position:relative;min-height:100%;padding:0;margin:0;max-width:none;width:100%;gap:0;background:var(--bg)} #arcade.on{display:block}
@@ -153,7 +161,28 @@
   .srow{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:18px;padding:12px 18px;border-radius:14px;border:1px solid rgba(160,170,230,.2);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)} .srow.mine{border-color:rgba(242,193,78,.45)} .srow.locked{opacity:.6}
   .srow .sInfo{width:250px;display:flex;flex-direction:column;gap:5px;min-width:0} .srow .t{font-size:16px;font-weight:600;color:#fff} .srow .sKind{font-size:12px;color:#aab2d6;display:flex;align-items:center;gap:6px;flex-wrap:wrap} .srow .yf{font-size:10px;font-weight:600;letter-spacing:.16em;color:#f2c14e} .srow .sep{color:#7c85b0} .srow .sLv{font-size:11px;color:#aab2d6;min-height:14px}
   .lvd{display:inline-flex;align-items:center;gap:4px} .lvd i{width:6px;height:6px;border-radius:3px;background:rgba(160,170,230,.25)} .lvd i.on{background:#ffb86b} .lvd span{margin-left:4px}
-  .srow .lv{display:flex;width:430px} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .srow .lv{display:flex;width:500px}
+.prog{margin:10px 0 6px;max-width:420px}
+.progH{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px}
+.progC{display:block;width:100%;height:auto;overflow:visible}
+.progC text{font:9px var(--font-text);fill:var(--quiet)}
+.progK{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--soft);margin-top:2px}
+.progK span{display:inline-flex;align-items:center;gap:5px}
+.progK i{width:8px;height:8px;border-radius:4px;display:inline-block}
+.lv button.lrn .nd{border-style:dashed}
+.lv button.lrn.done .nd{border-style:solid}
+.lpWrap{position:fixed;inset:0;z-index:40;background:rgba(5,6,16,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.gPanel.lpBox{background:rgba(12,14,32,.94);width:min(440px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
+.lpNote{margin:0;font-size:13px;line-height:1.5;color:#aab2d6}
+#lpSteps{display:flex;flex-direction:column;gap:8px}
+.lpStep{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(160,170,230,.25);background:rgba(10,12,28,.55);color:#f4f1ea;font:500 14px/1.2 var(--font-text);text-align:left;cursor:pointer}
+.lpStep span{font-size:12px;color:#aab2d6;display:inline-flex}
+.lpStep.done{border-color:rgba(53,215,255,.5)}
+.lpStep:disabled{opacity:.5;cursor:default}
+#lpClose{align-self:flex-end}
+.arTrouble{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:4px auto 0;max-width:640px;font-size:14px;color:#e9e6ff}
+.arTrouble:empty{display:none}
+.arTrouble .trTxt{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
   .srow .lv .nd{width:22px;height:22px;border-radius:11px;border:2px solid #c9cdf0;background:transparent} .srow .lv button.done .nd{border-color:#35d7ff;background:rgba(53,215,255,.25);box-shadow:0 0 12px rgba(53,215,255,.6)} .srow .lv button:disabled .nd{border-color:rgba(160,170,230,.3)}
   .srow .lv .ln{position:absolute;left:calc(50% + 15px);top:10px;width:calc(100% - 22px);height:2px;background:rgba(160,170,230,.2)} .srow .lv button.done .ln{background:linear-gradient(90deg,#35d7ff,rgba(160,170,230,.25))}
   .srow .lv .nm{font-size:10px;font-weight:600;letter-spacing:.1em;color:#aab2d6;text-transform:uppercase;white-space:nowrap} .srow .lv button.done .nm{color:#fff} .srow .lv .sb{font-size:10px;color:#aab2d6} .srow .lv button:disabled .sb{color:#7c85b0} .srow .lv .st5{display:inline-flex;gap:2px} .srow .lv .sd{display:inline-flex;align-items:center;gap:5px}
@@ -320,6 +349,7 @@
     <p class="setNote" id="micNote"></p>
     <div class="setRow"><div class="setT"><b>Drum beat</b><span>A quiet beat under the Journey pieces.</span></div><button class="sw" role="switch" aria-checked="true" aria-label="Drum beat" id="btnBeat"></button></div>
     <div class="setRow"><div class="setT"><b>Sheet music strip</b><span>Shows the staff above the falling notes.</span></div><button class="sw" role="switch" aria-checked="false" aria-label="Sheet music strip" id="setSheet"></button></div>
+    <div class="setRow"><div class="setT"><b>Effects</b><span>The sparks and glow when you hit notes. Light or off if the game stutters; this device only.</span></div><div class="setBtns" id="setFx" role="group" aria-label="Effects"><button class="mBtn" data-fx="full">Full</button><button class="mBtn" data-fx="light">Light</button><button class="mBtn" data-fx="off">Off</button></div></div>
     <div class="setRow"><div class="setT"><b>The game's piano on your keys</b><span>Whether the game sounds the notes you play. Auto: only when the keyboard is silent.</span></div><button class="mBtn" id="btnSound">Game piano on my keys: auto</button></div>
     <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup save</button></div></div>
     <div id="cloudBox" class="setBox" style="display:none"><p class="small">Keeps your progress in your own private GitHub repo so phone and iPad share it. The token is stored only on this device.</p>
@@ -386,17 +416,19 @@
   </div>
 </div>
 
+<div class="lpWrap" id="learnPick" style="display:none" role="dialog" aria-label="Learn"><div class="gPanel lpBox"><div class="resLab">LEARN · <span id="lpTitle"></span></div><p class="lpNote">Wait mode: each note waits at the line until you play it. Stars count the keys right on the first press, not timing. Optional: every other rung is open anyway.</p><div id="lpSteps"></div><button class="mBtn" id="lpClose">Close</button></div></div>
+
 <div class="screen" id="arcade">
   <div class="scrSky" id="arcSky" aria-hidden="true"></div><div class="scrShade" id="arcShade" aria-hidden="true"></div>
   <div class="scrTop"><div class="stL"><button class="mBtn" id="arcBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Arcade</h1></div>
-    <div class="stR"><span class="chipX" id="arcRank"></span><button class="mBtn gold" id="impPick">+ Bring in a song file</button></div></div>
+    <div class="stR"><span id="arcThemes" role="group" aria-label="Highway theme"></span><span class="chipX" id="arcRank"></span><button class="mBtn gold" id="impPick">+ Bring in a song file</button></div></div>
   <div class="scrBody">
     <div class="arcLine" id="arcNote"></div>
     <input type="file" id="impFile" multiple style="display:none">
     <p class="arcLine" id="impMsg"></p>
     <div id="arcList"></div>
     <div id="arcMine"></div>
-    <div class="tierH"><h2 class="disp" style="color:#aab2d6">Note colours and microphone</h2><span class="hair" aria-hidden="true"></span></div>
+    <div class="tierH"><h2 class="disp" style="color:#aab2d6">Microphone</h2><span class="hair" aria-hidden="true"></span></div>
     <div class="chipRow" id="arcTop"></div>
   </div>
 </div>
@@ -422,9 +454,10 @@
 
 <div class="screen resScr" id="arcRes">
   <div class="scrSky resSky" aria-hidden="true"></div><div class="scrShade resShade" aria-hidden="true"></div>
-  <div class="resCol"><div class="resLab" id="arHead"></div><h1 class="resTitle" id="arTitle"></h1><div class="resSub" id="arSub"></div><div class="stars resStars" id="arStars"></div><div class="resBig" id="arPct"></div><div class="resLab wide">NOTES ON TIME</div></div>
+  <div class="resCol"><div class="resLab" id="arHead"></div><h1 class="resTitle" id="arTitle"></h1><div class="resSub" id="arSub"></div><div class="stars resStars" id="arStars"></div><div class="resBig" id="arPct"></div><div class="resLab wide" id="arPctL">NOTES ON TIME</div></div>
   <div class="resCells" id="arCells"></div>
   <div class="resNote" id="arBody"></div>
+  <div class="arTrouble" id="arTrouble"></div>
   <div class="resBtns"><button class="mBtn" id="arAgain">Play again</button><button class="mBtn prim" id="arNext" style="display:none"></button><button class="mBtn" id="arList">Back to Arcade</button></div>
 </div>
 
@@ -468,8 +501,8 @@
 // The game code itself is unchanged. tools/tests/t68.py checks all of this.
 (function () {
   'use strict';
-  var BUILD = 'ac3ba27-20261202203030',
-    LABEL = 'PR 1: the redesign, plus a save-safety check';
+  var BUILD = 'f86c90e-20261202233025',
+    LABEL = 'PRs 1-4: redesign, hit effects and themes, Learn rung and trouble spots, progress chart';
   var P = 'koa_pv:',
     TOMB = '\u0000koa_pv_removed',
     BIG = 300000;
@@ -5255,10 +5288,22 @@ function mergeArc(x, y) {
       /* the run to race next time is the one with the higher score */
       m.ghost = sp > sq ? p.ghost : sq > sp ? q.ghost : mergePick(p.ghost, q.ghost);
       if (m.ghost === undefined) delete m.ghost;
+      if (p.days || q.days) m.days = mergeDays(p.days, q.days);
       o.songs[id][d] = m;
     }
   }
   return o;
+}
+/* best accuracy per day on one rung ({ 'YYYY-MM-DD': percent }): each day takes the larger, and only the newest
+   DAYS_KEEP days are kept (by date, so every device keeps the same ones) */
+const DAYS_KEEP = 60;
+function mergeDays(a, b) {
+  const o = Object.assign({}, b || {}, a || {});
+  for (const k in o) o[k] = Math.max(+(a || {})[k] || 0, +(b || {})[k] || 0);
+  const keys = Object.keys(o).sort().slice(-DAYS_KEEP),
+    out = {};
+  keys.forEach((k) => (out[k] = o[k])); /* in date order, so both devices store the same text */
+  return out;
 }
 function mergeWarm(a, b) {
   if (!a || !b) return JSON.parse(JSON.stringify(a || b || null));
@@ -6374,6 +6419,9 @@ function renderSettings() {
   swSet('setSheet', save.sheet === true);
   $('btnSound').textContent = 'Game piano on my keys: ' + save.echo;
   beatLbl();
+  document
+    .querySelectorAll('#setFx [data-fx]')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.fx === fxLevel));
   $('btnCloud').textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
   $('setCloudS').textContent = !cloud
     ? 'Saved on this device only. Cloud save keeps your progress and your songs in your own private save.'
@@ -7656,7 +7704,6 @@ function baseGame(o) {
       best: 0,
       strays: 0,
       fx: [],
-      parts: [],
       flash: {},
       done: false,
       notes: [],
@@ -7670,10 +7717,14 @@ function baseGame(o) {
         this.best = Math.max(this.best, this.combo);
         this.flash[m] = { t: performance.now(), bad: false, col: noteCol(n) };
         this.fx.push({ m, t: performance.now(), q, col: noteCol(n) });
-        if (q === 'perfect' && this.mode !== 'listen') this.burst(m, noteCol(n));
+        n.hitT = performance.now();
+        n.q = q;
         if (this.arc) arcHit(this, n, q);
         const c = this.cur || {};
-        if (c.src && c.src !== 'mic' && n.len * this.spb >= 0.45) this.live[m] = n;
+        if (c.src && c.src !== 'mic' && n.len * this.spb >= 0.45) {
+          this.live[m] = n;
+          n.hold = true;
+        }
         if (this.dyn && c.src === 'midi' && n.dyn != null) {
           this.ex.touchN++;
           if (Math.abs(c.vel - DYNV[n.dyn]) <= 0.2) {
@@ -7713,17 +7764,6 @@ function baseGame(o) {
           this.ex.pedOk++;
           if (this.arc) arcBonus(this, 50, 'Pedal');
         }
-      },
-      burst(m, col) {
-        const now = performance.now();
-        for (let i = 0; i < 7; i++)
-          this.parts.push({
-            m,
-            t: now,
-            a: Math.PI * (1.15 + 0.7 * Math.random()),
-            v: 50 + Math.random() * 130,
-            col,
-          });
       },
     },
     o,
@@ -7881,6 +7921,11 @@ function startGame(mode, tier, L0) {
         const first = this.notes.find((x) => x.state === 0);
         if (!first) return;
         const n = this.notes.find((x) => x.state === 0 && x.start === first.start && same(x.pitch));
+        if (!n)
+          /* a wrong key while notes wait: those notes were not right on the first press (Learn counts this) */
+          this.notes.forEach((x) => {
+            if (!x.state && x.start === first.start) x.slip = true;
+          });
         if (n && n.start - this.beat < 0.6) {
           n.state = 1;
           this.hit(n, n.pitch === 'any' ? m : n.pitch, 'perfect');
@@ -7954,12 +7999,13 @@ function startGame(mode, tier, L0) {
     $('hudTitle').textContent = cut > 0 ? full.slice(0, cut) : full;
     $('hudTag').textContent = cut > 0 ? full.slice(cut + 3) : '';
   }
-  game.pal = [NOTE_COL.R, NOTE_COL.L, NOTE_COL.R];
+  palUse(arcSave().theme); /* the theme's colours, which the hand card and the results use too */
+  game.pal = [PAL.R, PAL.L, PAL.R];
   handCard(game, mode, tier);
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
     game.stakes = { lives: 3, meter: 0.6, dead: false };
-  arcSetup(L.arcade && mode === 'perform' ? game : null);
+  arcSetup(L.arcade && mode === 'perform' && !L.arcade.loop ? game : null);
   show('play');
   resize();
   cancelAnimationFrame(raf);
@@ -8125,6 +8171,7 @@ function frame(now) {
         (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD)
       ) {
         n.state = 3;
+        n.missT = performance.now();
         G.combo = 0;
         hitWord('miss', null);
         if (G.arc) arcMiss(G, n);
@@ -8184,8 +8231,14 @@ function frame(now) {
    - The keyboard is its own canvas (#kb), drawn flat and tilted toward the player by the stylesheet
      (rotateX 24deg about its top edge), so its top edge, where notes land, lines up exactly with the notes.
    - A note's glow is drawn once into a small picture and copied; nothing is blurred while playing. */
-const NOTE_COL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', any: '#f2c14e', bad: '#ff5d7a' },
-  noteCol = (n) => (n.pitch === 'any' ? NOTE_COL.any : n.hand === 'L' ? NOTE_COL.L : NOTE_COL.R),
+const NOTE_COL = {
+    R: '#35d7ff',
+    L: '#9a6bff',
+    star: '#f2c14e',
+    any: '#f2c14e',
+    bad: '#8a93c0' /* a wrong key: muted, not red */,
+  },
+  noteCol = (n) => (n.pitch === 'any' ? PAL.star : n.hand === 'L' ? PAL.L : PAL.R),
   rgbOf = (hex) =>
     parseInt(hex.slice(1, 3), 16) + ',' + parseInt(hex.slice(3, 5), 16) + ',' + parseInt(hex.slice(5, 7), 16),
   fontT = (w, px) => w + ' ' + px + 'px ' + UI.fontText,
@@ -8194,6 +8247,7 @@ const NOTE_COL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', any: '#f2c14e', 
   KB_DEEP = 236 / 196 /* the tilted keyboard is this much longer than the space it is seen in */,
   NOTE_W = 0.62 /* of a white key */,
   dprNow = () => Math.min(window.devicePixelRatio || 1, 2);
+const MISS_COL = '#6f7aa8'; /* a missed note: no colour, nothing red */
 const RGB_OF = {};
 const rgbC = (hex) => RGB_OF[hex] || (RGB_OF[hex] = rgbOf(hex));
 
@@ -8466,6 +8520,15 @@ function draw(now) {
     yAt = (ahead) => hitY - fieldH * Math.min(1, Math.max(0, ahead) / LOOK);
   g2.clearRect(0, 0, W, lay.H);
   g2.globalAlpha = 1;
+  const fdt = G.fxT ? Math.min(0.1, (now - G.fxT) / 1000) : 0,
+    fxl = fxNow(G);
+  G.fxT = now;
+  if (!free) {
+    fxWatch(G, fdt);
+    fxHeat(G, now, fdt, lay);
+  }
+  fxDraw(G, now, fdt, hitY);
+  fxFlares(G, now, hitY);
   /* the text in the corners and the middle follows the game */
   const hwY = Math.round(Math.max(lay.PH > 700 ? 150 : 130, topY + 24) + (G.L.lyr ? 84 : 0));
   if (G._hwY !== hwY) {
@@ -8500,10 +8563,10 @@ function draw(now) {
     for (const n of G.notes) {
       const a0 = n.start - G.beat,
         a1 = n.start + n.len - G.beat;
-      if (a1 < -0.2 || a0 > LOOK) continue;
+      if ((a1 < -0.2 && !(n.hitT && now - n.hitT < 300)) || a0 > LOOK) continue;
       const any = n.pitch === 'any',
         hitNow = n.state === 1 || n.state === 2,
-        col = G.arc && n.sp != null && !G.arc.broken[n.sp] && !n.state ? NOTE_COL.star : noteCol(n);
+        col = G.arc && n.sp != null && !G.arc.broken[n.sp] && !n.state ? PAL.star : noteCol(n);
       if (!any) {
         if (hitNow && a1 > 0) played[n.pitch] = noteCol(n);
         else if (!n.state && (nextAt == null || n.start <= nextAt + 1e-6)) {
@@ -8511,10 +8574,29 @@ function draw(now) {
           if (!next[n.pitch]) next[n.pitch] = col;
         }
       }
-      if (hitNow && a1 < 0) continue;
       const cxk = any ? W / 2 : lay.keyX(n.pitch),
-        w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W,
-        A = Math.max(a0, 0),
+        w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W;
+      if (hitNow && G.mode !== 'listen' && !n.hold) {
+        /* a short note dissolves from the bottom up into rising sparks, in about 300 ms */
+        if (!n.fxDone) {
+          n.fxDone = true;
+          n.fxY = yAt(Math.max(a0, 0));
+          n.fxH = Math.max(14, (fieldH * Math.min(LOOK, Math.max(0.14, n.len - 0.06))) / LOOK);
+          fxHit(G, cxk, n.fxY, col, n.q, w);
+        }
+        const k = (now - (n.hitT || now)) / 300;
+        if (k >= 1) continue;
+        const hh = n.fxH * (1 - k),
+          top = n.fxY - n.fxH;
+        if (fxl !== 'off' && Math.random() < fdt * 60)
+          fxSpawn(G, cxk + (Math.random() - 0.5) * w, top + hh, col, 1, 0.8);
+        g2.globalAlpha = 1 - 0.35 * k;
+        drawNote(col, cxk - w / 2, top, w, Math.max(2, hh));
+        g2.globalAlpha = 1;
+        continue;
+      }
+      if (hitNow && a1 < 0) continue;
+      const A = Math.max(a0, 0),
         B = Math.max(Math.min(a1 - 0.06, LOOK), Math.min(LOOK, A + 0.14));
       if (Math.min(a1 - 0.06, LOOK) <= A) continue;
       const yb = yAt(A),
@@ -8524,13 +8606,47 @@ function draw(now) {
         y0 = yb - h;
       if (probe) probe.push({ p: n.pitch, x: cxk, w, y0, y1: yb });
       if (n.state === 3) {
-        g2.fillStyle = 'rgba(124,133,176,.22)';
-        g2.beginPath();
-        g2.roundRect(x0, y0, w, h, Math.min(7, w / 2, h / 2));
-        g2.fill();
+        /* missed: the colour goes and the note fades as it passes the line; nothing red */
+        const a = 0.55 * (1 - (now - (n.missT || now)) / 650);
+        if (a <= 0) continue;
+        g2.globalAlpha = a;
+        drawNote(MISS_COL, x0, y0, w, h);
+        g2.globalAlpha = 1;
+        continue;
+      }
+      if (hitNow && G.mode !== 'listen') {
+        /* a held note burns down into the key like a fuse; let go early and the sparks stop and the rest dims */
+        if (!n.fxDone) {
+          n.fxDone = true;
+          fxHit(G, cxk, hitY, col, n.q, w);
+        }
+        if (n.holdDone && !n.heldOk) {
+          g2.globalAlpha = 0.28;
+          drawNote(MISS_COL, x0, y0, w, h);
+          g2.globalAlpha = 1;
+          continue;
+        }
+        if (!n.holdDone && fxl !== 'off' && Math.random() < fdt * 34)
+          fxSpawn(G, cxk + (Math.random() - 0.5) * w * 0.6, hitY - 1, col, 1, 0.9);
+        drawNote(col, x0, y0, w, h);
         continue;
       }
       drawNote(col, x0, y0, w, h);
+      if (!n.state && fxl === 'full' && G.mode !== 'listen') {
+        /* approaching: a faint shimmer runs down the note, and its glow rises a little near the line */
+        const near = 1 - (hitY - yb) / (fieldH * 0.28);
+        g2.globalCompositeOperation = 'lighter';
+        if (near > 0) {
+          g2.globalAlpha = Math.min(1, near) * 0.3;
+          g2.drawImage(fxBand(col), x0 - w * 0.6, yb - 16, w * 2.2, 24);
+        }
+        if (h >= 18) {
+          g2.globalAlpha = 0.14;
+          g2.drawImage(fxBand('#ffffff'), x0, y0 + ((now / 1500 + (n.pitch % 7) / 7) % 1) * (h - 6), w, 8);
+        }
+        g2.globalAlpha = 1;
+        g2.globalCompositeOperation = 'source-over';
+      }
       if (!n.state && !any && n.finger && h >= 22) {
         g2.fillStyle = '#06101c';
         g2.font = fontT(700, 12);
@@ -8550,7 +8666,7 @@ function draw(now) {
       const k = (now - t.t) / 2600,
         x = lay.keyX(Math.max(G.lo, Math.min(G.hi, t.m)));
       g2.globalAlpha = 1 - k;
-      g2.fillStyle = isBlack(t.m) ? NOTE_COL.L : NOTE_COL.R;
+      g2.fillStyle = isBlack(t.m) ? PAL.L : PAL.R;
       g2.beginPath();
       g2.arc(x, yAt(k * LOOK), 9, 0, 2 * Math.PI);
       g2.fill();
@@ -8570,7 +8686,7 @@ function draw(now) {
   /* a key that was just struck stays lit for a moment even if its note was short; a wrong key shows red */
   for (const m in G.flash) {
     const f = G.flash[m];
-    if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || NOTE_COL.R;
+    if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || PAL.R;
   }
   for (const m in played) delete next[m];
   if (!nextAt || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
@@ -8587,17 +8703,6 @@ function draw(now) {
   }
   g2.globalAlpha = 1;
   G.fx = G.fx.filter((f) => now - f.t < 420);
-  G.parts = G.parts.filter((p) => now - p.t < 650);
-  for (const p of G.parts) {
-    const k = (now - p.t) / 1000,
-      x = lay.keyX(Math.max(G.lo, Math.min(G.hi, p.m))) + Math.cos(p.a) * p.v * k,
-      y = hitY + Math.sin(p.a) * p.v * k + 220 * k * k;
-    if (y > hitY) continue;
-    g2.globalAlpha = Math.max(0, 1 - k / 0.65);
-    g2.fillStyle = p.col;
-    g2.fillRect(x - 1.25, y - 1.25, 2.5, 2.5);
-  }
-  g2.globalAlpha = 1;
   if (!free && lay.staffH > 0) {
     g2.save();
     g2.translate(0, lay.hudH);
@@ -9264,6 +9369,257 @@ function keyAt(e) {
   el.addEventListener('pointerleave', up);
 }
 </script>
+<script>// Effects on the play screen: the theme's palette, a hit dissolving into sparks, a held note burning down like a
+// fuse, a missed note going grey, the streak heat on the landing line, and the shimmer on approaching notes.
+'use strict';
+/* ---- how much of it this device draws: full, light or off ----
+   Kept on this device only (it is about the device, not about progress), so it is not part of the save.
+   With no choice made, a device that asks for reduced motion starts with effects off. */
+const FXKEY = 'koa_fx_v1',
+  FX_LEVELS = ['full', 'light', 'off'];
+let fxLevel = (() => {
+  try {
+    const v = localStorage.getItem(FXKEY);
+    if (FX_LEVELS.includes(v)) return v;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full';
+})();
+function fxSet(v) {
+  if (!FX_LEVELS.includes(v)) return;
+  fxLevel = v;
+  try {
+    localStorage.setItem(FXKEY, v);
+  } catch (e) {}
+}
+/* the level in force for this run: the chosen one, or lower if the device could not keep up */
+const fxNow = (G) => FX_LEVELS[Math.max(FX_LEVELS.indexOf(fxLevel), (G && G.fxDown) || 0)];
+const FX_CAP = { full: 220, light: 70, off: 0 },
+  FX_RATE = { full: 1, light: 0.4, off: 0 };
+
+/* ---- the palette of the chosen theme: right hand, left hand, gold phrases, and what a hit gives off ---- */
+let PAL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', kind: 'sparks' };
+function palUse(id) {
+  const t = THEMES.find((x) => x.id === id) || THEMES[0];
+  PAL = { id: t.id, R: t.R, L: t.L, star: t.star, kind: t.kind };
+  const line = $('landLine');
+  if (line) {
+    line.style.setProperty('--lR', t.R);
+    line.style.setProperty('--lL', t.L);
+  }
+  return PAL;
+}
+
+/* ---- the pictures every particle is drawn from, made once per colour and kind ---- */
+const FX_SPR = {};
+function fxSprite(col, shape) {
+  const key = col + shape;
+  if (FX_SPR[key]) return FX_SPR[key];
+  const S = 32,
+    c = document.createElement('canvas');
+  c.width = c.height = S;
+  const x = c.getContext('2d'),
+    rgb = rgbC(col);
+  if (shape === 'star') {
+    /* a four-pointed glint */
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(' + rgb + ',.9)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g;
+    x.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4,
+        r = i % 2 ? 3 : 16;
+      x.lineTo(16 + Math.cos(a) * r, 16 + Math.sin(a) * r);
+    }
+    x.fill();
+  } else {
+    /* a soft round spark with a white-hot middle */
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.18, 'rgba(' + rgb + ',1)');
+    g.addColorStop(0.5, 'rgba(' + rgb + ',.35)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, S, S);
+  }
+  return (FX_SPR[key] = c);
+}
+/* a soft horizontal glow: the streak heat along the line, and a note's glow as it nears the line */
+function fxBand(col) {
+  const key = col + 'band';
+  if (FX_SPR[key]) return FX_SPR[key];
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 32;
+  const x = c.getContext('2d'),
+    rgb = rgbC(col),
+    g = x.createRadialGradient(32, 16, 0, 32, 16, 32);
+  x.translate(0, 0);
+  g.addColorStop(0, 'rgba(' + rgb + ',.9)');
+  g.addColorStop(0.4, 'rgba(' + rgb + ',.3)');
+  g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  x.setTransform(1, 0, 0, 0.5, 0, 8);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return (FX_SPR[key] = c);
+}
+
+/* ---- particles ----
+   Each theme gives off its own kind: sparks (quick, arcing), embers (slow, swaying up), glints (four-pointed,
+   popping in place), shards (glints that break into pieces), dust (pale, slow). */
+const FX_KIND = {
+  sparks: { vy: [120, 260], vx: 45, g: 260, life: [0.32, 0.55], size: [5, 9], shape: 'dot' },
+  embers: { vy: [45, 95], vx: 14, g: -10, life: [0.8, 1.4], size: [4.5, 8], shape: 'dot', sway: 1 },
+  glints: { vy: [15, 50], vx: 20, g: 0, life: [0.3, 0.5], size: [9, 15], shape: 'star', pop: 1 },
+  shards: { vy: [30, 70], vx: 25, g: 0, life: [0.35, 0.5], size: [9, 14], shape: 'star', pop: 1, split: 1 },
+  dust: { vy: [15, 40], vx: 12, g: -4, life: [1.1, 1.9], size: [4, 7], shape: 'dot', soft: 1 },
+  frag: { vy: [-60, 60], vx: 110, g: 60, life: [0.2, 0.32], size: [2, 3.5], shape: 'dot' },
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+/* n particles of the theme's kind at (x, y), in the field's own pixels; power scales speed and size */
+function fxSpawn(G, x, y, col, n, power, kind) {
+  const lv = fxNow(G),
+    cap = FX_CAP[lv];
+  if (!cap) return;
+  n = n * FX_RATE[lv];
+  const P = G.fxp || (G.fxp = []),
+    K = FX_KIND[kind || PAL.kind] || FX_KIND.sparks,
+    now = performance.now();
+  for (let i = 0; i < n; i++) {
+    if (i + 1 > n && Math.random() > n - i) break;
+    if (P.length >= cap) return; /* the cap: new ones wait until old ones fade */
+    P.push({
+      x: x + rnd(-1, 1) * (power > 1 ? 3 : 1),
+      y,
+      vx: rnd(-1, 1) * K.vx * Math.min(power, 1.4),
+      vy: -rnd(K.vy[0], K.vy[1]) * (kind === 'frag' ? -1 : 1) * Math.min(power, 1.5),
+      t: now,
+      life: rnd(K.life[0], K.life[1]) * 1000,
+      s: rnd(K.size[0], K.size[1]) * Math.min(power, 1.3),
+      K,
+      col,
+      ph: Math.random() * 6.28,
+    });
+  }
+  window.__pmax = Math.max(window.__pmax || 0, P.length);
+}
+/* move and draw them, added onto what is there so they glow; above the line only, under the notes */
+function fxDraw(G, now, dt, hitY) {
+  const P = G.fxp;
+  if (!P || !P.length) return;
+  g2.globalCompositeOperation = 'lighter';
+  let w = 0;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i],
+      age = now - p.t,
+      k = age / p.life;
+    if (k >= 1) continue;
+    const K = p.K;
+    p.vy += K.g * dt;
+    p.x += (p.vx + (K.sway ? Math.sin(age / 180 + p.ph) * 22 : 0)) * dt;
+    p.y += p.vy * dt;
+    if (K.split && k > 0.45) {
+      /* ice: the glint breaks apart */
+      for (let j = 0; j < 3; j++) fxSpawn(G, p.x, p.y, p.col, 1, 1, 'frag');
+      continue;
+    }
+    if (p.y > hitY + 2) continue;
+    P[w++] = p;
+    const a = K.pop ? Math.sin(Math.PI * k) : (1 - k) * (K.soft ? 0.4 : 1),
+      s = p.s * (K.pop ? 0.6 + 0.8 * Math.sin(Math.PI * k) : 1 - 0.4 * k);
+    if (a <= 0.01) continue;
+    g2.globalAlpha = Math.min(1, a);
+    g2.drawImage(fxSprite(p.col, K.shape), p.x - s, p.y - s, 2 * s, 2 * s);
+  }
+  P.length = w;
+  g2.globalAlpha = 1;
+  g2.globalCompositeOperation = 'source-over';
+}
+
+/* ---- a hit: sparks in the note's colour, more for a perfect, and a short flare on the key ---- */
+function fxHit(G, x, y, col, q, width) {
+  const big = q === 'perfect',
+    n = big ? 16 : 6;
+  for (let i = 0; i < n; i++) fxSpawn(G, x + rnd(-0.5, 0.5) * width, y, col, 1, big ? 1.25 : 0.85);
+  if (big) (G.flares || (G.flares = [])).push({ x, t: performance.now(), col });
+}
+function fxFlares(G, now, hitY) {
+  if (!G.flares || !G.flares.length) return;
+  G.flares = G.flares.filter((f) => now - f.t < 170);
+  g2.globalCompositeOperation = 'lighter';
+  for (const f of G.flares) {
+    const k = (now - f.t) / 170,
+      a = 1 - k,
+      h = 46 + 30 * k;
+    g2.globalAlpha = a * 0.9;
+    g2.drawImage(fxSprite(f.col, 'dot'), f.x - 14, hitY - h, 28, h * 1.2);
+    g2.globalAlpha = a * 0.7;
+    g2.drawImage(fxBand(f.col), f.x - 40, hitY - 10, 80, 18);
+  }
+  g2.globalAlpha = 1;
+  g2.globalCompositeOperation = 'source-over';
+}
+
+/* ---- streak heat: the line brightens at 10 in a row, sparks drift up off the keys at 25, it glows hot at 50;
+   a miss cools it over a second ---- */
+function fxHeat(G, now, dt, lay) {
+  const c = G.combo || 0,
+    target = c >= 50 ? 1 : c >= 25 ? 0.62 : c >= 10 ? 0.32 : 0,
+    h = G.heat || 0;
+  G.heat = target > h ? Math.min(target, h + dt * 1.6) : Math.max(target, h - dt); /* cools over a second */
+  const heat = G.heat,
+    line = $('landLine'),
+    b = Math.round(heat * 10) / 10;
+  if (line && line._b !== b) {
+    line._b = b;
+    line.style.filter = b ? 'brightness(' + (1 + b * 0.9).toFixed(2) + ')' : '';
+  }
+  if (!heat || fxNow(G) === 'off') return;
+  const { W, hitY } = lay;
+  g2.globalCompositeOperation = 'lighter';
+  g2.globalAlpha = Math.min(1, heat * 0.85);
+  g2.drawImage(fxBand(PAL.R), -W * 0.1, hitY - 34 * (0.6 + heat), W * 1.2, 44 * (0.6 + heat));
+  if (heat > 0.8) {
+    g2.globalAlpha = Math.min(1, (heat - 0.8) * 4);
+    g2.drawImage(fxBand('#ffffff'), W * 0.05, hitY - 12, W * 0.9, 16);
+  }
+  g2.globalAlpha = 1;
+  g2.globalCompositeOperation = 'source-over';
+  if (c >= 25 && Math.random() < dt * (c >= 50 ? 9 : 5)) {
+    const m = G.lo + Math.floor(Math.random() * (G.hi - G.lo + 1));
+    fxSpawn(
+      G,
+      lay.keyX(m),
+      hitY - 1,
+      Math.random() < 0.5 ? PAL.R : PAL.L,
+      1,
+      0.7,
+      PAL.kind === 'sparks' ? 'embers' : PAL.kind,
+    );
+  }
+}
+
+/* ---- the frame-rate watch: if this device cannot keep up, the effects step down for the rest of the run ---- */
+function fxWatch(G, dt) {
+  if (!dt || dt > 0.25) return; /* a pause, not a slow frame */
+  const w = G.fxw || (G.fxw = { n: 0, slow: 0 });
+  w.n++;
+  if (dt > 1 / 40) w.slow++;
+  if (w.n >= 90) {
+    if (w.slow > 30 && (G.fxDown || 0) < 2) G.fxDown = (G.fxDown || 0) + 1;
+    w.n = w.slow = 0;
+  }
+}
+
+/* the Effects setting: full, light or off */
+$('setFx').onclick = (e) => {
+  const b = e.target.closest('[data-fx]');
+  if (!b) return;
+  fxSet(b.dataset.fx);
+  renderSettings();
+};
+</script>
 <script>// Journey: the results screen.
 'use strict';
 // ---------------- Results ----------------
@@ -9549,10 +9905,10 @@ let lastReps = 'wait';
 'use strict';
 /* ================= ARCADE: songs, score, stars. No lessons here. ================= */
 const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
-  DIFF = ['Easy', 'Medium', 'Hard', 'Expert', 'Left hand'],
-  RUNGS = [
-    0, 1, 4, 2, 3,
-  ] /* the order on screen: the left hand learns its part alone before the hands meet */,
+  DIFF = ['Easy', 'Medium', 'Hard', 'Expert', 'Left hand', 'Learn'],
+  /* the order on screen: Learn first (wait mode, optional), and the left hand learns its part alone before the
+     hands meet. Rung numbers are what the save stores, so a new rung gets a new number and none is renumbered. */
+  RUNGS = [5, 0, 1, 4, 2, 3],
   HSTEP = [0.5, 0.65, 0.8] /* Hard starts at half speed and climbs each time it is passed with three stars */,
   stepOf = (id, d) => Math.min(2, ((arcSave().songs[id] || {})[d] || {}).step || 0),
   hardStep = (id) => stepOf(id, 2),
@@ -9562,6 +9918,7 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
     'both hands · slow',
     'both hands · full speed',
     'left hand alone · slow',
+    'wait mode · each note waits for you',
   ],
   peak = (s) => {
     if (s._pk) return s._pk;
@@ -9610,6 +9967,13 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
   arcLv = (s, d) => {
     const lo = s.levels[0],
       hi = s.levels[2];
+    if (d === 5)
+      return {
+        tempo: slowT(hi.tempo, 0.6),
+        key: hi.key,
+        notes: hi.notes,
+        pedal: [],
+      }; /* Learn: the whole score, in wait mode */
     if (s.mine && (d === 0 || d === 2 || d === 4))
       return {
         tempo: slowT(hi.tempo, myF(s, d)),
@@ -10046,30 +10410,40 @@ const RANKS = [
   [4500, 'Arena act'],
   [12000, 'Legend'],
 ];
+/* Each theme is a palette: the right hand's colour, the left hand's (always lighter or darker, not only a
+   different hue), the gold phrases, and what a hit gives off. How each is earned is unchanged. */
 const THEMES = [
-  { id: 'neon', name: 'Neon', f: '', need: 0 },
-  { id: 'ember', name: 'Ember', f: 'hue-rotate(150deg) saturate(1.15)', need: 10 },
-  { id: 'emerald', name: 'Emerald', f: 'hue-rotate(-80deg)', need: 25 },
-  { id: 'gold', name: 'Gold', f: 'sepia(.75) saturate(2.4) hue-rotate(-12deg)', fc: true },
-  { id: 'ice', name: 'Ice', f: 'hue-rotate(40deg) saturate(.7) brightness(1.1)', price: 400 },
-  { id: 'sunset', name: 'Sunset', f: 'hue-rotate(110deg) saturate(1.4)', price: 600 },
-  { id: 'noir', name: 'Noir', f: 'grayscale(1) contrast(1.15)', price: 800 },
+  { id: 'neon', name: 'Neon', R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', kind: 'sparks', need: 0 },
+  { id: 'ember', name: 'Ember', R: '#ffb347', L: '#ff5a36', star: '#7fe3ff', kind: 'embers', need: 10 },
+  { id: 'emerald', name: 'Emerald', R: '#3dffb0', L: '#2bb3ff', star: '#f2c14e', kind: 'sparks', need: 25 },
+  { id: 'gold', name: 'Gold', R: '#ffd36b', L: '#e8962a', star: '#7fe3ff', kind: 'glints', fc: true },
+  { id: 'ice', name: 'Ice', R: '#c4f1ff', L: '#7fb8ff', star: '#f2c14e', kind: 'shards', price: 400 },
+  { id: 'sunset', name: 'Sunset', R: '#ffb3c8', L: '#ff8a3d', star: '#7fe3ff', kind: 'embers', price: 600 },
+  { id: 'noir', name: 'Noir', R: '#ffffff', L: '#9aa3b8', star: '#f2c14e', kind: 'dust', price: 800 },
 ];
 const arcSave = () => arcMig(save.arcade || (save.arcade = { xp: 0, songs: {}, theme: 'neon', v: 2 }));
 const arcRec = (id, d) => (arcSave().songs[id] || {})[d] || { stars: 0, score: 0 };
+/* Learn (rung 5) is practice in wait mode: its stars are shown on the song but do not open tiers or themes */
 const arcStars = () =>
   Object.values(arcSave().songs).reduce(
-    (a, s) => a + Object.values(s).reduce((b, r) => b + (r.stars || 0), 0),
+    (a, s) => a + Object.entries(s).reduce((b, [d, r]) => b + (d === '5' ? 0 : r.stars || 0), 0),
     0,
   );
 const arcAnyFC = () => Object.values(arcSave().songs).some((s) => Object.values(s).some((r) => r.fc));
 const arcRank = () => RANKS.filter((r) => arcSave().xp >= r[0]).pop();
+/* what earns a locked theme, in full and as a tag under its swatch */
+const themeEarn = (t) =>
+  t.price
+    ? `buy it in the shop for ${t.price} XP`
+    : t.fc
+      ? 'play any rung with a full combo'
+      : `earn ${t.need} Arcade stars`;
+const themeTag = (t) => (t.price ? t.price + ' XP' : t.fc ? 'FC' : t.need + ' ★');
 const themeOpen = (t) => (t.price ? !!(save.owned || {})[t.id] : t.fc ? arcAnyFC() : arcStars() >= t.need);
 const stars5 = (n) => '★'.repeat(n) + '☆'.repeat(5 - n),
   starsH = (n) => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span>';
 function arcSetup(G) {
-  const th = THEMES.find((t) => t.id === arcSave().theme) || THEMES[0];
-  $('cv').style.filter = th.f;
+  palUse(arcSave().theme);
   $('arcHud').style.display = G ? 'flex' : 'none';
   $('arcCap0').textContent = 'SCORE';
   $('arcNdlCap').textContent = 'CROWD';
@@ -10237,13 +10611,15 @@ function arcFinish(G) {
     !a.failed &&
     stars >= 3 &&
     (old.step || 0) < 2;
-  (S.songs[id] = S.songs[id] || {})[d] = {
+  (S.songs[id] = S.songs[id] || {})[d] = Object.assign({}, old, {
     step: (old.step || 0) + (stepUp ? 1 : 0),
     stars: Math.max(old.stars || 0, stars),
     score: Math.max(old.score || 0, a.failed ? 0 : a.score),
     fc: !!(old.fc || fc),
     ghost: !a.failed && a.score >= (old.score || 0) ? a.trace : old.ghost,
-  };
+    days: a.failed ? old.days : dayBest(old.days, Math.round((100 * hit) / (total || 1))),
+  });
+  if (!S.songs[id][d].days) delete S.songs[id][d].days;
   S.xp += gain;
   touchStreak();
   persist();
@@ -10298,6 +10674,8 @@ function arcFinish(G) {
     (a.failed
       ? `. You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
       : '');
+  $('arPctL').textContent = 'NOTES ON TIME';
+  troubleShow(G, id, d);
   $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
@@ -10323,6 +10701,10 @@ function startArcade(id, d, listen) {
   }
   if (!listen && s.mine && !tierOpen(s)) {
     toast(TIERS[myTier(s)].name + ' is not open yet: earn more stars');
+    return;
+  }
+  if (d === 5 && !listen) {
+    learnPick(s);
     return;
   }
   const lv = arcLv(s, listen && s.mine ? 3 : d);
@@ -10356,17 +10738,16 @@ function renderArcade() {
     `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${tot} ★`;
   $('arcRank').title = nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} Arcade XP (you have ${S.xp}).` : '';
   $('impPick').style.display = IMP ? '' : 'none';
-  $('arcTop').innerHTML =
-    `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>` +
-    THEMES.map(
-      (t) =>
-        `<button class="chipB${S.theme === t.id ? ' on' : ''}" data-theme="${t.id}" ${themeOpen(t) ? '' : 'disabled'}>${themeOpen(t) ? '' : '🔒 '}${t.name}</button>`,
-    ).join('');
+  $('arcTop').innerHTML = `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>`;
+  $('arcThemes').innerHTML = THEMES.map((t) => {
+    const open = themeOpen(t);
+    return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i>${open ? '' : themeTag(t)}</button>`;
+  }).join('');
   $('arcNote').innerHTML =
-    'Five rungs a song: right hand slow, right hand, left hand, both hands slow, both hands. ' +
+    'Six rungs a song: learn it, right hand slow, right hand, left hand, both hands slow, both hands. ' +
     '<details class="more inl"><summary>How the rungs and scoring work</summary><span class="moreBody">' +
     (nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} XP. ` : '') +
-    '<b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor.</span></details>' +
+    '<b>Learn:</b> optional. Each note waits at the line until you play it, right hand, then left, then both; stars count the keys right on the first press. <b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor. After a run, the results name the bars you missed most; Loop these bars plays just those, slow at first and faster after each clean pass.</span></details>' +
     (mic
       ? ' <span style="color:' +
         UI.warn +
@@ -10397,6 +10778,7 @@ const STAR_PATH = 'M6 0.8l1.6 3.3 3.6 0.5-2.6 2.5 0.6 3.6L6 9l-3.2 1.7 0.6-3.6L0
     );
   },
   rungSpeed = (s, d) => {
+    if (d === 5) return 'wait';
     const p = Math.round((100 * arcLv(s, d).tempo) / s.levels[2].tempo);
     return p >= 100 ? 'full' : p + '%';
   },
@@ -10408,18 +10790,19 @@ function rungRow(s, off) {
     '<div class="lv">' +
     RUNGS.map((d, i) => {
       const r = arcRec(s.id, d),
-        why = off(d),
-        done = !why && (r.stars || 0) > 0;
+        why = d === 5 && off(d) === 'no part' ? '' : off(d),
+        done = !why && (r.stars || 0) > 0,
+        lsub = d === 5 && !done && !why ? learnSub(s) : '';
       return (
-        `<button class="${done ? 'done' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
-        `<span class="nd" aria-hidden="true"></span>${i < 4 ? '<span class="ln" aria-hidden="true"></span>' : ''}` +
+        `<button class="${done ? 'done' : ''}${d === 5 ? ' lrn' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
+        `<span class="nd" aria-hidden="true"></span>${i < RUNGS.length - 1 ? '<span class="ln" aria-hidden="true"></span>' : ''}` +
         `<span class="nm">${DIFF[d]}${r.fc ? ' ✦' : ''}</span>` +
         (why
           ? `<span class="sb">${why}</span>`
           : done
             ? /* a lit rung shows its stars; a slowed rung keeps its speed beside them, since Hard and Easy climb */
               `<span class="sd">${starsSvg(r.stars)}${rungSpeed(s, d) === 'full' ? '' : `<span class="sb">${rungSpeed(s, d)}</span>`}</span>`
-            : `<span class="sb">${rungSpeed(s, d)}</span>`) +
+            : `<span class="sb">${lsub || rungSpeed(s, d)}</span>`) +
         '</button>'
       );
     }).join('') +
@@ -10456,7 +10839,7 @@ function arcCards() {
             (open
               ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
               : '<span class="sListen off" aria-hidden="true"></span>') +
-            `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+            `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
           );
         })
         .join('') +
@@ -10504,7 +10887,7 @@ function myCard(s, open, t, tot, first) {
     `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
     (ren
       ? `<div class="renBox">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="mBtn gold" data-rensave="${s.id}">Save</button><button class="mBtn" data-rencancel="1">Cancel</button></div>`
-      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
+      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}${progChart(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
     '</div></details></div>'
   );
 }
@@ -10830,12 +11213,21 @@ $('arcTop').onclick = async (e) => {
   if (b.id === 'arcMic') {
     await $('btnMic').onclick();
     renderArcade();
-  } else if (b.dataset.theme) {
-    arcSave().theme = b.dataset.theme;
-    prefSet('theme');
-    persist();
-    renderArcade();
   }
+};
+$('arcThemes').onclick = (e) => {
+  const b = e.target.closest('[data-theme]');
+  if (!b) return;
+  const t = THEMES.find((x) => x.id === b.dataset.theme);
+  if (!themeOpen(t)) {
+    $('impMsg').textContent = `${t.name} is locked: ${themeEarn(t)}.`;
+    return;
+  }
+  arcSave().theme = t.id;
+  prefSet('theme');
+  persist();
+  renderArcade();
+  $('impMsg').textContent = `Highway theme: ${t.name}.`;
 };
 $('arcBack').onclick = () => show('title');
 $('arList').onclick = () => renderArcade();
@@ -10852,6 +11244,276 @@ $('btnArcade').onclick = () => {
     songsSync();
   }
 };
+
+/* ---- Learn: the first rung, in wait mode. Three steps: the right hand, the left hand, then both; each opens
+   when the one before is finished, and any opened step can be picked again. Stars count the keys right on the
+   first press, not timing. It is optional and never blocks another rung. Saved as rung 5 with a field per step
+   (r, l, b: that step's best stars) and stars (the last step's); numbers merge by taking the larger. ---- */
+const LEARN_STEPS = [
+  ['r', 'Right hand', 'R'],
+  ['l', 'Left hand', 'L'],
+  ['b', 'Both hands', ''],
+];
+const learnSteps = (s) => {
+  const N = s.levels[2].notes,
+    hasR = N.some((n) => n.hand !== 'L'),
+    hasLh = N.some((n) => n.hand === 'L');
+  return hasR && hasLh ? LEARN_STEPS : LEARN_STEPS.filter((x) => x[0] === (hasLh ? 'l' : 'r'));
+};
+const learnOpen = (s, k) => {
+  const st = learnSteps(s),
+    i = st.findIndex((x) => x[0] === k),
+    r = arcRec(s.id, 5);
+  return i === 0 || (i > 0 && (r[st[i - 1][0]] || 0) > 0);
+};
+const learnSub = (s) => {
+  const st = learnSteps(s),
+    r = arcRec(s.id, 5),
+    n = st.filter((x) => (r[x[0]] || 0) > 0).length;
+  return n ? n + ' of ' + st.length : 'wait';
+};
+/* the guesses: 95% right on the first press is five stars, 85% four, 70% three, 50% two */
+const learnStars = (acc) => (acc >= 0.95 ? 5 : acc >= 0.85 ? 4 : acc >= 0.7 ? 3 : acc >= 0.5 ? 2 : 1);
+function learnPick(s) {
+  const r = arcRec(s.id, 5),
+    st = learnSteps(s);
+  $('lpTitle').textContent = s.title;
+  $('lpSteps').innerHTML = st
+    .map(([k, nm], i) => {
+      const open = learnOpen(s, k);
+      return `<button class="lpStep${(r[k] || 0) > 0 ? ' done' : ''}" data-lstep="${k}" ${open ? '' : 'disabled'}><b>${nm}</b><span>${open ? ((r[k] || 0) > 0 ? starsSvg(r[k]) : 'not played yet') : 'opens after ' + st[i - 1][1].toLowerCase()}</span></button>`;
+    })
+    .join('');
+  $('learnPick').dataset.song = s.id;
+  $('learnPick').style.display = 'flex';
+}
+$('learnPick').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (e.target === $('learnPick') || (b && b.id === 'lpClose')) {
+    $('learnPick').style.display = 'none';
+    return;
+  }
+  if (b && b.dataset.lstep && !b.disabled) {
+    $('learnPick').style.display = 'none';
+    startLearn($('learnPick').dataset.song, b.dataset.lstep);
+  }
+};
+function startLearn(id, k) {
+  const s = ARC.find((x) => x.id === id);
+  if (!s) return;
+  if (myLocked(s) || (s.mine && !tierOpen(s))) return startArcade(id, 0);
+  const step = learnSteps(s).find((x) => x[0] === k) || learnSteps(s)[0],
+    lv = arcLv(s, 5);
+  current = null;
+  startGame('wait', null, {
+    id: 'arc-' + id,
+    title: s.title + ' · Learn · ' + step[1].toLowerCase(),
+    tempo: lv.tempo,
+    timeSig: s.timeSig,
+    key: lv.key || s.key,
+    dyn: false,
+    pedal: [],
+    notes: lv.notes.filter((n) => !step[2] || (step[2] === 'L' ? n.hand === 'L' : n.hand !== 'L')),
+    skills: [],
+    arcade: { id, d: 5, step: step[0] },
+    guide: null,
+    lyr: s.lyr && s.lyr.length ? s.lyr : null,
+  });
+}
+function learnFinish(G) {
+  const { id, step } = G.L.arcade,
+    s = ARC.find((x) => x.id === id),
+    S = arcSave(),
+    total = G.notes.length,
+    clean = G.notes.filter((n) => !n.slip).length,
+    acc = clean / (total || 1),
+    stars = learnStars(acc),
+    st = learnSteps(s),
+    last = st[st.length - 1][0] === step,
+    old = arcRec(id, 5),
+    idx = st.findIndex((x) => x[0] === step),
+    nextK = idx >= 0 && idx < st.length - 1 ? st[idx + 1][0] : null,
+    newOpen = nextK && !(old[step] > 0),
+    gain = Math.min(25, stars * (last ? 5 : 3)); /* a guess, and always less than Easy pays */
+  const rec = Object.assign({}, old);
+  rec[step] = Math.max(old[step] || 0, stars);
+  if (last) rec.stars = Math.max(old.stars || 0, stars);
+  rec.score = old.score || 0;
+  rec.days = dayBest(old.days, Math.round(acc * 100));
+  (S.songs[id] = S.songs[id] || {})[5] = rec;
+  S.xp += gain;
+  touchStreak();
+  persist();
+  const stepName = (st[idx] || st[0])[1];
+  $('arStars').innerHTML = starsH(stars);
+  $('arHead').textContent = ['', 'Keep going', 'Getting there', 'Learned', 'Learned well', 'Learned cleanly'][
+    stars
+  ];
+  $('arTitle').textContent = s.title;
+  $('arSub').textContent = 'Learn · ' + stepName.toLowerCase() + ' · wait mode';
+  $('arPct').textContent = Math.round(acc * 100) + '%';
+  $('arPctL').textContent = 'RIGHT ON THE FIRST PRESS';
+  $('arCells').innerHTML = cellsHtml([
+    ['First press', clean + ' of ' + total, 'keys right first time', 0],
+    ['Wrong keys', String(G.strays || 0), 'stars count first presses, not timing', 0],
+    ['Earned', '+' + gain + ' XP', wallet().toLocaleString() + ' to spend', 1],
+  ]);
+  $('arBody').innerHTML =
+    (newOpen ? '<b>' + st[idx + 1][1] + ' is open.</b><br>' : '') +
+    'Learn is optional: every other rung is open whether you play it or not.';
+  $('arTrouble').innerHTML = '';
+  $('arAgain').onclick = () => startLearn(id, step);
+  const nx = $('arNext');
+  nx.style.display = '';
+  nx.textContent = nextK ? 'Next: ' + st[idx + 1][1].toLowerCase() : 'Next: Easy';
+  nx.onclick = () => (nextK ? startLearn(id, nextK) : startArcade(id, 0));
+  chime(true);
+  show('arcRes');
+  window.scrollTo(0, 0);
+}
+
+/* ---- trouble spots: the two or three bars missed most in a run, and a loop that plays just those bars, starting
+   slow and stepping up after each clean pass until the rung's own speed ---- */
+const LOOP_F0 = 0.6,
+  LOOP_STEP = 0.1; /* guesses: start at 60% of the rung's speed, 10% faster after each clean pass */
+function troubleBars(G) {
+  const per = {};
+  G.notes.forEach((n) => {
+    if (n.state !== 3) return;
+    const b = Math.floor(n.start / G.bar + 1e-6);
+    per[b] = (per[b] || 0) + 1;
+  });
+  return Object.keys(per)
+    .map((b) => [+b, per[b]])
+    .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .slice(0, 3);
+}
+const barList = (bars) =>
+  bars.length === 1
+    ? 'bar ' + bars[0]
+    : 'bars ' + bars.slice(0, -1).join(', ') + ' and ' + bars[bars.length - 1];
+function troubleShow(G, id, d) {
+  const tb = troubleBars(G),
+    el = $('arTrouble');
+  if (!tb.length || G.arc.failed) {
+    el.innerHTML = '';
+    return;
+  }
+  const bars = tb.map((x) => x[0]).sort((a, b) => a - b);
+  el.innerHTML =
+    `<div class="trTxt"><span class="resLab">TROUBLE SPOTS</span>${barList(tb.map((x) => x[0] + 1))}: ` +
+    tb.map((x) => x[1] + ' missed').join(', ') +
+    `</div><button class="mBtn gold" id="arLoop">Loop these bars</button>`;
+  $('arLoop').onclick = () => startLoop(id, d, bars, LOOP_F0);
+}
+function startLoop(id, d, bars, f) {
+  const s = ARC.find((x) => x.id === id);
+  if (!s) return;
+  const lv = arcLv(s, d),
+    bar = s.timeSig[0],
+    notes = [];
+  bars.forEach((b, k) =>
+    lv.notes.forEach((n) => {
+      if (Math.floor(n.start / bar + 1e-6) === b)
+        notes.push(Object.assign({}, n, { start: k * bar + n.start - b * bar }));
+    }),
+  );
+  if (!notes.length) return;
+  current = null;
+  startGame('perform', null, {
+    id: 'arc-' + id,
+    title:
+      s.title +
+      ' · ' +
+      DIFF[d] +
+      ' · loop ' +
+      barList(bars.map((b) => b + 1)) +
+      ' at ' +
+      Math.round(f * 100) +
+      '%',
+    tempo: Math.max(30, Math.round(lv.tempo * f)),
+    timeSig: s.timeSig,
+    key: lv.key || s.key,
+    dyn: false,
+    pedal: [],
+    notes,
+    skills: [],
+    arcade: { id, d, loop: { bars, f } },
+    guide: null,
+    lyr: null,
+  });
+}
+function loopFinish(G) {
+  const { id, d, loop } = G.L.arcade,
+    clean = G.notes.every((n) => n.state === 1 || n.state === 2);
+  if (clean && loop.f >= 1 - 1e-6) {
+    toast('Clean at full speed. Those bars are yours.');
+    renderArcade();
+    return;
+  }
+  const f = clean ? Math.min(1, Math.round((loop.f + LOOP_STEP) * 100) / 100) : loop.f;
+  toast(
+    clean
+      ? 'Clean pass: now ' + Math.round(f * 100) + '% speed'
+      : 'Not clean yet: again at ' + Math.round(f * 100) + '%',
+  );
+  startLoop(id, d, loop.bars, f);
+}
+
+/* ---- progress: the best accuracy on each rung, one number a day, for the last 60 days ---- */
+function dayBest(days, pct) {
+  const o = Object.assign({}, days || {}),
+    t = today(),
+    cut = new Date(Date.now() - DAYS_KEEP * 864e5).toLocaleDateString('en-CA');
+  o[t] = Math.max(o[t] || 0, pct);
+  for (const k in o) if (k <= cut) delete o[k];
+  return mergeDays(o, null);
+}
+const PROG_COL = () => ({ 5: UI.soft, 0: UI.cyan, 1: UI.violet, 4: UI.magenta, 2: UI.gold, 3: UI.good });
+function progChart(s) {
+  const recs = arcSave().songs[s.id] || {},
+    col = PROG_COL(),
+    t0 = new Date(today() + 'T12:00:00').getTime(),
+    W = 300,
+    H = 96,
+    L0 = 26,
+    T0 = 6,
+    PW = W - L0 - 6,
+    PH = H - T0 - 16,
+    xOf = (k) => L0 + PW * (1 - (t0 - new Date(k + 'T12:00:00').getTime()) / (864e5 * (DAYS_KEEP - 1))),
+    yOf = (v) => T0 + PH * (1 - v / 100);
+  const lines = RUNGS.filter((d) => recs[d] && recs[d].days && Object.keys(recs[d].days).length).map((d) => {
+    const pts = Object.keys(recs[d].days)
+      .sort()
+      .filter((k) => xOf(k) >= L0 - 0.5)
+      .map((k) => [xOf(k), yOf(recs[d].days[k])]);
+    return { d, pts };
+  });
+  if (!lines.some((l) => l.pts.length)) return '';
+  const grid = [0, 50, 100]
+    .map(
+      (v) =>
+        `<line x1="${L0}" x2="${W - 6}" y1="${yOf(v)}" y2="${yOf(v)}" stroke="${UI.line}" stroke-width="0.5"/><text x="${L0 - 4}" y="${yOf(v) + 3}" text-anchor="end">${v}%</text>`,
+    )
+    .join('');
+  const marks = lines
+    .map(
+      (l) =>
+        (l.pts.length > 1
+          ? `<polyline fill="none" stroke="${col[l.d]}" stroke-width="1.5" stroke-linejoin="round" points="${l.pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`
+          : '') +
+        l.pts
+          .map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${col[l.d]}"/>`)
+          .join(''),
+    )
+    .join('');
+  return (
+    `<div class="prog"><div class="progH">Best accuracy each day, last ${DAYS_KEEP} days</div>` +
+    `<svg class="progC" viewBox="0 0 ${W} ${H}" role="img" aria-label="Best accuracy each day on each rung">${grid}${marks}` +
+    `<text x="${L0}" y="${H - 2}">${DAYS_KEEP} days ago</text><text x="${W - 6}" y="${H - 2}" text-anchor="end">today</text></svg>` +
+    `<div class="progK">${lines.map((l) => `<span><i style="background:${col[l.d]}"></i>${DIFF[l.d]}</span>`).join('')}</div></div>`
+  );
+}
 </script>
 <script>// Warm-up: the three daily drills and the goal sheet.
 'use strict';
@@ -11293,7 +11955,9 @@ function finish() {
     return;
   }
   if (G.L.arcade) {
-    G.arc ? arcFinish(G) : renderArcade();
+    if (G.L.arcade.loop) loopFinish(G);
+    else if (G.L.arcade.d === 5) G.notes.every((n) => n.state) ? learnFinish(G) : renderArcade();
+    else G.arc ? arcFinish(G) : renderArcade();
     return;
   }
   if (G.mode === 'listen') {
