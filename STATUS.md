@@ -547,3 +547,24 @@ Built from the "Journey map" entry in `design/DESIGN.md` and `design/screens/jou
 - **Looked at:** every screen on the `t60` sheets at iPad landscape and phone size, the map with none, six and all thirteen stops done, and the map's lighting moment frame by frame. Nothing out of place.
 - A cross-check of the page against the code found no button or panel the code looks for that is missing.
 - **Not verified, and cannot be from here:** how any of it sounds through a speaker, the real pedal, the real keyboard's timing, the microphone, the iPad's frame rate, Safari.
+
+## 3 Dec: PR 1, the redesign plus a save-safety check
+
+Stefan's plan from here: four pull requests, one preview at a time, each merged only on his word, with `main` tagged (`live-YYYY-MM-DD`) before every merge. PR 1 is the redesign as it stands, plus this check. (PR 4 is to be the progress chart only; recording and playback were dropped at his say-so.)
+
+**Every saved field, and how two devices merge it.** The save (`koa_save_v1`): `xp`, `reps`, `stats` (larger); `lessons` (per stop: stars, best, and the badges fast, blind, slow, take); `shrines` and `owned` (kept if either side has them; a song unlocked with XP keeps the higher price); `arcade` (XP; per song and rung: stars, score, step, full combo, and the run to race); `warm` (days, speeds, chord-ladder stages, weekly bonuses, start, which progression); `week`, `daily`, `streak`; the choices `sound`, `sheet`, `handSkip`, `arcade.theme`; `resetAt` (a newer reset wins outright). Device only, never merged: `micLag`, `echo`, `beat`, the cloud settings, the save copies, the error log. Imported songs travel as one file each, newest edit wins, removals in `_gone.json`.
+
+**Found and fixed** (commit "Save merge: same result whichever device merges, nothing dropped"), with a new test `t71` that merges thousands of random saves both ways and with themselves:
+- A stop's "take" badge (the record-your-own-take step) was dropped when both devices had played the stop; the badge pays 60 XP once, so it could have paid twice.
+- The theme, piano sound, sheet-music switch and "skip the hand card" depended on which device did the merge: each device kept its own. Now the choice made last wins everywhere (`prefAt`, set with `prefSet`). A save with no `prefAt` (every save until now) lets a real choice beat the starting value, so a fresh device picks up his theme instead of overwriting it.
+- Merging a save with itself added an empty warm-up record (harmless, but it made the game keep an extra save copy).
+- Arcade rungs are now merged from the list each side has rather than a fixed 0 to 4, and records keep fields this version does not know. This is groundwork for PR 3's Learn rung: the live version still drops rungs it does not know, so Learn must not ship while any device runs the old version.
+
+**Checked, nothing lost:**
+- `t72`: a save made by playing the live game (four Journey stops with stars and a slow-run badge, five Arcade rungs with full combos and a stepped-up Left hand, warm-up drills and earlier days, the public-domain Ode to Joy test file imported and unlocked with XP, the Ice theme, the electric piano and the All of Me slot bought, Gold theme in use) loads into this version with every number, flag, choice and the song byte for byte; the map, Arcade chip and shop show the same counts; and it still holds after a run is played here.
+- `t73` (by hand): one simulated device on the live game, one on this version, one simulated GitHub. Four rounds: each way, both playing before syncing, a song imported on the new one and renamed on the live one, shop purchases on each; then the live one moved to this version. Every stop, rung, unlock, warm-up day and song ended up on both.
+- Two limits, both by design and unchanged: while a device runs the live version, a theme or piano sound chosen on the other does not reach it (the live version keeps its own; progress is unaffected). XP takes the larger of the two sides, so XP earned on two devices between syncs is not added up; the game syncs whenever it comes back on screen, so this needs two devices in use at the same time.
+- `t69` (the save copy before a cloud merge, and undo) and `t68` (the preview wall) pass.
+- Nothing in the change contains a music file, notes from his imports, a token, his email or a real save-repo name (the only repo names are the tests' made-up `me/koa-save` and the sign-in box's placeholder).
+- Frame rate on the busiest built-in song (The Entertainer, Expert, about 12 notes a second, over 100 notes on screen), bot playing every note, 20 seconds: 59.7 frames a second at iPad size, 59.7 at 1440 by 900, 99th-percentile frame 16.8 ms, one or two frames over 33 ms. The live version measured the same. Headless Chromium in the cloud only: this says nothing about the iPad.
+- `t60` now also takes `mac` (1440 by 900).
