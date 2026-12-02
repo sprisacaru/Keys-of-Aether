@@ -71,7 +71,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 Not wanted: a framework rewrite or a heavy toolchain.
 
-**B. The visual redesign.** Read `design/DESIGN.md` and the brief beside it (`design/Keys_of_Aether_Design_Brief_Final.pdf`); the backdrop images are in `design/backdrops/`. Tokens first, then one screen at a time on a branch, with before and after screenshots for Stefan.
+**B. The visual redesign.** The specification is `design/screens/`: ten approved screens as plain HTML, with their values listed at the top of `design/DESIGN.md`. Match them; do not reinterpret the brief PDF, which was only the starting inspiration. The play screen already on the redesign branch was built before these existed and is to be redone to match `design/screens/play.html`. One screen at a time on a branch, each shown to Stefan as the game beside its design file, then in the preview.
 
 ## How he likes updates
 

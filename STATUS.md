@@ -403,3 +403,11 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Stefan opened the preview, said it looked good, and approved the merge. `main` now has everything in the six sections above: the split into `js/`, the reformat, automatic checks, the save copy before a cloud merge, old-Safari support removed, and the preview tooling.
 - Run just before the merge, on exactly what was merged, headless Chromium: the checkers, the format check, `t66` (every song, five rungs), `t69`, `t65`, `t19`. All clean.
 - Still true: none of this has been run by me in Safari. What is known from the iPad is Stefan's own look at the preview.
+
+## 2 Dec: the redesign now has a coded specification
+
+- The first build of the new play screen (on the redesign branch) did not come close to the brief: bright flat keyboard, pastel notes, the backdrop hidden, text piled mid-screen. Working from a picture and a written plan was the problem.
+- So the look was designed in code on a design canvas, starting with the play screen, which Stefan approved without changes, and then carried to nine more screens.
+- `design/screens/`: the ten screens as plain HTML (`play`, `menu`, `arcade`, `results`, `warmup`, `journey`, `lesson`, `backstage`, `settings`, `import`) and a rendered shot of each. `design/DESIGN.md` opens with how to use them and the exact values. `CLAUDE.md` section B points there.
+- Stefan has seen the play screen rendered on the canvas. The other nine were rendered and checked here in headless Chromium (no overflow, no overlaps after three fixes); he has not reviewed them yet. The display font did not load in the sandbox shots.
+- Nothing in the game changed in this entry.
