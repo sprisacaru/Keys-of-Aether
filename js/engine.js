@@ -313,12 +313,13 @@ function startGame(mode, tier, L0) {
     $('hudTitle').textContent = cut > 0 ? full.slice(0, cut) : full;
     $('hudTag').textContent = cut > 0 ? full.slice(cut + 3) : '';
   }
+  palUse(arcSave().theme); /* the theme's colours, which the hand card and the results use too */
+  game.pal = [PAL.R, PAL.L, PAL.R];
   handCard(game, mode, tier);
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
     game.stakes = { lives: 3, meter: 0.6, dead: false };
   arcSetup(L.arcade && mode === 'perform' && !L.arcade.loop ? game : null);
-  game.pal = [PAL.R, PAL.L, PAL.R];
   show('play');
   resize();
   cancelAnimationFrame(raf);
