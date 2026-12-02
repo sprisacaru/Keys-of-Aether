@@ -428,3 +428,11 @@ The style anchor. Same in Journey, Arcade and Warm-up, since they share one play
 - **Test:** `tools/tests/t70.py`, also in the automatic checks: on five songs at iPad and phone sizes every falling note is centred on its key and no wider than it; an empty field has no long vertical strokes; no hand-written text mentions a mouse or computer keyboard. `t67` now recognises a "done" dot by its look, not by the old green's colour code.
 - Guesses: note width (68% of a white key), glow strengths, how fast the key glow builds (from 1.25 beats out), the hit word's size, position and timing, the wording "on the beat" under 8 ms.
 - Not verified: on the iPad; the frame rate there; the look in Safari.
+
+## 2 Dec: the redesign now has a coded specification
+
+- The first build of the new play screen (on the redesign branch) did not come close to the brief: bright flat keyboard, pastel notes, the backdrop hidden, text piled mid-screen. Working from a picture and a written plan was the problem.
+- So the look was designed in code on a design canvas, starting with the play screen, which Stefan approved without changes, and then carried to nine more screens.
+- `design/screens/`: the ten screens as plain HTML (`play`, `menu`, `arcade`, `results`, `warmup`, `journey`, `lesson`, `backstage`, `settings`, `import`) and a rendered shot of each. `design/DESIGN.md` opens with how to use them and the exact values. `CLAUDE.md` section B points there.
+- Stefan has seen the play screen rendered on the canvas. The other nine were rendered and checked here in headless Chromium (no overflow, no overlaps after three fixes); he has not reviewed them yet. The display font did not load in the sandbox shots.
+- Nothing in the game changed in this entry.

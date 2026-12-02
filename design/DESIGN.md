@@ -2,6 +2,33 @@
 
 Stefan has a design brief: a PDF of mockups ("Design Brief Final", 1 Dec 2026). He calls it inspiration: he wants a big visual lift with a more realistic, premium feel, kept functional and true to what the game is. The PDF is `Keys_of_Aether_Design_Brief_Final.pdf` in this folder. This file says how to read it and how to carry it out. Where the two disagree, ask him.
 
+## The approved screens are the specification (2 Dec 2026)
+
+The first attempt at the play screen, built from the mockup picture and the written plan, did not come close. So the look was designed in code instead, and Stefan approved it: "everything looks fantastic", no changes. **`design/screens/` now overrides everything below it in this file wherever they differ.**
+
+- `design/screens/*.html`: ten screens as plain HTML with inline styles, 1112 by 834 (iPad landscape). Open them in a browser. Every colour, size, radius, gradient, glow and spacing value is in the markup: copy the values, do not reinterpret them.
+- `design/screens/shots/*.jpg`: what each looked like when rendered here. The display font had not loaded in these shots (the sandbox blocks font downloads), so titles show in a fallback serif; the real face is Cormorant Garamond.
+- The screens: `play`, `menu`, `arcade`, `results`, `warmup`, `journey`, `lesson` (a Journey stop with Learn, Feel, Play), `backstage` (shop tab), `settings`, `import` (the check screen).
+
+**How to use them**
+- Match each screen so that a screenshot of the game beside a screenshot of its HTML file is hard to tell apart at a glance: same layout, same colours, same weight of glow, same amount of text. Put the two side by side for Stefan on every screen.
+- The data in them is sample data. Use the game's real data, real wording and real states. Where a screen shows something the game does not have, leave it out and say so; where the game has something the screen does not show (the list under "Must survive the redesign"), fit it in the same style.
+- Screens not drawn (the Learn and Feel steps themselves, glossary, mastery, player card, health, the hand card and count-in, the multi-file import message): build them from the same parts: the top bar, the glass panel, the three button kinds, the label style, the chips.
+
+**The parts, with their values**
+- Ground `#04050c`. Text `#e9e6ff`, quiet text `#aab2d6`, dim `#7c85b0`. Cyan `#35d7ff` (right hand, primary, done). Violet `#9a6bff` (left hand, current). Gold `#f2c14e` (his files, XP, unlocks). Green `#3ddc97` (done today, backed up). Amber `#ffb86b` (difficulty dots, streak).
+- Type: Cormorant Garamond for the wordmark and screen and piece titles (self-host it); Inter for everything else. Labels are 10px, weight 600, letter-spacing 0.22em, capitals. Buttons are 12px, weight 600, letter-spacing 0.16em, capitals.
+- Glass panel: radius 14px, border `1px solid rgba(160,170,230,0.22)`, fill `rgba(10,12,28,0.6)`, inner top highlight `inset 0 1px 0 rgba(255,255,255,0.06)`.
+- Buttons, 44px high, radius 12px: ghost (panel fill, soft border), primary (cyan border, cyan-to-violet wash, cyan glow), gold (gold border and text).
+- Backdrops: the image, brightened, under a dark gradient that is lightest where the picture should show. Each file's first two layers give the exact filter and gradient.
+- **Play screen** (the anchor, `play.html`):
+  - Notes: width 62% of a white key, radius 7px, a white-hot core fading to the hand's colour at both edges, a 1px light border, and three stacked glows of 10, 28 and 60px in the hand's colour. Length still shows how long to hold.
+  - Keyboard: 196px tall, **dark**: white keys run from `#2a2f4e` at the top through `#98a1c2` to `#6c7496`, black keys near black with a lighter lower lip. It is tilted toward the player about 24 degrees around its top edge, so the top edge, where notes land, stays exactly aligned with the notes. A key being played takes the note's colour at its top and glows; the next key to be played is tinted at its top only.
+  - A 2px landing line across the top of the keyboard, violet to cyan to violet, glowing; a soft radial burst where a note meets it.
+  - Hit word: 26px, letter-spacing 0.42em, with a violet glow, and the early or late figure under it in cyan, at 150px from the top, clear of the panels. No large streak banner; the streak is a number in the right panel.
+  - Two glass panels in the top corners (score, multiplier and crowd bar; song, rung, tempo, bar and streak with a progress bar), a 44px close button, and the small wordmark between them.
+- **Arcade** (`arcade.html`): one row per song, not a card grid. Title, kind and difficulty on the left; the five rungs as connected nodes with stars or the rung's speed under each; best score or the gold unlock button on the right; a round Listen button. His files have a gold border and a "YOUR FILE" tag. Tier headings are a spaced label with a hairline.
+
 ## What the brief asks for
 
 - Neon synthwave, but grounded: a real-piano practice tool, not a fantasy game. Classy, premium, moderate flash (streaks, Perfect hits, soft glows).
