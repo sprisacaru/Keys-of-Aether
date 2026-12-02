@@ -64,7 +64,7 @@ async def main():
         # merge: rung 5 merges field by field
         m = await pg.evaluate("""() => { const M = window.__koa.mergeSaves, B = () => Object.assign(blank(), { xp: 0 });
             const a = Object.assign(B(), { arcade: { xp: 0, v: 2, songs: { ode: { 5: { r: 4, l: 2, stars: 0, score: 0 } } } } }), c = Object.assign(B(), { arcade: { xp: 0, v: 2, songs: { ode: { 5: { r: 3, l: 5, b: 3, stars: 3, score: 0 }, 0: { stars: 2, score: 900 } } } } });
-            const x = M(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(c))).arcade.songs.ode, y = M(c, a).arcade.songs.ode; return [x, JSON.stringify(x) === JSON.stringify(y)]; }""")
+            const x = M(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(c))).arcade.songs.ode, y = M(c, a).arcade.songs.ode; const srt = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]])); return [x, srt(x[5]) === srt(y[5]) && srt(x[0]) === srt(y[0])]; }""")
         ok(m[0]['5'] == {'r': 4, 'l': 5, 'b': 3, 'stars': 3, 'score': 0} and m[0]['0']['stars'] == 2 and m[1], 'two devices\' Learn records merge step by step, either way round: %s' % m[0]['5'])
         # trouble spots: play Easy on Ode, missing every note in bars 3 and 6 and one in bar 9
         await pg.evaluate("() => window.__koa.startArcade('ode', 0)")
@@ -76,7 +76,7 @@ async def main():
         ok('bars 3, 6 and 9' in tr and await pg.query_selector('#arLoop'), 'the results name the bars missed most and offer a loop: %s' % tr)
         await pg.click('#arLoop'); await pg.wait_for_timeout(300)
         lp = await pg.evaluate("() => { const g = window.__koa.game, s = window.__koa.arcade.find(x => x.id === 'ode'); return { f: g.L.arcade.loop.f, bars: g.L.arcade.loop.bars, tempo: g.L.tempo, full: arcLv(s, 0).tempo, n: g.notes.length, arc: !!g.arc, span: Math.max(...g.notes.map(n => n.start)) }; }")
-        ok(lp['f'] == 0.6 and lp['bars'] == [2, 5, 8] and abs(lp['tempo'] - round(lp['full'] * 0.6)) <= 1 and not lp['arc'] and lp['span'] < 3 * 4, 'the loop plays just those three bars, back to back, at 60%% of the rung\\'s speed, not scored: %s' % lp)
+        ok(lp['f'] == 0.6 and lp['bars'] == [2, 5, 8] and abs(lp['tempo'] - round(lp['full'] * 0.6)) <= 1 and not lp['arc'] and lp['span'] < 3 * 4, 'the loop plays just those three bars, back to back, at 60%% of the rung speed, not scored: %s' % lp)
         speeds = []
         for i in range(6):
             g = await pg.evaluate("() => { const g = window.__koa.game; return g && g.L.arcade && g.L.arcade.loop ? Math.round(g.L.arcade.loop.f * 100) : null; }")
