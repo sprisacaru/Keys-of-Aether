@@ -81,6 +81,7 @@ function finish() {
     miss = total - perfect - good;
   moreFn = null;
   coachAfter(G, false);
+  resBase(G);
   if (G.tier === 'take') {
     save.stats.feeling = (save.stats.feeling || 0) + 1;
     touchStreak();
@@ -133,6 +134,7 @@ function finish() {
     dailyMark('r');
     chime(st >= 1);
     moreFn = startTrial;
+    resExtra(G, { pct: acc, notes: [perfect + good, total], gain });
     $('btnMore').style.display = '';
     $('resStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st) + ' 👁';
     $('resHead').textContent = st ? 'You can read music' : 'Not yet. The page will still be there tomorrow';
@@ -156,6 +158,7 @@ function finish() {
     dailyMark('r');
     lastReps = G.mode;
     chime(true);
+    resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });
     $('resStars').textContent = '∞';
     $('resHead').textContent = 'Reps round ' + save.reps + ' done';
     $('resBody').innerHTML =
@@ -234,6 +237,7 @@ function finish() {
     $('btnNextStop').style.display = n && unlocked(n) ? '' : 'none';
   }
   if (exLine(G)) $('resBody').innerHTML += '<br>' + exLine(G);
+  resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });
   coachAfter(G, G.mode !== 'wait');
   show('results');
 }

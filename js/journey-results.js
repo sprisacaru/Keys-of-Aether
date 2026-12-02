@@ -168,6 +168,58 @@ $('hcGo').onclick = () => {
     if (game) game.sc = null;
   };
 }
+/* ---- the results screens' four panels (design/screens/results.html) ---- */
+function timingCell(G) {
+  const T = G.tm;
+  if (!T || !T.n) return ['Timing', '—', mic ? 'not measured with the microphone' : 'no notes were timed'];
+  const avg = T.s / T.n,
+    sd = Math.sqrt(Math.max(0, T.q / T.n - avg * avg));
+  return [
+    'Timing',
+    Math.abs(avg) < 8 ? 'on the beat' : Math.round(Math.abs(avg)) + ' ms ' + (avg > 0 ? 'late' : 'early'),
+    'on average; ' + (sd < 30 ? 'steady' : sd < 55 ? 'a little uneven' : 'uneven'),
+  ];
+}
+function exprCell(G) {
+  const e = G.ex || {},
+    P = [];
+  if (e.pedN) P.push([e.pedOk + ' of ' + e.pedN, 'pedal changes caught']);
+  if (e.holdN) P.push([e.holdOk + ' of ' + e.holdN, 'long notes held']);
+  if (e.touchN) P.push([e.touchOk + ' of ' + e.touchN, 'notes at the marked loudness']);
+  if (!P.length) return ['Expression', '—', 'nothing to judge in this run'];
+  return [
+    'Expression',
+    P[0][0],
+    P[0][1] +
+      P.slice(1)
+        .map((p) => ' · ' + p[0] + ' ' + p[1])
+        .join(''),
+  ];
+}
+const cellsHtml = (cells) =>
+  cells
+    .filter(Boolean)
+    .map(
+      (c) =>
+        `<div class="rCell"><span class="rLab">${c[0]}</span><span class="rVal${c[3] ? ' gold' : ''}"${c[4] ? ' id="' + c[4] + '"' : ''}>${c[1]}</span><span class="rSub">${c[2] || ''}</span></div>`,
+    )
+    .join('');
+/* the Journey's results start from this: the piece, the kind of run, and the two panels every run has */
+function resBase(G) {
+  $('resTitle').textContent = String(G.L.title || '').replace(/^(BOSS|HEROIC|SONG) · /, '');
+  $('resSub').textContent = $('hudTag').textContent || (G.mode === 'wait' ? 'practice' : 'full speed');
+  $('resPct').textContent = '';
+  $('resCells').innerHTML = cellsHtml([timingCell(G), exprCell(G)]);
+}
+function resExtra(G, o) {
+  $('resPct').textContent = o.pct == null ? '' : Math.round(o.pct * 100) + '%';
+  $('resCells').innerHTML = cellsHtml([
+    o.notes ? ['Notes', o.notes[0] + ' of ' + o.notes[1], 'best run of ' + G.best + ' in a row'] : null,
+    timingCell(G),
+    exprCell(G),
+    o.gain != null ? ['Earned', '+' + o.gain + ' XP', wallet().toLocaleString() + ' to spend', 1] : null,
+  ]);
+}
 function journeyHud(G) {
   /* the same top bar as the Arcade, fed with Journey numbers */ const hit = G.notes.filter(
       (n) => n.state === 1 || n.state === 2,

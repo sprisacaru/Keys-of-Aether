@@ -517,15 +517,20 @@ function celebrate(screen) {
   if (!tn || tn.nodeType !== 3) return;
   const txt = tn.nodeValue,
     n = (txt.match(/★/g) || []).length;
-  if (!n) return;
+  if (!n && !/☆/.test(txt)) return;
   let k = 0;
   const frag = document.createElement('span');
   frag.innerHTML = [...txt]
     .map((ch) =>
-      ch === '★' ? `<span class="starPop" style="animation-delay:${(k++ * 0.28).toFixed(2)}s">★</span>` : ch,
+      ch === '★'
+        ? `<span class="starPop" style="animation-delay:${(k++ * 0.28).toFixed(2)}s">★</span>`
+        : ch === '☆'
+          ? '<span class="starOff">★</span>'
+          : ch,
     )
     .join('');
   el.replaceChild(frag, tn);
+  if (!n) return;
   for (let i = 0; i < n; i++) setTimeout(() => tone(76 + [0, 4, 7, 12, 16][i % 5], 0.55, 0.5), 280 * i + 120);
   const big = screen === 'arcRes' ? n >= 3 : n >= 2;
   if (big) setTimeout(confetti, 280 * (n - 1) + 200);

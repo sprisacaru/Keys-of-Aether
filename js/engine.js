@@ -275,6 +275,14 @@ function startGame(mode, tier, L0) {
         bestN.state = q === 'perfect' ? 1 : 2;
         this.hit(bestN, bestN.pitch === 'any' ? m : bestN.pitch, q);
         hitWord(q, byMic ? null : (beatNow - bestN.start) * this.spb * 1000);
+        if (!byMic) {
+          /* kept for the results screen: the average and how much it wandered */
+          const ms = (beatNow - bestN.start) * this.spb * 1000,
+            T = this.tm || (this.tm = { n: 0, s: 0, q: 0 });
+          T.n++;
+          T.s += ms;
+          T.q += ms * ms;
+        }
         if (byMic)
           this.notes.forEach((x) => {
             if (!x.state && x.start === bestN.start) x.state = bestN.state;

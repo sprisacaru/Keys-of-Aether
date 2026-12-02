@@ -191,6 +191,8 @@ function arcFinish(G) {
     : Math.min([250, 350, 450, 600, 300][d], Math.round((a.score / 500) * [1, 1.4, 1.8, 2.5, 1.2][d])) +
       Math.max(0, stars - (old.stars || 0)) *
         20; /* capped per run, so one long song cannot pay for the whole shop */
+  const subNow =
+    DIFF[d] + ' · ' + diffSub(song, d); /* the speed this run was played at, before any step up */
   const stepUp =
     (d === 2 || (d === 0 && (ARC.find((x) => x.id === id) || {}).mine)) &&
     !a.failed &&
@@ -221,30 +223,52 @@ function arcFinish(G) {
   });
   if (arcRank()[1] !== before.rank) news.push('New rank: ' + arcRank()[1]);
   if (!a.failed && a.score > (old.score || 0) && old.score) news.push('New high score');
-  if (stepUp) news.push('Hard speeds up next time');
+  if (stepUp)
+    news.push('Three stars on ' + DIFF[d] + ': next time it runs at ' + rungSpeed(song, d) + ' speed');
   $('arStars').innerHTML = starsH(stars);
   $('arHead').textContent = a.failed
     ? 'The crowd walked out'
     : fc
       ? 'FULL COMBO'
       : ['', 'You got through it', 'Decent set', 'The crowd is with you', 'Huge', 'Legendary'][stars];
-  $('arScore').textContent = a.score.toLocaleString();
+  $('arTitle').textContent = song.title;
+  $('arSub').textContent = subNow;
+  $('arPct').textContent = Math.round((100 * hit) / (total || 1)) + '%';
+  $('arCells').innerHTML = cellsHtml([
+    [
+      'Score',
+      a.score.toLocaleString(),
+      a.failed
+        ? 'not kept: the crowd left'
+        : !old.score
+          ? 'your first score on this rung'
+          : a.score > old.score
+            ? 'best so far, up ' + (a.score - old.score).toLocaleString()
+            : 'your best is ' + old.score.toLocaleString(),
+      0,
+      'arScore',
+    ],
+    timingCell(G),
+    exprCell(G),
+    ['Earned', '+' + gain + ' XP', wallet().toLocaleString() + ' to spend', 1],
+  ]);
+  /* one or two lines: what changed because of this run, then the count. Score, expression and XP are in the panels. */
   $('arBody').innerHTML =
-    `${song.title} · ${DIFF[d]}<br>${hit} of ${total} notes · best streak ${a.best}` +
+    (news.length ? '<b>' + news.join(' · ') + '.</b><br>' : '') +
+    `${hit} of ${total} notes · best streak ${a.best}` +
     (a.failed
-      ? `<br>You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
-      : '') +
-    (exLine(G) ? '<br>' + exLine(G) : '') +
-    `<br>+${gain} arcade XP` +
-    (news.length ? '<br><b style="color:' + UI.gold + '">' + news.join('<br>') + '</b>' : '');
+      ? `. You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
+      : '');
   $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
     let nd = RUNGS[RUNGS.indexOf(d) + 1];
     if (nd === 4 && !hasL(song)) nd = undefined;
-    if (stepUp) nd = 2;
+    if (stepUp) nd = d;
     nx.style.display = !a.failed && stars >= 3 && nd !== undefined ? '' : 'none';
-    nx.textContent = stepUp ? 'Hard again, faster ▶' : 'Next rung: ' + DIFF[nd] + ' ▶';
+    if (nd !== undefined)
+      nx.textContent =
+        'Next: ' + DIFF[nd] + (rungSpeed(song, nd) === 'full' ? '' : ' at ' + rungSpeed(song, nd));
     nx.onclick = () => startArcade(id, nd);
   }
   if (!a.failed) chime(true);

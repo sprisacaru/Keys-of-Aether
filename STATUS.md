@@ -474,3 +474,15 @@ Stefan's verdict on the first play screen: not what he wanted. It is replaced, n
 - **Removed:** the Journey and Backstage shortcut buttons at the top of the Arcade (both are on the menu, one tap away; three old tests that used the Journey shortcut now go through the menu); the "Your files: 3 unlocked…" jump line; the import box at the foot.
 - Per-rung best scores are no longer on the row itself: they are in the fold and in each node's tooltip. Say if you want them back on the row.
 - `t64` updated: it counted locked files from the removed jump line and now counts the unlock buttons. Tested in headless Chromium, all clean: `t64`, `t65`, `t66`, `t33`, `t42`, `t63`, `t60` at iPad and phone sizes, `t41`, `t47`, `t51`, `t67`.
+
+## 2 Dec: the results screens rebuilt to match design/screens/results.html (on the branch and in the preview, not merged)
+
+One layout for both the Arcade's and the Journey's results.
+- **Top:** a small spaced line (the game's own verdict: "Huge", "Full combo", "The grid lights up"), the piece's name in the title face, the rung and speed that run was played at, the stars in cyan, and the share of notes landed in large figures over "NOTES ON TIME".
+- **Four panels:** Score (with "best so far, up 2,350" or "your best is…"), Timing, Expression, Earned (XP in gold, and how much there is to spend). In the Journey the first panel is Notes.
+- **Timing is new**, because the design shows it: the average of how early or late the keys went down over the run ("12 ms late", "on the beat") and whether it was steady. The game already measured each hit; it now keeps the total. Not measured with the microphone. The "steady / a little uneven / uneven" cut-offs (30 and 55 ms of spread) are guesses.
+- **Note box:** one or two lines: what this run changed ("Three stars on Hard: next time it runs at 65% speed", a new tier, rank or high score), then the count of notes and the best streak. In the Journey it holds the run's line and the teacher's remark.
+- **Buttons:** Play again, the lit next step ("Next: Hard at 65%", "Next: Medium", "Next stop"), Back to Arcade or Back to the path; Hear it back and Another round where the Journey has them.
+- Fixed while here: after stepping up Easy on one of his files, the "next" button used to start Hard; it now repeats the rung that sped up.
+- Removed: the gold stars and the separate large score line; unfilled stars are dim filled stars, not outlines.
+- Tested in headless Chromium, all clean: `t33`, `t19`, `t60` at iPad and phone sizes, `t64`, `t13`, `t30`, `t40`, `t44`, `t47`, `t70`, `t68`. `t66` (every song) was last run before this screen changed.
