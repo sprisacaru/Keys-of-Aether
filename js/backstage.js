@@ -406,8 +406,13 @@ $('hubBody').onclick = (e) => {
     if (!it || it.soon || wallet() < it.price) return;
     save.owned = save.owned || {};
     save.owned[it.id] = true;
-    if (it.snd) save.sound = it.snd;
-    else if (!it.slot) S.theme = it.id;
+    if (it.snd) {
+      save.sound = it.snd;
+      prefSet('sound');
+    } else if (!it.slot) {
+      S.theme = it.id;
+      prefSet('theme');
+    }
     persist();
     chime(true);
     confetti();
@@ -419,6 +424,7 @@ $('hubBody').onclick = (e) => {
     else if (id === 'default-theme') S.theme = 'neon';
     else if (it && it.snd) save.sound = it.snd;
     else if (it) S.theme = it.id;
+    prefSet(id === 'default-sound' || (it && it.snd) ? 'sound' : 'theme');
     persist();
     if (!ctx) initAudio();
     [60, 64, 67].forEach((m, i) => setTimeout(() => tone(m, 0.6, 0.8), i * 140));

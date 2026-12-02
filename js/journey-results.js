@@ -148,6 +148,7 @@ function handCard(G, mode, tier) {
 }
 $('hcGo').onclick = () => {
   save.handSkip = $('hcSkip').checked;
+  prefSet('handSkip');
   persist();
   $('handCard').style.display = 'none';
   if (game) {
@@ -163,6 +164,7 @@ $('hcGo').onclick = () => {
   lab();
   $('btnSheet').onclick = () => {
     save.sheet = save.sheet !== true;
+    prefSet('sheet');
     persist();
     lab();
     if (game) game.sc = null;

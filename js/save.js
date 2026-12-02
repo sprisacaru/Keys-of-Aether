@@ -62,43 +62,98 @@ function arcMig(S) {
   }
   return S;
 } /* v2: Easy, Medium, Hard, Expert; the old Hard (both hands, full speed) is now Expert */
+/* One record, a Journey stop or an Arcade rung: a number takes the larger of the two, a flag is kept if either
+   side has it, and anything else is kept from whichever side has it. So no star, best score or badge is ever
+   lowered, and a field this version does not know about is carried along, not dropped. */
+function mergeRec(x, y) {
+  x = x || {};
+  y = y || {};
+  const o = Object.assign({}, y, x);
+  for (const k in o) {
+    const p = x[k],
+      q = y[k];
+    if (typeof p === 'number' || typeof q === 'number') o[k] = Math.max(+p || 0, +q || 0);
+    else if (typeof p === 'boolean' || typeof q === 'boolean') o[k] = !!(p || q);
+  }
+  return o;
+}
+/* the same answer whichever device does the merge: when two values tie on everything else, this picks one */
+const mergePick = (p, q) =>
+  JSON.stringify(p === undefined ? null : p) >= JSON.stringify(q === undefined ? null : q) ? p : q;
 function mergeArc(x, y) {
-  arcMig(x);
-  arcMig(y);
+  x = x && arcMig(JSON.parse(JSON.stringify(x)));
+  y = y && arcMig(JSON.parse(JSON.stringify(y)));
   if (!x || !y) return x || y;
-  const o = { xp: Math.max(x.xp || 0, y.xp || 0), theme: x.theme || y.theme || 'neon', songs: {}, v: 2 };
+  const o = Object.assign({}, y, x, { xp: Math.max(x.xp || 0, y.xp || 0), songs: {}, v: 2 });
   for (const id of new Set(Object.keys(x.songs || {}).concat(Object.keys(y.songs || {})))) {
+    const X = (x.songs || {})[id] || {},
+      Y = (y.songs || {})[id] || {};
     o.songs[id] = {};
-    for (const d of [0, 1, 2, 3, 4]) {
-      const p = (x.songs[id] || {})[d],
-        q = (y.songs[id] || {})[d];
-      if (p || q)
-        o.songs[id][d] = {
-          step: Math.max((p || {}).step || 0, (q || {}).step || 0),
-          stars: Math.max((p || {}).stars || 0, (q || {}).stars || 0),
-          score: Math.max((p || {}).score || 0, (q || {}).score || 0),
-          fc: !!((p || {}).fc || (q || {}).fc),
-          ghost: ((p || {}).score || 0) >= ((q || {}).score || 0) ? (p || {}).ghost : (q || {}).ghost,
-        };
+    /* every rung either side has, not a fixed list, so a rung added later is never dropped */
+    for (const d of new Set(Object.keys(X).concat(Object.keys(Y)))) {
+      const p = X[d],
+        q = Y[d];
+      if (!p || !q) {
+        if (p || q) o.songs[id][d] = p || q;
+        continue;
+      }
+      const m = mergeRec(p, q),
+        sp = p.score || 0,
+        sq = q.score || 0;
+      /* the run to race next time is the one with the higher score */
+      m.ghost = sp > sq ? p.ghost : sq > sp ? q.ghost : mergePick(p.ghost, q.ghost);
+      if (m.ghost === undefined) delete m.ghost;
+      o.songs[id][d] = m;
     }
   }
   return o;
 }
 function mergeWarm(a, b) {
-  if (!a || !b) return a || b || null;
-  const o = {
-    start: a.start < b.start ? a.start : b.start,
+  if (!a || !b) return JSON.parse(JSON.stringify(a || b || null));
+  const o = Object.assign({}, b, a, {
+    start: [a.start, b.start].filter(Boolean).sort()[0],
     days: Object.assign({}, a.days),
     bpm: {},
     stage: {},
-    prog: a.prog || b.prog || 0,
+    prog: Math.max(a.prog || 0, b.prog || 0),
     bonus: Object.assign({}, b.bonus, a.bonus),
-  };
+  });
   for (const d in b.days || {}) o.days[d] = (o.days[d] || 0) | b.days[d];
-  for (const k of ['R', 'L']) o.bpm[k] = Math.max((a.bpm || {})[k] || 0, (b.bpm || {})[k] || 0);
+  for (const k of new Set(Object.keys(a.bpm || {}).concat(Object.keys(b.bpm || {}))))
+    o.bpm[k] = Math.max((a.bpm || {})[k] || 0, (b.bpm || {})[k] || 0);
   for (const k in Object.assign({}, a.stage, b.stage))
     o.stage[k] = Math.max((a.stage || {})[k] || 0, (b.stage || {})[k] || 0);
   return o;
+}
+/* Choices (piano sound, highway theme, sheet music, skipping the hand card): the one made last wins, on every
+   device. prefAt holds when each was last chosen. A save from before prefAt has none, and then a real choice
+   beats the starting value, so a new device picks up the choice instead of overwriting it. */
+const PREFS = { sound: 'grand', theme: 'neon', sheet: false, handSkip: false };
+const prefGet = (s, k) => (k === 'theme' ? (s.arcade || {}).theme : s[k]);
+function prefSet(k) {
+  save.prefAt = save.prefAt || {};
+  save.prefAt[k] = Date.now();
+}
+function mergePrefs(out, a, b) {
+  const at = {};
+  for (const k in PREFS) {
+    const ta = (a.prefAt || {})[k] || 0,
+      tb = (b.prefAt || {})[k] || 0,
+      va = prefGet(a, k),
+      vb = prefGet(b, k),
+      real = (v) => v !== undefined && v !== null && v !== PREFS[k];
+    let v;
+    if (ta !== tb) v = ta > tb ? va : vb;
+    else if (real(va) !== real(vb)) v = real(va) ? va : vb;
+    else v = mergePick(va, vb);
+    if (Math.max(ta, tb)) at[k] = Math.max(ta, tb);
+    if (k === 'theme') {
+      if (out.arcade && v !== undefined) out.arcade.theme = v;
+    } else if (v === undefined) delete out[k];
+    else out[k] = v;
+  }
+  if (Object.keys(at).length) out.prefAt = at;
+  else delete out.prefAt;
 }
 function mergeSaves(a, b) {
   /* never lose progress: take the best of both, unless one side was deliberately reset later */
@@ -106,25 +161,25 @@ function mergeSaves(a, b) {
     const w = (a.resetAt || 0) > (b.resetAt || 0) ? a : b;
     return Object.assign(blank(), w, { micLag: a.micLag, echo: a.echo, beat: a.beat });
   }
-  const out = Object.assign(blank(), a);
+  const out = Object.assign(blank(), b, a);
   out.xp = Math.max(a.xp || 0, b.xp || 0);
   out.reps = Math.max(a.reps || 0, b.reps || 0);
   out.arcade = mergeArc(a.arcade, b.arcade);
   out.stats = Object.assign({}, a.stats);
   for (const k in b.stats || {}) out.stats[k] = Math.max(out.stats[k] || 0, b.stats[k] || 0);
-  out.lessons = Object.assign({}, a.lessons);
-  for (const id in b.lessons || {}) {
-    const x = out.lessons[id] || {},
-      y = b.lessons[id],
-      m = { stars: Math.max(x.stars || 0, y.stars || 0), best: Math.max(x.best || 0, y.best || 0) };
-    if (x.fast || y.fast) m.fast = true;
-    if (x.blind || y.blind) m.blind = true;
-    if (x.slow || y.slow) m.slow = true;
-    out.lessons[id] = m;
-  }
+  out.lessons = {};
+  for (const id in Object.assign({}, a.lessons, b.lessons))
+    out.lessons[id] = mergeRec((a.lessons || {})[id], (b.lessons || {})[id]);
   out.warm = mergeWarm(a.warm, b.warm);
+  if (!out.warm) delete out.warm;
   out.shrines = Object.assign({}, b.shrines, a.shrines);
-  out.owned = Object.assign({}, b.owned, a.owned);
+  out.owned = {};
+  for (const k in Object.assign({}, a.owned, b.owned)) {
+    const p = (a.owned || {})[k],
+      q = (b.owned || {})[k];
+    /* a song unlocked with XP records its price: if both devices paid, it counts once, at the higher price */
+    out.owned[k] = typeof p === 'number' && typeof q === 'number' ? Math.max(p, q) : p || q;
+  }
   out.week = !a.week
     ? b.week
     : !b.week || a.week.k > b.week.k
@@ -135,13 +190,7 @@ function mergeSaves(a, b) {
   {
     const da = a.daily,
       db = b.daily;
-    out.daily = !da
-      ? db || null
-      : !db || da.d > db.d
-        ? da
-        : db.d > da.d
-          ? db
-          : { d: da.d, r: da.r || db.r, a: da.a || db.a, f: da.f || db.f, c: da.c || db.c };
+    out.daily = !da ? db || null : !db || da.d > db.d ? da : db.d > da.d ? db : mergeRec(da, db);
   }
   const sa = a.streak || {},
     sb = b.streak || {};
@@ -149,7 +198,10 @@ function mergeSaves(a, b) {
     (sb.last || '') > (sa.last || '') ||
     ((sb.last || '') === (sa.last || '') && (sb.count || 0) > (sa.count || 0))
       ? sb
-      : sa;
+      : (sa.last || '') === (sb.last || '') && (sa.count || 0) === (sb.count || 0)
+        ? mergePick(sa, sb)
+        : sa;
+  mergePrefs(out, a, b);
   return out;
 }
 const cloudApi = (method, body) =>

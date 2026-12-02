@@ -410,6 +410,7 @@ $('setBack').onclick = () => {
 $('btnMenuSet').onclick = () => openSettings('title');
 $('setSheet').onclick = () => {
   save.sheet = save.sheet !== true;
+  prefSet('sheet');
   persist();
   $('btnSheet').className = 'pBtn' + (save.sheet === true ? ' on' : '');
   renderSettings();

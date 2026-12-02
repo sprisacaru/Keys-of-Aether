@@ -793,6 +793,7 @@ $('arcTop').onclick = async (e) => {
     renderArcade();
   } else if (b.dataset.theme) {
     arcSave().theme = b.dataset.theme;
+    prefSet('theme');
     persist();
     renderArcade();
   }
