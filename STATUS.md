@@ -538,3 +538,4 @@ Built from the "Journey map" entry in `design/DESIGN.md` and `design/screens/jou
 - **Removed:** the hand-placed path points, the round stop buttons with ticks and padlocks, the Next card.
 - **Tested, headless Chromium in the cloud only:** see the list below. Looked at beside the design at 1112 by 834 with six stops done, with all thirteen done, during the lighting moment, at 1440 by 900 and at phone size.
 - **Not verified:** on the iPad or in Safari; how smoothly the lighting moment runs there (thirteen towns with glow filters).
+- **Browser tests run one at a time on the final build, all clean:** `t19`, `t60` (iPad landscape and phone), `t70`, `t68`, `t69`, `t64`, `t33`, `t44`, `t45`, `t13`, `t41`, `t42`. The three checkers, the formatting check and the bundle's syntax check pass.
