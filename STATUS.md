@@ -486,3 +486,25 @@ One layout for both the Arcade's and the Journey's results.
 - Fixed while here: after stepping up Easy on one of his files, the "next" button used to start Hard; it now repeats the rung that sped up.
 - Removed: the gold stars and the separate large score line; unfilled stars are dim filled stars, not outlines.
 - Tested in headless Chromium, all clean: `t33`, `t19`, `t60` at iPad and phone sizes, `t64`, `t13`, `t30`, `t40`, `t44`, `t47`, `t70`, `t68`. `t66` (every song) was last run before this screen changed.
+
+## 2 Dec, later: the rest of the game rebuilt to the design (on the branch and in the preview, not merged)
+
+Stefan saw the play screen, menu, Arcade and results in the preview ("this is lit") and asked for every remaining screen, then a QC pass.
+
+**Warm-up** (`design/screens/warmup.html`): three drill rows with a numbered ring (green when done today), the lit button for the next thing to do, the streak panel, and the twelve-week sheet. Chips for the week, today's three dots and XP. The result of a drill shows in a green-edged note above the rows. The Journey and Arcade shortcut buttons are gone from its top bar.
+
+**Journey map** (`journey.html`): the 3D map is replaced by a flat glowing path over Stefan's valley picture. Done stops are cyan ticks, the current stop is the large violet one, a stop that is open but not next (the boss, always) is a small violet number, locked stops are padlocks. Region progress top right, the current stop's card with Learn, Feel and Play state and CONTINUE bottom left, the next stop and what opens it bottom right. Tapping any open stop still opens it. The boss moment (the picture greys, then colour returns with the motif and confetti) is kept. The reading trial is a button under the region name once the boss is down.
+- **Removed with the old map:** all the 3D map code (about 690 lines), the hand-drawn flat fallback, the walking bard, and three.js itself (`vendor/three.min.js`, `three-post.js`, its licence file and its notice): about 600 KB less to load. Also the level and XP bar, the stats chips, the daily setlist line and the Arcade and Backstage shortcuts that sat beside the map; level, stats and the setlist are on the Backstage player card, and the menu shows the setlist dots.
+
+**Settings** (`settings.html`), new, from the menu's SETTINGS button: everything that used to be a button beside the map. Keyboard state, microphone and drum beat and sheet-music strip as switches, the game's own piano on your keys, cloud save with its connect box and Backup save (with both undo buttons), reset progress, connection test.
+- **Not built from that design:** piano volume. The game has no volume setting; the row is left out.
+
+**Journey stop** (`lesson.html`): the stop opens on three cards, Learn, Feel and Play. The step to do next is lit and carries START; a done step says Done (Learn keeps a "Review the lesson" button, Play shows its stars and mastery); a step not yet open says what it waits for. Learn's START goes straight into the lesson. Feel and Play open their panel under the cards. The line under the cards names the real score in the Arcade when the stop has one.
+
+**Backstage** (`backstage.html`): side tabs, the rank panel (rank, next rank, XP earned, XP to spend) and the shop as a three-column grid with gold price buttons. Six tabs: Player card, Shop, Cards, Glossary, and Mastery and Health as their own tabs (they were sections of the player card). Item descriptions are now tooltips.
+
+**Bringing in a song** (`import.html`): what is in the file on the left, one row per line with its job; title, version, speed, which wish-list song, the gold "Not earned yet" note, SAVE TO THE ARCADE and CANCEL on the right; the privacy line across the foot.
+
+**Screens that were not drawn**, built from the same parts: the Learn lesson page (new header and title face), the Feel and Play panels, the hand card, Cards, Glossary, Mastery, Health, the sound-paused chip. Buttons everywhere are now the three kinds in the design (ghost, lit primary, gold), 44px high.
+
+**Tests changed, and why:** seven tests clicked controls that moved from the map to Settings and now open Settings first; `t41`, `t42`, `t47`, `t51` used the removed shortcut buttons or the map's setlist line; `t60` opens the Feel step before using it; `t64` reads the "Not earned yet" note from its own box; `t46` (the 3D map) is deleted with the 3D map.

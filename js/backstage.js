@@ -241,47 +241,84 @@ let hubFrom = 'map',
   hubTab = 'card';
 function hubDraw() {
   [...$('hubTabs').children].forEach((b) => {
-    b.className = b.dataset.tab === hubTab ? 'on' : '';
+    b.className = 'hTab' + (b.dataset.tab === hubTab ? ' on' : '');
   });
   const o = order(),
     el = $('hubBody'),
     pct = (a, b) => (b ? Math.round((100 * a) / b) : 0),
     bar = (t, a, b, note) =>
       `<div class="small"><b style="color:var(--ink)">${t}</b> · ${a} of ${b} · ${note}</div><div class="bar"><i style="width:${pct(a, b)}%"></i></div>`;
+  /* the panel at the top of every tab: rank, what has been earned, and what there is to spend */
+  const rkNow = arcRank(),
+    rkNext = RANKS.find((r) => r[0] > arcSave().xp),
+    rkFrom = rkNow[0],
+    rankPanel = `<div class="gPanel hRank"><div class="hrL"><span class="rLab">Rank</span><span class="hrName">${rkNow[1]}</span><span class="hrSub">${rkNext ? rkNext[1] + ' at ' + rkNext[0].toLocaleString() + ' Arcade XP' : 'The top rank'}</span></div><div class="hrM"><div class="hrBar"><i style="width:${rkNext ? Math.min(100, Math.round((100 * (arcSave().xp - rkFrom)) / (rkNext[0] - rkFrom))) : 100}%"></i></div><span class="hrSub">${totalXp().toLocaleString()} XP earned · ${arcStars()} stars</span></div><div class="hrR"><span class="rLab">To spend</span><span class="hrXp">${wallet().toLocaleString()} XP</span></div></div>`;
+  $('hubXp').innerHTML = xpChip();
   if (hubTab === 'card') {
-    const B = badges(),
-      rk = arcRank(),
-      reads = o.filter((id) => rec(id).blind).length + (starsOf('trial-r1') >= 1 ? 1 : 0);
-    el.innerHTML = `<div class="card"><h2 class="disp">Level ${1 + Math.floor(save.xp / 200)} · ${rk[1]}</h2><p>Journey ${save.xp} XP · Arcade ${arcSave().xp} XP · <b style="color:var(--gold)">${wallet()} XP to spend</b> · day streak ${save.streak.count}</p><p class="small" style="margin-top:8px">${dailyHtml()}</p><div class="small" style="margin-top:10px"><b style="color:var(--ink)">This week</b> · ${Math.min(weekGet().got, weekGet().goal)} of ${weekGet().goal} XP${weekGet().got >= weekGet().goal ? ' · <b style="color:var(--gold)">goal met</b>' : ''}</div><div class="bar"><i style="width:${Math.min(100, Math.round((100 * weekGet().got) / weekGet().goal))}%"></i></div></div>
+    const B = badges();
+    el.innerHTML =
+      rankPanel +
+      `<div class="card"><h2 class="disp">Level ${1 + Math.floor(save.xp / 200)} · day streak ${save.streak.count}</h2><p>Journey ${save.xp.toLocaleString()} XP · Arcade ${arcSave().xp.toLocaleString()} XP</p><p class="small" style="margin-top:8px">${dailyHtml()}</p><div class="small" style="margin-top:10px"><b style="color:var(--ink)">This week</b> · ${Math.min(weekGet().got, weekGet().goal)} of ${weekGet().goal} XP${weekGet().got >= weekGet().goal ? ' · <b style="color:var(--gold)">goal met</b>' : ''}</div><div class="bar"><i style="width:${Math.min(100, Math.round((100 * weekGet().got) / weekGet().goal))}%"></i></div></div>
         <div class="card"><h2 class="disp">The three goals · region 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
-        <div class="card"><h2 class="disp">Badges · ${B.filter((b) => b[2]).length} of ${B.length}</h2><div class="grid2">${B.map((b) => `<div class="badge${b[2] ? '' : ' off'}"><b>${b[2] ? '🏅' : '🔒'} ${b[0]}</b><div class="small">${b[1]}</div></div>`).join('')}</div></div>
-        <div class="card"><h2 class="disp">Health</h2>${(() => {
-          let L = [];
-          try {
-            L = JSON.parse(localStorage.getItem('koa_errlog') || '[]');
-          } catch (e) {}
-          return L.length
-            ? `<p class="small">${L.length} problem${L.length > 1 ? 's' : ''} recorded on this device. Send these to Claude and they get fixed.</p><div class="small" id="hlText" style="margin-top:8px;font-family:monospace;white-space:pre-wrap;color:#ffd0e8">${L.map((x) => x.t + '  ' + x.w + ': ' + String(x.m).replace(/</g, '&lt;') + (x.n > 1 ? '  ×' + x.n : '')).join('\n')}</div><div class="rowb" style="margin-top:10px"><button data-health="copy">Copy the list</button><button data-health="clear" class="ghost">Clear</button></div>`
-            : '<p class="small">No problems recorded on this device. If something breaks, it is written down here so it can be fixed.</p>';
-        })()}</div>
-        <div class="card"><h2 class="disp">Mastery</h2><div class="grid2">${o
-          .map((id) => {
-            const m = mastery(id);
-            return `<div class="badge${m.lvl ? '' : ' off'}"><b>${m.icon || '·'} ${lessons[id].title.replace(/^(BOSS|HEROIC|SONG) · /, '')}</b><div class="small">${m.name} · ${m.next}</div></div>`;
-          })
-          .join('')}</div></div>`;
+        <div class="card"><h2 class="disp">Badges · ${B.filter((b) => b[2]).length} of ${B.length}</h2><div class="grid2">${B.map((b) => `<div class="badge${b[2] ? '' : ' off'}"><b>${b[2] ? '🏅' : '🔒'} ${b[0]}</b><div class="small">${b[1]}</div></div>`).join('')}</div></div>`;
+  }
+  if (hubTab === 'mastery') {
+    el.innerHTML =
+      rankPanel +
+      `<p class="arcLine">Bronze: cleared. Silver: three stars. Gold: the fast run too. Crown: with Learn and Feel done.</p><div class="card"><h2 class="disp">Mastery</h2><div class="grid2">${o
+        .map((id) => {
+          const m = mastery(id);
+          return `<div class="badge${m.lvl ? '' : ' off'}"><b>${m.icon || '·'} ${lessons[id].title.replace(/^(BOSS|HEROIC|SONG) · /, '')}</b><div class="small">${m.name} · ${m.next}</div></div>`;
+        })
+        .join('')}</div></div>`;
+  }
+  if (hubTab === 'health') {
+    el.innerHTML = `<div class="card"><h2 class="disp">Health</h2>${(() => {
+      let L = [];
+      try {
+        L = JSON.parse(localStorage.getItem('koa_errlog') || '[]');
+      } catch (e) {}
+      return L.length
+        ? `<p class="small">${L.length} problem${L.length > 1 ? 's' : ''} recorded on this device. Send these to Claude and they get fixed.</p><div class="small" id="hlText" style="margin-top:8px;font-family:monospace;white-space:pre-wrap;color:#ffd0e8">${L.map((x) => x.t + '  ' + x.w + ': ' + String(x.m).replace(/</g, '&lt;') + (x.n > 1 ? '  ×' + x.n : '')).join('\n')}</div><div class="rowb" style="margin-top:10px"><button data-health="copy">Copy the list</button><button data-health="clear" class="ghost">Clear</button></div>`
+        : '<p class="small">No problems recorded on this device. If something breaks, it is written down here so it can be fixed.</p>';
+    })()}</div>`;
   }
   if (hubTab === 'shop') {
-    const S = arcSave();
-    el.innerHTML = `<div class="card"><p><b style="color:var(--gold)">${wallet()} XP to spend.</b> Songs you want are earned here first: spend XP for the right to add one, then buy its sheet music yourself. Spending never lowers your level or rank: the shop counts everything you have ever earned, minus what you have bought.</p></div><div class="grid2">${SHOP.map(
-      (it) => {
+    const S = arcSave(),
+      item = (kind, name, d, foot) =>
+        `<div class="gPanel hItem" title="${hesc(d || '')}"><span class="rLab">${kind}</span><span class="hiName">${name}</span><div class="hiFoot">${foot}</div></div>`;
+    el.innerHTML =
+      rankPanel +
+      '<p class="arcLine">Spending never lowers your rank. Songs you bring in are unlocked on their cards in the Arcade.</p><div class="hGrid">' +
+      item(
+        'Piano sound',
+        'Grand piano',
+        'Real recordings of a grand piano.',
+        `<span class="ok">Yours</span><button data-use="default-sound" class="mBtn${(save.sound || 'grand') === 'grand' ? ' gold' : ''}">${(save.sound || 'grand') === 'grand' ? 'In use' : 'Use'}</button>`,
+      ) +
+      item(
+        'Note colours',
+        'Neon',
+        'The colours the game starts with.',
+        `<span class="ok">Yours</span><button data-use="default-theme" class="mBtn${(S.theme || 'neon') === 'neon' ? ' gold' : ''}">${(S.theme || 'neon') === 'neon' ? 'In use' : 'Use'}</button>`,
+      ) +
+      SHOP.map((it) => {
         const own = !!(save.owned || {})[it.id],
           using = own && (it.snd ? save.sound === it.snd : S.theme === it.id);
-        return `<div class="card" style="margin:0"><div class="small">${it.kind}</div><div class="t">${it.name}</div><p class="small">${it.d}</p><div class="rowb" style="margin-top:8px">${it.soon ? `<button disabled style="opacity:.4">🔒 ${it.price} XP · locked for now</button>` : own && it.slot ? `<button disabled class="gold" style="opacity:.9">Earned ✓</button><span class="small" style="align-self:center">${mySongs.some((x) => x.slot === it.id) ? 'It is in your Arcade, as a gold card in its tier.' : 'Now bring your file in: the button at the top of the Arcade.'}</span>` : own ? `<button data-use="${it.id}" class="${using ? 'gold' : ''}">${using ? 'In use ✓' : 'Use'}</button>` : `<button data-buy="${it.id}" ${wallet() >= it.price ? 'class="pink"' : 'disabled style="opacity:.4"'}>${it.price} XP</button>`}</div></div>`;
-      },
-    ).join(
-      '',
-    )}</div><div class="card"><div class="rowb"><button data-use="default-sound" class="${(save.sound || 'grand') === 'grand' ? 'gold' : ''}">Piano sound: Grand (free)</button><button data-use="default-theme" class="${(S.theme || 'neon') === 'neon' ? 'gold' : ''}">Highway: Neon (free)</button></div><p class="small" style="margin-top:8px">Ember, Emerald and Gold highway themes are earned with Arcade stars, on the Arcade screen. The Grand piano sound is real recordings of a Yamaha C5: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p></div>`;
+        return item(
+          it.kind === 'Highway theme' ? 'Note colours' : it.kind,
+          it.name,
+          it.d,
+          it.soon
+            ? `<button class="mBtn" disabled>${it.price.toLocaleString()} XP · locked for now</button>`
+            : own && it.slot
+              ? `<span class="ok">Earned</span><span class="hiHint">${mySongs.some((x) => x.slot === it.id) ? 'It is in your Arcade, as a gold card in its tier.' : 'Now bring your file in: the button at the top of the Arcade.'}</span>`
+              : own
+                ? `<span class="ok">Yours</span><button data-use="${it.id}" class="mBtn${using ? ' gold' : ''}">${using ? 'In use' : 'Use'}</button>`
+                : `<button data-buy="${it.id}" class="mBtn gold" ${wallet() >= it.price ? '' : 'disabled'}>${it.price.toLocaleString()} XP</button>`,
+        );
+      }).join('') +
+      '</div><p class="arcLine dim">Ember, Emerald and Gold note colours are earned with Arcade stars and chosen at the foot of the Arcade. The Grand piano sound is real recordings of a Yamaha C5: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p>';
   }
   if (hubTab === 'cards') {
     const ICON = ['🎵', '🎹', '🔤', '⏱', '📈', '🪜', '🎼', '🤝', '🎸', '🎉', '💌', '🔊'],
@@ -397,7 +434,6 @@ $('hubBack').onclick = () => {
   else if (hubFrom === 'title') show('title');
   else renderMap();
 };
-$('btnHub').onclick = () => openHub('map');
 $('btnMenuHub').onclick = () => {
   initAudio();
   openHub('title');
@@ -426,14 +462,14 @@ function toast(t) {
 }
 let mapSang = 0;
 function mapColour() {
-  const w = $('sceneWrap'),
+  const w = $('mapSky'),
     o = order(),
     cl = o.filter((id) => starsOf(id) >= 1).length,
     boss = starsOf(bossId()) >= 1,
     gray = 0,
     set = (g) => {
-      const f = g ? `grayscale(${g.toFixed(2)}) brightness(${(1 - g * 0.25).toFixed(2)})` : '';
-      w.style.filter = f;
+      /* the picture's own brightening, from the design, with the grey laid over it while the Silence holds */
+      w.style.filter = 'brightness(1.25) saturate(' + (1.2 * (1 - g)).toFixed(2) + ')';
     },
     motif = (v) =>
       [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62].forEach((m, i) =>
@@ -450,7 +486,7 @@ function mapColour() {
     w.style.transition = 'none';
     set(0.7);
     setTimeout(() => {
-      w.style.transition = 'filter 3.5s, -webkit-filter 3.5s';
+      w.style.transition = 'filter 3.5s';
       set(0);
       toast('The Silence is broken. Colour and music return to Middle C Village.');
       if (ctx) motif(0.5);

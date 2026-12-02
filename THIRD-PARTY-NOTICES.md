@@ -2,9 +2,6 @@
 
 Keys of Aether includes the following work by others. Each stays under its own licence.
 
-## three.js (vendor/three.min.js, vendor/three-post.js)
-Copyright 2010-2021 Three.js Authors. MIT Licence. Full text in `vendor/three-LICENSE`.
-
 ## VexFlow 1.2.90 (vendor/vexflow.min.js)
 Copyright (c) 2010 Mohit Muthanna Cheppudira. MIT Licence:
 

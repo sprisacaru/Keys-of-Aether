@@ -16,7 +16,7 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 ## How the code is laid out
 
 - `index.html`: the page, the styles, a small error-logging script, and one script tag per file below. No build system, no framework.
-- `js/*.js`: the game, split by area on 1 Dec 2026, loaded in this order: `core.js` (shared helpers), `save.js` (save, merge, cloud save), `sound-input.js` (piano sound, MIDI, pedal, microphone), `journey-map.js`, `journey.js` (Learn, stop page, Feel), `engine.js` (play loop, judging, drawing, engraved staff), `journey-results.js`, `songs.js` (built-in list and rungs, his own files, song sync, difficulty), `arcade.js`, `warmup.js`, `menu.js` (today strip, start-up), `backstage.js`, `hooks.js` (`window.__koa`, the hooks the tests use). **These are plain scripts that share one top-level scope**, exactly as when they were one script: a name declared in one file is visible in all of them. The split was a straight cut, so the files still lean on each other; untangling them is later work.
+- `js/*.js`: the game, split by area on 1 Dec 2026, loaded in this order: `core.js` (shared helpers), `save.js` (save, merge, cloud save), `sound-input.js` (piano sound, MIDI, pedal, microphone), `journey-map.js` (the map, and Settings), `journey.js` (Learn, stop page, Feel), `engine.js` (play loop, judging, drawing, engraved staff), `journey-results.js`, `songs.js` (built-in list and rungs, his own files, song sync, difficulty), `arcade.js`, `warmup.js`, `menu.js` (today strip, start-up), `backstage.js`, `hooks.js` (`window.__koa`, the hooks the tests use). **These are plain scripts that share one top-level scope**, exactly as when they were one script: a name declared in one file is visible in all of them. The split was a straight cut, so the files still lean on each other; untangling them is later work.
 - `import/koa-import.js`: song import (`window.KOA_IMPORT`): its own unzip, XML reader and MIDI reader; `parse`, `build`, `pack`, `unpack`, `guess`.
 - `lessons/*.json`: Journey pieces, written by `node tools/make-lessons.mjs`. `learn/r1.js`, `learn/feel-r1.js`, `learn/glossary.js`: lessons, the Feel part, glossary.
 - `arcade/songs.js`: built-in Arcade songs, written by `node tools/make-arcade.mjs`, which merges `arcade/real.json` (real scores, from `tools/real2arcade.py`). **Edit the generators, never their output.**
@@ -28,7 +28,7 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 - `LICENSE`, `THIRD-PARTY-NOTICES.md`, `arcade/LICENSES.md`: all rights reserved, except four CC-licensed song charts that are documented there and credited on their cards.
 
 The three doors on the menu:
-- **Journey**: stops on a map; each has Learn, Feel and Play. Region 1 is built; regions 2 to 7 are planned.
+- **Journey**: stops on a map (a flat glowing path over a picture; the 3D map and three.js were removed on 2 Dec 2026); each has Learn, Feel and Play, shown as three cards. Region 1 is built; regions 2 to 7 are planned.
 - **Arcade**: every song has five rungs, shown in this order: Easy (right hand, slow), Medium (right hand, full speed), Left hand (alone, slow), Hard (both hands, slow, climbing as it is passed with three stars), Expert (both hands, full speed). Built-in songs sit in hand-set tiers. His imported songs are gold "Your file" cards placed in a tier by a computed difficulty; to play one he needs the tier's stars and an XP unlock. Listening is always free.
 - **Warm-up**: the same three drills daily (five-finger drill scored on evenness, chord changes built up step by step, free improvising), with a twelve-week goal sheet.
 
@@ -46,6 +46,8 @@ The three doors on the menu:
 ## Automatic checks
 
 `.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t69`, `t70`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
+
+Settings (microphone, drum beat, sheet music, cloud save, backup, reset) is its own screen, opened from the menu; tests reach it with `window.__koa.openSettings()`.
 
 ## Preview build
 
@@ -74,7 +76,7 @@ Which test covers what: `t64` song import and unlocks, `t65` song sync between t
 
 Not wanted: a framework rewrite or a heavy toolchain.
 
-**B. The visual redesign.** The specification is `design/screens/`: ten approved screens as plain HTML, with their values listed at the top of `design/DESIGN.md`. Match them; do not reinterpret the brief PDF, which was only the starting inspiration. The play screen already on the redesign branch was built before these existed and is to be redone to match `design/screens/play.html`. One screen at a time on a branch, each shown to Stefan as the game beside its design file, then in the preview.
+**B. The visual redesign.** All ten designed screens and the undrawn ones were rebuilt on the branch on 2 Dec 2026 (see `STATUS.md`); what remains is Stefan's review in the preview and the merge. The specification is `design/screens/`: ten approved screens as plain HTML, with their values listed at the top of `design/DESIGN.md`. Match them; do not reinterpret the brief PDF, which was only the starting inspiration. The play screen already on the redesign branch was built before these existed and is to be redone to match `design/screens/play.html`. One screen at a time on a branch, each shown to Stefan as the game beside its design file, then in the preview.
 
 ## How he likes updates
 

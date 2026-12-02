@@ -672,27 +672,29 @@ function openIntro(id) {
   const L = current,
     [lo, hi] = rangeOf(L),
     r = rec(id);
-  $('inTitle').textContent = L.title;
-  $('inIdea').textContent = L.intro;
   {
-    const LS = SHRINES.find((s) => s.learn === id || (s.also || []).includes(id)),
-      dn = LS && save.shrines[LS.id];
-    $('inLearnB').style.display = LS ? '' : 'none';
-    if (!LS) {
-      $('inLearnT').textContent = '';
-      $('inLearnS').textContent = 'The full lesson for this stop is not written yet. Short notes for now:';
-    }
-    if (LS) {
-      $('inLearnT').textContent = LS.short + (dn ? '  ✓ passed' : '');
-      $('inLearnS').textContent = dn
-        ? 'You passed this. Open it again any time to review.'
-        : 'About 15 minutes. Do this first: the playing is built on it.';
-      $('btnLearn').textContent = dn ? 'Review the lesson' : 'Start the lesson ▶';
-      $('btnLearn').onclick = () => {
-        openShrine(LS.id);
-        if (shrine) shrine.from = id;
-      };
-    }
+    const o = order();
+    $('inStopN').textContent =
+      'Stop ' + (o.indexOf(id) + 1) + ' of ' + o.length + (L.boss ? ' · boss' : L.heroic ? ' · heroic' : '');
+  }
+  $('inTitle').textContent = stopName(L);
+  $('inLead').textContent = L.intro;
+  $('inIdea').textContent = L.intro;
+  $('inXp').innerHTML = xpChip();
+  {
+    const LS = SHRINES.find((s) => s.learn === id || (s.also || []).includes(id));
+    $('inLearnT').textContent = LS ? LS.short : '';
+    $('inLearnS').textContent = LS
+      ? ''
+      : 'The full lesson for this stop is not written yet. Short notes for now:';
+  }
+  {
+    /* the line under the cards: where this piece's real score is in the Arcade, if it is there */
+    const F = FEEL[id],
+      song = F && F.arc && ARC.find((x) => x.id === F.arc);
+    $('inArcLine').style.display = song ? '' : 'none';
+    if (song)
+      $('inArcT').textContent = 'In the Arcade: the real score behind this stop is ' + song.title + '.';
   }
   $('inFind').innerHTML = finderSVG(lo, hi);
   const firstR = L.notes.find((n) => n.hand === 'R' && n.pitch !== 'any'),
@@ -891,7 +893,7 @@ function feelOpen(id) {
       persist();
       dailyMark('f');
     }
-    stepShow(1);
+    stepShow(1, true);
   };
   $('feelPA').onclick = () => pick('A');
   $('feelPB').onclick = () => pick('B');
@@ -904,31 +906,81 @@ function stepState(id) {
     d1 = !FEEL[id] || !!save.shrines['feel-' + id] || cleared;
   return { done: [d0, d1, cleared], open: [true, d0, d0 && d1], has: [true, !!FEEL[id], true] };
 }
-function stepShow(k) {
-  const st = stepState(current.id);
+/* The stop opens on its three cards (design/screens/lesson.html): the step to do next is lit and carries
+   START. Learn starts its lesson straight from the card; Feel and Play open their panel under the cards. */
+let stepOpen = false;
+function stepShow(k, open) {
+  const id = current.id,
+    st = stepState(id),
+    LS = SHRINES.find((x) => x.learn === id || (x.also || []).includes(id));
   if (!st.open[k] || !st.has[k]) return;
   stepAt = k;
+  stepOpen = !!open && (k > 0 || !LS);
   feelStop();
   ['inLearn', 'inFeel', 'inPlay'].forEach((c, i) => {
-    $(c).style.display = i === k ? '' : 'none';
+    $(c).style.display = stepOpen && i === k ? '' : 'none';
   });
+  const M = mastery(id),
+    r = rec(id),
+    desc = [
+      LS
+        ? LS.short + '. About fifteen minutes: the idea, things to try on the keys, a short check.'
+        : 'Short notes on what this stop is about.',
+      'Two players, the same notes. Hear the difference, then record your own take, with nobody keeping score.',
+      'The piece itself, with the falling notes. One star opens the next stop; three is the piece learned.',
+    ],
+    foot = [
+      LS
+        ? st.done[0]
+          ? '<span class="ok">Done</span><button class="mBtn" id="btnLearn">Review the lesson</button>'
+          : '<button class="mBtn prim stGo" id="btnLearn">Start</button><span>+120 XP</span>'
+        : '<button class="mBtn stGo">Open</button>',
+      st.done[1]
+        ? '<span class="ok">Done</span>'
+        : st.open[1]
+          ? '<button class="mBtn prim stGo">Start</button><span>+20 XP</span>'
+          : '<span>After Learn</span>',
+      st.done[2]
+        ? `<span class="ok">${'★'.repeat(r.stars || 0)}${'☆'.repeat(3 - (r.stars || 0))} ${M.name}</span><button class="mBtn stGo">Play</button>`
+        : st.open[2]
+          ? '<button class="mBtn prim stGo">Start</button>'
+          : `<span>After ${st.has[1] && !st.done[1] && st.done[0] ? 'Feel' : 'Learn'}</span>`,
+    ];
   [...$('inSteps').children].forEach((b, i) => {
-    b.className = (i === k ? 'on ' : '') + (st.done[i] ? 'done' : '');
-    b.disabled = !st.open[i];
+    b.className =
+      'stCard' + (i === k ? ' on' : '') + (st.done[i] ? ' done' : '') + (st.open[i] ? '' : ' shut');
     b.style.display = st.has[i] ? '' : 'none';
-    b.innerHTML = `<b>PART ${i + 1} ${st.done[i] ? '✓' : st.open[i] ? '' : '🔒'}</b>${['Learn', 'Feel', 'Play'][i]}<span class="small" style="display:block;font-weight:400;text-transform:none;letter-spacing:0">${[st.done[0] ? 'lesson passed' : 'the lesson · +120 XP', st.done[1] ? 'done' : st.open[1] ? 'two players, your take · +20 XP' : 'pass the lesson first', st.done[2] ? mastery(current.id).icon + ' ' + mastery(current.id).name + ' · ' + mastery(current.id).next : st.open[2] ? 'the piece, in time · XP by accuracy' : 'do Feel first'][i]}</span>`;
+    b.innerHTML = `<span class="stN">Step ${i + 1}</span><span class="stT">${['Learn', 'Feel', 'Play'][i]}</span><span class="stD">${desc[i]}</span><div class="stF">${foot[i]}</div>`;
   });
-  window.scrollTo(0, 0);
+  const bl = $('btnLearn');
+  if (bl && LS)
+    bl.onclick = (e) => {
+      e.stopPropagation();
+      openShrine(LS.id);
+      if (shrine) shrine.from = id;
+    };
+  if (stepOpen) {
+    const el = $(['inLearn', 'inFeel', 'inPlay'][k]);
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } else window.scrollTo(0, 0);
 }
 function stepInit(id) {
   const st = stepState(id);
   stepShow(st.done[2] ? 2 : !st.done[0] ? 0 : !st.done[1] && st.has[1] ? 1 : 2);
 }
 $('inSteps').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (b && !b.disabled) stepShow(+b.dataset.step);
+  const c = e.target.closest('.stCard');
+  if (!c || c.classList.contains('shut')) return;
+  const k = +c.dataset.step,
+    bl = k === 0 && $('btnLearn');
+  if (bl) bl.onclick(e);
+  else stepShow(k, true);
 };
-$('feelNext').onclick = () => stepShow(2);
+$('inArcGo').onclick = () => {
+  feelStop();
+  renderArcade();
+};
+$('feelNext').onclick = () => stepShow(2, true);
 $('btnTake').onclick = () => {
   feelStop();
   startGame('perform', 'take');

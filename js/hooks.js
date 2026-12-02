@@ -73,9 +73,7 @@ window.__koa = {
   get mic() {
     return mic;
   },
-  get m3() {
-    return M3;
-  },
+  openSettings,
   openShrine,
   answer,
   get shrine() {

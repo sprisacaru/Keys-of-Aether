@@ -673,11 +673,11 @@ function impOpen(bytes, name) {
     )
     .join('');
   $('impSum').innerHTML =
-    `<div class="small">${hesc(R.file)}</div><div class="t" style="font-size:17px;font-weight:800">${hesc(R.title)}${R.by ? ' · ' + hesc(R.by) : ''}</div><p class="small">${R.fmt} · ${R.bars} bars in ${R.timeSig[0]}/${R.timeSig[1]} · key of ${R.key.replace('b', '♭').replace('#', '♯')} · ${R.tempoKnown ? 'speed from the file' : 'the file gives no speed, so 120 is a starting guess: change it below'}</p>`;
+    `${hesc(R.file)} · ${R.fmt} · ${R.bars} bars in ${R.timeSig[0]}/${R.timeSig[1]} · key of ${R.key.replace('b', '♭').replace('#', '♯')}${R.tempoKnown ? '' : ' · the file gives no speed, so 120 is a starting guess'}`;
   $('impParts').innerHTML = R.parts
     .map(
       (p, i) =>
-        `<div class="impRow"><span class="small"><b style="color:var(--ink)">${hesc(p.name)}</b><br>${p.n} notes · ${p.range}${p.poly === 1 ? ' · one note at a time' : ' · up to ' + p.poly + ' notes together'}${p.words ? ' · has the words' : ''}</span><select data-part="${i}">${ROLES.map((r) => `<option value="${r[0]}"${imp.roles[i] === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></div>`,
+        `<div class="impRow"><span class="ipT"><b>${hesc(p.name)}</b><span>${p.n} notes · ${p.range}${p.poly === 1 ? ' · one note at a time' : ' · up to ' + p.poly + ' notes together'}${p.words ? ' · has the words' : ''}</span></span><select data-part="${i}">${ROLES.map((r) => `<option value="${r[0]}"${imp.roles[i] === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></div>`,
     )
     .join('');
   $('impWarn').innerHTML = R.warn
@@ -723,11 +723,10 @@ function impSum() {
       ? ` <b style="color:var(--gold)">Sing and play:</b> the game plays the guide line softly (${S.stats.g} notes) and does not score it.`
       : '') +
     (S.lyr.length ? ` The words show on screen as they are sung (${S.lyr.length} lines).` : '') +
-    (!(save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
-      ? ' <b style="color:' +
-        UI.warn +
-        '">Not earned yet: you can save it and listen now. It is placed in an Arcade tier by how hard it is, as a gold card, and you unlock it there with XP.</b>'
-      : '');
+    '';
+  $('impLock').textContent = (save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
+    ? ''
+    : 'Not earned yet. You can save it and listen now; it goes in the Arcade by how hard it is, as a gold row, and you unlock it there with XP.';
   return S;
 }
 $('impParts').onchange = (e) => {
@@ -766,7 +765,7 @@ function impSave() {
   return S.id;
 }
 $('impSave').onclick = impSave;
-$('impBack').onclick = () => {
+$('impCancel').onclick = $('impBack').onclick = () => {
   imp = null;
   renderArcade();
 };
