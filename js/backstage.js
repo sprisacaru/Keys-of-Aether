@@ -394,9 +394,14 @@ $('hubBody').onclick = (e) => {
 };
 $('hubBack').onclick = () => {
   if (hubFrom === 'arcade') renderArcade();
+  else if (hubFrom === 'title') show('title');
   else renderMap();
 };
 $('btnHub').onclick = () => openHub('map');
+$('btnMenuHub').onclick = () => {
+  initAudio();
+  openHub('title');
+};
 $('arcHub').onclick = () => openHub('arcade');
 function toast(t) {
   let el = $('toast');

@@ -451,3 +451,14 @@ Stefan's verdict on the first play screen: not what he wanted. It is replaced, n
 - **Tests:** `t70` now also checks that the tilted keyboard's top edge is on the landing line, that its drawn shape agrees with the touch maths to within a pixel, and that a touch on every key plays that key, at iPad and phone sizes.
 - **Frame rate**, headless Chromium, same machine, double density: Clair de Lune about 52 a second on the live game, 60 now; The Entertainer (the busiest) about 43 on the live game, 48 now. The wide glows cost more than the first attempt's (which reached 58 on The Entertainer). Not measured on the iPad.
 - Not verified: on the iPad or in Safari (the tilt, the glow pictures, the frame rate).
+
+## 2 Dec: the menu rebuilt to match design/screens/menu.html (on the branch and in the preview, not merged)
+
+- Stefan's grand piano backdrop on the right under the file's gradient; "KEYS OF" over the AETHER wordmark with its glow; the rule with "PRACTICE WITH PURPOSE" (the design's line).
+- Three doors, Warm-up first and lit: each says where he is. Warm-up shows today's three drills as dots; Journey shows "Stop 7 of 13" from his real progress; Arcade shows how many songs it holds, his files included.
+- Chips below: day streak (when there is one), today's setlist, and the save state (green when backed up, amber when a backup failed). The warm-up dots moved from a chip to the Warm-up door, as drawn.
+- BACKSTAGE at the foot opens Backstage from the menu (new: it used to be reachable only from the Journey map and the Arcade). The silent-switch reminder and the copyright line sit bottom right.
+- **Not there yet:** the SETTINGS button in the design. The game has no settings screen until that screen is built (it is eighth in the order); the button arrives with it.
+- **Removed:** the striped sun, the perspective grid, the three-line description under the buttons (each door now carries its own line).
+- `t67` updated: it finds the warm-up dots on the Warm-up door, and expects two chips, not three.
+- Tested in headless Chromium: `t67`, `t68`, `t60` at iPad and phone sizes, `t42`, `t19`, all clean.

@@ -1,20 +1,50 @@
 // Menu: the today strip, the sound notice, and the start of the game.
 'use strict';
 /* ---------- the menu's "today" strip, and a notice when the browser has paused the sound ---------- */
+/* the list of Journey stops, for the menu's "Stop 7 of 13": read from the bundle, or fetched once (it is small);
+   the pieces themselves still load only when the Journey is opened */
+let menuStops = null;
+{
+  const take = (ix) => {
+    menuStops = ix.regions.flatMap((r) => r.lessons);
+    try {
+      renderToday();
+    } catch (e) {}
+  };
+  if (window.KOA_BUNDLE) setTimeout(() => take(window.KOA_BUNDLE.index), 0);
+  else
+    fetch('lessons/index.json')
+      .then((r) => r.json())
+      .then(take)
+      .catch(() => {});
+}
 function renderToday() {
   const el = $('todayStrip');
   if (!el) return;
   const w = save.warm || {},
     had = (w.days || {})[today()] || 0,
     D = save.daily && save.daily.d === today() ? save.daily : {},
-    dot = (on) => `<span style="color:${on ? UI.good : 'inherit'};opacity:${on ? 1 : 0.45}">●</span>`,
-    n = (save.streak || {}).count || 0;
+    dot = (on) => `<span class="dot${on ? ' on' : ''}" aria-hidden="true"></span>`,
+    n = (save.streak || {}).count || 0,
+    saveState = !cloud ? '' : cloudOk === true ? ' ok' : cloudOk === false ? ' warnc' : '';
+  /* today's three warm-up drills show on the Warm-up door itself */
+  $('tsWarm').innerHTML = 'Today ' + [1, 2, 4].map((b) => dot(had & b)).join('');
+  {
+    /* the other two doors say where he is: the next stop on the Journey, and how many songs the Arcade holds */
+    const ids = menuStops,
+      done = ids ? ids.filter((id) => ((save.lessons || {})[id] || {}).stars > 0).length : 0;
+    $('doorJ').textContent = ids
+      ? done >= ids.length
+        ? 'All ' + ids.length + ' stops cleared'
+        : 'Stop ' + (done + 1) + ' of ' + ids.length
+      : '';
+    const songs = ARC.length;
+    $('doorA').textContent = songs ? songs + ' songs' : '';
+  }
   el.innerHTML =
-    (n ? `<span class="chip">🔥 ${n}-day streak</span>` : '') +
-    `<button class="chip" id="tsWarm" style="border-color:var(--gold);color:var(--gold)">♨ Warm-up today ${[1, 2, 4].map((b) => dot(had & b)).join('')}</button>` +
+    (n ? `<span class="chip streak">${n}-day streak</span>` : '') +
     `<span class="chip" title="Today's setlist: practise, feel, arcade">Setlist ${['r', 'f', 'a'].map((k) => dot(D[k])).join('')}</span>` +
-    `<span class="chip" id="tsSave" style="${cloud && cloudOk === false ? 'border-color:' + UI.warn + ';color:' + UI.warn : ''}">${!cloud ? 'Saved on this device only' : cloudOk === true ? '☁ Backed up ' + cloudAt : cloudOk === false ? '⚠ Not backed up yet · saved on this device' : '☁ Cloud save on · checking…'}</span>`;
-  $('tsWarm').onclick = () => $('btnWarm').click();
+    `<span class="chip${saveState}" id="tsSave">${!cloud ? 'Saved on this device only' : cloudOk === true ? 'Backed up ' + cloudAt : cloudOk === false ? 'Not backed up yet · saved on this device' : 'Cloud save on · checking…'}</span>`;
 }
 setInterval(() => {
   const c = $('audChip');
