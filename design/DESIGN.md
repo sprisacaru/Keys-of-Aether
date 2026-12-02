@@ -27,13 +27,17 @@ The first attempt at the play screen, built from the mockup picture and the writ
   - A 2px landing line across the top of the keyboard, violet to cyan to violet, glowing; a soft radial burst where a note meets it.
   - Hit word: 26px, letter-spacing 0.42em, with a violet glow, and the early or late figure under it in cyan, at 150px from the top, clear of the panels. No large streak banner; the streak is a number in the right panel.
   - Two glass panels in the top corners (score, multiplier and crowd bar; song, rung, tempo, bar and streak with a progress bar), a 44px close button, and the small wordmark between them.
-- **Journey map** (`journey.html`, redrawn 2 Dec after Stefan found the first version too plain: "just dots on the map"). It is now a lit road winding into the distance, not a line of dots:
-  - The road is one smooth curve from the foreground to the horizon. In the file it is the function `x = 560 + (d + 0.05)^0.6 * (1 - d) * 540 * sin(2.8 * pi * d + 5.6)`, `y = 786 - 446 * (1 - (1 - d)^1.1)`, with `d` running 0 to 1 and stop `i` of `n` at `d = i / (n - 1)`. Everything shrinks with distance by `1 - 0.6 * d`: stop size, road width, glow.
-  - The travelled part is three strokes on top of each other: a wide blurred violet one, a blurred cyan one, and a thin near-white core. The part ahead is a faint wide haze with a thin dotted line.
-  - Each stop stands on a flat oval of light on the ground and has a column of light rising from it. Done stops are cyan spheres with their number and their stars underneath. The current stop is larger and violet, with two thin rings on the ground, a tall column, and a small floating name card joined to it by a hairline. Locked stops are small dark discs with a lock. A boss stop is a diamond, not a circle. The last stop of the region has a thin tall beam so the destination can be seen.
-  - Far stops are drawn first so near ones overlap them. Two soft bands of mist sit across the valley behind the road.
-  - Small stops still need a touch target of at least 44px: make the tappable area larger than the drawn disc.
-  - The same function must work for a region with a different number of stops.
+- **Journey map** (`journey.html`, redrawn twice on 2 Dec at Stefan's direction: first from dots to a lit road, then from spheres to towns). The idea: **each stop is a small town on a road that winds into the distance. Towns ahead are dark; a town lights up when he reaches it, and every town behind him stays lit.**
+  - The road is one smooth curve from the foreground to the horizon. In the file it is `x = 540 + (d + 0.05)^0.6 * (1 - d) * 700 * sin(2.6 * pi * d + 5.95)`, `y = 786 - 446 * (1 - (1 - d)^1.2)`, with `d` from 0 to 1 and stop `i` of `n` at `d = i / (n - 1)`. Everything shrinks with distance by `1 - 0.6 * d`.
+  - The travelled road is three strokes: a wide blurred violet one, a blurred cyan one, a thin near-white core. The road ahead is a faint haze with a thin dotted line.
+  - **A town** is four to six narrow buildings side by side on the ground line, of uneven heights, one taller than the rest, with a mix of flat, stepped and gabled roofs and a spire or dome on the tall one. Each stop's town is drawn from a fixed seed (its stop number), so it is always the same town.
+  - **Dark town (not reached):** near-black fill, a faint grey-blue outline, no windows, no glow, a soft shadow on the ground.
+  - **Lit town (done):** deep blue buildings with a cyan outline, many small lit windows (mostly near-white, some cyan and pale violet), a cyan pool of light on the ground, a soft halo behind, and a cyan number badge with its stars underneath.
+  - **Current town:** the same but larger and in violet, with two thin rings on the ground, a thin beam rising from its tallest building, and a floating name card joined by a hairline.
+  - **Boss and last stop:** a bigger town with six buildings and a tall spire.
+  - When a stop is cleared, its town should light up as a moment worth seeing: windows coming on over about a second, then the road to the next town.
+  - Far towns are drawn first so near ones overlap them. Two soft bands of mist sit across the valley behind the road. The tappable area of a small far town must still be at least 44px.
+  - The same function and the same town-drawing rule must work for a region with a different number of stops.
 - **Arcade** (`arcade.html`): one row per song, not a card grid. Title, kind and difficulty on the left; the five rungs as connected nodes with stars or the rung's speed under each; best score or the gold unlock button on the right; a round Listen button. His files have a gold border and a "YOUR FILE" tag. Tier headings are a spaced label with a hairline.
 
 ## What the brief asks for
