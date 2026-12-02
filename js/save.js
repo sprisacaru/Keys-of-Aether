@@ -115,9 +115,10 @@ const DAYS_KEEP = 60;
 function mergeDays(a, b) {
   const o = Object.assign({}, b || {}, a || {});
   for (const k in o) o[k] = Math.max(+(a || {})[k] || 0, +(b || {})[k] || 0);
-  const keys = Object.keys(o).sort();
-  keys.slice(0, Math.max(0, keys.length - DAYS_KEEP)).forEach((k) => delete o[k]);
-  return o;
+  const keys = Object.keys(o).sort().slice(-DAYS_KEEP),
+    out = {};
+  keys.forEach((k) => (out[k] = o[k])); /* in date order, so both devices store the same text */
+  return out;
 }
 function mergeWarm(a, b) {
   if (!a || !b) return JSON.parse(JSON.stringify(a || b || null));

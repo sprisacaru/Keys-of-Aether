@@ -594,3 +594,10 @@ Stefan's plan from here: four pull requests, one preview at a time, each merged 
 
 **Tested** (headless Chromium): new `t75` (the ladder on every song and an imported one, the step picker and how steps open, wait mode with each hand, stars from first presses with a deliberate wrong key every fourth note, XP, only rung 5 written, Learn stars not counted, the merge, trouble spots named after deliberately missed bars, the loop's bars, speed and climb to full speed), plus the earlier tests listed below.
 **Not verified:** how wait mode feels with real hands, whether the star thresholds and loop speeds are right.
+
+## 3 Dec: PR 4, the progress chart
+
+Recording and playback were dropped at Stefan's say-so; this is the progress part only. Each finished run on an Arcade rung keeps that day's best accuracy (notes hit out of all notes; on Learn, keys right on the first press) as one small number on that rung's record: `days: { 'YYYY-MM-DD': percent }`. Days older than 60 are dropped when a run is saved. A run the crowd walked out of is not kept. The merge takes the better of each day and keeps the newest 60 days by date, so both devices keep the same ones (`mergeDays`, `t71` and `t76`). The song's details (About this piece, or Details on his own files) show a small chart of the last 60 days, one line per rung played, coloured from the page's own palette, with a key; a song never played shows none.
+
+**Tested** (headless Chromium): new `t76` (today's best kept and not lowered by a worse run, an old day dropped and a recent one kept, the stored save, the chart and its key, no chart for an unplayed song, the merge day by day) and `t71` with progress days in its random saves.
+**Not verified:** on the iPad; whether the chart reads well at a glance.
