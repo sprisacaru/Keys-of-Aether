@@ -26,13 +26,11 @@ function baseGame(o) {
       spb: 1,
       hit(n, m, q) {
         this.combo++;
-        if ([25, 50, 100, 200, 300].includes(this.combo)) {
-          this.call = { t: performance.now(), s: this.combo + ' NOTE STREAK!' };
-          juice(true);
-        }
+        if ([25, 50, 100, 200, 300].includes(this.combo))
+          juice(true); /* no banner: the streak is the number in the corner */
         if (this.stakes) this.stakes.meter = Math.min(1, this.stakes.meter + 0.03);
         this.best = Math.max(this.best, this.combo);
-        this.flash[m] = { t: performance.now(), bad: false };
+        this.flash[m] = { t: performance.now(), bad: false, col: noteCol(n) };
         this.fx.push({ m, t: performance.now(), q, col: noteCol(n) });
         if (q === 'perfect' && this.mode !== 'listen') this.burst(m, noteCol(n));
         if (this.arc) arcHit(this, n, q);
@@ -287,24 +285,30 @@ function startGame(mode, tier, L0) {
   $('lyr').style.display = L.lyr ? 'block' : 'none';
   $('lyrNow').textContent = '';
   $('lyrNxt').textContent = '';
-  $('hudTitle').textContent =
-    L.title.replace(/^(BOSS|HEROIC|SONG) · /, '') +
-    {
-      wait: ' · practice',
-      listen: ' · listen',
-      perform:
-        tier === 'fast'
-          ? ' · ⚡ fast'
-          : tier === 'blind'
-            ? ' · 👁 staff only'
-            : tier === 'slow'
-              ? ' · slow'
-              : tier === 'take'
-                ? ' · your take, not scored'
-                : '',
-    }[mode] +
-    (L.reps ? ' · reps' : '');
-  game.pal = [NOTE_COL.R, NOTE_COL.L, NOTE_COL.Rb];
+  {
+    /* the panel shows the piece's name, and its rung or kind of run as a small label beside it */
+    const full =
+        L.title.replace(/^(BOSS|HEROIC|SONG) · /, '') +
+        {
+          wait: ' · practice',
+          listen: ' · listen',
+          perform:
+            tier === 'fast'
+              ? ' · ⚡ fast'
+              : tier === 'blind'
+                ? ' · 👁 staff only'
+                : tier === 'slow'
+                  ? ' · slow'
+                  : tier === 'take'
+                    ? ' · your take, not scored'
+                    : '',
+        }[mode] +
+        (L.reps ? ' · reps' : ''),
+      cut = full.lastIndexOf(' · ');
+    $('hudTitle').textContent = cut > 0 ? full.slice(0, cut) : full;
+    $('hudTag').textContent = cut > 0 ? full.slice(cut + 3) : '';
+  }
+  game.pal = [NOTE_COL.R, NOTE_COL.L, NOTE_COL.R];
   handCard(game, mode, tier);
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
@@ -326,14 +330,26 @@ $('btnQuit').onclick = () => {
   game = null;
   wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
 };
+/* Sizes. The keyboard is 196px tall on an iPad-sized screen, as in the design, and the field is everything
+   above it. The stylesheet gets the keyboard's height and the depth of its tilt as settings on #play. */
+const kbHeight = (PH) => Math.max(Math.min(PH > 700 ? 196 : 170, PH * 0.27), Math.min(112, PH * 0.34));
 function resize() {
-  const r = cv.getBoundingClientRect(),
-    d = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.round(r.width * d);
-  cv.height = Math.round(r.height * d);
+  const pl = $('play'),
+    pr = pl.getBoundingClientRect(),
+    d = dprNow(),
+    kbH = Math.round(kbHeight(pr.height));
+  pl.style.setProperty('--kbh', kbH + 'px');
+  pl.style.setProperty('--persp', Math.round((1100 * kbH) / 196) + 'px');
+  cv._w = pr.width;
+  cv._ph = pr.height;
+  cv._h = pr.height - kbH;
+  cv._kbH = kbH;
+  cv.width = Math.round(cv._w * d);
+  cv.height = Math.round(cv._h * d);
   g2.setTransform(d, 0, 0, d, 0, 0);
-  cv._w = r.width;
-  cv._h = r.height;
+  kb.width = Math.round(cv._w * d);
+  kb.height = Math.round(kbH * KB_DEEP * d);
+  kb._sig = '';
 }
 window.addEventListener('resize', () => {
   if (game) resize();
@@ -342,24 +358,45 @@ window.addEventListener('resize', () => {
 function layout() {
   const G = game,
     W = cv._w,
+    PH = cv._ph,
     H = cv._h,
+    kbH = cv._kbH,
     free = G.mode === 'free',
     staffH = free
       ? 0
       : G.two
-        ? Math.min(H > 700 ? 270 : 190, H * (W > H ? 0.27 : 0.3))
-        : Math.min(H > 700 ? 170 : 120, H * 0.2),
-    wide = W > H,
-    stripH = 0,
+        ? Math.min(PH > 700 ? 270 : 190, PH * (W > PH ? 0.27 : 0.3))
+        : Math.min(PH > 700 ? 170 : 120, PH * 0.2),
     sheetOff = save.sheet !== true && G.tier !== 'blind' && !free,
-    kbH = Math.max(Math.min(H > 700 ? 230 : 170, H * 0.27), Math.min(112, H * 0.34)),
-    hitY = H - kbH,
-    topY = (sheetOff ? 0 : staffH) + 4;
+    hudH = sheetOff ? 0 : PH > 700 ? 128 : 100 /* the sheet-music strip sits below the corner panels */,
+    hitY = H,
+    topY = sheetOff ? 0 : hudH + staffH + 4,
+    KH = kbH * KB_DEEP,
+    persp = (1100 * kbH) / 196,
+    seenY =
+      (kbH * persp) /
+      (Math.cos(KB_TILT) * persp + kbH * Math.sin(KB_TILT)); /* how far down the tilted keys stay in view */
   const whites = [];
   for (let m = G.lo; m <= G.hi; m++) if (!isBlack(m)) whites.push(m);
   const ww = W / whites.length,
     keyX = (m) => (!isBlack(m) ? (whites.indexOf(m) + 0.5) * ww : whites.indexOf(m - 1) * ww + ww);
-  return { W, H, staffH: sheetOff ? 0 : staffH, stripH, kbH, hitY, topY, whites, ww, keyX, bw: ww * 0.6 };
+  return {
+    W,
+    H,
+    PH,
+    staffH: sheetOff ? 0 : staffH,
+    hudH,
+    kbH,
+    KH,
+    persp,
+    seenY,
+    hitY,
+    topY,
+    whites,
+    ww,
+    keyX,
+    bw: ww * 0.58,
+  };
 }
 const LOOK = 4;
 function rr(x, y, w, h, r) {
@@ -466,6 +503,10 @@ function frame(now) {
         }
     const count = G.beat < 0 ? Math.ceil(-G.beat) : 0;
     $('hudMid').textContent = count ? 'Ready… ' + count : G.arc ? arcFrame(G, adv, now) : journeyHud(G);
+    if (G._cnt !== !!count) {
+      G._cnt = !!count;
+      $('hudMid').className = count ? 'mid count' : 'mid';
+    }
     if (!G.done && G.notes.every((n) => n.state) && G.beat > G.end + (G.mode === 'wait' ? 0 : 0.5)) {
       G.done = true;
       setTimeout(() => {
@@ -492,116 +533,267 @@ function frame(now) {
 }
 
 /* ---------------- Drawing the play screen ----------------
-   Notes fall straight down as soft glowing bars, each exactly over its key. There are no lane lines: the key
-   under an approaching note glows in the note's colour and brightens on the hit, and only bar lines cross the
-   field. The night sky behind is the page's backdrop (#play in index.html), so this canvas stays transparent
-   above the keys. Glows are layered fills, not blurs: blurs are what cost frames on the iPad. */
-const NOTE_COL = { R: UI.cyan, L: UI.violet, Rb: '#7d9cff', star: '#fff3b0', any: UI.gold, dead: '#3a4060' },
-  noteCol = (n) =>
-    n.pitch === 'any'
-      ? NOTE_COL.any
-      : n.hand === 'L'
-        ? NOTE_COL.L
-        : isBlack(n.pitch)
-          ? NOTE_COL.Rb
-          : NOTE_COL.R,
+   Built to match design/screens/play.html; the values below are copied from that file.
+   - The field (#cv) holds the falling notes and is transparent: the sky is the page behind it.
+   - The keyboard is its own canvas (#kb), drawn flat and tilted toward the player by the stylesheet
+     (rotateX 24deg about its top edge), so its top edge, where notes land, lines up exactly with the notes.
+   - A note's glow is drawn once into a small picture and copied; nothing is blurred while playing. */
+const NOTE_COL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', any: '#f2c14e', bad: '#ff5d7a' },
+  noteCol = (n) => (n.pitch === 'any' ? NOTE_COL.any : n.hand === 'L' ? NOTE_COL.L : NOTE_COL.R),
   rgbOf = (hex) =>
     parseInt(hex.slice(1, 3), 16) + ',' + parseInt(hex.slice(3, 5), 16) + ',' + parseInt(hex.slice(5, 7), 16),
   fontT = (w, px) => w + ' ' + px + 'px ' + UI.fontText,
-  BLACK_H = 0.6; /* black keys reach this far down the keyboard; keyAt() uses the same figure */
+  BLACK_H = 0.6 /* black keys reach this far down the keyboard */,
+  KB_TILT = (24 * Math.PI) / 180,
+  KB_DEEP = 236 / 196 /* the tilted keyboard is this much longer than the space it is seen in */,
+  NOTE_W = 0.62 /* of a white key */,
+  dprNow = () => Math.min(window.devicePixelRatio || 1, 2);
 const RGB_OF = {};
 const rgbC = (hex) => RGB_OF[hex] || (RGB_OF[hex] = rgbOf(hex));
 
-/* The keyboard is drawn once per size into two layers (white keys, black keys) and copied each frame; the
-   lights for approaching, held and just-hit keys are laid between and over them. */
+/* One falling note, as in the design: a white-hot core fading to the hand's colour at both edges, a 1px light
+   border, and three stacked glows of 10, 28 and 60px. Kept as a short picture whose middle is stretched. */
+const noteSprites = {};
+function noteSprite(col, w) {
+  const d = dprNow(),
+    key = col + '|' + Math.round(w * d) + '|' + d;
+  if (noteSprites[key]) return noteSprites[key];
+  const M = 66,
+    CAP = 12,
+    h = 2 * CAP + 2,
+    c = document.createElement('canvas');
+  c.width = Math.ceil((w + 2 * M) * d);
+  c.height = Math.ceil((h + 2 * M) * d);
+  const x = c.getContext('2d'),
+    rgb = rgbC(col),
+    r = Math.min(7, w / 2);
+  x.scale(d, d);
+  for (const [blur, a] of [
+    [60, 0.4],
+    [28, 1],
+    [10, 1],
+  ]) {
+    x.shadowColor = 'rgba(' + rgb + ',' + a + ')';
+    x.shadowBlur = blur * d;
+    x.fillStyle = col;
+    x.beginPath();
+    x.roundRect(M, M, w, h, r);
+    x.fill();
+  }
+  x.shadowBlur = 0;
+  x.shadowColor = 'transparent';
+  const g = x.createLinearGradient(M, 0, M + w, 0);
+  g.addColorStop(0, col);
+  g.addColorStop(0.5, '#f2fbff');
+  g.addColorStop(1, col);
+  x.fillStyle = g;
+  x.beginPath();
+  x.roundRect(M, M, w, h, r);
+  x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.7)';
+  x.lineWidth = 1;
+  x.beginPath();
+  x.roundRect(M + 0.5, M + 0.5, w - 1, h - 1, Math.max(0, r - 0.5));
+  x.stroke();
+  return (noteSprites[key] = { c, M, CAP, h, d });
+}
+function drawNote(col, x0, y0, w, h) {
+  const s = noteSprite(col, w),
+    { c, M, CAP, d } = s,
+    cap = Math.min(CAP, h / 2),
+    sw = c.width,
+    dw = w + 2 * M;
+  g2.drawImage(c, 0, 0, sw, (M + cap) * d, x0 - M, y0 - M, dw, M + cap);
+  if (h > 2 * cap) g2.drawImage(c, 0, (M + CAP) * d, sw, 2 * d, x0 - M, y0 + cap, dw, h - 2 * cap);
+  g2.drawImage(c, 0, (M + s.h - cap) * d, sw, (cap + M) * d, x0 - M, y0 + h - cap, dw, cap + M);
+}
+/* the soft burst where a note meets the landing line: the upper half of a 140 by 92 glow */
+const burstSprites = {};
+function burstSprite(col) {
+  if (burstSprites[col]) return burstSprites[col];
+  const d = dprNow(),
+    c = document.createElement('canvas');
+  c.width = 140 * d;
+  c.height = 46 * d;
+  const x = c.getContext('2d'),
+    rgb = rgbC(col);
+  x.scale(d, d);
+  x.translate(70, 46);
+  x.scale(1, 46 / 70);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 70);
+  g.addColorStop(0, 'rgba(' + rgb + ',.8)');
+  g.addColorStop(0.45, 'rgba(' + rgb + ',.2)');
+  g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  x.fillStyle = g;
+  x.fillRect(-70, -70, 140, 70);
+  return (burstSprites[col] = c);
+}
+
+/* ---- the keyboard ---- */
+const kb = $('kb'),
+  k2 = kb.getContext('2d');
 let kbCache = null;
 function kbLayers(lay, G) {
-  const d = Math.min(window.devicePixelRatio || 1, 2),
-    key = [lay.W, lay.kbH, G.lo, G.hi, d].join();
+  const d = dprNow(),
+    key = [lay.W, lay.KH, G.lo, G.hi, d].join();
   if (kbCache && kbCache.key === key) return kbCache;
-  const { W, kbH, ww, bw } = lay,
-    bh = kbH * BLACK_H,
+  const { W, KH, ww, bw } = lay,
+    bh = KH * BLACK_H,
     mk = () => {
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(W * d));
-      c.height = Math.max(1, Math.round(kbH * d));
+      c.height = Math.max(1, Math.round(KH * d));
       const x = c.getContext('2d');
       x.scale(d, d);
       return [c, x];
     },
     [cw, x] = mk(),
-    [cb, y] = mk(),
-    gap = ww > 16 ? 1 : 0.5,
-    r = Math.min(5, ww * 0.16);
-  x.fillStyle = '#04050a';
-  x.fillRect(0, 0, W, kbH);
-  const wg = x.createLinearGradient(0, 0, 0, kbH);
-  wg.addColorStop(0, '#b9c0d4');
-  wg.addColorStop(0.07, '#eef1f9');
-  wg.addColorStop(0.8, '#e2e6f1');
-  wg.addColorStop(0.95, '#c7cddd');
-  wg.addColorStop(1, '#9ea6bc');
+    [cb, y] = mk();
+  x.fillStyle = '#04050c';
+  x.fillRect(0, 0, W, KH);
+  const wg = x.createLinearGradient(0, 0, 0, KH);
+  wg.addColorStop(0, '#2a2f4e');
+  wg.addColorStop(0.13, '#7b84a7');
+  wg.addColorStop(0.7, '#98a1c2');
+  wg.addColorStop(1, '#6c7496');
+  x.textAlign = 'center';
   lay.whites.forEach((m, i) => {
-    const x0 = i * ww + gap / 2,
-      w = ww - gap;
     x.fillStyle = wg;
     x.beginPath();
-    x.roundRect(x0, 0, w, kbH - 2, [0, 0, r, r]);
+    x.roundRect(i * ww + 1, 0, ww - 2, KH, [0, 0, 6, 6]);
     x.fill();
-    x.fillStyle = 'rgba(255,255,255,.55)'; /* the lit left edge of each key */
-    x.fillRect(x0, 0, Math.min(1.2, w * 0.06), kbH - 2 - r);
-    x.fillStyle = 'rgba(30,38,66,.16)'; /* and its shaded right edge */
-    x.fillRect(x0 + w - Math.min(2, w * 0.08), 0, Math.min(2, w * 0.08), kbH - 2 - r);
-    x.fillStyle = m === 60 ? '#a8780a' : m % 12 === 0 ? '#59607c' : '#8b92ab';
-    x.font = fontT(m % 12 === 0 ? 700 : 600, ww < 30 ? 10 : 12);
-    x.textAlign = 'center';
-    x.fillText(NAMES[m % 12] + (ww >= 22 ? Math.floor(m / 12) - 1 : ''), (i + 0.5) * ww, kbH - 12);
-    if (m === 60 && ww >= 26) {
-      x.font = fontT(700, 8);
-      x.fillText('MIDDLE', (i + 0.5) * ww, kbH - 26);
+    if (m % 12 === 0 && ww >= 18) {
+      /* C keys carry their name, as in the design, but placed where the tilt leaves them in view */
+      x.fillStyle = '#1b2038';
+      x.font = fontT(600, 10);
+      x.fillText('C' + (Math.floor(m / 12) - 1), (i + 0.5) * ww + 0.4, lay.seenY - 10);
     }
   });
-  const sh = x.createLinearGradient(0, 0, 0, 14); /* the shadow the fallboard casts on the keys */
-  sh.addColorStop(0, 'rgba(4,6,14,.55)');
-  sh.addColorStop(1, 'rgba(4,6,14,0)');
-  x.fillStyle = sh;
-  x.fillRect(0, 0, W, 14);
   for (let m = G.lo; m <= G.hi; m++)
     if (isBlack(m)) {
-      const x0 = lay.keyX(m) - bw / 2,
-        br = Math.min(3.5, bw * 0.2);
-      y.fillStyle = 'rgba(0,0,0,.38)'; /* shadow on the white keys beside it */
-      y.beginPath();
-      y.roundRect(x0 - 1, 0, bw + 3.5, bh + 3, [0, 0, br + 1, br + 1]);
-      y.fill();
+      const x0 = lay.keyX(m) - bw / 2;
+      y.shadowColor = 'rgba(0,0,0,.65)';
+      y.shadowBlur = 10 * d;
+      y.shadowOffsetY = 6 * d;
       const bg = y.createLinearGradient(0, 0, 0, bh);
-      bg.addColorStop(0, '#1c2030');
-      bg.addColorStop(0.85, '#0a0c14');
-      bg.addColorStop(1, '#020308');
+      bg.addColorStop(0, '#04050b');
+      bg.addColorStop(0.78, '#10142a');
+      bg.addColorStop(1, '#2a3052');
       y.fillStyle = bg;
       y.beginPath();
-      y.roundRect(x0, 0, bw, bh, [0, 0, br, br]);
+      y.roundRect(x0, 0, bw, bh, [0, 0, 5, 5]);
       y.fill();
-      const tg = y.createLinearGradient(0, 0, 0, bh * 0.9); /* the top face, catching a little light */
-      tg.addColorStop(0, '#2b3148');
-      tg.addColorStop(1, '#161a2a');
-      y.fillStyle = tg;
+      y.shadowColor = 'transparent';
+      y.shadowBlur = 0;
+      y.shadowOffsetY = 0;
+      y.save();
       y.beginPath();
-      y.roundRect(x0 + bw * 0.14, 0, bw * 0.72, bh * 0.88, [0, 0, br, br]);
-      y.fill();
-      y.fillStyle = 'rgba(190,205,255,.2)';
-      y.fillRect(x0 + bw * 0.14, bh * 0.88 - 1, bw * 0.72, 1);
+      y.roundRect(x0, 0, bw, bh, [0, 0, 5, 5]);
+      y.clip();
+      y.fillStyle = '#343b62'; /* the lighter lower lip */
+      y.fillRect(x0, bh - 3, bw, 3);
+      y.restore();
     }
   return (kbCache = { key, white: cw, black: cb });
 }
+/* Redrawn only when a light changes. A key being played takes the note's colour at its top and glows; the
+   next key to be played is tinted at its top only. */
+function kbDraw(lay, G, played, next) {
+  const sig = [lay.W, lay.KH, G.lo, G.hi, JSON.stringify(played), JSON.stringify(next)].join('|');
+  if (kb._sig === sig) return;
+  kb._sig = sig;
+  const { W, KH, ww, bw } = lay,
+    d = dprNow(),
+    L = kbLayers(lay, G),
+    bh = KH * BLACK_H;
+  k2.setTransform(d, 0, 0, d, 0, 0);
+  k2.clearRect(0, 0, W, KH);
+  k2.drawImage(L.white, 0, 0, W, KH);
+  const stops = (gr, list) => list.forEach(([o, c]) => gr.addColorStop(o, c)),
+    glow = (col, fn) => {
+      k2.shadowColor = col;
+      k2.shadowBlur = 26 * d;
+      fn();
+      k2.shadowBlur = 30 * d;
+      k2.shadowOffsetY = -6 * d;
+      fn();
+      k2.shadowColor = 'transparent';
+      k2.shadowBlur = 0;
+      k2.shadowOffsetY = 0;
+    };
+  lay.whites.forEach((m, i) => {
+    const p = played[m],
+      n = next[m];
+    if (!p && !n) return;
+    const gr = k2.createLinearGradient(0, 0, 0, KH),
+      shape = () => {
+        k2.beginPath();
+        k2.roundRect(i * ww + 1, 0, ww - 2, KH, [0, 0, 6, 6]);
+        k2.fill();
+      };
+    if (p)
+      stops(gr, [
+        [0, p],
+        [0.16, '#d9f4ff'],
+        [0.62, '#aeb9dc'],
+        [1, '#7a83a6'],
+      ]);
+    else
+      stops(gr, [
+        [0, n],
+        [0.26, '#8f9bc4'],
+        [0.7, '#98a1c2'],
+        [1, '#6c7496'],
+      ]);
+    k2.fillStyle = gr;
+    if (p) glow(p, shape);
+    shape();
+  });
+  k2.drawImage(L.black, 0, 0, W, KH);
+  for (let m = G.lo; m <= G.hi; m++) {
+    if (!isBlack(m) || (!played[m] && !next[m])) continue;
+    const p = played[m],
+      x0 = lay.keyX(m) - bw / 2,
+      gr = k2.createLinearGradient(0, 0, 0, bh),
+      shape = () => {
+        k2.beginPath();
+        k2.roundRect(x0, 0, bw, bh, [0, 0, 5, 5]);
+        k2.fill();
+      };
+    if (p)
+      stops(gr, [
+        [0, p],
+        [0.3, '#cfeeff'],
+        [0.7, '#3a4470'],
+        [1, '#2a3052'],
+      ]);
+    else
+      stops(gr, [
+        [0, next[m]],
+        [0.34, '#10142a'],
+        [0.78, '#10142a'],
+        [1, '#2a3052'],
+      ]);
+    k2.fillStyle = gr;
+    if (p) glow(p, shape);
+    shape();
+  }
+}
 
-/* "Perfect", "Good" or "Miss" in the middle of the field, with how early or late the key went down. It is
-   one line of page text, not canvas text, so it stays sharp and costs nothing while it is not showing. */
+/* "Perfect", "Good" or "Miss" at 150px from the top, with how early or late the key went down and a small
+   arc of ticks marking the same thing: the lit tick sits left of centre when early, right when late. */
 function hitWord(q, ms) {
   const el = $('hitWord');
   if (!el || !el.animate) return;
-  el.firstChild.textContent = q === 'perfect' ? 'Perfect' : q === 'good' ? 'Good' : 'Miss';
-  el.lastChild.textContent =
+  const ticks = el.firstChild.childNodes,
+    on = ms == null ? -1 : Math.max(0, Math.min(20, 10 + Math.round(ms / 10)));
+  if (el._on !== on) {
+    if (el._on >= 0 && ticks[el._on]) ticks[el._on].removeAttribute('class');
+    if (on >= 0) ticks[on].setAttribute('class', 'on');
+    el._on = on;
+  }
+  el.children[1].textContent = q === 'perfect' ? 'Perfect' : q === 'good' ? 'Good' : 'Miss';
+  el.children[2].textContent =
     ms == null
       ? ''
       : Math.abs(ms) < 8
@@ -610,134 +802,99 @@ function hitWord(q, ms) {
   el.className = q;
   if (el._a) el._a.cancel();
   el._a = el.animate(
-    [
-      { opacity: 0, transform: 'translate(-50%,5px)' },
-      { opacity: 1, transform: 'translate(-50%,0)', offset: 0.1 },
-      { opacity: 1, transform: 'translate(-50%,0)', offset: 0.55 },
-      { opacity: 0, transform: 'translate(-50%,-5px)' },
-    ],
-    { duration: q === 'miss' ? 420 : 640, easing: 'ease-out' },
+    [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
+    {
+      duration: q === 'miss' ? 450 : 700,
+      easing: 'ease-out',
+    },
   );
 }
 
 function draw(now) {
   const G = game,
     lay = layout(),
-    { W, H, hitY, topY, kbH, ww } = lay,
+    { W, hitY, topY, ww } = lay,
     free = G.mode === 'free',
     blind = G.tier === 'blind',
     fieldH = hitY - topY,
     yAt = (ahead) => hitY - fieldH * Math.min(1, Math.max(0, ahead) / LOOK);
-  g2.clearRect(0, 0, W, H);
+  g2.clearRect(0, 0, W, lay.H);
   g2.globalAlpha = 1;
-  g2.shadowBlur = 0;
-  /* where the hit word and the tempo line sit follows the layout */
-  const hwY = Math.round(cv.offsetTop + topY + fieldH * 0.16);
+  /* the text in the corners and the middle follows the game */
+  const hwY = Math.round(Math.max(lay.PH > 700 ? 150 : 130, topY + 24) + (G.L.lyr ? 84 : 0));
   if (G._hwY !== hwY) {
     G._hwY = hwY;
-    const hw = $('hitWord');
-    if (hw) hw.style.top = hwY + 'px';
+    $('hitWord').style.top = hwY + 'px';
   }
   if (!free) {
     const bars = Math.max(1, Math.ceil((G.end || 1) / G.bar)),
-      barNow = Math.min(bars, Math.max(1, Math.floor(Math.max(0, G.beat) / G.bar) + 1));
+      barNow = Math.min(bars, Math.max(1, Math.floor(Math.max(0, G.beat) / G.bar) + 1)),
+      pct = Math.round(100 * Math.max(0, Math.min(1, G.beat / (G.end || 1))));
     if (G._barNow !== barNow) {
       G._barNow = barNow;
-      const el = $('arcInfo');
-      if (el) el.textContent = Math.round(60 / G.spb) + ' BPM · BAR ' + barNow + ' / ' + bars;
+      $('hudBar').textContent = 'Bar ' + barNow + ' of ' + bars;
+      $('arcInfo').textContent = Math.round(60 / G.spb) + ' a minute';
+    }
+    if (G._pct !== pct) {
+      G._pct = pct;
+      $('hudProg').style.width = pct + '%';
     }
   }
-  /* a soft lift from the keys when the streak is long, and a cyan wash in overdrive */
-  const heat = Math.min(1, G.combo / 24),
-    od = !!(G.arc && G.arc.on);
-  if (od || heat > 0.1) {
-    const gh = fieldH * (od ? 0.55 : 0.3),
-      gr = g2.createLinearGradient(0, hitY - gh, 0, hitY);
-    gr.addColorStop(0, 'rgba(' + UI.cyanRgb + ',0)');
-    gr.addColorStop(1, 'rgba(' + UI.cyanRgb + ',' + (od ? 0.2 : 0.1 * heat) + ')');
-    g2.fillStyle = gr;
-    g2.fillRect(0, hitY - gh, W, gh);
+  const od = !!(G.arc && G.arc.on);
+  if (G._od !== od) {
+    G._od = od;
+    $('landLine').className = od ? 'od' : '';
   }
-  /* bar lines only: they show the beat's larger shape without drawing lanes */
-  const barN = G.bar;
-  g2.fillStyle = 'rgba(190,210,255,.085)';
-  for (let b = Math.ceil(G.beat / barN) * barN; b < G.beat + LOOK; b += barN)
-    g2.fillRect(0, yAt(b - G.beat), W, 1);
-  /* which keys to light: a key glows as its note comes down, and stays lit while the note is sounding */
-  const lit = {},
+  /* the notes, and from them which keys are sounding and which come next */
+  const played = {},
+    next = {},
     probe = window.__koaProbe ? [] : null;
+  let nextAt = null;
   if (!blind)
     for (const n of G.notes) {
       const a0 = n.start - G.beat,
         a1 = n.start + n.len - G.beat;
       if (a1 < -0.2 || a0 > LOOK) continue;
       const any = n.pitch === 'any',
-        col =
-          n.state === 3
-            ? NOTE_COL.dead
-            : G.arc && n.sp != null && !G.arc.broken[n.sp] && !n.state
-              ? NOTE_COL.star
-              : noteCol(n),
-        hitNow = n.state === 1 || n.state === 2;
-      if (!any && n.state !== 3) {
-        const k = hitNow ? (a1 > 0 ? 1 : 0) : a0 <= 0 ? 1 : a0 < 1.25 ? (1 - a0 / 1.25) * (1 - a0 / 1.25) : 0;
-        if (k > 0 && (!lit[n.pitch] || lit[n.pitch].k < k))
-          lit[n.pitch] = { k, col: n.state ? noteCol(n) : col };
+        hitNow = n.state === 1 || n.state === 2,
+        col = G.arc && n.sp != null && !G.arc.broken[n.sp] && !n.state ? NOTE_COL.star : noteCol(n);
+      if (!any) {
+        if (hitNow && a1 > 0) played[n.pitch] = noteCol(n);
+        else if (!n.state && (nextAt == null || n.start <= nextAt + 1e-6)) {
+          nextAt = n.start;
+          if (!next[n.pitch]) next[n.pitch] = col;
+        }
       }
       if (hitNow && a1 < 0) continue;
       const cxk = any ? W / 2 : lay.keyX(n.pitch),
-        kw = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww,
-        tw = kw * (any ? 0.45 : isBlack(n.pitch) ? 0.38 : 0.34),
+        w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W,
         A = Math.max(a0, 0),
         B = Math.max(Math.min(a1 - 0.06, LOOK), Math.min(LOOK, A + 0.14));
       if (Math.min(a1 - 0.06, LOOK) <= A) continue;
       const yb = yAt(A),
         yt = yAt(B),
-        x0 = cxk - tw,
-        w = tw * 2,
-        h = yb - yt,
-        rad = Math.min(7, tw * 0.8, h / 2),
-        dead = n.state === 3,
-        rgb = rgbC(col);
-      if (probe) probe.push({ p: n.pitch, x: cxk, w, y0: yt, y1: yb });
-      if (!dead) {
-        g2.fillStyle = 'rgba(' + rgb + ',.10)';
+        h = Math.max(yb - yt, Math.min(14, yb - topY)),
+        x0 = cxk - w / 2,
+        y0 = yb - h;
+      if (probe) probe.push({ p: n.pitch, x: cxk, w, y0, y1: yb });
+      if (n.state === 3) {
+        g2.fillStyle = 'rgba(124,133,176,.22)';
         g2.beginPath();
-        g2.roundRect(x0 - 6, yt - 6, w + 12, h + 12, rad + 6);
+        g2.roundRect(x0, y0, w, h, Math.min(7, w / 2, h / 2));
         g2.fill();
-        g2.fillStyle = 'rgba(' + rgb + ',.22)';
-        g2.beginPath();
-        g2.roundRect(x0 - 2.5, yt - 2.5, w + 5, h + 5, rad + 2.5);
-        g2.fill();
+        continue;
       }
-      g2.fillStyle = 'rgba(' + rgb + ',' + (dead ? 0.3 : hitNow ? 1 : 0.92) + ')';
-      g2.beginPath();
-      g2.roundRect(x0, yt, w, h, rad);
-      g2.fill();
-      if (!dead) {
-        g2.fillStyle = hitNow ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.26)';
-        g2.beginPath();
-        g2.roundRect(x0 + w * 0.3, yt + 2, w * 0.4, Math.max(0, h - 4), Math.min(rad, w * 0.2));
-        g2.fill();
-      }
-      if (!n.state && a0 >= -0.03) {
-        const ch = Math.min(h, 4);
-        g2.fillStyle = 'rgba(255,255,255,.92)'; /* the bright leading edge: this is what meets the key */
-        g2.beginPath();
-        g2.roundRect(x0, yb - ch, w, ch, Math.min(rad, ch / 2));
-        g2.fill();
-        if (!any && n.finger && h > 15) {
-          const fs = Math.max(9, Math.min(16, Math.round(tw * 1.25)));
-          g2.fillStyle = '#04060d';
-          g2.font = fontT(800, fs);
-          g2.textAlign = 'center';
-          g2.fillText(n.finger, cxk, yb - ch - 3);
-        }
+      drawNote(col, x0, y0, w, h);
+      if (!n.state && !any && n.finger && h >= 22) {
+        g2.fillStyle = '#06101c';
+        g2.font = fontT(700, 12);
+        g2.textAlign = 'center';
+        g2.fillText(n.finger, cxk, yb - 7);
       }
     }
   if (blind) {
     g2.fillStyle = UI.quiet;
-    g2.font = fontT(600, 14);
+    g2.font = fontT(500, 14);
     g2.textAlign = 'center';
     g2.fillText('Read the staff. The field is dark.', W / 2, (topY + hitY) / 2);
   }
@@ -745,10 +902,9 @@ function draw(now) {
     G.trail = G.trail.filter((t) => now - t.t < 2600);
     for (const t of G.trail) {
       const k = (now - t.t) / 2600,
-        x = lay.keyX(Math.max(G.lo, Math.min(G.hi, t.m))),
-        col = isBlack(t.m) ? UI.violet : UI.cyan;
+        x = lay.keyX(Math.max(G.lo, Math.min(G.hi, t.m)));
       g2.globalAlpha = 1 - k;
-      g2.fillStyle = col;
+      g2.fillStyle = isBlack(t.m) ? NOTE_COL.L : NOTE_COL.R;
       g2.beginPath();
       g2.arc(x, yAt(k * LOOK), 9, 0, 2 * Math.PI);
       g2.fill();
@@ -756,101 +912,62 @@ function draw(now) {
     }
     if (!G.trail.length) {
       g2.fillStyle = UI.quiet;
-      g2.font = fontT(600, 14);
+      g2.font = fontT(500, 14);
       g2.textAlign = 'center';
       g2.fillText('Tap or slide across the keys', W / 2, (topY + hitY) / 2);
     }
   }
-  if (G.call && now - G.call.t < 1500) {
-    const k = (now - G.call.t) / 1500;
-    g2.globalAlpha = k < 0.15 ? k / 0.15 : 1 - Math.max(0, k - 0.6) / 0.4;
-    g2.fillStyle = UI.gold;
-    g2.font = '500 ' + Math.round(Math.min(40, W / 16)) + 'px ' + UI.fontDisp;
-    g2.textAlign = 'center';
-    g2.fillText(G.call.s, W / 2, topY + fieldH * 0.42);
-    g2.globalAlpha = 1;
+  if (G.flashT && now - G.flashT.t < 260 && !G.flashT.good) {
+    g2.fillStyle = `rgba(255,60,90,${0.16 * (1 - (now - G.flashT.t) / 260)})`;
+    g2.fillRect(0, 0, W, lay.H);
   }
-  if (G.flashT && now - G.flashT.t < 260) {
-    g2.fillStyle = G.flashT.good
-      ? `rgba(${UI.cyanRgb},${0.1 * (1 - (now - G.flashT.t) / 260)})`
-      : `rgba(255,60,90,${0.2 * (1 - (now - G.flashT.t) / 260)})`;
-    g2.fillRect(0, topY, W, fieldH);
+  /* a key that was just struck stays lit for a moment even if its note was short; a wrong key shows red */
+  for (const m in G.flash) {
+    const f = G.flash[m];
+    if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || NOTE_COL.R;
   }
-  /* the keyboard */
-  const kb = kbLayers(lay, G),
-    bh = kbH * BLACK_H,
-    fl = (m) => {
-      const f = G.flash[m];
-      return f && now - f.t < 240 ? f : null;
-    },
-    light = (m, x0, w, h) => {
-      const f = fl(m),
-        L = lit[m];
-      if (L) {
-        const rgb = rgbC(L.col),
-          gr = g2.createLinearGradient(0, hitY, 0, hitY + h);
-        gr.addColorStop(0, 'rgba(' + rgb + ',' + 0.85 * L.k + ')');
-        gr.addColorStop(0.55, 'rgba(' + rgb + ',' + 0.5 * L.k + ')');
-        gr.addColorStop(1, 'rgba(' + rgb + ',' + 0.18 * L.k + ')');
-        g2.fillStyle = gr;
-        g2.fillRect(x0, hitY, w, h);
-      } else if (held[m] && !f) {
-        g2.fillStyle = 'rgba(' + UI.cyanRgb + ',.3)';
-        g2.fillRect(x0, hitY, w, h);
-      }
-      if (f) {
-        const k = 1 - (now - f.t) / 240;
-        g2.fillStyle = f.bad ? 'rgba(255,70,100,' + 0.7 * k + ')' : 'rgba(255,255,255,' + 0.6 * k + ')';
-        g2.fillRect(x0, hitY, w, h);
-      }
-    };
-  g2.drawImage(kb.white, 0, hitY, W, kbH);
-  lay.whites.forEach((m, i) => {
-    if (lit[m] || held[m] || G.flash[m]) light(m, i * ww + 0.5, ww - 1, kbH - 2);
-  });
-  g2.drawImage(kb.black, 0, hitY, W, kbH);
-  for (let m = G.lo; m <= G.hi; m++)
-    if (isBlack(m) && (lit[m] || held[m] || G.flash[m])) light(m, lay.keyX(m) - lay.bw / 2, lay.bw, bh);
-  if (probe) G._probe = { notes: probe, keyX: lay.keyX, ww, bw: lay.bw, hitY };
-  /* the line the notes land on: thin, lit, breathing with the beat */
-  const pulse = 1 - (((G.beat % 1) + 1) % 1),
-    lg = g2.createLinearGradient(0, hitY - 16, 0, hitY);
-  lg.addColorStop(0, 'rgba(' + UI.cyanRgb + ',0)');
-  lg.addColorStop(1, 'rgba(' + UI.cyanRgb + ',' + (0.1 + 0.12 * pulse + 0.1 * heat) + ')');
-  g2.fillStyle = lg;
-  g2.fillRect(0, hitY - 16, W, 16);
-  g2.fillStyle = 'rgba(' + (heat > 0.5 ? UI.violetRgb : UI.cyanRgb) + ',' + (0.65 + 0.3 * pulse) + ')';
-  g2.fillRect(0, hitY - 1, W, 2);
-  /* a hit: a soft bloom on the key in the note's colour, and a few sparks on a Perfect */
+  for (const m in played) delete next[m];
+  if (!nextAt || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
+  for (const m in held) if (!played[m] && !next[m] && m >= G.lo && m <= G.hi) next[m] = '#5d6690';
+  kbDraw(lay, G, played, next);
+  if (probe) G._probe = { notes: probe, keyX: lay.keyX, ww, bw: lay.bw, hitY, played, next };
+  /* the burst where a sounding note meets the line, stronger for a moment on the hit */
+  for (const m in played) {
+    if (played[m] === NOTE_COL.bad) continue;
+    const f = G.flash[m],
+      k = f && now - f.t < 420 ? 1 - ((now - f.t) / 420) * 0.45 : 0.55;
+    g2.globalAlpha = k;
+    g2.drawImage(burstSprite(played[m]), lay.keyX(+m) - 70, hitY - 46, 140, 46);
+  }
+  g2.globalAlpha = 1;
   G.fx = G.fx.filter((f) => now - f.t < 420);
-  for (const f of G.fx) {
-    const k = (now - f.t) / 420,
-      x = lay.keyX(Math.max(G.lo, Math.min(G.hi, f.m))),
-      r = 22 + 30 * k,
-      rgb = rgbC(f.col || UI.cyan),
-      rg = g2.createRadialGradient(x, hitY, 0, x, hitY, r);
-    rg.addColorStop(0, 'rgba(' + rgb + ',' + 0.6 * (1 - k) + ')');
-    rg.addColorStop(1, 'rgba(' + rgb + ',0)');
-    g2.fillStyle = rg;
-    g2.fillRect(x - r, hitY - r, 2 * r, 2 * r);
-  }
   G.parts = G.parts.filter((p) => now - p.t < 650);
   for (const p of G.parts) {
     const k = (now - p.t) / 1000,
       x = lay.keyX(Math.max(G.lo, Math.min(G.hi, p.m))) + Math.cos(p.a) * p.v * k,
       y = hitY + Math.sin(p.a) * p.v * k + 220 * k * k;
+    if (y > hitY) continue;
     g2.globalAlpha = Math.max(0, 1 - k / 0.65);
     g2.fillStyle = p.col;
     g2.fillRect(x - 1.25, y - 1.25, 2.5, 2.5);
   }
   g2.globalAlpha = 1;
-  if (!free && lay.staffH > 0) drawStaff(lay);
+  if (!free && lay.staffH > 0) {
+    g2.save();
+    g2.translate(0, lay.hudH);
+    drawStaff(lay);
+    g2.restore();
+  }
   if (mic) {
     const heard = performance.now() - mic.noteT < 700 && mic.note > 0;
     g2.textAlign = 'right';
-    g2.font = fontT(600, 11);
+    g2.font = fontT(500, 11);
     g2.fillStyle = heard ? UI.good : UI.dim;
-    g2.fillText(heard ? '🎤 hearing you' : '🎤 listening', W - 10, topY + 16);
+    g2.fillText(
+      heard ? '🎤 hearing you' : '🎤 listening',
+      W - 22,
+      Math.max(topY + 16, lay.PH > 700 ? 124 : 104),
+    );
   }
 }
 
@@ -1442,43 +1559,61 @@ function drawStaff(lay) {
   g2.stroke();
 }
 
-// touch keyboard on the canvas
+// The on-screen keys. The keyboard is tilted by the stylesheet, so a touch is mapped back through the tilt
+// (the same 24 degrees and depth) to find the key under it.
 const ptr = {};
+function kbPoint(lay, sx, sy) {
+  const c = Math.cos(KB_TILT),
+    sn = Math.sin(KB_TILT),
+    d = lay.persp,
+    y = (sy * d) / (c * d + sy * sn);
+  return { x: lay.W / 2 + ((sx - lay.W / 2) * (d - y * sn)) / d, y };
+}
+function kbScreen(lay, x, y) {
+  /* the other way: where a point on the keyboard lands on the screen (used by the tests) */
+  const c = Math.cos(KB_TILT),
+    sn = Math.sin(KB_TILT),
+    d = lay.persp,
+    k = d / (d - y * sn);
+  return { x: lay.W / 2 + (x - lay.W / 2) * k, y: y * c * k };
+}
 function keyAt(e) {
   if (!game) return null;
-  const r = cv.getBoundingClientRect(),
-    x = e.clientX - r.left,
-    y = e.clientY - r.top,
-    lay = layout();
-  if (y < lay.hitY) return null;
-  if (y < lay.hitY + lay.kbH * 0.6)
+  const r = $('kbWrap').getBoundingClientRect(),
+    lay = layout(),
+    p = kbPoint(lay, e.clientX - r.left, e.clientY - r.top);
+  if (p.y < 0) return null;
+  if (p.y < lay.KH * BLACK_H)
     for (let m = game.lo; m <= game.hi; m++)
-      if (isBlack(m) && Math.abs(x - lay.keyX(m)) < lay.bw / 2) return m;
-  return lay.whites[Math.max(0, Math.min(lay.whites.length - 1, Math.floor(x / lay.ww)))];
+      if (isBlack(m) && Math.abs(p.x - lay.keyX(m)) < lay.bw / 2) return m;
+  return lay.whites[Math.max(0, Math.min(lay.whites.length - 1, Math.floor(p.x / lay.ww)))];
 }
-cv.addEventListener('pointerdown', (e) => {
-  const m = keyAt(e);
-  if (m == null) return;
-  e.preventDefault();
-  ptr[e.pointerId] = m;
-  press(m, 0.7, 'touch');
-});
-cv.addEventListener('pointermove', (e) => {
-  if (!(e.pointerId in ptr) || !game || game.mode !== 'free') return;
-  const m = keyAt(e);
-  if (m != null && m !== ptr[e.pointerId]) {
-    release(ptr[e.pointerId]);
+{
+  const el = $('kbWrap');
+  el.addEventListener('pointerdown', (e) => {
+    const m = keyAt(e);
+    if (m == null) return;
+    e.preventDefault();
     ptr[e.pointerId] = m;
     press(m, 0.7, 'touch');
-  }
-});
-const up = (e) => {
-  const m = ptr[e.pointerId];
-  if (m != null) {
-    release(m);
-    delete ptr[e.pointerId];
-  }
-};
-cv.addEventListener('pointerup', up);
-cv.addEventListener('pointercancel', up);
-cv.addEventListener('pointerleave', up);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!(e.pointerId in ptr) || !game || game.mode !== 'free') return;
+    const m = keyAt(e);
+    if (m != null && m !== ptr[e.pointerId]) {
+      release(ptr[e.pointerId]);
+      ptr[e.pointerId] = m;
+      press(m, 0.7, 'touch');
+    }
+  });
+  const up = (e) => {
+    const m = ptr[e.pointerId];
+    if (m != null) {
+      release(m);
+      delete ptr[e.pointerId];
+    }
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', up);
+}

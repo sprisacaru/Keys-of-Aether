@@ -157,7 +157,8 @@ $('hcGo').onclick = () => {
 };
 {
   const lab = () => {
-    $('btnSheet').textContent = '♪ Sheet music: ' + (save.sheet === true ? 'on' : 'off');
+    $('btnSheet').className = 'pBtn' + (save.sheet === true ? ' on' : '');
+    $('btnSheet').setAttribute('aria-label', 'Sheet music: ' + (save.sheet === true ? 'on' : 'off'));
   };
   lab();
   $('btnSheet').onclick = () => {
@@ -184,14 +185,18 @@ function journeyHud(G) {
       ? 'listening'
       : '';
   $('arcGhost').style.color = UI.bad;
+  $('arcCap0').textContent = 'NOTES';
   $('arcNdlCap').textContent = S ? 'NERVE' : 'ACCURACY';
-  $('arcNdl').setAttribute(
-    'transform',
-    'rotate(' + Math.round(-90 + 180 * Math.max(0, Math.min(1, S ? S.meter : acc))) + ' 38 40)',
-  );
-  $('arcMidCap').textContent = boss ? 'THE SILENCE' : 'PROGRESS';
-  $('arcPower').style.width =
-    Math.round(100 * (boss ? 1 - hit / total : Math.max(0, Math.min(1, G.beat / (G.end || 1))))) + '%';
+  {
+    const v = Math.max(0, Math.min(1, S ? S.meter : acc)),
+      c = $('arcCrowd');
+    c.style.width = Math.round(v * 100) + '%';
+    c.style.background = v < 0.25 ? UI.bad : v < 0.5 ? UI.gold : '';
+  }
+  /* the second bar is only for the boss, whose health it shows; the piece's progress is in the other panel */
+  $('arcOdRow').style.display = boss ? '' : 'none';
+  $('arcMidCap').textContent = 'THE SILENCE';
+  $('arcPower').style.width = Math.round(100 * (1 - hit / total)) + '%';
   $('arcPower').style.background = boss ? UI.violet : '';
   $('arcPower').style.boxShadow = 'none';
   const P = G.L.pass || {},
@@ -200,9 +205,8 @@ function journeyHud(G) {
     mc = [UI.soft, UI.gold, UI.warn, UI.violet][st];
   $('arcMult').textContent = '★' + st;
   $('arcMult').style.color = mc;
-  $('arcDial').style.borderColor = mc;
   $('arcStreakN').textContent = G.combo;
-  return '';
+  return G.call && performance.now() - G.call.t < 1500 ? G.call.s : '';
 }
 function touchStreak() {
   const today = new Date().toLocaleDateString('en-CA'),

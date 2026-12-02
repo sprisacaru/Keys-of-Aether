@@ -32,9 +32,12 @@ function arcSetup(G) {
   const th = THEMES.find((t) => t.id === arcSave().theme) || THEMES[0];
   $('cv').style.filter = th.f;
   $('arcHud').style.display = G ? 'flex' : 'none';
+  $('arcCap0').textContent = 'SCORE';
   $('arcNdlCap').textContent = 'CROWD';
   $('arcMidCap').textContent = 'OVERDRIVE';
+  $('arcOdRow').style.display = '';
   $('arcPower').style.background = '';
+  $('arcCrowd').style.background = '';
   if (!G) return;
   let ideal = 0;
   G.notes.forEach((n, i) => {
@@ -151,20 +154,16 @@ function arcFrame(G, adv, now) {
   }
   $('arcScore').textContent = a.score.toLocaleString();
   $('arcMult').textContent = '×' + a.mult * (a.on ? 2 : 1);
-  $('arcStreak').textContent = '';
   $('arcStreakN').textContent = a.streak;
-  $('arcNdl').setAttribute(
-    'transform',
-    'rotate(' + Math.round(-90 + 180 * Math.max(0, Math.min(1, a.meter))) + ' 38 40)',
-  );
-  {
-    const mc = a.on ? UI.cyan : [UI.soft, UI.gold, UI.warn, UI.violet][Math.min(3, a.mult - 1)];
-    $('arcDial').style.borderColor = mc;
-    $('arcMult').style.color = mc;
-  }
+  $('arcMult').style.color = a.on ? UI.cyan : '';
   const c = $('arcCrowd');
   c.style.width = Math.round(a.meter * 100) + '%';
-  c.style.background = a.meter < 0.25 ? UI.bad : a.meter < 0.5 ? UI.gold : UI.good;
+  c.style.background =
+    a.meter < 0.25
+      ? UI.bad
+      : a.meter < 0.5
+        ? UI.gold
+        : ''; /* the design's cyan-to-violet bar while the crowd is with you */
   $('arcPower').style.width = Math.round(a.power * 100) + '%';
   $('arcPower').style.boxShadow = a.on ? '0 0 10px ' + UI.cyan : 'none';
   return a.failed

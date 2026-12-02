@@ -22,6 +22,7 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 - `arcade/songs.js`: built-in Arcade songs, written by `node tools/make-arcade.mjs`, which merges `arcade/real.json` (real scores, from `tools/real2arcade.py`). **Edit the generators, never their output.**
 - `tools/bundle.py`: makes the single-file bundle the tests run against. It inlines every local script tag in `index.html` by itself, so a new file needs only its tag; `tools/check-syntax.mjs` fails if one is left behind.
 - `assets/`: what the page itself loads: `fonts/` (Cormorant Garamond and Inter, SIL OFL) and `backdrops/` (Stefan's pictures, copied from `design/backdrops/` as each is used). The stylesheet refers to them as `url(assets/...)` and `tools/bundle.py` embeds them.
+- The play screen is three layers: the sky (page background), the field canvas `#cv` (falling notes), and the keyboard canvas `#kb`, which is drawn flat and tilted by the stylesheet (`#kbTilt`, rotateX 24deg). `layout()` in `js/engine.js` holds the sizes; `kbPoint` and `kbScreen` are the tilt's maths in both directions. Change the tilt in one place and you must change the other.
 - Colours and type are settings in `:root` at the top of the stylesheet; drawing code reads them through `UI` in `js/core.js`. Do not hard-code a palette colour.
 - `tools/tests/*.py`: browser tests (Playwright driving Chrome).
 - `LICENSE`, `THIRD-PARTY-NOTICES.md`, `arcade/LICENSES.md`: all rights reserved, except four CC-licensed song charts that are documented there and credited on their cards.
@@ -54,7 +55,7 @@ The three doors on the menu:
 - He will also open the preview in a browser on his Mac to look around, without the keyboard. Every screen must still lay out properly at desktop sizes, and the on-screen keys must still work with a pointer. (The Mac's browser has no save of his, so the preview starts empty there.)
 - Each publish adds about 4 MB to the repo's history. If that becomes a nuisance, the fix is to deploy Pages from an Actions workflow instead; that needs a change in the repo's Pages settings, which is Stefan's to make.
 
-Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall, `t69` the save copy kept before a cloud merge and its undo, `t70` the play screen's two hard rules (every falling note centred on its key with no lane lines; no wording about a mouse or computer keyboard).
+Which test covers what: `t64` song import and unlocks, `t65` song sync between two devices against a simulated GitHub, `t66` the five rungs on every built-in song, `t67` warm-up and the menu strip, `t42` shop and daily setlist, `t60` every screen at a given size, `t63` shop song slots, `t68` the preview wall, `t69` the save copy kept before a cloud merge and its undo, `t70` the play screen's hard rules (every falling note centred on its key with no lane lines; the tilted keyboard's top edge on the landing line and touches landing on the right key; no wording about a mouse or computer keyboard).
 
 ## Things that have bitten before
 
