@@ -86,8 +86,15 @@
   #kbTilt{position:absolute;left:0;top:0;width:100%;height:calc(var(--kbh) * 1.2041);transform-origin:50% 0%;transform:rotateX(24deg);background:#04050c}
   #kb{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
   #kbShade{position:absolute;left:0;top:0;width:100%;height:26px;background:linear-gradient(180deg,rgba(3,4,10,.85),transparent);pointer-events:none}
-  #landLine{position:absolute;left:0;bottom:calc(var(--kbh) - 1px);width:100%;height:2px;background:linear-gradient(90deg,transparent 0%,#9a6bff 18%,#35d7ff 50%,#9a6bff 82%,transparent 100%);box-shadow:0 0 14px #35d7ff,0 0 30px rgba(154,107,255,.7);pointer-events:none}
-  #landLine.od{box-shadow:0 0 18px #35d7ff,0 0 44px #35d7ff,0 0 30px rgba(154,107,255,.7)}
+  #landLine{--lR:#35d7ff;--lL:#9a6bff;position:absolute;left:0;bottom:calc(var(--kbh) - 1px);width:100%;height:2px;background:linear-gradient(90deg,transparent 0%,var(--lL) 18%,var(--lR) 50%,var(--lL) 82%,transparent 100%);box-shadow:0 0 14px var(--lR),0 0 30px color-mix(in srgb,var(--lL) 70%,transparent);pointer-events:none}
+  #landLine.od{box-shadow:0 0 18px var(--lR),0 0 44px var(--lR),0 0 30px color-mix(in srgb,var(--lL) 70%,transparent)}
+#arcThemes{display:inline-flex;gap:7px;align-items:flex-start;margin-right:4px}
+.thSw{width:26px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:500 9px/1 Inter,sans-serif;letter-spacing:.02em;color:#8890b8;white-space:nowrap}
+.thSw i{display:block;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);box-shadow:0 0 0 1px rgba(160,170,230,.3)}
+.thSw.on i{box-shadow:0 0 0 2px #0a0c1c,0 0 0 3.5px #f4f1ea,0 0 12px var(--a)}
+.thSw.lock i{opacity:.32;filter:saturate(.5)}
+.thSw:focus-visible{outline:none}.thSw:focus-visible i{box-shadow:0 0 0 2px #0a0c1c,0 0 0 3.5px var(--a)}
+.stR{flex-wrap:wrap;justify-content:flex-end}
   #kbFade{position:absolute;left:0;bottom:0;width:100%;height:60px;background:linear-gradient(180deg,transparent,rgba(2,3,8,.75));pointer-events:none}
   #hitWord{position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;z-index:3}
   #hitWord line{stroke:#6f7aa8;stroke-width:1} #hitWord line.on{stroke:#35d7ff;stroke-width:2}
@@ -141,7 +148,8 @@
   .scrTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:34px;line-height:44px;letter-spacing:.3em;color:#f3f1ff;text-shadow:0 0 20px rgba(154,107,255,.5);text-transform:uppercase}
   .scrBody{position:relative;z-index:1;margin:26px 28px 40px;display:flex;flex-direction:column;gap:10px}
   .chipX{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font-size:12px;font-weight:500;letter-spacing:.04em;color:#aab2d6;display:inline-flex;align-items:center;gap:8px;white-space:nowrap} .chipX .xp{color:#f2c14e} .chipX .sep{color:#7c85b0}
-  .mBtn.gold{border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e} .mBtn:disabled{opacity:.45}
+  .mBtn.gold{border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e}
+#setFx .mBtn[aria-pressed="true"]{border-color:#f4f1ea;color:#f4f1ea;background:rgba(244,241,234,.1)} .mBtn:disabled{opacity:.45}
   .chipRow{display:flex;flex-wrap:wrap;gap:8px} .chipRow:empty{display:none} .chipB{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font:500 12px var(--font-text);letter-spacing:.04em;color:#aab2d6;text-transform:none;display:inline-flex;align-items:center;gap:6px} .chipB.on{border-color:rgba(242,193,78,.6);color:#f2c14e} .chipB:disabled{opacity:.4}
   /* ---- The Arcade, copied from design/screens/arcade.html. ---- */
   #arcade{display:none;position:relative;min-height:100%;padding:0;margin:0;max-width:none;width:100%;gap:0;background:var(--bg)} #arcade.on{display:block}
@@ -320,6 +328,7 @@
     <p class="setNote" id="micNote"></p>
     <div class="setRow"><div class="setT"><b>Drum beat</b><span>A quiet beat under the Journey pieces.</span></div><button class="sw" role="switch" aria-checked="true" aria-label="Drum beat" id="btnBeat"></button></div>
     <div class="setRow"><div class="setT"><b>Sheet music strip</b><span>Shows the staff above the falling notes.</span></div><button class="sw" role="switch" aria-checked="false" aria-label="Sheet music strip" id="setSheet"></button></div>
+    <div class="setRow"><div class="setT"><b>Effects</b><span>The sparks and glow when you hit notes. Light or off if the game stutters; this device only.</span></div><div class="setBtns" id="setFx" role="group" aria-label="Effects"><button class="mBtn" data-fx="full">Full</button><button class="mBtn" data-fx="light">Light</button><button class="mBtn" data-fx="off">Off</button></div></div>
     <div class="setRow"><div class="setT"><b>The game's piano on your keys</b><span>Whether the game sounds the notes you play. Auto: only when the keyboard is silent.</span></div><button class="mBtn" id="btnSound">Game piano on my keys: auto</button></div>
     <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup save</button></div></div>
     <div id="cloudBox" class="setBox" style="display:none"><p class="small">Keeps your progress in your own private GitHub repo so phone and iPad share it. The token is stored only on this device.</p>
@@ -389,14 +398,14 @@
 <div class="screen" id="arcade">
   <div class="scrSky" id="arcSky" aria-hidden="true"></div><div class="scrShade" id="arcShade" aria-hidden="true"></div>
   <div class="scrTop"><div class="stL"><button class="mBtn" id="arcBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Arcade</h1></div>
-    <div class="stR"><span class="chipX" id="arcRank"></span><button class="mBtn gold" id="impPick">+ Bring in a song file</button></div></div>
+    <div class="stR"><span id="arcThemes" role="group" aria-label="Highway theme"></span><span class="chipX" id="arcRank"></span><button class="mBtn gold" id="impPick">+ Bring in a song file</button></div></div>
   <div class="scrBody">
     <div class="arcLine" id="arcNote"></div>
     <input type="file" id="impFile" multiple style="display:none">
     <p class="arcLine" id="impMsg"></p>
     <div id="arcList"></div>
     <div id="arcMine"></div>
-    <div class="tierH"><h2 class="disp" style="color:#aab2d6">Note colours and microphone</h2><span class="hair" aria-hidden="true"></span></div>
+    <div class="tierH"><h2 class="disp" style="color:#aab2d6">Microphone</h2><span class="hair" aria-hidden="true"></span></div>
     <div class="chipRow" id="arcTop"></div>
   </div>
 </div>
@@ -476,6 +485,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/journey-map.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/journey-results.js"></script>
 <script src="js/songs.js"></script>
 <script src="js/arcade.js"></script>

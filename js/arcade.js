@@ -7,14 +7,16 @@ const RANKS = [
   [4500, 'Arena act'],
   [12000, 'Legend'],
 ];
+/* Each theme is a palette: the right hand's colour, the left hand's (always lighter or darker, not only a
+   different hue), the gold phrases, and what a hit gives off. How each is earned is unchanged. */
 const THEMES = [
-  { id: 'neon', name: 'Neon', f: '', need: 0 },
-  { id: 'ember', name: 'Ember', f: 'hue-rotate(150deg) saturate(1.15)', need: 10 },
-  { id: 'emerald', name: 'Emerald', f: 'hue-rotate(-80deg)', need: 25 },
-  { id: 'gold', name: 'Gold', f: 'sepia(.75) saturate(2.4) hue-rotate(-12deg)', fc: true },
-  { id: 'ice', name: 'Ice', f: 'hue-rotate(40deg) saturate(.7) brightness(1.1)', price: 400 },
-  { id: 'sunset', name: 'Sunset', f: 'hue-rotate(110deg) saturate(1.4)', price: 600 },
-  { id: 'noir', name: 'Noir', f: 'grayscale(1) contrast(1.15)', price: 800 },
+  { id: 'neon', name: 'Neon', R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', kind: 'sparks', need: 0 },
+  { id: 'ember', name: 'Ember', R: '#ffb347', L: '#ff5a36', star: '#7fe3ff', kind: 'embers', need: 10 },
+  { id: 'emerald', name: 'Emerald', R: '#3dffb0', L: '#2bb3ff', star: '#f2c14e', kind: 'sparks', need: 25 },
+  { id: 'gold', name: 'Gold', R: '#ffd36b', L: '#e8962a', star: '#7fe3ff', kind: 'glints', fc: true },
+  { id: 'ice', name: 'Ice', R: '#c4f1ff', L: '#7fb8ff', star: '#f2c14e', kind: 'shards', price: 400 },
+  { id: 'sunset', name: 'Sunset', R: '#ffb3c8', L: '#ff8a3d', star: '#7fe3ff', kind: 'embers', price: 600 },
+  { id: 'noir', name: 'Noir', R: '#ffffff', L: '#9aa3b8', star: '#f2c14e', kind: 'dust', price: 800 },
 ];
 const arcSave = () => arcMig(save.arcade || (save.arcade = { xp: 0, songs: {}, theme: 'neon', v: 2 }));
 const arcRec = (id, d) => (arcSave().songs[id] || {})[d] || { stars: 0, score: 0 };
@@ -25,12 +27,19 @@ const arcStars = () =>
   );
 const arcAnyFC = () => Object.values(arcSave().songs).some((s) => Object.values(s).some((r) => r.fc));
 const arcRank = () => RANKS.filter((r) => arcSave().xp >= r[0]).pop();
+/* what earns a locked theme, in full and as a tag under its swatch */
+const themeEarn = (t) =>
+  t.price
+    ? `buy it in the shop for ${t.price} XP`
+    : t.fc
+      ? 'play any rung with a full combo'
+      : `earn ${t.need} Arcade stars`;
+const themeTag = (t) => (t.price ? t.price + ' XP' : t.fc ? 'FC' : t.need + ' ★');
 const themeOpen = (t) => (t.price ? !!(save.owned || {})[t.id] : t.fc ? arcAnyFC() : arcStars() >= t.need);
 const stars5 = (n) => '★'.repeat(n) + '☆'.repeat(5 - n),
   starsH = (n) => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span>';
 function arcSetup(G) {
-  const th = THEMES.find((t) => t.id === arcSave().theme) || THEMES[0];
-  $('cv').style.filter = th.f;
+  palUse(arcSave().theme);
   $('arcHud').style.display = G ? 'flex' : 'none';
   $('arcCap0').textContent = 'SCORE';
   $('arcNdlCap').textContent = 'CROWD';
@@ -317,12 +326,11 @@ function renderArcade() {
     `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${tot} ★`;
   $('arcRank').title = nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} Arcade XP (you have ${S.xp}).` : '';
   $('impPick').style.display = IMP ? '' : 'none';
-  $('arcTop').innerHTML =
-    `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>` +
-    THEMES.map(
-      (t) =>
-        `<button class="chipB${S.theme === t.id ? ' on' : ''}" data-theme="${t.id}" ${themeOpen(t) ? '' : 'disabled'}>${themeOpen(t) ? '' : '🔒 '}${t.name}</button>`,
-    ).join('');
+  $('arcTop').innerHTML = `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>`;
+  $('arcThemes').innerHTML = THEMES.map((t) => {
+    const open = themeOpen(t);
+    return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i>${open ? '' : themeTag(t)}</button>`;
+  }).join('');
   $('arcNote').innerHTML =
     'Five rungs a song: right hand slow, right hand, left hand, both hands slow, both hands. ' +
     '<details class="more inl"><summary>How the rungs and scoring work</summary><span class="moreBody">' +
@@ -791,12 +799,21 @@ $('arcTop').onclick = async (e) => {
   if (b.id === 'arcMic') {
     await $('btnMic').onclick();
     renderArcade();
-  } else if (b.dataset.theme) {
-    arcSave().theme = b.dataset.theme;
-    prefSet('theme');
-    persist();
-    renderArcade();
   }
+};
+$('arcThemes').onclick = (e) => {
+  const b = e.target.closest('[data-theme]');
+  if (!b) return;
+  const t = THEMES.find((x) => x.id === b.dataset.theme);
+  if (!themeOpen(t)) {
+    $('impMsg').textContent = `${t.name} is locked: ${themeEarn(t)}.`;
+    return;
+  }
+  arcSave().theme = t.id;
+  prefSet('theme');
+  persist();
+  renderArcade();
+  $('impMsg').textContent = `Highway theme: ${t.name}.`;
 };
 $('arcBack').onclick = () => show('title');
 $('arList').onclick = () => renderArcade();
