@@ -48,6 +48,12 @@ jobs:
       - name: Save copy before a cloud merge, and undo (t69)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t69
+      - name: The save merge with many random saves (t71)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t71
+      - name: A save made by the live game loads with nothing lost (t72)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t72
       - name: Play screen rules, notes over their keys and piano-only wording (t70)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t70

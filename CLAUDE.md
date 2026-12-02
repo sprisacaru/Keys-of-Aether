@@ -45,7 +45,7 @@ The three doors on the menu:
 
 ## Automatic checks
 
-`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t69`, `t70`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
+`.github/workflows/checks.yml` runs on every push to any branch: the three checkers, the formatting check, the bundle, the syntax check, then `t68`, `t69`, `t71`, `t72`, `t70`, `t64`, `t19` and `t33` one at a time through `tools/run-test.py` (which turns a test's printed verdict into pass or fail; the tests themselves always exit 0; on GitHub each test gets up to three attempts, because a bot on a slow shared machine can miss a note for no reason in the code). A red cross on a commit means it must not be merged. It deploys nothing. The long tests (`t66`, `t67`, `t60`, `t65`) are still run by hand when their area changes.
 
 Settings (microphone, drum beat, sheet music, cloud save, backup, reset) is its own screen, opened from the menu; tests reach it with `window.__koa.openSettings()`.
 

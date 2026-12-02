@@ -1,7 +1,7 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw
-VPS = {'ipad-land': (1112, 834), 'ipad-port': (834, 1112), 'phone': (390, 844)}
+VPS = {'ipad-land': (1112, 834), 'ipad-port': (834, 1112), 'phone': (390, 844), 'mac': (1440, 900)}
 async def run(name, w, h, p):
     b = await p.chromium.launch(executable_path=__import__('os').environ.get('KOA_CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
     pg = await b.new_page(viewport={'width': w, 'height': h}, has_touch=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append('console: ' + m.text[:160]) if m.type == 'error' or 'engraving' in m.text else None)
