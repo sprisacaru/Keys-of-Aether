@@ -517,3 +517,8 @@ Stefan saw the play screen, menu, Arcade and results in the preview ("this is li
 - Desktop size (1440 by 900, for looking around on the Mac): eight screens laid out without overflow, and a pointer press on the tilted on-screen keys played the right key.
 - **Not verified:** anything on the iPad or in Safari; the frame rate there; the tilted keyboard under real fingers; the sound; cloud save against the real GitHub. Stefan has seen the play screen, menu, Arcade and results in the preview; he has not yet seen Warm-up, the map, the stop page, Backstage, Settings or the import screen.
 - **Waiting on Stefan:** a look at those six in the preview, then the word to merge.
+
+## 2 Dec: Journey map redrawn in the specification
+
+- Stefan reviewed the rebuilt screens in the preview: all matched what he wanted except the Journey map, which read as dots on a photograph. That was the design's fault, not the build's; the build matched it.
+- `design/screens/journey.html` (and its shot) is redrawn as a lit road winding into the distance, with stops as spheres on pools of light with columns rising from them, a diamond for the boss, rings and a floating name card on the current stop. `design/DESIGN.md` has the curve and the rules. Rendered here in headless Chromium; Stefan has not seen it yet. The game is unchanged.
