@@ -539,3 +539,11 @@ Built from the "Journey map" entry in `design/DESIGN.md` and `design/screens/jou
 - **Tested, headless Chromium in the cloud only:** see the list below. Looked at beside the design at 1112 by 834 with six stops done, with all thirteen done, during the lighting moment, at 1440 by 900 and at phone size.
 - **Not verified:** on the iPad or in Safari; how smoothly the lighting moment runs there (thirteen towns with glow filters).
 - **Browser tests run one at a time on the final build, all clean:** `t19`, `t60` (iPad landscape and phone), `t70`, `t68`, `t69`, `t64`, `t33`, `t44`, `t45`, `t13`, `t41`, `t42`. The three checkers, the formatting check and the bundle's syntax check pass.
+
+## 2 Dec, night: full QC before Stefan tests the preview
+
+- **All 29 browser tests, one at a time, headless Chromium, on the build that is in the preview: clean on the first attempt.** `t13 t19 t22b t30 t31 t33 t40 t41 t42 t44 t45 t47 t48 t49 t51 t52 t60` (iPad landscape, iPad portrait, phone) `t61 t62 t63 t64 t65 t66 t67 t68 t69 t70`. The three checkers, the formatting check and the bundle's syntax check pass. The automatic checks on GitHub passed on the same commit.
+- **Sound, measured rather than heard:** a meter on the game's own output, in the headless browser. All four piano sounds (grand, electric piano, synth lead, music box) sound at four pitches from low A to high C and at the right pitch (the music box sounds an octave up, as it is written to); the 13 grand-piano recordings load; the metronome click, kick, hi-hat and both chimes sound. Pedal: a released key keeps sounding with the pedal down, stops when it comes up, and stops at once with no pedal.
+- **Looked at:** every screen on the `t60` sheets at iPad landscape and phone size, the map with none, six and all thirteen stops done, and the map's lighting moment frame by frame. Nothing out of place.
+- A cross-check of the page against the code found no button or panel the code looks for that is missing.
+- **Not verified, and cannot be from here:** how any of it sounds through a speaker, the real pedal, the real keyboard's timing, the microphone, the iPad's frame rate, Safari.
