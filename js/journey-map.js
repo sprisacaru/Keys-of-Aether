@@ -42,103 +42,318 @@ const frontier = () => {
 };
 
 // ---------------- The Journey map ----------------
-/* Copied from design/screens/journey.html: a glowing path over Stefan's valley picture, with done, current
-   and locked stops, the region's progress, the current stop's card and the next stop's card. The path's
-   points are the design's, in its 1112 by 834 frame; the stops are spread along it whatever their number. */
-const MAP_PTS = [
-  [470, 735],
-  [535, 705],
-  [592, 668],
-  [640, 628],
-  [688, 588],
-  [740, 550],
-  [796, 514],
-  [846, 474],
-  [884, 432],
-  [912, 390],
-  [936, 348],
-  [958, 306],
-  [978, 266],
-];
-function mapPoint(i, n) {
-  const t = n > 1 ? (i * (MAP_PTS.length - 1)) / (n - 1) : 0,
-    a = Math.floor(t),
-    b = Math.min(MAP_PTS.length - 1, a + 1),
-    f = t - a;
-  return [
-    MAP_PTS[a][0] + (MAP_PTS[b][0] - MAP_PTS[a][0]) * f,
-    MAP_PTS[a][1] + (MAP_PTS[b][1] - MAP_PTS[a][1]) * f,
-  ];
+/* Copied from design/screens/journey.html and the "Journey map" entry in design/DESIGN.md. Each stop is a small
+   town on a road that winds into the distance. Towns not reached are dark silhouettes; a town lights up when its
+   stop is cleared and stays lit; the current stop's town is larger and violet. Everything is drawn in the
+   design's 1112 by 834 frame and the whole frame is scaled to fit the screen. */
+const MAP_W = 1112,
+  MAP_H = 834;
+/* the road: one smooth curve from the foreground (d = 0) to the horizon (d = 1); stop i of n sits at d = i / (n - 1) */
+const roadAt = (d) => [
+    575 + Math.pow(d + 0.05, 0.5) * (1 - d) * 1000 * Math.sin(2.6 * Math.PI * d + 0.35),
+    786 - 456 * (1 - Math.pow(1 - d, 1.4)),
+  ],
+  roadScale = (d) => 1 - 0.58 * d /* everything shrinks with distance */,
+  roadPath = (d0, d1) => {
+    let s = '';
+    for (let j = 0; j <= 14; j++) {
+      const p = roadAt(d0 + ((d1 - d0) * j) / 14);
+      s += (j ? ' L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    }
+    return s;
+  };
+/* One town, in a 160 by 130 box with the ground along the bottom: a back row of plain blocks, a front row of
+   five buildings (six, with a clock tower, for a boss stop and the last stop) chosen from house, block, tower
+   and hall, two street lamps and two trees. It is drawn from a seed that is the stop's number, and the same
+   random numbers are used whatever its state, so a town is the same town dark, lit or current.
+   state: 'dark' (not reached), 'lit' (done, cyan), 'cur' (current, violet). wait: seconds before its windows
+   start to come on, when it is lighting up as a moment. */
+function townSvg(k, state, big, wait) {
+  const R = rng(1000 + k * 7919),
+    r = (a, b) => a + (b - a) * R(),
+    lit = state !== 'dark',
+    acc = state === 'cur' ? '#9a6bff' : '#35d7ff',
+    F = lit ? `url(#tf${k})` : '#070916',
+    B = lit ? `url(#tb${k})` : '#05060f',
+    S = lit ? acc : 'rgba(160,170,230,0.30)',
+    so = lit ? 0.95 : 1,
+    fs = `fill="${F}" stroke="${S}" stroke-opacity="${so}" stroke-width="0.9" stroke-linejoin="round"`,
+    f1 = (v) => v.toFixed(1),
+    dly = () => ((wait || 0) + R()).toFixed(2);
+  let out = '',
+    tip = { x: 80, y: 130 };
+  const glow = (el) => {
+      /* anything that shines: only on a lit town, and able to come on late */
+      const d = dly();
+      if (lit) out += el.replace('/>', ` class="tw" style="animation-delay:${d}s"/>`);
+    },
+    win = (x, y, w, h, p) => {
+      const on = R() < p,
+        c = R(),
+        o = (0.72 + 0.28 * R()).toFixed(2),
+        col = c < 0.55 ? '#f4fbff' : c < 0.8 ? acc : '#cbbcff';
+      if (on)
+        glow(
+          `<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="0.4" fill="${col}" opacity="${o}"/>`,
+        );
+      else dly();
+    },
+    door = (cx, top, rr, o) => {
+      const d = `M${f1(cx - rr)} 130 V${f1(top)} a${rr} ${rr} 0 0 1 ${f1(2 * rr)} 0 V130 Z`;
+      if (lit) glow(`<path d="${d}" fill="#ffe9b0" opacity="${o}"/>`);
+      else {
+        dly();
+        out += `<path d="${d}" fill="#04050c" opacity="1"/>`;
+      }
+    },
+    top = (x, y) => {
+      if (y < tip.y) tip = { x, y };
+    };
+  /* the back row */
+  for (let x = 10, j = 0; j < 7 && x < 138; j++) {
+    const w = r(12, 20),
+      h = r(24, 42),
+      y = 130 - h,
+      cols = w > 15.5 ? 2 : 1;
+    out += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${B}" stroke="${S}" stroke-opacity="${lit ? 0.35 : 0.5}" stroke-width="0.6"/>`;
+    for (let yy = y + 4; yy < 123; yy += 8.5)
+      for (let c = 0; c < cols; c++)
+        win(cols === 2 ? x + 3.1 + c * (w - 9.6) : x + w / 2 - 1.7, yy, 3.4, 5.3, 0.36);
+    x += w + r(2, 5);
+  }
+  /* the front row: which buildings, then how wide each is so that they fill the box */
+  const kinds = ['hall', 'block', 'tower', 'house', ['block', 'house', 'block'][Math.floor(R() * 3)]];
+  if (big) kinds.push('clock');
+  for (let i = kinds.length - 1; i > 0; i--) {
+    const j = Math.floor(R() * (i + 1));
+    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+  }
+  const ws = kinds.map((t) =>
+      t === 'hall'
+        ? r(30, 34)
+        : t === 'block'
+          ? r(19, 22)
+          : t === 'tower'
+            ? r(13, 15)
+            : t === 'clock'
+              ? 20
+              : r(19, 21.5),
+    ),
+    gap = 2.6,
+    fit = (120.6 - gap * (kinds.length - 1)) / ws.reduce((a, b) => a + b, 0);
+  let x = 19.5;
+  kinds.forEach((t, bi) => {
+    const w = ws[bi] * fit,
+      cx = x + w / 2;
+    if (t === 'house') {
+      const h = r(27, 29.5),
+        y = 130 - h;
+      out += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${fs} /><path d="M${f1(x - 1.5)} ${f1(y)} L${f1(cx)} ${f1(y - 11.2)} L${f1(x + w + 1.5)} ${f1(y)} Z" ${fs} /><rect x="${f1(x + w * 0.68)}" y="${f1(y - 10.6)}" width="3.2" height="6.9" ${fs} />`;
+      for (let c = 0; c < 2; c++) win(x + 3 + c * 5.3, y + 4, 3.8, 4.8, 0.85);
+      door(cx, 122, 2.6, 0.95);
+      top(cx, y - 11.2);
+    } else if (t === 'block') {
+      const h = r(44, 60),
+        y = 130 - h,
+        ax = x + w * 0.3,
+        nc = Math.max(2, Math.floor((w - 4.4) / 4.1));
+      out += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${fs} /><rect x="${f1(x - 1)}" y="${f1(y - 2.4)}" width="${f1(w + 2)}" height="2.4" ${fs} /><path d="M${f1(ax)} ${f1(y - 2.4)} v-9" stroke="${S}" stroke-opacity="${so}" stroke-width="0.9" stroke-linejoin="round" fill="none"/>`;
+      glow(`<circle cx="${f1(ax)}" cy="${f1(y - 12)}" r="1.3" fill="#ff8fa3"/>`);
+      for (let yy = y + 4; yy < 122; yy += 7)
+        for (let c = 0; c < nc; c++) win(x + 3.1 + c * 4.1, yy, 2.6, 3.8, 0.72);
+      top(ax, y - 11.4);
+    } else if (t === 'tower') {
+      const h = r(70, 84),
+        y = 130 - h;
+      out += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${fs} /><rect x="${f1(x - 1.5)}" y="${f1(y + 10)}" width="${f1(w + 3)}" height="2" ${fs} /><path d="M${f1(x)} ${f1(y)} L${f1(cx)} ${f1(y - 22)} L${f1(x + w)} ${f1(y)} Z" ${fs} />`;
+      glow(`<circle cx="${f1(cx)}" cy="${f1(y - 22)}" r="2" fill="#ffffff"/>`);
+      glow(`<circle cx="${f1(cx)}" cy="${f1(y - 22)}" r="5" fill="${acc}" opacity="0.45"/>`);
+      for (let yy = y + 16; yy < 121; yy += 7.4)
+        for (let c = 0; c < 2; c++) win(cx - 3.8 + c * 4.7, yy, 3.0, 4.2, 0.75);
+      top(cx, y - 22);
+    } else if (t === 'hall') {
+      const h = r(28, 31),
+        y = 130 - h,
+        rx = (w - 12.2) / 2,
+        ry = rx * 1.06;
+      out += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${fs} /><path d="M${f1(cx - rx)} ${f1(y)} A${f1(rx)} ${f1(ry)} 0 0 1 ${f1(cx + rx)} ${f1(y)} Z" ${fs} /><path d="M${f1(cx)} ${f1(y - ry)} v-7" stroke="${S}" stroke-opacity="${so}" stroke-width="0.9" stroke-linejoin="round" fill="none"/>`;
+      for (let c = -1; c <= 1; c++) door(cx + c * (w * 0.3), 119, 3.2, 0.9);
+      for (let c = -1; c <= 1; c++) win(cx - 1.8 + c * 5.8, y + 4, 3.6, 3.8, 0.92);
+      top(cx, y - ry - 7);
+    } else {
+      /* the clock tower of a boss stop or the last stop: the tallest thing in the town */
+      out += `<rect x="${f1(x)}" y="26.0" width="${f1(w)}" height="104.0" ${fs} /><rect x="${f1(x - 2)}" y="50.0" width="${f1(w + 4)}" height="2.4" ${fs} /><path d="M${f1(x - 1)} 26.0 L${f1(cx)} -4.0 L${f1(x + w + 1)} 26.0 Z" ${fs} /><circle cx="${f1(cx)}" cy="38.0" r="6.4" fill="${lit ? '#f4fbff' : '#0b0d1c'}" stroke="${S}" stroke-opacity="${so}" stroke-width="0.9" stroke-linejoin="round" />`;
+      if (lit)
+        out += `<path d="M${f1(cx)} 38.0 v-4.4 M${f1(cx)} 38.0 h3.2" stroke="#10204a" stroke-width="1.1" stroke-linecap="round" fill="none"/>`;
+      glow(`<circle cx="${f1(cx)}" cy="-4.0" r="2.4" fill="#ffffff"/>`);
+      glow(`<circle cx="${f1(cx)}" cy="-4.0" r="7" fill="${acc}" opacity="0.5"/>`);
+      for (let yy = 58; yy < 121; yy += 7.6)
+        for (let c = 0; c < 3; c++) win(x + 3.3 + c * ((w - 9.8) / 2), yy, 3.2, 4.4, 0.75);
+      top(cx, -4);
+    }
+    x += w + gap * fit;
+  });
+  /* two street lamps and two trees on the ground line */
+  for (const lx of [14, 146]) {
+    out += `<path d="M${lx} 130 v-15" stroke="${S}" stroke-opacity="${so}" stroke-width="0.9" fill="none"/>`;
+    if (lit) {
+      glow(`<circle cx="${lx}" cy="114" r="5.5" fill="#ffe9b0" opacity="0.35"/>`);
+      glow(`<circle cx="${lx}" cy="114" r="1.9" fill="#fff6d8"/>`);
+    } else {
+      dly();
+      dly();
+      out += `<circle cx="${lx}" cy="114" r="1.6" fill="#0b0d1c" stroke="${S}" stroke-width="0.6"/>`;
+    }
+  }
+  for (const tx of [26, 134])
+    out += `<path d="M${tx} 130 v-8" stroke="${S}" stroke-opacity="0.6" stroke-width="0.9" fill="none"/><circle cx="${tx}" cy="118" r="5.2" fill="${lit ? '#0c1f3f' : '#060814'}" stroke="${S}" stroke-opacity="0.6" stroke-width="0.7"/>`;
+  return {
+    tip,
+    svg:
+      '<svg aria-hidden="true" width="100%" height="100%" viewBox="0 -4 160 134" preserveAspectRatio="xMidYMax meet" style="display:block;overflow:visible">' +
+      (lit
+        ? `<defs><linearGradient id="tf${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22327a"/><stop offset="1" stop-color="#0b1236"/></linearGradient><linearGradient id="tb${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141d4e"/><stop offset="1" stop-color="#080c26"/></linearGradient></defs>`
+        : '') +
+      out +
+      '</svg>',
+  };
 }
-const CHECK_SVG =
-    '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#04050c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.8 2.8L11 4.5"/></svg>',
-  LOCK_SVG =
-    '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#aab2d6" stroke-width="1.4"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 014 0v1.5"/></svg>',
-  stopName = (L) => String(L.title || '').replace(/^(BOSS|HEROIC|SONG) · /, ''),
+const stopName = (L) => String(L.title || '').replace(/^(BOSS|HEROIC|SONG) · /, ''),
   xpChip = () => {
     const rk = arcRank();
     return `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${arcStars()} ★`;
   };
+/* the stops that were cleared the last time the map was drawn, so that a newly cleared one can light up as a
+   moment. Kept in memory only: it is not part of the save. */
+let mapSeen = null;
+function mapFit() {
+  const w = $('sceneWrap'),
+    st = $('mapStage');
+  if (!st || !w.clientWidth) return;
+  const k = Math.min(w.clientWidth / MAP_W, w.clientHeight / MAP_H);
+  st.style.transform = `translate(${((w.clientWidth - MAP_W * k) / 2).toFixed(1)}px,${((w.clientHeight - MAP_H * k) / 2).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  st.style.setProperty('--tap', (44 / k).toFixed(1) + 'px'); /* every town can be touched in a 44px square */
+}
+window.addEventListener('resize', mapFit);
 function renderMap() {
   const o = order(),
     n = o.length,
     cur = frontier(),
-    ci = o.indexOf(cur),
     L = lessons[cur],
     doneN = o.filter((id) => starsOf(id) >= 1).length,
     all = doneN >= n,
-    P = o.map((_, i) => mapPoint(i, n)),
-    line = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(0) + ' ' + p[1].toFixed(0)).join(' '),
-    lit = line(P.slice(0, ci + 1));
+    ci = all ? n - 1 : o.indexOf(cur),
+    dOf = (i) => (n > 1 ? i / (n - 1) : 0),
+    px = (v) => v.toFixed(1) + 'px',
+    still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    fresh = mapSeen && !still ? o.filter((id) => starsOf(id) >= 1 && !mapSeen.has(id)) : [],
+    moment = fresh.length > 0;
+  mapSeen = new Set(o.filter((id) => starsOf(id) >= 1));
   $('mapXp').innerHTML = xpChip();
-  $('mapRegion').textContent = 'Region ' + index.regions[0].id + ' · ' + index.regions[0].name;
+  $('mapRegLab').textContent = 'Region ' + index.regions[0].id + ' of 7';
+  $('mapRegion').textContent = index.regions[0].name;
   $('mapProgN').textContent = doneN;
   $('mapProgOf').textContent = 'of ' + n + ' stops';
+  $('mapProgStars').textContent = o.reduce((a, id) => a + starsOf(id), 0) + ' ★';
   $('mapProgBar').style.width = Math.round((100 * doneN) / n) + '%';
-  $('sceneWrap').innerHTML =
-    `<svg id="scene" aria-hidden="true" viewBox="0 0 1112 834" preserveAspectRatio="none"><path d="${line(P)}" fill="none" stroke="rgba(160,170,230,0.35)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
-    (ci > 0
-      ? `<path d="${lit}" fill="none" stroke="#9a6bff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="${lit}" fill="none" stroke="#35d7ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
-      : '') +
-    '</svg>' +
-    o
-      .map((id, i) => {
-        const st = starsOf(id),
-          open = unlocked(id),
-          kind = st >= 1 ? 'done' : id === cur ? 'cur' : open ? 'open' : 'lock',
-          size = kind === 'cur' ? 56 : Math.round(46 - (19 * i) / Math.max(1, n - 1));
-        return `<button class="mStop nodeG ${kind}" data-id="${id}" ${open ? '' : 'disabled'} aria-label="Stop ${i + 1}: ${hesc(stopName(lessons[id]))}${st ? ', ' + st + ' of 3 stars' : ''}" title="${hesc(stopName(lessons[id]))}${st ? ' ' + '★'.repeat(st) : ''}" style="left:${(P[i][0] / 11.12).toFixed(2)}%;top:${(P[i][1] / 8.34).toFixed(2)}%;width:${size}px;height:${size}px">${kind === 'done' ? CHECK_SVG : kind === 'lock' ? LOCK_SVG : `<span>${i + 1}</span>`}</button>`;
-      })
-      .join('');
-  document.querySelectorAll('#sceneWrap .mStop').forEach((b) => {
+  /* the road: behind the current stop it is lit, ahead of it a faint dotted line */
+  let road = '';
+  for (let i = 0; i < n - 1; i++) {
+    const p = roadPath(dOf(i), dOf(i + 1)),
+      s = roadScale(dOf(i)),
+      f = (v) => (v * s).toFixed(2),
+      rd = `d="${p}" fill="none" stroke-linecap="round" stroke-linejoin="round"`,
+      isNew = moment && fresh.includes(o[i]) && i < ci;
+    if (i >= ci || isNew)
+      road += `<path ${rd} stroke="#8f9bd8" stroke-width="${f(20)}" opacity="0.10" filter="url(#jb2)"/><path ${rd} stroke="#aab2d6" stroke-width="${f(2.25)}" stroke-dasharray="${f(2)} ${f(9)}" opacity="0.7"/>`;
+    if (i < ci)
+      road += `<g${isNew ? ' class="rdNew"' : ''}><path ${rd} pathLength="1" stroke="#9a6bff" stroke-width="${f(34)}" opacity="0.22" filter="url(#jb1)"/><path ${rd} pathLength="1" stroke="#35d7ff" stroke-width="${f(12)}" opacity="0.55" filter="url(#jb2)"/><path ${rd} pathLength="1" stroke="#eafaff" stroke-width="${f(3.2)}"/></g>`;
+  }
+  let h =
+    `<svg id="scene" aria-hidden="true" width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}"><defs><filter id="jb1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="jb2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>${road}</svg>` +
+    '<div class="mapMist a" aria-hidden="true"></div><div class="mapMist b" aria-hidden="true"></div>';
+  /* the towns, the farthest first so that nearer ones sit in front */
+  for (let i = n - 1; i >= 0; i--) {
+    const id = o[i],
+      l = lessons[id],
+      st = starsOf(id),
+      open = unlocked(id),
+      isCur = !all && id === cur,
+      state = isCur ? 'cur' : st >= 1 ? 'lit' : 'dark',
+      d = dOf(i),
+      s = roadScale(d),
+      [x, y] = roadAt(d),
+      w = (isCur ? 176 : l.boss || i === n - 1 ? 150 : 132) * s,
+      th = (w * 134) / 160,
+      acc = isCur ? '#9a6bff' : '#35d7ff',
+      isNew = moment && (isCur || fresh.includes(id)),
+      wait = isNew ? (isCur ? 2 : 0) : null,
+      T = townSvg(i + 1, state, l.boss || i === n - 1, wait),
+      nm = hesc(stopName(l)),
+      fade = isNew ? ` mapIn" style="animation-delay:${wait}s;` : '" style="',
+      ell = (cls, ew, eh, extra) =>
+        `<div aria-hidden="true" class="${cls}${fade}left:${px(x - ew / 2)};top:${px(y - eh / 2)};width:${px(ew)};height:${px(eh)};${extra}"></div>`;
+    if (state === 'dark') h += ell('tSh', 1.25 * w, 0.25 * w, '');
+    else {
+      h += ell(
+        'tPool',
+        (isCur ? 1.5 : 1.25) * w,
+        (isCur ? 0.3 : 0.25) * w,
+        `background:radial-gradient(closest-side,${acc}cc 0%,${acc}40 55%,transparent 100%)`,
+      );
+      h += `<div aria-hidden="true" class="tHalo${fade}left:${px(x - 0.7 * w)};top:${px(y + 4 - 0.92 * w)};width:${px(1.4 * w)};height:${px(0.92 * w)};background:radial-gradient(closest-side,${acc}40 0%,transparent 100%);filter:blur(${isCur ? 4 : 5}px)"></div>`;
+    }
+    if (isCur) {
+      const k = w / 160,
+        bx = x - w / 2 + T.tip.x * k,
+        by = y - th + (T.tip.y + 4) * k;
+      h +=
+        ell('tRing', 2.25 * w, 0.45 * w, 'border-color:rgba(183,155,255,0.6)') +
+        ell('tRing', 3.3 * w, 0.66 * w, 'border-color:rgba(183,155,255,0.28)');
+      h += `<div aria-hidden="true" class="tBeam${fade}left:${px(bx - 0.036 * w)};top:${px(by + 5 - 1.05 * w)};width:${px(0.072 * w)};height:${px(1.05 * w)}"></div>`;
+    }
+    h += `<button class="mTown nodeG ${st >= 1 ? 'done' : isCur ? 'cur' : open ? 'open' : 'lock'}${isNew ? ' mapNew' : ''}" data-id="${id}" ${open ? '' : 'disabled'} aria-label="Stop ${i + 1}: ${nm}${st ? ', ' + st + ' of 3 stars' : open ? '' : ', not reached yet'}" title="${nm}${st ? ' ' + '★'.repeat(st) : ''}" style="left:${px(x - w / 2)};top:${px(y - th)};width:${px(w)};height:${px(th)};filter:${state === 'dark' ? 'none' : `drop-shadow(0 0 ${(10 * s).toFixed(1)}px ${acc})`}${isNew ? `;animation-delay:${wait}s` : ''}">${T.svg}${isNew ? `<span class="tOld" style="animation-delay:${wait}s">${townSvg(i + 1, 'dark', l.boss || i === n - 1).svg}</span>` : ''}</button>`;
+    {
+      const bh = Math.round(5 + 17 * s),
+        pill = `min-width:${bh + 2}px;height:${bh}px;padding:0 ${s > 0.85 ? 5 : 4}px;font-size:${Math.round(5 + 7 * s)}px`;
+      if (state !== 'dark')
+        h += `<div class="tBadge${fade}left:${px(x - 60)};top:${px(y + 12)}"><span style="${pill};background:${acc}">${i + 1}</span>${
+          st >= 1
+            ? `<span role="img" aria-label="${st} of 3 stars" class="tStars">${[0, 1, 2].map((j) => `<svg aria-hidden="true" width="${s > 0.85 ? 9 : 8}" height="${s > 0.85 ? 9 : 8}" viewBox="0 0 12 12"><path d="${STAR_PATH}" fill="${j < st ? '#35d7ff' : 'rgba(160,170,230,0.22)'}"/></svg>`).join('')}</span>`
+            : ''
+        }</div>`;
+      else if (open)
+        /* a town not yet lit that he may still enter (the boss is always open): its number in an outline */
+        h += `<div class="tBadge" style="left:${px(x - 60)};top:${px(y + 12)}"><span class="tOpen" style="${pill}">${i + 1}</span></div>`;
+    }
+    if (isCur) {
+      const flip = x + 70 + 240 > MAP_W - 28,
+        top = Math.max(150, y - th - 145);
+      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${l.boss ? ' · boss' : l.heroic ? ' · heroic' : ''}</span><span class="tCardT">${nm}</span></div>`;
+      h += `<div aria-hidden="true" class="tHair${fade}left:${px(flip ? x - 22 : x + 22)};top:${px(top + 100)};transform:rotate(${flip ? -138 : -42}deg);"></div>`;
+    }
+  }
+  $('sceneWrap').innerHTML = `<div id="mapStage"${moment ? ' class="moment"' : ''}>${h}</div>`;
+  document.querySelectorAll('#sceneWrap .mTown').forEach((b) => {
     b.onclick = () => {
       if (unlocked(b.dataset.id)) openIntro(b.dataset.id);
     };
   });
   {
     const S = stepState(cur),
-      r = rec(cur);
+      r = rec(cur),
+      i = o.indexOf(cur);
     $('mapCurLab').textContent = all
-      ? 'Region complete · stop ' + (ci + 1)
-      : 'Current stop · ' + (ci + 1) + (L.boss ? ' · boss' : L.heroic ? ' · heroic' : '');
+      ? 'Region complete · stop ' + (i + 1)
+      : 'Current stop · ' + (i + 1) + (L.boss ? ' · boss' : L.heroic ? ' · heroic' : '');
     $('mapCurT').textContent = stopName(L);
     $('mapCurS').innerHTML =
       (S.has[0] ? `<span class="${S.done[0] ? 'ok' : ''}">Learn${S.done[0] ? ' ✓' : ''}</span>` : '') +
       (S.has[1] ? `<span class="${S.done[1] ? 'ok' : ''}">Feel${S.done[1] ? ' ✓' : ''}</span>` : '') +
       `<span class="${r.stars ? 'ok' : ''}">Play: ${r.stars ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : 'not yet'}</span>`;
     $('mapGo').onclick = () => openIntro(cur);
-    const nx = o.find((id, i) => i > ci && starsOf(id) < 1),
-      ni = o.indexOf(nx);
-    $('mapNext').style.display = nx ? '' : 'none';
-    if (nx) {
-      $('mapNextLab').textContent = 'Next · ' + (ni + 1);
-      $('mapNextT').textContent = stopName(lessons[nx]);
-      $('mapNextS').textContent = unlocked(nx)
-        ? 'Open now.'
-        : lessons[nx].heroic || (starsOf(bossId()) < 1 && ni > o.indexOf(bossId()))
-          ? 'Opens when you pass the boss.'
-          : 'Opens when you clear stop ' + ni + '.';
-    }
+    const nx = o.find((id, j) => j > i && starsOf(id) < 1);
+    $('mapNextLine').textContent = nx ? 'Next: ' + stopName(lessons[nx]) : '';
   }
   {
     const open = starsOf(bossId()) >= 1 && !!trialBase(),
@@ -148,6 +363,7 @@ function renderMap() {
   }
   mapColour();
   show('map');
+  mapFit();
   window.scrollTo(0, 0);
 }
 $('btnMenu').onclick = () => show('title');

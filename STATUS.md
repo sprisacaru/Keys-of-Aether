@@ -522,3 +522,19 @@ Stefan saw the play screen, menu, Arcade and results in the preview ("this is li
 
 - Stefan reviewed the rebuilt screens in the preview: all matched what he wanted except the Journey map, which read as dots on a photograph. That was the design's fault, not the build's; the build matched it.
 - `design/screens/journey.html` (and its shot) is redrawn as a lit road winding into the distance, with stops as spheres on pools of light with columns rising from them, a diamond for the boss, rings and a floating name card on the current stop. `design/DESIGN.md` has the curve and the rules. Rendered here in headless Chromium; Stefan has not seen it yet. The game is unchanged.
+
+## 2 Dec, evening: the Journey map rebuilt as towns on a road
+
+Built from the "Journey map" entry in `design/DESIGN.md` and `design/screens/journey.html`. Only the map changed.
+
+- **The road** is the curve in `DESIGN.md`, as a function (`roadAt` in `js/journey-map.js`): it places any number of stops, and nothing is hand-placed. The road behind the current stop is lit; ahead it is a faint dotted line.
+- **Each stop is a town drawn by code** (`townSvg`): a back row of plain blocks, a front row of five buildings chosen from house, block, tower and hall, two lamps, two trees. The boss stop and the last stop get a sixth building, a clock tower. A town is drawn from its stop number, so it is always the same town, dark or lit.
+- **Three states:** dark silhouette (not reached), lit cyan with its number and stars (done), lit violet and larger with ground rings, a beam and a floating name card (current). Far towns are drawn first; every town can be touched in at least a 44px square.
+- **Clearing a stop lights its town as a moment:** its windows come on over about a second, the road to the next town draws itself, then that town turns violet. It is skipped when the device asks for reduced motion. The game remembers which towns were lit only while it is open; nothing new is saved.
+- **The Next card is gone.** "Next: (the stop's name)" is a line beside CONTINUE in the current-stop card. The old card's second line ("Opens when you clear stop 6") went with it.
+- The header is now "REGION 1 OF 7" over the region's name, and the progress panel also shows the region's stars.
+- **Kept:** which stops are open, the stop card, the boss rule, the reading trial button, the colour-returns moment after the boss, Settings and Backup save, the progress count.
+- **One thing the design does not show, decided here and flagged:** a town that is open but not lit and not current (the boss, always; the others once the boss is beaten) stays a dark silhouette but carries its number in a small violet outline, so it can be seen to be open.
+- **Removed:** the hand-placed path points, the round stop buttons with ticks and padlocks, the Next card.
+- **Tested, headless Chromium in the cloud only:** see the list below. Looked at beside the design at 1112 by 834 with six stops done, with all thirteen done, during the lighting moment, at 1440 by 900 and at phone size.
+- **Not verified:** on the iPad or in Safari; how smoothly the lighting moment runs there (thirteen towns with glow filters).

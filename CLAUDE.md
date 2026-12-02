@@ -28,7 +28,7 @@ Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. 
 - `LICENSE`, `THIRD-PARTY-NOTICES.md`, `arcade/LICENSES.md`: all rights reserved, except four CC-licensed song charts that are documented there and credited on their cards.
 
 The three doors on the menu:
-- **Journey**: stops on a map (a flat glowing path over a picture; the 3D map and three.js were removed on 2 Dec 2026); each has Learn, Feel and Play, shown as three cards. Region 1 is built; regions 2 to 7 are planned.
+- **Journey**: stops on a map (a road of small towns winding into the distance over a picture, each town lighting up when its stop is cleared; the 3D map and three.js were removed on 2 Dec 2026); each has Learn, Feel and Play, shown as three cards. Region 1 is built; regions 2 to 7 are planned.
 - **Arcade**: every song has five rungs, shown in this order: Easy (right hand, slow), Medium (right hand, full speed), Left hand (alone, slow), Hard (both hands, slow, climbing as it is passed with three stars), Expert (both hands, full speed). Built-in songs sit in hand-set tiers. His imported songs are gold "Your file" cards placed in a tier by a computed difficulty; to play one he needs the tier's stars and an XP unlock. Listening is always free.
 - **Warm-up**: the same three drills daily (five-finger drill scored on evenness, chord changes built up step by step, free improvising), with a twelve-week goal sheet.
 
@@ -85,6 +85,6 @@ Short and plain, leading with what is live. Describe changes in his terms, not c
 ## Open items when this file was written (1 Dec 2026)
 
 - Nothing has been verified on real hardware: the sustain pedal, the iPad file picker, the microphone, how the slowed Easy rungs and the warm-up evenness score feel under real hands.
-- Hit feedback and the Journey map are now settled by the redesign (`design/DESIGN.md`): a hit word with early or late in milliseconds, and a flat glowing path with a progress count.
+- Hit feedback and the Journey map are now settled by the redesign (`design/DESIGN.md`): a hit word with early or late in milliseconds, and a road of towns that light up, with a progress count.
 - Offered, not built: a loop-a-section practice tool; more free styles for the Arcade (ragtime, early jazz and blues, carols); both hands together on the five-finger drill; chord names over the falling notes in the chord drill; drills in other keys; staff-reading quiz questions that do not count.
 - Later: All of Me as a Journey stop, chord symbols from region 4 on, regions 2 to 7, a note-fix screen for imports, fingering and dynamics for imported songs.
