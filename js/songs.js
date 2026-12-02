@@ -2,10 +2,10 @@
 'use strict';
 /* ================= ARCADE: songs, score, stars. No lessons here. ================= */
 const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
-  DIFF = ['Easy', 'Medium', 'Hard', 'Expert', 'Left hand'],
-  RUNGS = [
-    0, 1, 4, 2, 3,
-  ] /* the order on screen: the left hand learns its part alone before the hands meet */,
+  DIFF = ['Easy', 'Medium', 'Hard', 'Expert', 'Left hand', 'Learn'],
+  /* the order on screen: Learn first (wait mode, optional), and the left hand learns its part alone before the
+     hands meet. Rung numbers are what the save stores, so a new rung gets a new number and none is renumbered. */
+  RUNGS = [5, 0, 1, 4, 2, 3],
   HSTEP = [0.5, 0.65, 0.8] /* Hard starts at half speed and climbs each time it is passed with three stars */,
   stepOf = (id, d) => Math.min(2, ((arcSave().songs[id] || {})[d] || {}).step || 0),
   hardStep = (id) => stepOf(id, 2),
@@ -15,6 +15,7 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
     'both hands · slow',
     'both hands · full speed',
     'left hand alone · slow',
+    'wait mode · each note waits for you',
   ],
   peak = (s) => {
     if (s._pk) return s._pk;
@@ -63,6 +64,13 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
   arcLv = (s, d) => {
     const lo = s.levels[0],
       hi = s.levels[2];
+    if (d === 5)
+      return {
+        tempo: slowT(hi.tempo, 0.6),
+        key: hi.key,
+        notes: hi.notes,
+        pedal: [],
+      }; /* Learn: the whole score, in wait mode */
     if (s.mine && (d === 0 || d === 2 || d === 4))
       return {
         tempo: slowT(hi.tempo, myF(s, d)),
