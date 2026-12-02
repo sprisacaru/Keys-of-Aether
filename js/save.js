@@ -103,9 +103,20 @@ function mergeArc(x, y) {
       /* the run to race next time is the one with the higher score */
       m.ghost = sp > sq ? p.ghost : sq > sp ? q.ghost : mergePick(p.ghost, q.ghost);
       if (m.ghost === undefined) delete m.ghost;
+      if (p.days || q.days) m.days = mergeDays(p.days, q.days);
       o.songs[id][d] = m;
     }
   }
+  return o;
+}
+/* best accuracy per day on one rung ({ 'YYYY-MM-DD': percent }): each day takes the larger, and only the newest
+   DAYS_KEEP days are kept (by date, so every device keeps the same ones) */
+const DAYS_KEEP = 60;
+function mergeDays(a, b) {
+  const o = Object.assign({}, b || {}, a || {});
+  for (const k in o) o[k] = Math.max(+(a || {})[k] || 0, +(b || {})[k] || 0);
+  const keys = Object.keys(o).sort();
+  keys.slice(0, Math.max(0, keys.length - DAYS_KEEP)).forEach((k) => delete o[k]);
   return o;
 }
 function mergeWarm(a, b) {

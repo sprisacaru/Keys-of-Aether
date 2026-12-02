@@ -31,9 +31,10 @@ GEN = r'''
       o.arcade = { xp: I(4000), theme: pick(THEMES), songs: {}, v: 2 };
       for (const id of SONGS) if (P(0.7)) {
         o.arcade.songs[id] = {};
-        for (const d of [0, 1, 2, 3, 4]) if (P(0.5)) {
+        for (const d of [0, 1, 2, 3, 4, 5]) if (P(0.5)) {
           const sc = I(3) * 1000;
           o.arcade.songs[id][d] = { step: I(3), stars: I(6), score: sc, fc: P(0.2), ghost: sc ? [I(9), I(9)] : null };
+          if (P(0.4)) { const ds = {}; for (let j = 0; j < 1 + I(5); j++) ds[day()] = I(101); o.arcade.songs[id][d].days = ds; }
         }
       }
     }
@@ -86,11 +87,12 @@ GEN = r'''
     for (const k in Object.assign({}, a.owned, b.owned)) if (!ab.owned[k]) bad.push('lost unlock ' + k);
     const A = a.arcade || { songs: {} }, B = b.arcade || { songs: {} }, C = ab.arcade || { songs: {} };
     lo(C.xp, 'arcade xp', A.xp, B.xp);
-    for (const id in Object.assign({}, A.songs, B.songs)) for (const d of [0, 1, 2, 3, 4]) {
+    for (const id in Object.assign({}, A.songs, B.songs)) for (const d of [0, 1, 2, 3, 4, 5]) {
       const x = (A.songs[id] || {})[d], y = (B.songs[id] || {})[d], m = (C.songs[id] || {})[d] || {};
       if (!x && !y) continue;
       for (const f of ['stars', 'score', 'step']) lo(m[f], 'arcade ' + id + ' rung ' + d + ' ' + f, (x || {})[f], (y || {})[f]);
       if (((x || {}).fc || (y || {}).fc) && !m.fc) bad.push('lost full combo');
+      for (const r of [x, y]) if (r && r.days) for (const k in r.days) if (((m.days || {})[k] || 0) < r.days[k]) bad.push('lowered a day of progress');
     }
     const WA = a.warm, WB = b.warm, WC = ab.warm;
     if (WA || WB) {
@@ -124,6 +126,10 @@ async def main():
           out.push(['an Arcade rung this version does not list is kept', M(B(), r5).arcade.songs.s[5].stars === 2 && M(r5, Object.assign(B(), { arcade: { xp: 0, songs: { s: { 0: { stars: 1 } } }, v: 2 } })).arcade.songs.s[5].stars === 2]);
           const noSound = Object.assign(B(), { xp: 1 }); delete noSound.sound; m = M(B(), noSound);
           out.push(['a choice neither side made keeps its starting value', m.sound === 'grand' && M(noSound, B()).sound === 'grand']);
+          const many = (n0) => { const o = {}; for (let i = 0; i < 40; i++) o['2026-' + String(9 + Math.floor((n0 + i) / 28)).padStart(2, '0') + '-' + String(1 + ((n0 + i) % 28)).padStart(2, '0')] = 50 + (i % 7); return o; };
+          const d1 = Object.assign(B(), { arcade: { xp: 0, v: 2, songs: { s: { 0: { stars: 1, days: many(0) } } } } }), d2 = Object.assign(B(), { arcade: { xp: 0, v: 2, songs: { s: { 0: { stars: 1, days: many(30) } } } } });
+          const dm = M(d1, d2).arcade.songs.s[0].days, dk = Object.keys(dm).sort();
+          out.push(['progress keeps the newest 60 days, the same on both devices', dk.length === 60 && dk[59] === Object.keys(many(30)).sort()[39] && JSON.stringify(dm) === JSON.stringify(M(d2, d1).arcade.songs.s[0].days)]);
           return out; }'''
         for m, good in await pg.evaluate(CASES):
             print(('ok   ' if good else 'FAIL ') + m)
