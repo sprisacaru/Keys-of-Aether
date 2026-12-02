@@ -86,6 +86,11 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1112, 'height': 834}, reduced_motion='reduce'); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         await pg.goto(BUNDLE); await pg.wait_for_selector('#btnStart'); await pg.evaluate("() => localStorage.clear()"); await pg.reload(); await pg.wait_for_selector('#btnStart')
         ok(await pg.evaluate("() => fxLevel") == 'off', 'reduced motion on the device: effects start off')
+        # the hand card before a run reads the theme's colours: a Journey stop with the card shown must start
+        await pg.evaluate("() => { window.__koaCard = true; }"); await pg.click('#btnStart'); await pg.wait_for_timeout(600)
+        await pg.evaluate("() => window.__koa.openIntro('r1-01-landmarks')"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => document.getElementById('btnPerform').click()"); await pg.wait_for_timeout(500)
+        ok(await pg.evaluate("() => document.querySelector('.screen.on').id === 'play' && getComputedStyle(document.getElementById('handCard')).display !== 'none'"), 'a Journey stop with the hand card shown starts, in the theme\'s colours')
         await b.close()
     print('failed checks:', fails); print('errors', errs)
 asyncio.run(main())
