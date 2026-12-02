@@ -462,3 +462,15 @@ Stefan's verdict on the first play screen: not what he wanted. It is replaced, n
 - **Removed:** the striped sun, the perspective grid, the three-line description under the buttons (each door now carries its own line).
 - `t67` updated: it finds the warm-up dots on the Warm-up door, and expects two chips, not three.
 - Tested in headless Chromium: `t67`, `t68`, `t60` at iPad and phone sizes, `t42`, `t19`, all clean.
+
+## 2 Dec: the Arcade list rebuilt to match design/screens/arcade.html (on the branch and in the preview, not merged)
+
+- **One row per song**, not a card grid: title, kind (Real score or Arrangement, composer and year; YOUR FILE in gold for his files) and the difficulty dots on the left; the five rungs as connected nodes; best score on the right; a round Listen button. His files have a gold border.
+- **Rung nodes:** a rung he has stars on is lit cyan with its stars under it (and its speed beside them when it is a slowed rung, since Hard and Easy climb); an open rung shows its speed ("50%", "full"); a locked one says "locked"; a missing part says "no part". A full combo adds a small ✦ to the rung's name. Tapping a node starts that rung, as the buttons did.
+- **Right side:** the song's best score across rungs; or for a locked file the gold UNLOCK button with its price, "Good one to unlock first" on the gentlest, and how much XP or how many stars are still missing.
+- **Top:** MENU, the title, a chip with XP to spend, rank and stars, and the gold "+ BRING IN A SONG FILE" button (it used to sit in a box at the foot).
+- **Tier headings** are a spaced label with "open" or "opens at 8 ★ · you have 14" and a hairline.
+- **Kept, fitted in:** the fold on every row ("About this piece", or "Details · rename · remove" on his files) sits on the difficulty line and opens under the row; it now also lists each rung's speed and best score, since a lit node shows stars only. "How the rungs and scoring work" is the link in the first line. The note-colour themes and the microphone button moved to the foot of the page. The "Your files" note (how many, backed up or not) is at the foot.
+- **Removed:** the Journey and Backstage shortcut buttons at the top of the Arcade (both are on the menu, one tap away; three old tests that used the Journey shortcut now go through the menu); the "Your files: 3 unlocked…" jump line; the import box at the foot.
+- Per-rung best scores are no longer on the row itself: they are in the fold and in each node's tooltip. Say if you want them back on the row.
+- `t64` updated: it counted locked files from the removed jump line and now counts the unlock buttons. Tested in headless Chromium, all clean: `t64`, `t65`, `t66`, `t33`, `t42`, `t63`, `t60` at iPad and phone sizes, `t41`, `t47`, `t51`, `t67`.

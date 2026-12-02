@@ -402,7 +402,6 @@ $('btnMenuHub').onclick = () => {
   initAudio();
   openHub('title');
 };
-$('arcHub').onclick = () => openHub('arcade');
 function toast(t) {
   let el = $('toast');
   if (!el) {
