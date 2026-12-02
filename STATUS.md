@@ -508,3 +508,12 @@ Stefan saw the play screen, menu, Arcade and results in the preview ("this is li
 **Screens that were not drawn**, built from the same parts: the Learn lesson page (new header and title face), the Feel and Play panels, the hand card, Cards, Glossary, Mastery, Health, the sound-paused chip. Buttons everywhere are now the three kinds in the design (ghost, lit primary, gold), 44px high.
 
 **Tests changed, and why:** seven tests clicked controls that moved from the map to Settings and now open Settings first; `t41`, `t42`, `t47`, `t51` used the removed shortcut buttons or the map's setlist line; `t60` opens the Feel step before using it; `t64` reads the "Not earned yet" note from its own box; `t46` (the 3D map) is deleted with the 3D map.
+
+## 2 Dec, later: QC of the whole rebuilt game
+
+- **All 29 browser tests, one at a time, headless Chromium, on the final build: clean.** `t13 t19 t22b t30 t31 t33 t40 t41 t42 t44 t45 t47 t48 t49 t51 t52 t60` (iPad landscape, iPad portrait and phone) `t61 t62 t63 t64 t65 t66 t67 t68 t69 t70`. The three checkers and the formatting check pass.
+- Six of those first failed in the QC run and were test updates, not game faults: `t64` and `t63` looked for the shop's old card class; `t40`, `t41`, `t62` clicked into the Feel step without opening it; `t66` looked for the rung's name and the next-rung wording where they used to be. Each was rerun alone after its fix. No game bug was found by the run.
+- A cross-check of the page, the styles and the code for leftovers found and removed: the old top-bar styles, and a setlist drawer nothing called.
+- Desktop size (1440 by 900, for looking around on the Mac): eight screens laid out without overflow, and a pointer press on the tilted on-screen keys played the right key.
+- **Not verified:** anything on the iPad or in Safari; the frame rate there; the tilted keyboard under real fingers; the sound; cloud save against the real GitHub. Stefan has seen the play screen, menu, Arcade and results in the preview; he has not yet seen Warm-up, the map, the stop page, Backstage, Settings or the import screen.
+- **Waiting on Stefan:** a look at those six in the preview, then the word to merge.

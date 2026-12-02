@@ -123,10 +123,6 @@ const dailyHtml = () => {
     b = (k, t) => `<span style="white-space:nowrap">${D[k] ? '☑' : '☐'} ${t}</span>`;
   return `<b>Today's setlist</b> ${b('r', 'Practise: a reps round')} · ${b('f', 'Feel: a take or a two-players pick')} · ${b('a', 'Arcade: finish a song')}${D.c ? ' · <b style="color:var(--gold)">done, +150 XP</b>' : ' · all three: +150 XP'}`;
 };
-function dailyDraw() {
-  const el = $('daily');
-  if (el) el.innerHTML = dailyHtml();
-}
 function badges() {
   const o = order(),
     cleared = o.filter((id) => starsOf(id) >= 1).length,
