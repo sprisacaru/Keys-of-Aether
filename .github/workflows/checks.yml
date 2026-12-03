@@ -66,3 +66,6 @@ jobs:
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33
+      - name: Themes, Arcade list, timing adjustment (t77)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t77
