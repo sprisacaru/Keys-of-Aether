@@ -322,9 +322,14 @@ function fxHeat(G, now, dt, lay) {
 /* ---- the frame-rate watch: if this device cannot keep up, the effects step down for the rest of the run ---- */
 function fxWatch(G, dt) {
   if (!dt || dt > 0.25) return; /* a pause, not a slow frame */
-  const w = G.fxw || (G.fxw = { n: 0, slow: 0 });
+  const w = G.fxw || (G.fxw = { n: 0, slow: 0, tn: 0, tt: 0, ts: 0 });
   w.n++;
-  if (dt > 1 / 40) w.slow++;
+  w.tn++;
+  w.tt += dt;
+  if (dt > 1 / 40) {
+    w.slow++;
+    w.ts++;
+  }
   if (w.n >= 90) {
     if (w.slow > 30 && (G.fxDown || 0) < 2) G.fxDown = (G.fxDown || 0) + 1;
     w.n = w.slow = 0;

@@ -301,6 +301,107 @@ const saveText = (o) =>
           .reduce((a, x) => ((a[x] = v[x]), a), {})
       : v;
   });
+/* ---------------- Diagnostics: how the game runs on each device ----------------
+   Kept on the device (koa_diag_v1, not part of the save, never merged) and, with cloud save on and the save repo
+   private, copied to diag/<device>.json in that repo, so problems on the iPad can be read without asking him to
+   copy anything: the problems list, frame rate and timing per run, the keyboard's name, the screen. No notes,
+   no song names from his files, no token. Sent at most every six hours, or sooner when a new problem was logged. */
+const DIAGKEY = 'koa_diag_v1';
+const diag = (() => {
+  let o = null;
+  try {
+    o = JSON.parse(localStorage.getItem(DIAGKEY) || 'null');
+  } catch (e) {}
+  if (!o || typeof o.id !== 'string') o = { id: '', runs: [], sentAt: 0, sentErr: 0 };
+  if (!o.id) o.id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  if (!Array.isArray(o.runs)) o.runs = [];
+  return o;
+})();
+const diagSave = () => {
+  try {
+    localStorage.setItem(DIAGKEY, JSON.stringify(diag));
+  } catch (e) {}
+};
+/* one line per finished run: where, how long, frame rate, slow frames, effects level reached, timing */
+function diagRun(G) {
+  if (!G || G._diag) return;
+  G._diag = true;
+  const w = G.fxw || {},
+    T = G.tm || {},
+    n = T.n || 0,
+    a = n ? T.s / n : 0;
+  diag.runs = diag.runs
+    .concat([
+      {
+        at: new Date().toISOString().slice(0, 16),
+        mode: G.arc ? 'arcade' : G.L && G.L.warm ? 'warmup' : 'journey',
+        sec: Math.round(w.tt || 0),
+        fps: w.tt ? Math.round(w.tn / w.tt) : 0,
+        slowPct: w.tn ? Math.round((100 * w.ts) / w.tn) : 0,
+        fx: fxNow(G),
+        notes: n,
+        keyNotes: T.mn || 0,
+        avgMs: Math.round(a),
+        spreadMs: n ? Math.round(Math.sqrt(Math.max(0, T.q / n - a * a))) : 0,
+        lagMs: keyLag.ms,
+      },
+    ])
+    .slice(-30);
+  diagSave();
+}
+function diagReport() {
+  let errs = [];
+  try {
+    errs = JSON.parse(localStorage.getItem('koa_errlog') || '[]');
+  } catch (e) {}
+  return {
+    device: diag.id,
+    at: new Date().toISOString(),
+    browser: navigator.userAgent,
+    screen: [screen.width, screen.height, window.devicePixelRatio || 1],
+    window: [innerWidth, innerHeight],
+    keyboard: typeof midiName === 'string' ? midiName : '',
+    effects: fxLevel,
+    timingAdjustMs: keyLag.ms,
+    timingRuns: keyLag.runs,
+    problems: errs,
+    runs: diag.runs,
+  };
+}
+async function diagSync() {
+  if (!cloud) return false;
+  let errN = 0;
+  try {
+    errN = JSON.parse(localStorage.getItem('koa_errlog') || '[]').length;
+  } catch (e) {}
+  if (Date.now() - diag.sentAt < 6 * 3600e3 && errN === diag.sentErr) return false;
+  const base = 'https://api.github.com/repos/' + cloud.repo,
+    H = { Authorization: 'Bearer ' + cloud.token, Accept: 'application/vnd.github+json' },
+    url = base + '/contents/diag/' + diag.id + '.json';
+  try {
+    const chk = await fetch(base, { headers: H });
+    if (!chk.ok || !(await chk.json()).private) return false; /* never to a public repo */
+    const g = await fetch(url + '?t=' + Date.now(), { headers: H });
+    const sha = g.status === 200 ? (await g.json()).sha : null;
+    const w = await fetch(url, {
+      method: 'PUT',
+      headers: H,
+      body: JSON.stringify(
+        Object.assign(
+          { message: 'Keys of Aether diagnostics', content: b64e(JSON.stringify(diagReport(), null, 1)) },
+          sha ? { sha } : {},
+        ),
+      ),
+    });
+    if (!w.ok) return false;
+    diag.sentAt = Date.now();
+    diag.sentErr = errN;
+    diagSave();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 async function cloudSync(tries) {
   if (!cloud || cloudBusy) return false;
   cloudBusy = true;
@@ -376,6 +477,7 @@ async function cloudSync(tries) {
     );
     cloudBusy = false;
     if (pulled && $('map').classList.contains('on')) renderMap();
+    diagSync();
     return true;
   } catch (e) {
     cloudSay(

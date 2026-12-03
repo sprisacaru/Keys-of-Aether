@@ -633,3 +633,11 @@ What changed, in his terms:
 - Tests: new `t77` (themes, Arcade list, Journey card, timing adjustment end to end with keys pressed 50 ms late). `t74` checks the swatch names.
 
 Tested in the headless browser in the cloud sandbox: t77, t74, t75, t70, t19, t33, t64, t68, t69, t71, t72 clean; t60 at phone and iPad sizes. Not verified on his iPad or with the keyboard: whether his setup is in fact steadily late, and how the themes look on his screen.
+
+## 3 Dec 2026: batch 2 (diagnostics to the private save repo)
+
+- **Diagnostics.** After each finished Journey or Arcade run the game keeps one line on the device (`koa_diag_v1`, last 30, not in the save, never merged): when, which part, length, frame rate, share of slow frames, effects level reached, number of notes and how many came from the keyboard, average early/late and its spread, and the timing adjustment in force. Warm-up runs are not recorded yet. With cloud save on, after each successful sync, a report goes to `diag/<device>.json` in his save repo: the problems list from Health, those run lines, the timing adjustment and its recent runs, the keyboard's name, browser, screen and window size, effects setting. Sent at most every six hours, or at once when a new problem was logged; only if the repo is private (checked each time); no token, repo name, notes or song names in it. The device id is random and kept on the device. The Health tab in Backstage says this. The preview never sends it (its wall refuses GitHub).
+- Test: new `t78` against a simulated GitHub (a run adds a line; report contents; no token; six-hour limit; new problem sends at once; public repo refused). `t65`, `t68` clean.
+- **Previews built by GitHub Actions: not done, by design.** It needs a change in the repo's Pages settings (Source: GitHub Actions), which is Stefan's to make. When he wants it: a workflow on push to `main` builds the bundle into `_site/`, the preview with `tools/preview.py` into `_site/preview/`, copies the static files, and deploys with `actions/deploy-pages`. Then `tools/publish-preview.sh` and the 4 MB per publish in history go away. Until then the current script stays.
+
+Tested in the headless browser in the cloud sandbox only. Not verified: a real report from his iPad (it will appear after his next sync with cloud save on).

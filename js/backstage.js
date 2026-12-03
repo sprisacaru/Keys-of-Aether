@@ -277,7 +277,7 @@ function hubDraw() {
       return L.length
         ? `<p class="small">${L.length} problem${L.length > 1 ? 's' : ''} recorded on this device. Send these to Claude and they get fixed.</p><div class="small" id="hlText" style="margin-top:8px;font-family:monospace;white-space:pre-wrap;color:#ffd0e8">${L.map((x) => x.t + '  ' + x.w + ': ' + String(x.m).replace(/</g, '&lt;') + (x.n > 1 ? '  ×' + x.n : '')).join('\n')}</div><div class="rowb" style="margin-top:10px"><button data-health="copy">Copy the list</button><button data-health="clear" class="ghost">Clear</button></div>`
         : '<p class="small">No problems recorded on this device. If something breaks, it is written down here so it can be fixed.</p>';
-    })()}</div>`;
+    })()}<p class="small" style="margin-top:10px">${cloud ? "With cloud save on, this list and how the game runs here (frame rate and timing per run, the keyboard's name, the screen size) are copied to a diagnostics file in your private save repo, so Claude can read them. No notes or songs go with it." : 'With cloud save on, this list and how the game runs here would be copied to your private save repo, so Claude can read them.'}</p></div>`;
   }
   if (hubTab === 'shop') {
     const S = arcSave(),

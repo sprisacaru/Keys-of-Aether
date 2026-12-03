@@ -362,6 +362,7 @@ function keyLagSuggest() {
 /* the offer on a results screen, or '' */
 function lagOffer(G) {
   keyLagRun(G);
+  diagRun(G);
   const v = keyLagSuggest();
   if (!v) return '';
   return `<div class="lagOffer">Your notes have landed about ${Math.abs(v)} ms ${v > 0 ? 'late' : 'early'} on average over your last five runs, every run the same way. That is usually this screen and the cable, not your hands.<div class="lagB"><button class="mBtn prim" data-lag="${v}">Adjust the timing</button><button class="mBtn" data-lag="0">Not now</button></div></div>`;
