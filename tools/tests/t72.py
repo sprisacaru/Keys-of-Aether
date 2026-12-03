@@ -2,7 +2,7 @@
 # make-live-save.py from real play) loads into this version with nothing lost or reset: every star, best score,
 # Arcade record, warm-up day, unlock, shop item, theme, piano sound and the imported song, and the screens
 # show the same counts. Then a run is played here and the save is checked again.
-import asyncio, os, json
+import asyncio, os, json, re
 from playwright.async_api import async_playwright
 BUNDLE = 'file://' + os.environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')
 FIX = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'save-live-2026-12-02.json')))
@@ -17,10 +17,12 @@ def covers(new, old, path, bad):
     elif isinstance(old, bool):
         if old and new is not True: bad.append(path + ' was lost')
     elif isinstance(old, (int, float)):
-        if not isinstance(new, (int, float)) or new < old: bad.append('%s went down: %s -> %s' % (path, old, new))
+        # the day streak is the one number that may fall: a run on a later day than the saved one restarts it, as it should
+        if (not isinstance(new, (int, float)) or new < old) and path != 'save.streak.count': bad.append('%s went down: %s -> %s' % (path, old, new))
     elif isinstance(old, list):
         if path.endswith('.ghost'): return  # the run raced next time; a better run replaces it
         if new != old: bad.append(path + ' changed')
+    elif isinstance(old, str) and isinstance(new, str) and re.fullmatch(r'\d{4}-\d\d-\d\d', old) and re.fullmatch(r'\d{4}-\d\d-\d\d', new) and new >= old: return  # a date moving to today: the test may run on a later day than the saved one
     elif new != old and not (path == 'save.daily.d' or path.startswith('save.week')): bad.append('%s changed: %r -> %r' % (path, old, new))
 async def main():
     fails = []; errs = []
