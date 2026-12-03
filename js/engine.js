@@ -891,22 +891,33 @@ function draw(now) {
       const cxk = any ? W / 2 : lay.keyX(n.pitch),
         w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W;
       if (hitNow && G.mode !== 'listen' && !n.hold) {
-        /* a short note dissolves from the bottom up into rising sparks, in about 300 ms */
+        /* a short note breaks up: a white-hot edge runs up the bar and it crumbles into glowing pieces that
+           float away, bottom first, in about 420 ms */
         if (!n.fxDone) {
           n.fxDone = true;
           n.fxY = yAt(Math.max(a0, 0));
           n.fxH = Math.max(14, (fieldH * Math.min(LOOK, Math.max(0.14, n.len - 0.06))) / LOOK);
           fxHit(G, cxk, n.fxY, col, n.q, w);
+          fxShatter(G, cxk - w / 2, n.fxY - n.fxH, w, n.fxH, col, n.q === 'perfect' ? 1 : 0.6, 420);
         }
-        const k = (now - (n.hitT || now)) / 300;
+        const k = (now - (n.hitT || now)) / 420;
         if (k >= 1) continue;
         const hh = n.fxH * (1 - k),
           top = n.fxY - n.fxH;
-        if (fxl !== 'off' && Math.random() < fdt * 60)
-          fxSpawn(G, cxk + (Math.random() - 0.5) * w, top + hh, col, 1, 0.8);
-        g2.globalAlpha = 1 - 0.35 * k;
+        g2.globalAlpha = 1 - 0.25 * k;
         drawNote(col, cxk - w / 2, top, w, Math.max(2, hh));
         g2.globalAlpha = 1;
+        if (fxl !== 'off') {
+          fxEdge(cxk, top + hh, w, col, 1 - 0.3 * k);
+          if (k < 0.22) {
+            /* the moment it ignites: the whole bar flashes white-hot */
+            g2.globalCompositeOperation = 'lighter';
+            g2.globalAlpha = (1 - k / 0.22) * 0.85;
+            g2.drawImage(fxSprite('#ffffff', 'dot'), cxk - w * 0.9, top - 10, w * 1.8, hh + 20);
+            g2.globalAlpha = 1;
+            g2.globalCompositeOperation = 'source-over';
+          }
+        }
         continue;
       }
       if (hitNow && a1 < 0) continue;
@@ -940,9 +951,17 @@ function draw(now) {
           g2.globalAlpha = 1;
           continue;
         }
-        if (!n.holdDone && fxl !== 'off' && Math.random() < fdt * 34)
-          fxSpawn(G, cxk + (Math.random() - 0.5) * w * 0.6, hitY - 1, col, 1, 0.9);
+        if (!n.holdDone && fxl !== 'off') {
+          /* while held, the note burns away at the line, shedding pieces and sparks the whole time */
+          if (Math.random() < fdt * 34)
+            fxSpawn(G, cxk + (Math.random() - 0.5) * w * 0.6, hitY - 1, col, 1, 0.9);
+          const m = fdt * 160;
+          for (let i = 0; i < m; i++)
+            if (i + 1 <= m || Math.random() < m - i)
+              fxShatter(G, cxk - w / 2 + Math.random() * (w - 6), hitY - 8, 6, 6, col, 0.6, 0);
+        }
         drawNote(col, x0, y0, w, h);
+        if (!n.holdDone && fxl !== 'off') fxEdge(cxk, hitY - 2, w, col, 0.75 + 0.25 * Math.sin(now / 45));
         continue;
       }
       drawNote(col, x0, y0, w, h);

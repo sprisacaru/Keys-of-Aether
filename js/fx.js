@@ -22,7 +22,7 @@ function fxSet(v) {
 }
 /* the level in force for this run: the chosen one, or lower if the device could not keep up */
 const fxNow = (G) => FX_LEVELS[Math.max(FX_LEVELS.indexOf(fxLevel), (G && G.fxDown) || 0)];
-const FX_CAP = { full: 220, light: 70, off: 0 },
+const FX_CAP = { full: 700, light: 180, off: 0 },
   FX_RATE = { full: 1, light: 0.4, off: 0 };
 
 /* ---- the palette of the chosen theme: right hand, left hand, gold phrases, and what a hit gives off ---- */
@@ -48,7 +48,18 @@ function fxSprite(col, shape) {
   c.width = c.height = S;
   const x = c.getContext('2d'),
     rgb = rgbC(col);
-  if (shape === 'star') {
+  if (shape === 'chip') {
+    /* a fragment of a note: a small glowing square with a white-hot middle */
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(' + rgb + ',.55)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, S, S);
+    x.fillStyle = 'rgba(' + rgb + ',1)';
+    x.fillRect(8, 8, 16, 16);
+    x.fillStyle = 'rgba(255,255,255,.9)';
+    x.fillRect(12, 12, 8, 8);
+  } else if (shape === 'star') {
     /* a four-pointed glint */
     const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
     g.addColorStop(0, 'rgba(255,255,255,1)');
@@ -104,6 +115,8 @@ const FX_KIND = {
   shards: { vy: [30, 70], vx: 25, g: 0, life: [0.35, 0.5], size: [9, 14], shape: 'star', pop: 1, split: 1 },
   dust: { vy: [15, 40], vx: 12, g: -4, life: [1.1, 1.9], size: [4, 7], shape: 'dot', soft: 1 },
   frag: { vy: [-60, 60], vx: 110, g: 60, life: [0.2, 0.32], size: [2, 3.5], shape: 'dot' },
+  /* the pieces a note breaks into: they float up and drift apart, slowing as they go */
+  chip: { vy: [90, 270], vx: 110, g: -30, life: [0.55, 1.1], size: [4.5, 8.5], shape: 'chip', drag: 1 },
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 /* n particles of the theme's kind at (x, y), in the field's own pixels; power scales speed and size */
@@ -143,9 +156,18 @@ function fxDraw(G, now, dt, hitY) {
     const p = P[i],
       age = now - p.t,
       k = age / p.life;
+    if (age < 0) {
+      /* not loose yet: the burning edge has not reached this piece */
+      P[w++] = p;
+      continue;
+    }
     if (k >= 1) continue;
     const K = p.K;
     p.vy += K.g * dt;
+    if (K.drag) {
+      p.vx *= 1 - 1.6 * dt;
+      p.vy *= 1 - 1.1 * dt;
+    }
     p.x += (p.vx + (K.sway ? Math.sin(age / 180 + p.ph) * 22 : 0)) * dt;
     p.y += p.vy * dt;
     if (K.split && k > 0.45) {
@@ -166,6 +188,49 @@ function fxDraw(G, now, dt, hitY) {
   g2.globalCompositeOperation = 'source-over';
 }
 
+/* ---- a note breaking up: the bar is cut into small pieces, and each comes loose as the burning edge passes it,
+   bottom first, over dur milliseconds; density 1 is every piece, less for a good hit or a lighter setting ---- */
+function fxShatter(G, x0, yTop, w, h, col, density, dur) {
+  const lv = fxNow(G),
+    cap = FX_CAP[lv];
+  if (!cap) return;
+  const P = G.fxp || (G.fxp = []),
+    K = FX_KIND.chip,
+    now = performance.now(),
+    cols = Math.max(2, Math.round(w / 7)),
+    rows = Math.max(2, Math.min(26, Math.round(h / 7))),
+    keep = density * FX_RATE[lv];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      if (P.length >= cap) return;
+      if (Math.random() > keep) continue;
+      const x = x0 + ((c + 0.5) * w) / cols + rnd(-1.5, 1.5),
+        y = yTop + h - ((r + 0.5) * h) / rows;
+      P.push({
+        x,
+        y,
+        vx: (x - (x0 + w / 2)) * 3.2 + rnd(-1, 1) * K.vx,
+        vy: -rnd(K.vy[0], K.vy[1]),
+        t: now + (r / rows) * dur,
+        life: rnd(K.life[0], K.life[1]) * 1000,
+        s: rnd(K.size[0], K.size[1]),
+        K,
+        col: Math.random() < 0.18 ? '#ffffff' : col,
+        ph: Math.random() * 6.28,
+      });
+    }
+  window.__pmax = Math.max(window.__pmax || 0, P.length);
+}
+/* the burning edge itself: white-hot across the bar, with a wider glow in the note's colour */
+function fxEdge(x, y, w, col, a) {
+  g2.globalCompositeOperation = 'lighter';
+  g2.globalAlpha = Math.min(1, a);
+  g2.drawImage(fxBand(col), x - w * 0.55, y - 16, w * 2.1, 30);
+  g2.drawImage(fxBand('#ffffff'), x - w * 0.15, y - 6, w * 1.3, 11);
+  g2.globalAlpha = 1;
+  g2.globalCompositeOperation = 'source-over';
+}
+
 /* ---- a hit: sparks in the note's colour, more for a perfect, and a short flare on the key ---- */
 function fxHit(G, x, y, col, q, width) {
   const big = q === 'perfect',
@@ -175,16 +240,22 @@ function fxHit(G, x, y, col, q, width) {
 }
 function fxFlares(G, now, hitY) {
   if (!G.flares || !G.flares.length) return;
-  G.flares = G.flares.filter((f) => now - f.t < 170);
+  G.flares = G.flares.filter((f) => now - f.t < 260);
   g2.globalCompositeOperation = 'lighter';
   for (const f of G.flares) {
-    const k = (now - f.t) / 170,
+    const k = (now - f.t) / 260,
       a = 1 - k,
-      h = 46 + 30 * k;
-    g2.globalAlpha = a * 0.9;
-    g2.drawImage(fxSprite(f.col, 'dot'), f.x - 14, hitY - h, 28, h * 1.2);
-    g2.globalAlpha = a * 0.7;
-    g2.drawImage(fxBand(f.col), f.x - 40, hitY - 10, 80, 18);
+      h = 90 + 90 * k,
+      sw = 90 + 220 * k;
+    /* a column of light up from the key, and a flash that runs out along the line */
+    g2.globalAlpha = a * 0.95;
+    g2.drawImage(fxSprite(f.col, 'dot'), f.x - 18, hitY - h, 36, h * 1.15);
+    g2.globalAlpha = a * 0.8;
+    g2.drawImage(fxSprite('#ffffff', 'dot'), f.x - 7, hitY - h * 0.6, 14, h * 0.7);
+    g2.globalAlpha = a * 0.85;
+    g2.drawImage(fxBand(f.col), f.x - sw / 2, hitY - 14, sw, 26);
+    g2.globalAlpha = a * 0.6;
+    g2.drawImage(fxBand('#ffffff'), f.x - sw / 4, hitY - 6, sw / 2, 10);
   }
   g2.globalAlpha = 1;
   g2.globalCompositeOperation = 'source-over';
