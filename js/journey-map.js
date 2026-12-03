@@ -387,6 +387,9 @@ function renderSettings() {
   swSet('setSheet', save.sheet === true);
   $('btnSound').textContent = 'Game piano on my keys: ' + save.echo;
   beatLbl();
+  document
+    .querySelectorAll('#setFx [data-fx]')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.fx === fxLevel));
   $('btnCloud').textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
   $('setCloudS').textContent = !cloud
     ? 'Saved on this device only. Cloud save keeps your progress and your songs in your own private save.'

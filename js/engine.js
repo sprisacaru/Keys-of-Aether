@@ -18,7 +18,6 @@ function baseGame(o) {
       best: 0,
       strays: 0,
       fx: [],
-      parts: [],
       flash: {},
       done: false,
       notes: [],
@@ -32,10 +31,14 @@ function baseGame(o) {
         this.best = Math.max(this.best, this.combo);
         this.flash[m] = { t: performance.now(), bad: false, col: noteCol(n) };
         this.fx.push({ m, t: performance.now(), q, col: noteCol(n) });
-        if (q === 'perfect' && this.mode !== 'listen') this.burst(m, noteCol(n));
+        n.hitT = performance.now();
+        n.q = q;
         if (this.arc) arcHit(this, n, q);
         const c = this.cur || {};
-        if (c.src && c.src !== 'mic' && n.len * this.spb >= 0.45) this.live[m] = n;
+        if (c.src && c.src !== 'mic' && n.len * this.spb >= 0.45) {
+          this.live[m] = n;
+          n.hold = true;
+        }
         if (this.dyn && c.src === 'midi' && n.dyn != null) {
           this.ex.touchN++;
           if (Math.abs(c.vel - DYNV[n.dyn]) <= 0.2) {
@@ -75,17 +78,6 @@ function baseGame(o) {
           this.ex.pedOk++;
           if (this.arc) arcBonus(this, 50, 'Pedal');
         }
-      },
-      burst(m, col) {
-        const now = performance.now();
-        for (let i = 0; i < 7; i++)
-          this.parts.push({
-            m,
-            t: now,
-            a: Math.PI * (1.15 + 0.7 * Math.random()),
-            v: 50 + Math.random() * 130,
-            col,
-          });
       },
     },
     o,
@@ -316,7 +308,8 @@ function startGame(mode, tier, L0) {
     $('hudTitle').textContent = cut > 0 ? full.slice(0, cut) : full;
     $('hudTag').textContent = cut > 0 ? full.slice(cut + 3) : '';
   }
-  game.pal = [NOTE_COL.R, NOTE_COL.L, NOTE_COL.R];
+  palUse(arcSave().theme); /* the theme's colours, which the hand card and the results use too */
+  game.pal = [PAL.R, PAL.L, PAL.R];
   handCard(game, mode, tier);
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
@@ -487,6 +480,7 @@ function frame(now) {
         (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD)
       ) {
         n.state = 3;
+        n.missT = performance.now();
         G.combo = 0;
         hitWord('miss', null);
         if (G.arc) arcMiss(G, n);
@@ -546,8 +540,14 @@ function frame(now) {
    - The keyboard is its own canvas (#kb), drawn flat and tilted toward the player by the stylesheet
      (rotateX 24deg about its top edge), so its top edge, where notes land, lines up exactly with the notes.
    - A note's glow is drawn once into a small picture and copied; nothing is blurred while playing. */
-const NOTE_COL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', any: '#f2c14e', bad: '#ff5d7a' },
-  noteCol = (n) => (n.pitch === 'any' ? NOTE_COL.any : n.hand === 'L' ? NOTE_COL.L : NOTE_COL.R),
+const NOTE_COL = {
+    R: '#35d7ff',
+    L: '#9a6bff',
+    star: '#f2c14e',
+    any: '#f2c14e',
+    bad: '#8a93c0' /* a wrong key: muted, not red */,
+  },
+  noteCol = (n) => (n.pitch === 'any' ? PAL.star : n.hand === 'L' ? PAL.L : PAL.R),
   rgbOf = (hex) =>
     parseInt(hex.slice(1, 3), 16) + ',' + parseInt(hex.slice(3, 5), 16) + ',' + parseInt(hex.slice(5, 7), 16),
   fontT = (w, px) => w + ' ' + px + 'px ' + UI.fontText,
@@ -556,6 +556,7 @@ const NOTE_COL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', any: '#f2c14e', 
   KB_DEEP = 236 / 196 /* the tilted keyboard is this much longer than the space it is seen in */,
   NOTE_W = 0.62 /* of a white key */,
   dprNow = () => Math.min(window.devicePixelRatio || 1, 2);
+const MISS_COL = '#6f7aa8'; /* a missed note: no colour, nothing red */
 const RGB_OF = {};
 const rgbC = (hex) => RGB_OF[hex] || (RGB_OF[hex] = rgbOf(hex));
 
@@ -828,6 +829,15 @@ function draw(now) {
     yAt = (ahead) => hitY - fieldH * Math.min(1, Math.max(0, ahead) / LOOK);
   g2.clearRect(0, 0, W, lay.H);
   g2.globalAlpha = 1;
+  const fdt = G.fxT ? Math.min(0.1, (now - G.fxT) / 1000) : 0,
+    fxl = fxNow(G);
+  G.fxT = now;
+  if (!free) {
+    fxWatch(G, fdt);
+    fxHeat(G, now, fdt, lay);
+  }
+  fxDraw(G, now, fdt, hitY);
+  fxFlares(G, now, hitY);
   /* the text in the corners and the middle follows the game */
   const hwY = Math.round(Math.max(lay.PH > 700 ? 150 : 130, topY + 24) + (G.L.lyr ? 84 : 0));
   if (G._hwY !== hwY) {
@@ -862,10 +872,10 @@ function draw(now) {
     for (const n of G.notes) {
       const a0 = n.start - G.beat,
         a1 = n.start + n.len - G.beat;
-      if (a1 < -0.2 || a0 > LOOK) continue;
+      if ((a1 < -0.2 && !(n.hitT && now - n.hitT < 300)) || a0 > LOOK) continue;
       const any = n.pitch === 'any',
         hitNow = n.state === 1 || n.state === 2,
-        col = G.arc && n.sp != null && !G.arc.broken[n.sp] && !n.state ? NOTE_COL.star : noteCol(n);
+        col = G.arc && n.sp != null && !G.arc.broken[n.sp] && !n.state ? PAL.star : noteCol(n);
       if (!any) {
         if (hitNow && a1 > 0) played[n.pitch] = noteCol(n);
         else if (!n.state && (nextAt == null || n.start <= nextAt + 1e-6)) {
@@ -873,10 +883,29 @@ function draw(now) {
           if (!next[n.pitch]) next[n.pitch] = col;
         }
       }
-      if (hitNow && a1 < 0) continue;
       const cxk = any ? W / 2 : lay.keyX(n.pitch),
-        w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W,
-        A = Math.max(a0, 0),
+        w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W;
+      if (hitNow && G.mode !== 'listen' && !n.hold) {
+        /* a short note dissolves from the bottom up into rising sparks, in about 300 ms */
+        if (!n.fxDone) {
+          n.fxDone = true;
+          n.fxY = yAt(Math.max(a0, 0));
+          n.fxH = Math.max(14, (fieldH * Math.min(LOOK, Math.max(0.14, n.len - 0.06))) / LOOK);
+          fxHit(G, cxk, n.fxY, col, n.q, w);
+        }
+        const k = (now - (n.hitT || now)) / 300;
+        if (k >= 1) continue;
+        const hh = n.fxH * (1 - k),
+          top = n.fxY - n.fxH;
+        if (fxl !== 'off' && Math.random() < fdt * 60)
+          fxSpawn(G, cxk + (Math.random() - 0.5) * w, top + hh, col, 1, 0.8);
+        g2.globalAlpha = 1 - 0.35 * k;
+        drawNote(col, cxk - w / 2, top, w, Math.max(2, hh));
+        g2.globalAlpha = 1;
+        continue;
+      }
+      if (hitNow && a1 < 0) continue;
+      const A = Math.max(a0, 0),
         B = Math.max(Math.min(a1 - 0.06, LOOK), Math.min(LOOK, A + 0.14));
       if (Math.min(a1 - 0.06, LOOK) <= A) continue;
       const yb = yAt(A),
@@ -886,13 +915,47 @@ function draw(now) {
         y0 = yb - h;
       if (probe) probe.push({ p: n.pitch, x: cxk, w, y0, y1: yb });
       if (n.state === 3) {
-        g2.fillStyle = 'rgba(124,133,176,.22)';
-        g2.beginPath();
-        g2.roundRect(x0, y0, w, h, Math.min(7, w / 2, h / 2));
-        g2.fill();
+        /* missed: the colour goes and the note fades as it passes the line; nothing red */
+        const a = 0.55 * (1 - (now - (n.missT || now)) / 650);
+        if (a <= 0) continue;
+        g2.globalAlpha = a;
+        drawNote(MISS_COL, x0, y0, w, h);
+        g2.globalAlpha = 1;
+        continue;
+      }
+      if (hitNow && G.mode !== 'listen') {
+        /* a held note burns down into the key like a fuse; let go early and the sparks stop and the rest dims */
+        if (!n.fxDone) {
+          n.fxDone = true;
+          fxHit(G, cxk, hitY, col, n.q, w);
+        }
+        if (n.holdDone && !n.heldOk) {
+          g2.globalAlpha = 0.28;
+          drawNote(MISS_COL, x0, y0, w, h);
+          g2.globalAlpha = 1;
+          continue;
+        }
+        if (!n.holdDone && fxl !== 'off' && Math.random() < fdt * 34)
+          fxSpawn(G, cxk + (Math.random() - 0.5) * w * 0.6, hitY - 1, col, 1, 0.9);
+        drawNote(col, x0, y0, w, h);
         continue;
       }
       drawNote(col, x0, y0, w, h);
+      if (!n.state && fxl === 'full' && G.mode !== 'listen') {
+        /* approaching: a faint shimmer runs down the note, and its glow rises a little near the line */
+        const near = 1 - (hitY - yb) / (fieldH * 0.28);
+        g2.globalCompositeOperation = 'lighter';
+        if (near > 0) {
+          g2.globalAlpha = Math.min(1, near) * 0.3;
+          g2.drawImage(fxBand(col), x0 - w * 0.6, yb - 16, w * 2.2, 24);
+        }
+        if (h >= 18) {
+          g2.globalAlpha = 0.14;
+          g2.drawImage(fxBand('#ffffff'), x0, y0 + ((now / 1500 + (n.pitch % 7) / 7) % 1) * (h - 6), w, 8);
+        }
+        g2.globalAlpha = 1;
+        g2.globalCompositeOperation = 'source-over';
+      }
       if (!n.state && !any && n.finger && h >= 22) {
         g2.fillStyle = '#06101c';
         g2.font = fontT(700, 12);
@@ -912,7 +975,7 @@ function draw(now) {
       const k = (now - t.t) / 2600,
         x = lay.keyX(Math.max(G.lo, Math.min(G.hi, t.m)));
       g2.globalAlpha = 1 - k;
-      g2.fillStyle = isBlack(t.m) ? NOTE_COL.L : NOTE_COL.R;
+      g2.fillStyle = isBlack(t.m) ? PAL.L : PAL.R;
       g2.beginPath();
       g2.arc(x, yAt(k * LOOK), 9, 0, 2 * Math.PI);
       g2.fill();
@@ -932,7 +995,7 @@ function draw(now) {
   /* a key that was just struck stays lit for a moment even if its note was short; a wrong key shows red */
   for (const m in G.flash) {
     const f = G.flash[m];
-    if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || NOTE_COL.R;
+    if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || PAL.R;
   }
   for (const m in played) delete next[m];
   if (!nextAt || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
@@ -949,17 +1012,6 @@ function draw(now) {
   }
   g2.globalAlpha = 1;
   G.fx = G.fx.filter((f) => now - f.t < 420);
-  G.parts = G.parts.filter((p) => now - p.t < 650);
-  for (const p of G.parts) {
-    const k = (now - p.t) / 1000,
-      x = lay.keyX(Math.max(G.lo, Math.min(G.hi, p.m))) + Math.cos(p.a) * p.v * k,
-      y = hitY + Math.sin(p.a) * p.v * k + 220 * k * k;
-    if (y > hitY) continue;
-    g2.globalAlpha = Math.max(0, 1 - k / 0.65);
-    g2.fillStyle = p.col;
-    g2.fillRect(x - 1.25, y - 1.25, 2.5, 2.5);
-  }
-  g2.globalAlpha = 1;
   if (!free && lay.staffH > 0) {
     g2.save();
     g2.translate(0, lay.hudH);
