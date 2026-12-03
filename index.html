@@ -161,7 +161,21 @@
   .srow{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:18px;padding:12px 18px;border-radius:14px;border:1px solid rgba(160,170,230,.2);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)} .srow.mine{border-color:rgba(242,193,78,.45)} .srow.locked{opacity:.6}
   .srow .sInfo{width:250px;display:flex;flex-direction:column;gap:5px;min-width:0} .srow .t{font-size:16px;font-weight:600;color:#fff} .srow .sKind{font-size:12px;color:#aab2d6;display:flex;align-items:center;gap:6px;flex-wrap:wrap} .srow .yf{font-size:10px;font-weight:600;letter-spacing:.16em;color:#f2c14e} .srow .sep{color:#7c85b0} .srow .sLv{font-size:11px;color:#aab2d6;min-height:14px}
   .lvd{display:inline-flex;align-items:center;gap:4px} .lvd i{width:6px;height:6px;border-radius:3px;background:rgba(160,170,230,.25)} .lvd i.on{background:#ffb86b} .lvd span{margin-left:4px}
-  .srow .lv{display:flex;width:430px} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .srow .lv{display:flex;width:500px}
+.lv button.lrn .nd{border-style:dashed}
+.lv button.lrn.done .nd{border-style:solid}
+.lpWrap{position:fixed;inset:0;z-index:40;background:rgba(5,6,16,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.gPanel.lpBox{background:rgba(12,14,32,.94);width:min(440px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
+.lpNote{margin:0;font-size:13px;line-height:1.5;color:#aab2d6}
+#lpSteps{display:flex;flex-direction:column;gap:8px}
+.lpStep{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(160,170,230,.25);background:rgba(10,12,28,.55);color:#f4f1ea;font:500 14px/1.2 var(--font-text);text-align:left;cursor:pointer}
+.lpStep span{font-size:12px;color:#aab2d6;display:inline-flex}
+.lpStep.done{border-color:rgba(53,215,255,.5)}
+.lpStep:disabled{opacity:.5;cursor:default}
+#lpClose{align-self:flex-end}
+.arTrouble{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:4px auto 0;max-width:640px;font-size:14px;color:#e9e6ff}
+.arTrouble:empty{display:none}
+.arTrouble .trTxt{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
   .srow .lv .nd{width:22px;height:22px;border-radius:11px;border:2px solid #c9cdf0;background:transparent} .srow .lv button.done .nd{border-color:#35d7ff;background:rgba(53,215,255,.25);box-shadow:0 0 12px rgba(53,215,255,.6)} .srow .lv button:disabled .nd{border-color:rgba(160,170,230,.3)}
   .srow .lv .ln{position:absolute;left:calc(50% + 15px);top:10px;width:calc(100% - 22px);height:2px;background:rgba(160,170,230,.2)} .srow .lv button.done .ln{background:linear-gradient(90deg,#35d7ff,rgba(160,170,230,.25))}
   .srow .lv .nm{font-size:10px;font-weight:600;letter-spacing:.1em;color:#aab2d6;text-transform:uppercase;white-space:nowrap} .srow .lv button.done .nm{color:#fff} .srow .lv .sb{font-size:10px;color:#aab2d6} .srow .lv button:disabled .sb{color:#7c85b0} .srow .lv .st5{display:inline-flex;gap:2px} .srow .lv .sd{display:inline-flex;align-items:center;gap:5px}
@@ -395,6 +409,8 @@
   </div>
 </div>
 
+<div class="lpWrap" id="learnPick" style="display:none" role="dialog" aria-label="Learn"><div class="gPanel lpBox"><div class="resLab">LEARN · <span id="lpTitle"></span></div><p class="lpNote">Wait mode: each note waits at the line until you play it. Stars count the keys right on the first press, not timing. Optional: every other rung is open anyway.</p><div id="lpSteps"></div><button class="mBtn" id="lpClose">Close</button></div></div>
+
 <div class="screen" id="arcade">
   <div class="scrSky" id="arcSky" aria-hidden="true"></div><div class="scrShade" id="arcShade" aria-hidden="true"></div>
   <div class="scrTop"><div class="stL"><button class="mBtn" id="arcBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Arcade</h1></div>
@@ -431,9 +447,10 @@
 
 <div class="screen resScr" id="arcRes">
   <div class="scrSky resSky" aria-hidden="true"></div><div class="scrShade resShade" aria-hidden="true"></div>
-  <div class="resCol"><div class="resLab" id="arHead"></div><h1 class="resTitle" id="arTitle"></h1><div class="resSub" id="arSub"></div><div class="stars resStars" id="arStars"></div><div class="resBig" id="arPct"></div><div class="resLab wide">NOTES ON TIME</div></div>
+  <div class="resCol"><div class="resLab" id="arHead"></div><h1 class="resTitle" id="arTitle"></h1><div class="resSub" id="arSub"></div><div class="stars resStars" id="arStars"></div><div class="resBig" id="arPct"></div><div class="resLab wide" id="arPctL">NOTES ON TIME</div></div>
   <div class="resCells" id="arCells"></div>
   <div class="resNote" id="arBody"></div>
+  <div class="arTrouble" id="arTrouble"></div>
   <div class="resBtns"><button class="mBtn" id="arAgain">Play again</button><button class="mBtn prim" id="arNext" style="display:none"></button><button class="mBtn" id="arList">Back to Arcade</button></div>
 </div>
 

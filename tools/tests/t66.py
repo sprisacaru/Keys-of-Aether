@@ -8,7 +8,7 @@ async def main():
         def ok(c, m):
             if not c: fails.append(m); print('FAIL', m)
         await pg.goto('file://' + __import__('os').environ.get('KOA_BUNDLE', '/home/claude/koa-bundle/index.html')); await pg.click('#btnArcade'); await pg.wait_for_selector('#arcade.on')
-        card = await pg.evaluate("() => [...document.querySelector('#arcList .song .lv').querySelectorAll('button')].map(b => b.innerText.split('\\n').slice(0, 2).join(' / '))"); print('rungs on a card:', card); ok([c.split(' / ')[0] for c in card] == ['EASY', 'MEDIUM', 'LEFT HAND', 'HARD', 'EXPERT'] and '50%' in card[3], 'rung order or Hard speed: ' + str(card))
+        card = await pg.evaluate("() => [...document.querySelector('#arcList .song .lv').querySelectorAll('button')].map(b => b.innerText.split('\\n').slice(0, 2).join(' / '))"); print('rungs on a card:', card); ok([c.split(' / ')[0] for c in card] == ['LEARN', 'EASY', 'MEDIUM', 'LEFT HAND', 'HARD', 'EXPERT'] and '50%' in card[4], 'rung order or Hard speed: ' + str(card))
         # every song, every rung: starts, has the right hands, a sane tempo
         rep = await pg.evaluate('''() => { const k = window.__koa, out = [], bad = []; window.__koaCard = 0; for (const s of k.arcade) { const full = s.levels[2], anyL = full.notes.some(n => n.hand === 'L'), row = [s.id];
             for (const d of [0, 1, 4, 2, 3]) { if (d === 4 && !anyL) { row.push('-'); continue; } k.startArcade(s.id, d); const g = k.game; if (!g) { bad.push(s.id + ' rung ' + d + ' did not start'); continue; } const hs = [...new Set(g.notes.map(n => n.hand))].sort().join(''), tempo = Math.round(60 / g.spb); row.push(g.notes.length + hs + '@' + tempo);

@@ -68,7 +68,9 @@ function finish() {
     return;
   }
   if (G.L.arcade) {
-    G.arc ? arcFinish(G) : renderArcade();
+    if (G.L.arcade.loop) loopFinish(G);
+    else if (G.L.arcade.d === 5) G.notes.every((n) => n.state) ? learnFinish(G) : renderArcade();
+    else G.arc ? arcFinish(G) : renderArcade();
     return;
   }
   if (G.mode === 'listen') {

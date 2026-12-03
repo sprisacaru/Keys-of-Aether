@@ -235,6 +235,11 @@ function startGame(mode, tier, L0) {
         const first = this.notes.find((x) => x.state === 0);
         if (!first) return;
         const n = this.notes.find((x) => x.state === 0 && x.start === first.start && same(x.pitch));
+        if (!n)
+          /* a wrong key while notes wait: those notes were not right on the first press (Learn counts this) */
+          this.notes.forEach((x) => {
+            if (!x.state && x.start === first.start) x.slip = true;
+          });
         if (n && n.start - this.beat < 0.6) {
           n.state = 1;
           this.hit(n, n.pitch === 'any' ? m : n.pitch, 'perfect');
@@ -314,7 +319,7 @@ function startGame(mode, tier, L0) {
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
     game.stakes = { lives: 3, meter: 0.6, dead: false };
-  arcSetup(L.arcade && mode === 'perform' ? game : null);
+  arcSetup(L.arcade && mode === 'perform' && !L.arcade.loop ? game : null);
   show('play');
   resize();
   cancelAnimationFrame(raf);

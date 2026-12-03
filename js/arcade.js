@@ -20,9 +20,10 @@ const THEMES = [
 ];
 const arcSave = () => arcMig(save.arcade || (save.arcade = { xp: 0, songs: {}, theme: 'neon', v: 2 }));
 const arcRec = (id, d) => (arcSave().songs[id] || {})[d] || { stars: 0, score: 0 };
+/* Learn (rung 5) is practice in wait mode: its stars are shown on the song but do not open tiers or themes */
 const arcStars = () =>
   Object.values(arcSave().songs).reduce(
-    (a, s) => a + Object.values(s).reduce((b, r) => b + (r.stars || 0), 0),
+    (a, s) => a + Object.entries(s).reduce((b, [d, r]) => b + (d === '5' ? 0 : r.stars || 0), 0),
     0,
   );
 const arcAnyFC = () => Object.values(arcSave().songs).some((s) => Object.values(s).some((r) => r.fc));
@@ -268,6 +269,8 @@ function arcFinish(G) {
     (a.failed
       ? `. You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
       : '');
+  $('arPctL').textContent = 'NOTES ON TIME';
+  troubleShow(G, id, d);
   $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
@@ -293,6 +296,10 @@ function startArcade(id, d, listen) {
   }
   if (!listen && s.mine && !tierOpen(s)) {
     toast(TIERS[myTier(s)].name + ' is not open yet: earn more stars');
+    return;
+  }
+  if (d === 5 && !listen) {
+    learnPick(s);
     return;
   }
   const lv = arcLv(s, listen && s.mine ? 3 : d);
@@ -332,10 +339,10 @@ function renderArcade() {
     return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i>${open ? '' : themeTag(t)}</button>`;
   }).join('');
   $('arcNote').innerHTML =
-    'Five rungs a song: right hand slow, right hand, left hand, both hands slow, both hands. ' +
+    'Six rungs a song: learn it, right hand slow, right hand, left hand, both hands slow, both hands. ' +
     '<details class="more inl"><summary>How the rungs and scoring work</summary><span class="moreBody">' +
     (nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} XP. ` : '') +
-    '<b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor.</span></details>' +
+    '<b>Learn:</b> optional. Each note waits at the line until you play it, right hand, then left, then both; stars count the keys right on the first press. <b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor. After a run, the results name the bars you missed most; Loop these bars plays just those, slow at first and faster after each clean pass.</span></details>' +
     (mic
       ? ' <span style="color:' +
         UI.warn +
@@ -366,6 +373,7 @@ const STAR_PATH = 'M6 0.8l1.6 3.3 3.6 0.5-2.6 2.5 0.6 3.6L6 9l-3.2 1.7 0.6-3.6L0
     );
   },
   rungSpeed = (s, d) => {
+    if (d === 5) return 'wait';
     const p = Math.round((100 * arcLv(s, d).tempo) / s.levels[2].tempo);
     return p >= 100 ? 'full' : p + '%';
   },
@@ -377,18 +385,19 @@ function rungRow(s, off) {
     '<div class="lv">' +
     RUNGS.map((d, i) => {
       const r = arcRec(s.id, d),
-        why = off(d),
-        done = !why && (r.stars || 0) > 0;
+        why = d === 5 && off(d) === 'no part' ? '' : off(d),
+        done = !why && (r.stars || 0) > 0,
+        lsub = d === 5 && !done && !why ? learnSub(s) : '';
       return (
-        `<button class="${done ? 'done' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
-        `<span class="nd" aria-hidden="true"></span>${i < 4 ? '<span class="ln" aria-hidden="true"></span>' : ''}` +
+        `<button class="${done ? 'done' : ''}${d === 5 ? ' lrn' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
+        `<span class="nd" aria-hidden="true"></span>${i < RUNGS.length - 1 ? '<span class="ln" aria-hidden="true"></span>' : ''}` +
         `<span class="nm">${DIFF[d]}${r.fc ? ' ✦' : ''}</span>` +
         (why
           ? `<span class="sb">${why}</span>`
           : done
             ? /* a lit rung shows its stars; a slowed rung keeps its speed beside them, since Hard and Easy climb */
               `<span class="sd">${starsSvg(r.stars)}${rungSpeed(s, d) === 'full' ? '' : `<span class="sb">${rungSpeed(s, d)}</span>`}</span>`
-            : `<span class="sb">${rungSpeed(s, d)}</span>`) +
+            : `<span class="sb">${lsub || rungSpeed(s, d)}</span>`) +
         '</button>'
       );
     }).join('') +
@@ -830,3 +839,217 @@ $('btnArcade').onclick = () => {
     songsSync();
   }
 };
+
+/* ---- Learn: the first rung, in wait mode. Three steps: the right hand, the left hand, then both; each opens
+   when the one before is finished, and any opened step can be picked again. Stars count the keys right on the
+   first press, not timing. It is optional and never blocks another rung. Saved as rung 5 with a field per step
+   (r, l, b: that step's best stars) and stars (the last step's); numbers merge by taking the larger. ---- */
+const LEARN_STEPS = [
+  ['r', 'Right hand', 'R'],
+  ['l', 'Left hand', 'L'],
+  ['b', 'Both hands', ''],
+];
+const learnSteps = (s) => {
+  const N = s.levels[2].notes,
+    hasR = N.some((n) => n.hand !== 'L'),
+    hasLh = N.some((n) => n.hand === 'L');
+  return hasR && hasLh ? LEARN_STEPS : LEARN_STEPS.filter((x) => x[0] === (hasLh ? 'l' : 'r'));
+};
+const learnOpen = (s, k) => {
+  const st = learnSteps(s),
+    i = st.findIndex((x) => x[0] === k),
+    r = arcRec(s.id, 5);
+  return i === 0 || (i > 0 && (r[st[i - 1][0]] || 0) > 0);
+};
+const learnSub = (s) => {
+  const st = learnSteps(s),
+    r = arcRec(s.id, 5),
+    n = st.filter((x) => (r[x[0]] || 0) > 0).length;
+  return n ? n + ' of ' + st.length : 'wait';
+};
+/* the guesses: 95% right on the first press is five stars, 85% four, 70% three, 50% two */
+const learnStars = (acc) => (acc >= 0.95 ? 5 : acc >= 0.85 ? 4 : acc >= 0.7 ? 3 : acc >= 0.5 ? 2 : 1);
+function learnPick(s) {
+  const r = arcRec(s.id, 5),
+    st = learnSteps(s);
+  $('lpTitle').textContent = s.title;
+  $('lpSteps').innerHTML = st
+    .map(([k, nm], i) => {
+      const open = learnOpen(s, k);
+      return `<button class="lpStep${(r[k] || 0) > 0 ? ' done' : ''}" data-lstep="${k}" ${open ? '' : 'disabled'}><b>${nm}</b><span>${open ? ((r[k] || 0) > 0 ? starsSvg(r[k]) : 'not played yet') : 'opens after ' + st[i - 1][1].toLowerCase()}</span></button>`;
+    })
+    .join('');
+  $('learnPick').dataset.song = s.id;
+  $('learnPick').style.display = 'flex';
+}
+$('learnPick').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (e.target === $('learnPick') || (b && b.id === 'lpClose')) {
+    $('learnPick').style.display = 'none';
+    return;
+  }
+  if (b && b.dataset.lstep && !b.disabled) {
+    $('learnPick').style.display = 'none';
+    startLearn($('learnPick').dataset.song, b.dataset.lstep);
+  }
+};
+function startLearn(id, k) {
+  const s = ARC.find((x) => x.id === id);
+  if (!s) return;
+  if (myLocked(s) || (s.mine && !tierOpen(s))) return startArcade(id, 0);
+  const step = learnSteps(s).find((x) => x[0] === k) || learnSteps(s)[0],
+    lv = arcLv(s, 5);
+  current = null;
+  startGame('wait', null, {
+    id: 'arc-' + id,
+    title: s.title + ' · Learn · ' + step[1].toLowerCase(),
+    tempo: lv.tempo,
+    timeSig: s.timeSig,
+    key: lv.key || s.key,
+    dyn: false,
+    pedal: [],
+    notes: lv.notes.filter((n) => !step[2] || (step[2] === 'L' ? n.hand === 'L' : n.hand !== 'L')),
+    skills: [],
+    arcade: { id, d: 5, step: step[0] },
+    guide: null,
+    lyr: s.lyr && s.lyr.length ? s.lyr : null,
+  });
+}
+function learnFinish(G) {
+  const { id, step } = G.L.arcade,
+    s = ARC.find((x) => x.id === id),
+    S = arcSave(),
+    total = G.notes.length,
+    clean = G.notes.filter((n) => !n.slip).length,
+    acc = clean / (total || 1),
+    stars = learnStars(acc),
+    st = learnSteps(s),
+    last = st[st.length - 1][0] === step,
+    old = arcRec(id, 5),
+    idx = st.findIndex((x) => x[0] === step),
+    nextK = idx >= 0 && idx < st.length - 1 ? st[idx + 1][0] : null,
+    newOpen = nextK && !(old[step] > 0),
+    gain = Math.min(25, stars * (last ? 5 : 3)); /* a guess, and always less than Easy pays */
+  const rec = Object.assign({}, old);
+  rec[step] = Math.max(old[step] || 0, stars);
+  if (last) rec.stars = Math.max(old.stars || 0, stars);
+  rec.score = old.score || 0;
+  (S.songs[id] = S.songs[id] || {})[5] = rec;
+  S.xp += gain;
+  touchStreak();
+  persist();
+  const stepName = (st[idx] || st[0])[1];
+  $('arStars').innerHTML = starsH(stars);
+  $('arHead').textContent = ['', 'Keep going', 'Getting there', 'Learned', 'Learned well', 'Learned cleanly'][
+    stars
+  ];
+  $('arTitle').textContent = s.title;
+  $('arSub').textContent = 'Learn · ' + stepName.toLowerCase() + ' · wait mode';
+  $('arPct').textContent = Math.round(acc * 100) + '%';
+  $('arPctL').textContent = 'RIGHT ON THE FIRST PRESS';
+  $('arCells').innerHTML = cellsHtml([
+    ['First press', clean + ' of ' + total, 'keys right first time', 0],
+    ['Wrong keys', String(G.strays || 0), 'stars count first presses, not timing', 0],
+    ['Earned', '+' + gain + ' XP', wallet().toLocaleString() + ' to spend', 1],
+  ]);
+  $('arBody').innerHTML =
+    (newOpen ? '<b>' + st[idx + 1][1] + ' is open.</b><br>' : '') +
+    'Learn is optional: every other rung is open whether you play it or not.';
+  $('arTrouble').innerHTML = '';
+  $('arAgain').onclick = () => startLearn(id, step);
+  const nx = $('arNext');
+  nx.style.display = '';
+  nx.textContent = nextK ? 'Next: ' + st[idx + 1][1].toLowerCase() : 'Next: Easy';
+  nx.onclick = () => (nextK ? startLearn(id, nextK) : startArcade(id, 0));
+  chime(true);
+  show('arcRes');
+  window.scrollTo(0, 0);
+}
+
+/* ---- trouble spots: the two or three bars missed most in a run, and a loop that plays just those bars, starting
+   slow and stepping up after each clean pass until the rung's own speed ---- */
+const LOOP_F0 = 0.6,
+  LOOP_STEP = 0.1; /* guesses: start at 60% of the rung's speed, 10% faster after each clean pass */
+function troubleBars(G) {
+  const per = {};
+  G.notes.forEach((n) => {
+    if (n.state !== 3) return;
+    const b = Math.floor(n.start / G.bar + 1e-6);
+    per[b] = (per[b] || 0) + 1;
+  });
+  return Object.keys(per)
+    .map((b) => [+b, per[b]])
+    .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .slice(0, 3);
+}
+const barList = (bars) =>
+  bars.length === 1
+    ? 'bar ' + bars[0]
+    : 'bars ' + bars.slice(0, -1).join(', ') + ' and ' + bars[bars.length - 1];
+function troubleShow(G, id, d) {
+  const tb = troubleBars(G),
+    el = $('arTrouble');
+  if (!tb.length || G.arc.failed) {
+    el.innerHTML = '';
+    return;
+  }
+  const bars = tb.map((x) => x[0]).sort((a, b) => a - b);
+  el.innerHTML =
+    `<div class="trTxt"><span class="resLab">TROUBLE SPOTS</span>${barList(tb.map((x) => x[0] + 1))}: ` +
+    tb.map((x) => x[1] + ' missed').join(', ') +
+    `</div><button class="mBtn gold" id="arLoop">Loop these bars</button>`;
+  $('arLoop').onclick = () => startLoop(id, d, bars, LOOP_F0);
+}
+function startLoop(id, d, bars, f) {
+  const s = ARC.find((x) => x.id === id);
+  if (!s) return;
+  const lv = arcLv(s, d),
+    bar = s.timeSig[0],
+    notes = [];
+  bars.forEach((b, k) =>
+    lv.notes.forEach((n) => {
+      if (Math.floor(n.start / bar + 1e-6) === b)
+        notes.push(Object.assign({}, n, { start: k * bar + n.start - b * bar }));
+    }),
+  );
+  if (!notes.length) return;
+  current = null;
+  startGame('perform', null, {
+    id: 'arc-' + id,
+    title:
+      s.title +
+      ' · ' +
+      DIFF[d] +
+      ' · loop ' +
+      barList(bars.map((b) => b + 1)) +
+      ' at ' +
+      Math.round(f * 100) +
+      '%',
+    tempo: Math.max(30, Math.round(lv.tempo * f)),
+    timeSig: s.timeSig,
+    key: lv.key || s.key,
+    dyn: false,
+    pedal: [],
+    notes,
+    skills: [],
+    arcade: { id, d, loop: { bars, f } },
+    guide: null,
+    lyr: null,
+  });
+}
+function loopFinish(G) {
+  const { id, d, loop } = G.L.arcade,
+    clean = G.notes.every((n) => n.state === 1 || n.state === 2);
+  if (clean && loop.f >= 1 - 1e-6) {
+    toast('Clean at full speed. Those bars are yours.');
+    renderArcade();
+    return;
+  }
+  const f = clean ? Math.min(1, Math.round((loop.f + LOOP_STEP) * 100) / 100) : loop.f;
+  toast(
+    clean
+      ? 'Clean pass: now ' + Math.round(f * 100) + '% speed'
+      : 'Not clean yet: again at ' + Math.round(f * 100) + '%',
+  );
+  startLoop(id, d, loop.bars, f);
+}
