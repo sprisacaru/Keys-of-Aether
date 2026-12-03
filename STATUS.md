@@ -610,3 +610,13 @@ Recording and playback were dropped at Stefan's say-so; this is the progress par
 - Stefan should close and reopen the game on each device after the merge, so no old copy left open syncs and drops Learn results.
 - `preview/index.html` on `main` is still PR 4's build; it is overwritten by the next preview.
 - **After the merge, the automatic checks on `main` failed once, on `t72`, and the cause was the test, not the game.** It loads a save made on 2 Dec, plays a run and checks nothing in the save changed; it ran after midnight UTC, so the day streak correctly moved to 3 Dec. `t72` now accepts a date moving forward and a day streak restarting, and nothing else. Re-run here in headless Chromium: clean.
+
+## 3 Dec: hits disintegrate the note (branch `fx-disintegrate`, in the preview, not merged)
+
+Stefan, after playing the live game: the hit effect was "just a little poof"; he wants the whole light bar to disintegrate as it is played.
+- **Short notes:** on a hit the whole bar flashes white-hot, then a white-hot edge runs up it from the bottom in about 420 ms and the bar crumbles into glowing square pieces as the edge passes, which float up and drift apart over about a second (`fxShatter`, `fxEdge` in `js/fx.js`; a new particle kind, `chip`). A Perfect breaks into every piece, a Good into about 60% of them.
+- **Held notes:** a white-hot edge flickers where the note meets the line, and the note sheds pieces and sparks there the whole time it is held.
+- **Bigger flare on a Perfect:** a taller column of light from the key and a flash that runs out along the line.
+- Particle cap raised to 700 on Full and 180 on Light (was 220 and 70); the frame-rate watch still steps the effects down by itself on a slow device. Effects Off is unchanged.
+- **Tested** (headless Chromium): `t74`, `t33`, `t19`, `t68` clean; frame rate on The Entertainer at Expert the same before and after here (about 65 a second), with up to 680 particles at once. `t70`'s keyboard-shape check failed once by 1.5 px and passed on the rerun; it fails the same way on `main`'s code in this sandbox, so it is not from this change.
+- **Not verified:** the frame rate on the iPad, which is the real question with this many pieces; whether it is now too much.
