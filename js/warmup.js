@@ -269,21 +269,21 @@ function warmFinish(G) {
       up = acc >= 0.95 && E && E.even >= 80 && w.bpm[K.hand] < WBPM1;
     if (up) w.bpm[K.hand] = Math.min(WBPM1, w.bpm[K.hand] + 6);
     persist();
-    h = `<b>Five-finger drill, ${K.hand === 'R' ? 'right' : 'left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:#3dff9a">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
+    h = `<b>Five-finger drill, ${K.hand === 'R' ? 'right' : 'left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:' + UI.good + '">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
   } else {
     xp = warmTally(2);
     const cur = w.stage[w.prog] || 0,
       up = acc >= 0.9 && K.st === cur && cur < WSTAGE.length - 1;
     if (up) w.stage[w.prog] = cur + 1;
     persist();
-    h = `<b>${PROGS[w.prog].name}: ${hit} of ${total} notes.</b> ${up ? '<span style="color:#3dff9a">Got it. Next: ' + WSTAGE[cur + 1][0].toLowerCase() + '.</span>' : acc >= 0.9 && K.st >= WSTAGE.length - 1 ? 'That is the whole ladder for these chords. Keep them warm, or pick the next set of four.' : acc < 0.9 ? 'The next step opens at 90%. Same again tomorrow is fine: he suggests a week per song.' : ''}`;
+    h = `<b>${PROGS[w.prog].name}: ${hit} of ${total} notes.</b> ${up ? '<span style="color:' + UI.good + '">Got it. Next: ' + WSTAGE[cur + 1][0].toLowerCase() + '.</span>' : acc >= 0.9 && K.st >= WSTAGE.length - 1 ? 'That is the whole ladder for these chords. Keep them warm, or pick the next set of four.' : acc < 0.9 ? 'The next step opens at 90%. Same again tomorrow is fine: he suggests a week per song.' : ''}`;
   }
   renderWarm();
-  $('warmMsg').innerHTML =
-    `<div class="card" style="border-color:var(--gold);margin:0 0 10px"><p style="margin:0">${h}${xp ? ` <b style="color:var(--gold)">+${xp} XP</b>` : ''}</p></div>`;
+  $('warmMsg').innerHTML = h + (xp ? ' <b style="color:var(--gold)">+' + xp + ' XP</b>' : '');
   if (xp) chime(true);
 }
 function renderWarm() {
+  /* copied from design/screens/warmup.html: three drill rows, the streak panel, the twelve-week sheet */
   const w = warmSave(),
     d = today(),
     had = w.days[d] || 0,
@@ -291,55 +291,57 @@ function renderWarm() {
     st = Math.min(w.stage[w.prog] || 0, WSTAGE.length - 1),
     P = PROGS[w.prog],
     cnt = (wkI, b) => Object.keys(w.days).filter((x) => wWeek(x) === wkI && w.days[x] & b).length,
-    tick = (b) =>
-      had & b ? '<b style="color:#3dff9a">✓ done today</b>' : '<span style="opacity:.7">not yet today</span>';
-  $('warmChip').textContent =
-    'Week ' + (k + 1) + ' · ' + [1, 2, 4].filter((b) => had & b).length + ' of 3 today';
-  $('warmNote').textContent =
-    'Ten minutes, the same three drills every day. The drills never change; only the speed and the chords do. Each one earns 20 XP the first time each day, and a week with five days of all three earns 100 more.';
-  const card = (n, title, mins, bit, body, btns) =>
-    `<div class="card song" style="border-color:${had & bit ? '#3dff9a' : 'var(--line)'}"><div class="t">${n}. ${title}</div><div class="small"><b style="color:var(--gold)">${mins}</b> · ${tick(bit)}</div><p class="small" style="margin:8px 0">${body}</p><div class="rowb">${btns}</div></div>`;
+    nToday = [1, 2, 4].filter((b) => had & b).length,
+    streak = (save.streak || {}).count || 0,
+    rk = arcRank();
+  $('warmChip').innerHTML = 'Week ' + (k + 1) + `<span class="vh"> · ${nToday} of 3 today</span>`;
+  $('warmToday').innerHTML =
+    'Today ' +
+    [1, 2, 4].map((b) => `<span class="dot${had & b ? ' on' : ''}" aria-hidden="true"></span>`).join('');
+  $('warmXp').innerHTML =
+    `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${arcStars()} ★`;
+  $('warmNote').textContent = 'Ten minutes. The drills never change; only the speed and the chords do.';
+  const row = (n, title, mins, bit, body, btns) =>
+    `<div class="song wrow${had & bit ? ' done' : ''}"><div class="wNum" aria-hidden="true">${n}</div><div class="wText"><div class="wHead"><span class="t"><span class="vh">${n}. </span>${title}</span><span class="wMins">${mins}</span><span class="wDone">${had & bit ? 'Done today' : 'Not yet today'}</span></div><div class="wBody">${body}</div></div><div class="wBtns">${btns}</div></div>`;
   $('warmBody').innerHTML =
-    '<div class="tierSongs">' +
-    card(
+    '<div class="wCols"><div class="wRows">' +
+    row(
       1,
       'Five-finger drill',
-      'about 2 minutes a hand',
+      '2 minutes a hand',
       1,
-      'Thumb on C: up to the pinky and back, twice. Then start one key higher, and again, until the thumb reaches the next C. <b>Play it with the wrist, not the fingers:</b> as you move toward the pinky let the wrist sink down and out, and as you come back let it rise up and in, one slow circle. That keeps the pinky curved and strong instead of straight and weak. The game cannot see your wrist; it listens for how even the notes are.',
-      `<button class="gold" data-warm="five" data-arg="R">Right hand · ${w.bpm.R} a minute</button><button class="gold" data-warm="five" data-arg="L">Left hand · ${w.bpm.L} a minute</button>`,
+      'Up to the pinky and back, twice, then one key higher. Play it with the wrist: down and out toward the pinky, up and in toward the thumb. Scored on how even the notes are.',
+      `<button class="mBtn prim" data-warm="five" data-arg="R">Right hand · ${w.bpm.R}<span class="vh"> a minute</span></button><button class="mBtn" data-warm="five" data-arg="L">Left hand · ${w.bpm.L}<span class="vh"> a minute</span></button>`,
     ) +
-    card(
+    row(
       2,
       'Chord changes',
-      'about 4 minutes',
+      '4 minutes',
       2,
-      `<b>${P.name}.</b> ${P.why} The chords are set close together so the hand barely moves. You build them up a step at a time: two chords, then three, then four; the right hand, then the left, then both. <b>Step ${st + 1} of ${WSTAGE.length}: ${WSTAGE[st][0].toLowerCase()}.</b>`,
-      `<button class="gold" data-warm="chords">Play step ${st + 1}</button>${st > 0 ? `<button class="ghost" data-warm="chords" data-arg="${st - 1}">Step ${st} again</button>` : ''}<button class="ghost" data-prog="1">Other chords ▸</button>`,
+      `<b>${P.name}</b>. ${P.why} Step ${st + 1} of ${WSTAGE.length}: ${WSTAGE[st][0].toLowerCase()}.`,
+      `<button class="mBtn prim" data-warm="chords">Play step ${st + 1}</button>${st > 0 ? `<button class="mBtn" data-warm="chords" data-arg="${st - 1}">Step ${st} again</button>` : ''}<button class="mBtn" data-prog="1">Other chords</button>`,
     ) +
-    card(
+    row(
       3,
       'Improvise',
       '4 minutes, not scored',
       4,
-      'Left hand: pinky on C, thumb on G, rocking slowly between the two. Right hand: any white keys at all. Nothing you play can be wrong. Make something up, and when a shape pleases you, play it again.',
-      '<button class="gold" data-warm="improv">Start the 4 minutes</button>',
+      'Left hand rocks between C and G. Right hand plays any white keys. Nothing you play can be wrong.',
+      '<button class="mBtn prim" data-warm="improv">Start<span class="vh"> the 4 minutes</span></button>',
     ) +
     '</div>' +
-    `<div class="card" style="margin-top:10px"><div class="t" style="font-size:15px">Twelve weeks · five days a week is the goal, seven is a bonus</div><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:8px;font-size:12px"><tr><td></td>${Array.from({ length: 12 }, (_, i) => `<td style="padding:2px 6px;text-align:center;${i === k ? 'color:var(--gold);font-weight:700' : 'opacity:.7'}">W${i + 1}</td>`).join('')}</tr>${[
+    `<div class="wStreak"><span class="rLab">Current streak</span><span class="wBigN">${streak}</span><span class="wDays">${streak === 1 ? 'Day' : 'Days'}</span><span class="wSmall">Each drill earns 20 XP the first time each day. A five-day week earns 100 more.</span></div></div>` +
+    `<div class="wSheet"><div class="wSheetH"><span>Twelve weeks</span><span>Five days a week is the goal; seven is a bonus.</span></div><div style="overflow-x:auto"><table><tr><td></td>${Array.from({ length: 12 }, (_, i) => `<td class="wk${i === k ? ' now' : ''}">W${i + 1}</td>`).join('')}</tr>${[
       ['Five-finger', 1],
       ['Chords', 2],
       ['Improvise', 4],
     ]
       .map(
         (r) =>
-          `<tr><td style="padding:3px 8px 3px 0;white-space:nowrap">${r[0]}</td>${Array.from(
-            { length: 12 },
-            (_, i) => {
-              const c = cnt(i, r[1]);
-              return `<td style="padding:2px"><div style="width:34px;height:26px;border-radius:6px;border:1px solid ${c >= 5 ? '#3dff9a' : i === k ? 'var(--gold)' : 'var(--line)'};background:${c >= 5 ? 'rgba(61,255,154,.18)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:${c >= 5 ? '#3dff9a' : '#c9c3ee'}">${c >= 5 ? '✓' + (c > 5 ? c : '') : c || ''}</div></td>`;
-            },
-          ).join('')}</tr>`,
+          `<tr><td class="wName">${r[0]}</td>${Array.from({ length: 12 }, (_, i) => {
+            const c = cnt(i, r[1]);
+            return `<td><div class="wCell${c >= 5 ? ' full' : i === k ? ' now' : ''}">${c >= 5 ? '✓' : c || ''}</div></td>`;
+          }).join('')}</tr>`,
       )
       .join('')}</table></div></div>`;
   show('warm');
@@ -359,8 +361,6 @@ $('warmBody').onclick = (e) => {
     );
 };
 $('warmBack').onclick = () => show('title');
-$('warmToJ').onclick = () => $('btnStart').click();
-$('warmToA').onclick = () => $('btnArcade').click();
 $('btnWarm').onclick = () => {
   initAudio();
   initMidi();

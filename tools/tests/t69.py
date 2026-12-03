@@ -41,21 +41,21 @@ async def main():
         await ipad.evaluate("() => window.__koa.cloudSync()"); await ipad.wait_for_timeout(400); await ipad.reload(); await ipad.wait_for_selector('#btnStart'); await ipad.wait_for_timeout(1500)
         sn = await ipad.evaluate(SNAP); ok(len(sn) == 1 and sn[0]['xp'] == 500, 'idle syncs and a reload leave exactly the one copy: ' + str(sn))
         # 3. undo from Backup save: this device's old save comes back and replaces the cloud's
-        await ipad.click('#btnStart'); await ipad.wait_for_selector('#map.on'); await ipad.wait_for_timeout(600); await ipad.click('#btnBackup'); await ipad.wait_for_timeout(200)
+        await ipad.click('#btnStart'); await ipad.wait_for_selector('#map.on'); await ipad.wait_for_timeout(600); await ipad.evaluate("() => { if (!document.getElementById('settings').classList.contains('on')) window.__koa.openSettings('map'); }"); await ipad.click('#btnBackup'); await ipad.wait_for_timeout(200)
         btn = await ipad.evaluate("() => { const b = document.getElementById('btnUndoSync'); return [getComputedStyle(b).display !== 'none', b.textContent]; }"); print('button ->', btn); ok(btn[0] and 'before the last cloud sync' in btn[1], 'Backup save offers the undo')
         await ipad.screenshot(path=os.environ.get('KOA_SHOT_SYNC', '/tmp/undo_sync.png'))
-        await ipad.click('#btnUndoSync'); await ipad.wait_for_timeout(3600)
+        await ipad.evaluate("() => { if (!document.getElementById('settings').classList.contains('on')) window.__koa.openSettings('map'); }"); await ipad.click('#btnUndoSync'); await ipad.wait_for_timeout(3600)
         xp = await ipad.evaluate(XP); sn = await ipad.evaluate(SNAP); print('after the undo ->', xp, sn, '| cloud xp', dec()['xp'])
         ok(xp == [500, 500, 1], 'the old save is back on the device'); ok(dec()['xp'] == 500 and list(dec()['lessons']) == ['r1-01-landmarks'], 'the cloud copy was replaced by it, not merged back in')
         ok(len(sn) == 1 and sn[0]['why'] == 'undo' and sn[0]['xp'] == 9000, 'the save that the undo replaced is kept in its turn')
         await ipad.evaluate("() => window.__koa.cloudSync()"); await ipad.wait_for_timeout(500); ok((await ipad.evaluate(XP))[0] == 500, 'the next sync does not bring the bad merge back')
         # 4. the undo can itself be undone, and undone again
         async def backup():
-            if await ipad.evaluate("() => document.getElementById('backupBox').style.display !== 'none'"): await ipad.click('#btnBackup')
-            await ipad.click('#btnBackup'); await ipad.wait_for_timeout(150)
+            if await ipad.evaluate("() => document.getElementById('backupBox').style.display !== 'none'"): await ipad.evaluate("() => { if (!document.getElementById('settings').classList.contains('on')) window.__koa.openSettings('map'); }"); await ipad.click('#btnBackup')
+            await ipad.evaluate("() => { if (!document.getElementById('settings').classList.contains('on')) window.__koa.openSettings('map'); }"); await ipad.click('#btnBackup'); await ipad.wait_for_timeout(150)
         await backup(); t = await ipad.evaluate("() => document.getElementById('btnUndoSync').textContent"); ok('Put back' in t, 'the button now offers to put the replaced save back: ' + t)
-        await ipad.click('#btnUndoSync'); await ipad.wait_for_timeout(3600); xp = await ipad.evaluate(XP); print('undo of the undo ->', xp, '| cloud xp', dec()['xp']); ok(xp[0] == 9000 and dec()['xp'] == 9000, 'putting it back works, on the device and in the cloud')
-        await backup(); await ipad.click('#btnUndoSync'); await ipad.wait_for_timeout(3600); xp = await ipad.evaluate(XP); ok(xp[0] == 500 and dec()['xp'] == 500, 'and back again: ' + str(xp))
+        await ipad.evaluate("() => { if (!document.getElementById('settings').classList.contains('on')) window.__koa.openSettings('map'); }"); await ipad.click('#btnUndoSync'); await ipad.wait_for_timeout(3600); xp = await ipad.evaluate(XP); print('undo of the undo ->', xp, '| cloud xp', dec()['xp']); ok(xp[0] == 9000 and dec()['xp'] == 9000, 'putting it back works, on the device and in the cloud')
+        await backup(); await ipad.evaluate("() => { if (!document.getElementById('settings').classList.contains('on')) window.__koa.openSettings('map'); }"); await ipad.click('#btnUndoSync'); await ipad.wait_for_timeout(3600); xp = await ipad.evaluate(XP); ok(xp[0] == 500 and dec()['xp'] == 500, 'and back again: ' + str(xp))
         # 5. the other device takes the restored save, and keeps a copy of what it had
         mac = await device('other', THEIRS); xp = await mac.evaluate(XP); sn = await mac.evaluate(SNAP); print('other device ->', xp, sn)
         ok(xp == [500, 500, 1], 'the other device follows the restored save'); ok(len(sn) == 1 and sn[0]['xp'] == 9000, 'and keeps a copy of its own save from before')

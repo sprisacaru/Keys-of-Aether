@@ -32,9 +32,12 @@ function arcSetup(G) {
   const th = THEMES.find((t) => t.id === arcSave().theme) || THEMES[0];
   $('cv').style.filter = th.f;
   $('arcHud').style.display = G ? 'flex' : 'none';
+  $('arcCap0').textContent = 'SCORE';
   $('arcNdlCap').textContent = 'CROWD';
   $('arcMidCap').textContent = 'OVERDRIVE';
+  $('arcOdRow').style.display = '';
   $('arcPower').style.background = '';
+  $('arcCrowd').style.background = '';
   if (!G) return;
   let ideal = 0;
   G.notes.forEach((n, i) => {
@@ -130,7 +133,7 @@ function arcFrame(G, adv, now) {
     else {
       const df = a.score - gh;
       el.textContent = 'vs your best ' + (df >= 0 ? '+' : '−') + Math.abs(df).toLocaleString();
-      el.style.color = df >= 0 ? '#3dff9a' : '#ff4d6d';
+      el.style.color = df >= 0 ? UI.good : UI.bad;
     }
   }
   if (a.on) {
@@ -151,22 +154,18 @@ function arcFrame(G, adv, now) {
   }
   $('arcScore').textContent = a.score.toLocaleString();
   $('arcMult').textContent = '×' + a.mult * (a.on ? 2 : 1);
-  $('arcStreak').textContent = '';
   $('arcStreakN').textContent = a.streak;
-  $('arcNdl').setAttribute(
-    'transform',
-    'rotate(' + Math.round(-90 + 180 * Math.max(0, Math.min(1, a.meter))) + ' 38 40)',
-  );
-  {
-    const mc = a.on ? '#2ef2ff' : ['#cfc9f2', '#ffd24a', '#ff9a3d', '#ff3fd2'][Math.min(3, a.mult - 1)];
-    $('arcDial').style.borderColor = mc;
-    $('arcMult').style.color = mc;
-  }
+  $('arcMult').style.color = a.on ? UI.cyan : '';
   const c = $('arcCrowd');
   c.style.width = Math.round(a.meter * 100) + '%';
-  c.style.background = a.meter < 0.25 ? '#ff4d6d' : a.meter < 0.5 ? '#ffd24a' : '#3dff9a';
+  c.style.background =
+    a.meter < 0.25
+      ? UI.bad
+      : a.meter < 0.5
+        ? UI.gold
+        : ''; /* the design's cyan-to-violet bar while the crowd is with you */
   $('arcPower').style.width = Math.round(a.power * 100) + '%';
-  $('arcPower').style.boxShadow = a.on ? '0 0 10px #2ef2ff' : 'none';
+  $('arcPower').style.boxShadow = a.on ? '0 0 10px ' + UI.cyan : 'none';
   return a.failed
     ? 'The crowd is leaving…'
     : now - a.popT < 1400
@@ -192,6 +191,8 @@ function arcFinish(G) {
     : Math.min([250, 350, 450, 600, 300][d], Math.round((a.score / 500) * [1, 1.4, 1.8, 2.5, 1.2][d])) +
       Math.max(0, stars - (old.stars || 0)) *
         20; /* capped per run, so one long song cannot pay for the whole shop */
+  const subNow =
+    DIFF[d] + ' · ' + diffSub(song, d); /* the speed this run was played at, before any step up */
   const stepUp =
     (d === 2 || (d === 0 && (ARC.find((x) => x.id === id) || {}).mine)) &&
     !a.failed &&
@@ -222,30 +223,52 @@ function arcFinish(G) {
   });
   if (arcRank()[1] !== before.rank) news.push('New rank: ' + arcRank()[1]);
   if (!a.failed && a.score > (old.score || 0) && old.score) news.push('New high score');
-  if (stepUp) news.push('Hard speeds up next time');
+  if (stepUp)
+    news.push('Three stars on ' + DIFF[d] + ': next time it runs at ' + rungSpeed(song, d) + ' speed');
   $('arStars').innerHTML = starsH(stars);
   $('arHead').textContent = a.failed
     ? 'The crowd walked out'
     : fc
       ? 'FULL COMBO'
       : ['', 'You got through it', 'Decent set', 'The crowd is with you', 'Huge', 'Legendary'][stars];
-  $('arScore').textContent = a.score.toLocaleString();
+  $('arTitle').textContent = song.title;
+  $('arSub').textContent = subNow;
+  $('arPct').textContent = Math.round((100 * hit) / (total || 1)) + '%';
+  $('arCells').innerHTML = cellsHtml([
+    [
+      'Score',
+      a.score.toLocaleString(),
+      a.failed
+        ? 'not kept: the crowd left'
+        : !old.score
+          ? 'your first score on this rung'
+          : a.score > old.score
+            ? 'best so far, up ' + (a.score - old.score).toLocaleString()
+            : 'your best is ' + old.score.toLocaleString(),
+      0,
+      'arScore',
+    ],
+    timingCell(G),
+    exprCell(G),
+    ['Earned', '+' + gain + ' XP', wallet().toLocaleString() + ' to spend', 1],
+  ]);
+  /* one or two lines: what changed because of this run, then the count. Score, expression and XP are in the panels. */
   $('arBody').innerHTML =
-    `${song.title} · ${DIFF[d]}<br>${hit} of ${total} notes · best streak ${a.best}` +
+    (news.length ? '<b>' + news.join(' · ') + '.</b><br>' : '') +
+    `${hit} of ${total} notes · best streak ${a.best}` +
     (a.failed
-      ? `<br>You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
-      : '') +
-    (exLine(G) ? '<br>' + exLine(G) : '') +
-    `<br>+${gain} arcade XP` +
-    (news.length ? '<br><b style="color:#ffd24a">' + news.join('<br>') + '</b>' : '');
+      ? `. You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
+      : '');
   $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
     let nd = RUNGS[RUNGS.indexOf(d) + 1];
     if (nd === 4 && !hasL(song)) nd = undefined;
-    if (stepUp) nd = 2;
+    if (stepUp) nd = d;
     nx.style.display = !a.failed && stars >= 3 && nd !== undefined ? '' : 'none';
-    nx.textContent = stepUp ? 'Hard again, faster ▶' : 'Next rung: ' + DIFF[nd] + ' ▶';
+    if (nd !== undefined)
+      nx.textContent =
+        'Next: ' + DIFF[nd] + (rungSpeed(song, nd) === 'full' ? '' : ' at ' + rungSpeed(song, nd));
     nx.onclick = () => startArcade(id, nd);
   }
   if (!a.failed) chime(true);
@@ -290,24 +313,88 @@ function renderArcade() {
     tot = arcStars(),
     rk = arcRank(),
     nextR = RANKS.find((r) => r[0] > S.xp);
-  $('arcRank').textContent = `${rk[1]} · ${S.xp} XP · ${tot} ★`;
+  $('arcRank').innerHTML =
+    `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${tot} ★`;
+  $('arcRank').title = nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} Arcade XP (you have ${S.xp}).` : '';
+  $('impPick').style.display = IMP ? '' : 'none';
   $('arcTop').innerHTML =
-    `<button class="ghost" id="arcMic">${$('btnMic').textContent}</button>` +
+    `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>` +
     THEMES.map(
       (t) =>
-        `<button class="${S.theme === t.id ? 'gold' : 'ghost'}" data-theme="${t.id}" ${themeOpen(t) ? '' : 'disabled style="opacity:.4"'}>${themeOpen(t) ? '' : '🔒 '}${t.name}</button>`,
+        `<button class="chipB${S.theme === t.id ? ' on' : ''}" data-theme="${t.id}" ${themeOpen(t) ? '' : 'disabled'}>${themeOpen(t) ? '' : '🔒 '}${t.name}</button>`,
     ).join('');
   $('arcNote').innerHTML =
+    'Five rungs a song: right hand slow, right hand, left hand, both hands slow, both hands. ' +
+    '<details class="more inl"><summary>How the rungs and scoring work</summary><span class="moreBody">' +
     (nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} XP. ` : '') +
-    'Five rungs a song: right hand slow, right hand, left hand, both hands slow, both hands.' +
+    '<b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor.</span></details>' +
     (mic
-      ? ' <span style="color:#ff9a3d">On the microphone, Hard and Expert will miss notes you played: both hands need the cable.</span>'
-      : '') +
-    '<details class="more"><summary>How the rungs and the scoring work</summary><b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor.</details>';
+      ? ' <span style="color:' +
+        UI.warn +
+        '">On the microphone, Hard and Expert will miss notes you played: both hands need the cable.</span>'
+      : '');
   myDraw();
   show('arcade');
   window.scrollTo(0, 0);
 }
+/* ---- one row per song: name, kind and difficulty; the five rungs as connected nodes; best score or the unlock
+   button; a round Listen button. Copied from design/screens/arcade.html. ---- */
+const STAR_PATH = 'M6 0.8l1.6 3.3 3.6 0.5-2.6 2.5 0.6 3.6L6 9l-3.2 1.7 0.6-3.6L0.8 4.6l3.6-0.5z',
+  starsSvg = (n) =>
+    `<span class="st5" role="img" aria-label="${n} of 5 stars">` +
+    [0, 1, 2, 3, 4]
+      .map(
+        (i) =>
+          `<svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12"><path d="${STAR_PATH}" fill="${i < n ? '#35d7ff' : 'rgba(160,170,230,0.22)'}"/></svg>`,
+      )
+      .join('') +
+    '</span>',
+  lvDotsRow = (s) => {
+    const lv = myLevel(s);
+    return (
+      '<span class="lvd" title="difficulty">' +
+      [1, 2, 3, 4, 5].map((i) => `<i${i <= lv ? ' class="on"' : ''}></i>`).join('') +
+      `<span>${['Gentle', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}</span></span>`
+    );
+  },
+  rungSpeed = (s, d) => {
+    const p = Math.round((100 * arcLv(s, d).tempo) / s.levels[2].tempo);
+    return p >= 100 ? 'full' : p + '%';
+  },
+  LISTEN_ICON =
+    '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M4 2.5v9l7.5-4.5z"/></svg>';
+function rungRow(s, off) {
+  /* off: a function saying why a rung cannot be played ('' if it can) */
+  return (
+    '<div class="lv">' +
+    RUNGS.map((d, i) => {
+      const r = arcRec(s.id, d),
+        why = off(d),
+        done = !why && (r.stars || 0) > 0;
+      return (
+        `<button class="${done ? 'done' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
+        `<span class="nd" aria-hidden="true"></span>${i < 4 ? '<span class="ln" aria-hidden="true"></span>' : ''}` +
+        `<span class="nm">${DIFF[d]}${r.fc ? ' ✦' : ''}</span>` +
+        (why
+          ? `<span class="sb">${why}</span>`
+          : done
+            ? /* a lit rung shows its stars; a slowed rung keeps its speed beside them, since Hard and Easy climb */
+              `<span class="sd">${starsSvg(r.stars)}${rungSpeed(s, d) === 'full' ? '' : `<span class="sb">${rungSpeed(s, d)}</span>`}</span>`
+            : `<span class="sb">${rungSpeed(s, d)}</span>`) +
+        '</button>'
+      );
+    }).join('') +
+    '</div>'
+  );
+}
+const rungLines = (s) =>
+  '<span class="rl">' +
+  RUNGS.map((d) => {
+    const r = arcRec(s.id, d);
+    return `<b>${DIFF[d]}:</b> ${diffSub(s, d)}${d < 2 && s.levels[0].key && s.levels[0].key !== s.key ? ', easy key' : ''}${d === 3 && s.real ? ', as written' : ''}${r.score ? ', best ' + r.score.toLocaleString() : ''}.`;
+  }).join(' ') +
+  '</span>';
+const bestOf = (s) => Math.max(0, ...RUNGS.map((d) => arcRec(s.id, d).score || 0));
 function arcCards() {
   const tot = arcStars(),
     mineAll = ARC.filter((s) => s.mine),
@@ -319,18 +406,20 @@ function arcCards() {
         .sort((a, b) => myLocked(a) - myLocked(b) || myLevel(a) - myLevel(b) || (a.title < b.title ? -1 : 1));
     if (t.extra && !mine.length) return '';
     return (
-      `<div class="tierH"><h2 class="disp">${t.name}</h2><span class="small">${open ? '' : '🔒 ' + (t.need - tot) + ' more ★ to unlock'}</span></div><div class="tierSongs">` +
+      `<div class="tierH"><h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot}</span><span class="hair" aria-hidden="true"></span></div><div class="tierSongs">` +
       ARC.filter((s) => !s.mine && s.tier === ti)
-        .map(
-          (s) =>
-            `<div class="card song${open ? '' : ' locked'}"><div class="t">${s.title}</div><div class="small"><b style="color:${s.real ? '#3dff9a' : '#a98bff'}">${s.real ? 'Real piano score' : 'Arrangement'}</b> · ${lvDots(s)} · ${s.by}, ${s.year}<details class="more"><summary>About this piece</summary>${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''}</details></div><div class="lv">` +
-            RUNGS.map((d) => {
-              const r = arcRec(s.id, d),
-                none = d === 4 && !hasL(s);
-              return `<button ${open && !none ? '' : 'disabled'}${none ? ' style="opacity:.35"' : ''} data-song="${s.id}" data-d="${d}">${DIFF[d]}${r.fc ? ' ✦' : ''}<span style="display:block;font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;opacity:.8">${none ? 'no left-hand part' : diffSub(s, d)}${d < 2 && s.levels[0].key && s.levels[0].key !== s.key ? ', easy key' : ''}${d === 3 && s.real ? ', as written' : ''}</span><small>${starsH(r.stars || 0)}</small>${r.score ? r.score.toLocaleString() : '&nbsp;'}</button>`;
-            }).join('') +
-            `</div>${open ? `<button class="ghost" data-listen="${s.id}" style="margin-top:8px;font-size:12px;padding:6px 10px">♪ Listen</button>` : ''}</div>`,
-        )
+        .map((s) => {
+          const best = bestOf(s);
+          return (
+            `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+            rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
+            `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : ''}</div>` +
+            (open
+              ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
+              : '<span class="sListen off" aria-hidden="true"></span>') +
+            `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+          );
+        })
         .join('') +
       mine.map((s) => myCard(s, open, t, tot, first)).join('') +
       '</div>'
@@ -340,46 +429,56 @@ function arcCards() {
 function myDraw() {
   const el = $('arcMine');
   arcCards();
+  $('impMsg').innerHTML = impNote;
   if (!IMP) {
     el.innerHTML = '';
     return;
   }
-  const mine = ARC.filter((s) => s.mine),
-    nOpen = mine.filter((s) => !myLocked(s)).length;
-  $('arcJump').innerHTML = mine.length
-    ? `<button class="ghost" id="arcJumpB" style="font-size:12px;padding:6px 10px;margin:0 0 8px">＋ Bring in a song file ↓</button> <span class="small" style="color:var(--gold)">Your files: ${nOpen} unlocked, ${mine.length - nOpen} to earn · ${wallet().toLocaleString()} XP to spend</span>`
-    : '';
-  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="small" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</span></div><div class="card" style="margin:0 0 10px"><div class="rowb" style="align-items:center"><button class="gold" id="impPick">＋ Bring in a song file</button><span class="small" style="flex:1;min-width:200px">A MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</span></div><p class="small" id="impMsg" style="color:#ff9a3d;margin-top:6px">${impNote}</p></div>`;
+  const mine = ARC.filter((s) => s.mine);
+  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</p>`;
 }
 function myCard(s, open, t, tot, first) {
   const lock = myLocked(s),
     pr = myPrice(s),
-    lv = myLevel(s),
     can = wallet() >= pr,
-    nv = myGroup(s).length;
+    nv = myGroup(s).length,
+    best = bestOf(s),
+    ren = renId === s.id;
   return (
-    `<div class="card song mine" style="border-color:${lock || !open ? 'rgba(255,200,87,.35)' : 'var(--gold)'}">${renId === s.id ? `<div class="small" style="font-weight:700">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="gold" data-rensave="${s.id}" style="font-size:12px;padding:6px 10px">Save</button><button class="ghost" data-rencancel="1" style="font-size:12px;padding:6px 10px">Cancel</button></div>` : `<div class="t">${hesc(s.title)}</div>`}<div class="small"><b style="color:var(--gold)">Your file · ${s.sing ? 'sing and play' : 'solo piano'}</b> · ${lvDots(s)}</div>${lock ? `<div class="rowb" style="margin:8px 0;align-items:center"><button class="gold" data-unlock="${s.id}" ${can ? '' : 'disabled'} style="font-size:12px;padding:6px 10px${can ? '' : ';opacity:.45'}">🔒 Unlock · ${pr.toLocaleString()} XP</button><span class="small" style="color:#ff9a3d">${can ? '' : (pr - wallet()).toLocaleString() + ' more XP to go. '}${nv > 1 ? 'Opens all ' + nv + ' versions. ' : ''}Listening is free.</span></div>${first === myKey(s) ? '<div class="small" style="color:#3dff9a;font-weight:700;margin:0 0 6px">★ Good one to unlock first: the gentlest of your locked songs.</div>' : ''}` : ''}${open ? '' : `<div class="small" style="color:#ff9a3d;margin:6px 0">🔒 ${t.name} opens at ${t.need} ★: ${t.need - tot} more to go${lock ? ', as well as the XP' : ''}.</div>`}<div class="lv">` +
-    RUNGS.map((d) => {
-      const r = arcRec(s.id, d),
-        off = lock || !open || (d < 2 && !s.hands.r) || (d > 1 && !s.hands.l);
-      return `<button ${off ? 'disabled style="opacity:.4"' : ''} data-song="${s.id}" data-d="${d}">${DIFF[d]}${r.fc ? ' ✦' : ''}<span style="display:block;font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;opacity:.8">${diffSub(s, d)}</span><small>${starsH(r.stars || 0)}</small>${r.score ? r.score.toLocaleString() : '&nbsp;'}</button>`;
-    }).join('') +
-    `</div><div class="rowb" style="margin-top:8px"><button class="ghost" data-listen="${s.id}" style="font-size:12px;padding:6px 10px">♪ Listen</button></div><details class="more"><summary>Details · rename · remove</summary><div class="small">${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.</div><div class="rowb" style="margin-top:6px"><button class="ghost" data-ren="${s.id}" style="font-size:12px;padding:6px 10px">Rename · speed</button><button class="ghost" data-del="${s.id}" style="font-size:12px;padding:6px 10px">Remove</button></div></details></div>`
+    `<div class="song srow mine${lock || !open ? ' shut' : ''}"><div class="sInfo"><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    rungRow(s, (d) =>
+      lock || !open ? 'locked' : (d < 2 && !s.hands.r) || (d > 1 && !s.hands.l) ? 'no part' : '',
+    ) +
+    '<div class="sRight">' +
+    (lock
+      ? `<button class="mBtn gold unl" data-unlock="${s.id}" ${can ? '' : 'disabled'}>Unlock · ${pr.toLocaleString()} XP</button>` +
+        (first === myKey(s) ? '<span class="sNote good">Good one to unlock first</span>' : '') +
+        (can ? '' : `<span class="sNote warn">${(pr - wallet()).toLocaleString()} more XP to go</span>`) +
+        (open ? '' : `<span class="sNote warn">and ${t.need - tot} more ★ for ${t.name}</span>`)
+      : !open
+        ? `<span class="sNote warn">${t.name} opens at ${t.need} ★: ${t.need - tot} more to go</span>`
+        : best
+          ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>`
+          : '') +
+    '</div>' +
+    `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>` +
+    `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
+    (ren
+      ? `<div class="renBox">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="mBtn gold" data-rensave="${s.id}">Save</button><button class="mBtn" data-rencancel="1">Cancel</button></div>`
+      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
+    '</div></details></div>'
   );
 }
-$('arcJump').onclick = () => {
-  const h = $('mineH');
-  if (h && h.scrollIntoView) h.scrollIntoView();
+$('impPick').onclick = () => {
+  impNote = '';
+  $('impMsg').innerHTML = '';
+  $('impFile').value = '';
+  $('impFile').click();
 };
 $('arcList').onclick = $('arcMine').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
-  if (b.id === 'impPick') {
-    impNote = '';
-    $('impMsg').innerHTML = '';
-    $('impFile').value = '';
-    $('impFile').click();
-  } else if (b.dataset.unlock) {
+  if (b.dataset.unlock) {
     const u = ARC.find((x) => x.id === b.dataset.unlock);
     if (!u || !myLocked(u)) return;
     const pr = myPrice(u);
@@ -429,7 +528,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     } else {
       b.dataset.sure = '1';
       b.textContent = 'Tap again to remove';
-      b.style.color = '#ff4d6d';
+      b.style.color = UI.bad;
     }
   }
 };
@@ -525,9 +624,13 @@ async function impMany(files) {
     songsSync();
   }
   impNote =
-    (added.length ? '<span style="color:#3dff9a">Added: ' + added.map(hesc).join(', ') + '.</span> ' : '') +
+    (added.length
+      ? '<span style="color:' + UI.good + '">Added: ' + added.map(hesc).join(', ') + '.</span> '
+      : '') +
     (fresh.length
-      ? '<span style="color:#3dff9a">Already here, refreshed from the file (scores kept): ' +
+      ? '<span style="color:' +
+        UI.good +
+        '">Already here, refreshed from the file (scores kept): ' +
         fresh.map(hesc).join(', ') +
         '.</span> '
       : '') +
@@ -570,17 +673,17 @@ function impOpen(bytes, name) {
     )
     .join('');
   $('impSum').innerHTML =
-    `<div class="small">${hesc(R.file)}</div><div class="t" style="font-size:17px;font-weight:800">${hesc(R.title)}${R.by ? ' · ' + hesc(R.by) : ''}</div><p class="small">${R.fmt} · ${R.bars} bars in ${R.timeSig[0]}/${R.timeSig[1]} · key of ${R.key.replace('b', '♭').replace('#', '♯')} · ${R.tempoKnown ? 'speed from the file' : 'the file gives no speed, so 120 is a starting guess: change it below'}</p>`;
+    `${hesc(R.file)} · ${R.fmt} · ${R.bars} bars in ${R.timeSig[0]}/${R.timeSig[1]} · key of ${R.key.replace('b', '♭').replace('#', '♯')}${R.tempoKnown ? '' : ' · the file gives no speed, so 120 is a starting guess'}`;
   $('impParts').innerHTML = R.parts
     .map(
       (p, i) =>
-        `<div class="impRow"><span class="small"><b style="color:var(--ink)">${hesc(p.name)}</b><br>${p.n} notes · ${p.range}${p.poly === 1 ? ' · one note at a time' : ' · up to ' + p.poly + ' notes together'}${p.words ? ' · has the words' : ''}</span><select data-part="${i}">${ROLES.map((r) => `<option value="${r[0]}"${imp.roles[i] === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></div>`,
+        `<div class="impRow"><span class="ipT"><b>${hesc(p.name)}</b><span>${p.n} notes · ${p.range}${p.poly === 1 ? ' · one note at a time' : ' · up to ' + p.poly + ' notes together'}${p.words ? ' · has the words' : ''}</span></span><select data-part="${i}">${ROLES.map((r) => `<option value="${r[0]}"${imp.roles[i] === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></div>`,
     )
     .join('');
   $('impWarn').innerHTML = R.warn
     .map(
       (w) =>
-        `<div class="card" style="border-color:#ff9a3d"><p class="small" style="color:#ffcf9a;margin:0">${hesc(w)}</p></div>`,
+        `<div class="card" style="border-color:${UI.warn}"><p class="small" style="color:#ffcf9a;margin:0">${hesc(w)}</p></div>`,
     )
     .join('');
   $('impErr').textContent = '';
@@ -604,7 +707,7 @@ function impSum() {
   try {
     S = impBuild();
   } catch (e) {
-    $('impHands').innerHTML = `<b style="color:#ff4d6d">${hesc(e.message)}</b>`;
+    $('impHands').innerHTML = `<b style="color:${UI.bad}">${hesc(e.message)}</b>`;
     $('impSave').disabled = true;
     return null;
   }
@@ -620,9 +723,10 @@ function impSum() {
       ? ` <b style="color:var(--gold)">Sing and play:</b> the game plays the guide line softly (${S.stats.g} notes) and does not score it.`
       : '') +
     (S.lyr.length ? ` The words show on screen as they are sung (${S.lyr.length} lines).` : '') +
-    (!(save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
-      ? ' <b style="color:#ff9a3d">Not earned yet: you can save it and listen now. It is placed in an Arcade tier by how hard it is, as a gold card, and you unlock it there with XP.</b>'
-      : '');
+    '';
+  $('impLock').textContent = (save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
+    ? ''
+    : 'Not earned yet. You can save it and listen now; it goes in the Arcade by how hard it is, as a gold row, and you unlock it there with XP.';
   return S;
 }
 $('impParts').onchange = (e) => {
@@ -661,7 +765,7 @@ function impSave() {
   return S.id;
 }
 $('impSave').onclick = impSave;
-$('impBack').onclick = () => {
+$('impCancel').onclick = $('impBack').onclick = () => {
   imp = null;
   renderArcade();
 };
@@ -689,12 +793,12 @@ $('arcTop').onclick = async (e) => {
     renderArcade();
   } else if (b.dataset.theme) {
     arcSave().theme = b.dataset.theme;
+    prefSet('theme');
     persist();
     renderArcade();
   }
 };
 $('arcBack').onclick = () => show('title');
-$('arcToJ').onclick = () => $('btnStart').click();
 $('arList').onclick = () => renderArcade();
 $('btnArcade').onclick = () => {
   initAudio();

@@ -1,5 +1,39 @@
 // Shared helpers used by every other file. Loaded first.
 'use strict';
+/* The palette and type, read once from the stylesheet's settings (index.html, ":root") so the drawn parts of the
+   game (falling notes, keys, pictures, charts) and the page share one source. Change a colour there, not here. */
+const UI = (() => {
+  const cs = getComputedStyle(document.documentElement),
+    v = (n) => cs.getPropertyValue('--' + n).trim(),
+    o = {};
+  for (const n of [
+    'cyan',
+    'violet',
+    'violet-deep',
+    'magenta',
+    'gold',
+    'good',
+    'bad',
+    'warn',
+    'ink',
+    'quiet',
+    'soft',
+    'dim',
+    'bg',
+    'panel',
+    'inset',
+    'line',
+    'track',
+  ]) {
+    const k = n.replace(/-(.)/g, (m, c) => c.toUpperCase());
+    o[k] = v(n);
+    const rgb = v(n + '-rgb');
+    if (rgb) o[k + 'Rgb'] = rgb;
+  }
+  o.fontText = v('font-text');
+  o.fontDisp = v('font-disp');
+  return o;
+})();
 const $ = (id) => document.getElementById(id);
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
   NAMESF = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];

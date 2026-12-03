@@ -8,59 +8,47 @@
 <title>Keys of Aether</title>
 <meta name="author" content="Stefan Prisacaru">
 <meta name="copyright" content="© 2026 Stefan Prisacaru. All rights reserved.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-  body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:99;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
-  .sunCss{width:210px;height:210px;border-radius:50%;background:linear-gradient(#fff27a,#ff9a3c 45%,#ff2fa8);-webkit-mask:linear-gradient(#000 52%,transparent 52% 55%,#000 55% 62%,transparent 62% 66%,#000 66% 72%,transparent 72% 77%,#000 77% 82%,transparent 82% 88%,#000 88% 92%,transparent 92%);mask:linear-gradient(#000 52%,transparent 52% 55%,#000 55% 62%,transparent 62% 66%,#000 66% 72%,transparent 72% 77%,#000 77% 82%,transparent 82% 88%,#000 88% 92%,transparent 92%);filter:drop-shadow(0 0 30px rgba(255,63,210,.6));margin-bottom:-70px}
-  .gridCss{position:absolute;left:-50%;right:-50%;bottom:0;height:42%;background:linear-gradient(#ff3fd2,#ff3fd2) top/100% 2px no-repeat,repeating-linear-gradient(90deg,rgba(46,242,255,.55) 0 2px,transparent 2px 60px),repeating-linear-gradient(0deg,rgba(46,242,255,.55) 0 2px,transparent 2px 46px);transform:perspective(260px) rotateX(62deg);transform-origin:top;opacity:.7}
-  :root{--bg:#07060f;--panel:#120f24;--line:#2a2450;--ink:#ece9ff;--quiet:#9a93c9;--cyan:#2ef2ff;--pink:#ff3fd2;--violet:#8b5cff;--good:#3dff9a;--bad:#ff4d6d;--gold:#ffd24a}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-  textarea,input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default} input{width:100%;margin-top:8px;background:#0a0818;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:14px;padding:10px} body{touch-action:manipulation}
-  @media (orientation:landscape) and (max-height:540px){
-    #map.on{display:grid;grid-template-columns:250px 1fr;grid-template-rows:auto 1fr;height:100vh;height:100dvh;max-width:none;overflow:hidden}
-    #map .mapHud{grid-column:1;grid-row:1;position:static;padding:8px 10px 4px} #map .mapFoot{grid-column:1;grid-row:2;overflow:auto;padding:6px 10px 10px} #map .mapFoot button{font-size:11px;padding:8px 10px}
-    #sceneWrap{grid-column:2;grid-row:1 / span 2;overflow:auto;min-width:0} #m3{height:100vh!important;height:100dvh!important;min-height:0!important;border-radius:0!important}
-    #title{flex-direction:row;flex-wrap:wrap;gap:10px 24px} #title .sunCss{width:130px;height:130px;margin:0} #title h1{font-size:30px} #title p{max-width:260px;font-size:12px}
-    #intro,#shrine{max-width:760px} #sv{height:110px} #skb{height:100px}
+  :root{
+    /* Values copied from the approved screens in design/screens (listed at the top of design/DESIGN.md). */
+    --bg:#04050c;--bg-rgb:4,5,12;--inset:#070916;--panel:#0a0c1c;--panel-rgb:10,12,28;--track:rgba(160,170,230,.18);--line:rgba(160,170,230,.22);
+    --ink:#e9e6ff;--soft:#c9cdf0;--quiet:#aab2d6;--dim:#7c85b0;
+    --cyan:#35d7ff;--cyan-rgb:53,215,255;--cyan-soft:#7fe3ff;--violet:#9a6bff;--violet-rgb:154,107,255;--violet-soft:#b79bff;--violet-deep:#7257e8;--magenta:#e06cff;--magenta-rgb:224,108,255;
+    --gold:#f2c14e;--gold-rgb:242,193,78;--good:#3ddc97;--good-rgb:61,220,151;--bad:#ff5d7a;--warn:#ffb86b;
+    --font-disp:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --font-text:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --radius:14px;--radius-s:12px;--edge:rgba(160,170,230,.22);--edge-strong:rgba(var(--cyan-rgb),.55);
+    --glass:rgba(10,12,28,.6);
+    --glow:inset 0 1px 0 rgba(255,255,255,.06);--glow-cyan:0 0 18px rgba(var(--cyan-rgb),.28);--glow-violet:0 0 18px rgba(var(--violet-rgb),.28);
+    --track-wide:.22em
   }
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;overscroll-behavior:none}
-  h1,h2,.disp,button{font-family:Orbitron,"Avenir Next Condensed","Arial Narrow",-apple-system,sans-serif;letter-spacing:2px;text-transform:uppercase}
+  @font-face{font-family:"Cormorant Garamond";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/cormorant-garamond-300.woff2) format("woff2")}
+  @font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/cormorant-garamond-500.woff2) format("woff2")}
+  @font-face{font-family:Inter;font-weight:100 900;font-style:normal;font-display:swap;src:url(assets/fonts/inter-var.woff2) format("woff2")}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  textarea,input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default} input{width:100%;margin-top:8px;background:var(--inset);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:14px;padding:10px} body{touch-action:manipulation}
+  @media (orientation:landscape) and (max-height:540px){ #sv{height:110px} #skb{height:100px}
+  }
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font-text);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  h1{font-family:var(--font-disp);font-weight:300;letter-spacing:.14em;text-transform:uppercase} h2,.disp,button{font-family:var(--font-text);letter-spacing:var(--track-wide);text-transform:uppercase}
   .screen{display:none;min-height:100%;flex-direction:column}
   .screen.on{display:flex}
-  button{font:inherit;font-weight:700;letter-spacing:1px;color:var(--ink);background:rgba(46,242,255,.08);border:1px solid var(--cyan);border-radius:10px;padding:11px 16px;cursor:pointer}
-  .steps{display:flex;gap:8px;margin:4px 0 12px} #hubTabs{flex-wrap:wrap} #hubTabs button{flex:1 1 40%} .steps button{flex:1;text-align:left;padding:10px 12px;border-color:var(--line);background:none;color:var(--quiet)} .steps button b{display:block;font-size:10px;letter-spacing:2px;opacity:.8} .steps button.on{border-color:var(--cyan);color:var(--ink);background:rgba(46,242,255,.08)} .steps button.done b{color:var(--good)} .steps button:disabled{opacity:.4}
-  @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.7) rotate(8deg);opacity:1}100%{transform:scale(1);opacity:1}} .starPop{display:inline-block;opacity:0;animation:starPop .45s cubic-bezier(.2,1.4,.4,1) forwards;text-shadow:0 0 18px var(--gold)}
+  button{font:600 12px var(--font-text);letter-spacing:.16em;text-transform:uppercase;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(160,170,230,.28);background:rgba(10,12,28,.55);color:#c9cdf0;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+  @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.7) rotate(8deg);opacity:1}100%{transform:scale(1);opacity:1}} .starPop{display:inline-block;opacity:0;animation:starPop .45s cubic-bezier(.2,1.4,.4,1) forwards;}
   #confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:50}
-  .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
-  #hub .card{margin-top:12px} #hub .grid2 .card{margin-top:0}
-  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px} .badge{border:1px solid var(--line);border-radius:10px;padding:8px 10px} .badge.off{opacity:.38} .gl dt{font-weight:700;margin-top:12px;color:var(--ink)} .gl dd{margin:2px 0 0;color:#cfc9f2}
+  .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px} .badge{border:1px solid var(--line);border-radius:10px;padding:8px 10px} .badge.off{opacity:.38} .gl dt{font-weight:700;margin-top:12px;color:var(--ink)} .gl dd{margin:2px 0 0;color:var(--soft)}
   @keyframes koaShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,3px)}80%{transform:translate(3px,-1px)}} .shake{animation:koaShake .32s linear}
-  button:active{transform:scale(.97)} button.pink{border-color:var(--pink);background:rgba(255,63,210,.1)} button.gold{border-color:var(--gold);background:rgba(255,210,74,.1)} button.ghost{border-color:var(--line);background:none;color:var(--quiet)}
-  button.big{font-size:17px;padding:15px 26px;box-shadow:0 0 22px rgba(46,242,255,.3)}
-  .glow{background:linear-gradient(180deg,#fff27a 10%,#ff9a3c 45%,#ff3fd2 55%,#2ef2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #title{position:relative;overflow:hidden;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px;background:linear-gradient(#02000a,#12003a 45%,#5a0f8a 58%,#12001f 58.2%,#05000f)} #title>*{position:relative;z-index:1} #title h1{font-weight:900;font-style:italic;text-shadow:none;filter:drop-shadow(0 0 14px rgba(255,63,210,.7))}
-  #title h1{font-size:40px;margin:0} #title p{color:var(--quiet);max-width:330px;margin:0;line-height:1.5;font-size:14px}
-  #map{max-width:560px;margin:0 auto;width:100%}
-  .mapHud{position:sticky;top:0;z-index:5;padding:10px 12px 8px;background:linear-gradient(#07060f 70%,rgba(7,6,15,0))}
+  button:active{transform:scale(.97)} button.pink{border:1px solid #35d7ff;background:linear-gradient(180deg,rgba(53,215,255,.28),rgba(154,107,255,.22));color:#fff;box-shadow:0 0 22px rgba(53,215,255,.35)} button.gold{border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e} button.ghost{border-color:rgba(160,170,230,.28);background:rgba(10,12,28,.55);color:#c9cdf0}
+  
   .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .top h1{font-size:19px;margin:0}
-  .chip{font-size:12px;color:var(--quiet);border:1px solid var(--line);border-radius:20px;padding:5px 10px;white-space:nowrap;background:rgba(7,6,15,.7)}
-  .chip.ok{color:var(--good);border-color:var(--good)} #chipIn{max-width:46%;overflow:hidden;text-overflow:ellipsis} .chip b{color:var(--ink)}
-  .xpbar{height:8px;border-radius:6px;background:#1d1838;overflow:hidden;margin-top:8px}
-  .xpfill{height:100%;background:linear-gradient(90deg,var(--violet),var(--pink));box-shadow:0 0 10px var(--pink);transition:width .8s}
-  .stats{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-  .stat{font-size:10.5px;color:var(--quiet);background:rgba(18,15,36,.8);border:1px solid var(--line);border-radius:8px;padding:3px 7px} .stat b{color:var(--ink)}
-  #scene{display:block;width:100%}
-  #scene .nodeG{cursor:pointer}
+  .chip{font-size:12px;color:var(--quiet);border:1px solid var(--edge);border-radius:20px;padding:5px 10px;white-space:nowrap;background:rgba(var(--panel-rgb),.7)}
+  .chip.ok{color:var(--good);border-color:var(--good)} .chip b{color:var(--ink)}
   @keyframes bob{50%{transform:translateY(-5px)}} @keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(18px,-26px);opacity:.1}}
   @keyframes pulse{50%{opacity:.35}} @keyframes sway{50%{transform:rotate(1.6deg)}}
-  #bard{transition:transform 1.5s ease-in-out} #bard .in{animation:bob 1.1s ease-in-out infinite}
-  .ff{animation:fly 4s ease-in-out infinite alternate} .ring{animation:pulse 1.6s ease-in-out infinite} .tree{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}
   .rowb{display:flex;gap:8px;flex-wrap:wrap}
-  .mapFoot{padding:12px 12px 30px}
-  textarea{width:100%;height:90px;margin-top:8px;background:#0a0818;color:var(--quiet);border:1px solid var(--line);border-radius:8px;font-size:11px;padding:8px}
-  #intro{padding:18px 16px 30px;max-width:560px;margin:0 auto;width:100%;gap:12px}
-  #intro h1{font-size:24px;margin:0} .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  textarea{width:100%;height:90px;margin-top:8px;background:var(--inset);color:var(--quiet);border:1px solid var(--line);border-radius:8px;font-size:11px;padding:8px} .card{background:var(--glass);border:1px solid var(--edge);border-radius:var(--radius);padding:14px;box-shadow:var(--glow)}
   .card h2{font-size:12px;color:var(--quiet);margin:0 0 6px} .card p{margin:0;line-height:1.5;font-size:15px} .card .t{font-weight:700;margin-bottom:4px}
   .small{color:var(--quiet);font-size:12.5px;margin:0;line-height:1.45}
   #play{height:100%;position:fixed;top:0;right:0;bottom:0;left:0}
@@ -70,85 +58,294 @@
   .hud button{padding:6px 10px;font-size:12px}
   #cv{flex:1 1 0;min-height:0;height:0;width:100%;display:block;touch-action:none} #play{overflow:hidden}
   #shrine{padding:14px 14px 30px;max-width:560px;margin:0 auto;width:100%;gap:10px}
-  #sv,#skb{width:100%;display:block;border-radius:12px;background:#0a0818} #sv{height:150px} #skb{height:130px;touch-action:none}
+  #sv,#skb{width:100%;display:block;border-radius:12px;background:var(--inset)} #sv{height:150px} #skb{height:130px;touch-action:none}
   @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-  @keyframes aur{from{opacity:.12;transform:translateX(-14px)}to{opacity:.5;transform:translateX(14px)}} .aur{animation:aur 7s ease-in-out infinite alternate}
-  @keyframes shoot{0%,84%{opacity:0;transform:translate(0,0)}86%{opacity:1}100%{opacity:0;transform:translate(-170px,95px)}} .shoot{animation:shoot 9s linear infinite}
-  .shG{cursor:pointer} .rune{transform-box:fill-box;transform-origin:center;animation:bob 2.2s ease-in-out infinite}
-  #results{align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px}
-  #results .stars{animation:pop .7s;font-size:54px;color:var(--gold);letter-spacing:6px;text-shadow:0 0 20px var(--gold)}
-  #results .big2{font-size:22px;font-weight:800} #results p{color:var(--quiet);margin:0;max-width:330px;line-height:1.5}
-  @media (min-width:700px) and (min-height:541px){
-    #map{max-width:none} #m3{height:calc(100vh - 290px)!important} .top h1{font-size:26px} .chip{font-size:14px;padding:7px 13px}details.more{margin-top:6px}details.more>summary{cursor:pointer;font-size:12px;color:var(--quiet);list-style:none;display:inline-block;padding:3px 0}details.more>summary::-webkit-details-marker{display:none}details.more>summary:after{content:' ▸'}details.more[open]>summary:after{content:' ▾'}#todayStrip .chip{cursor:default}#todayStrip button.chip{cursor:pointer;font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400;box-shadow:none}#audChip{position:fixed;left:10px;bottom:10px;z-index:70;display:none;cursor:pointer;border-color:#ff9a3d;color:#ff9a3d} .stat{font-size:13px;padding:5px 10px} .mapHud{padding:14px 20px 10px} .mapFoot{padding:14px 20px 30px} .mapFoot button{font-size:14px}
-    #intro,#shrine{max-width:860px;padding:26px 28px 40px;gap:16px} #intro h1{font-size:34px} .card{padding:20px 22px} .card h2{font-size:14px} .card p{font-size:18px;line-height:1.6} .small{font-size:15px} #sv{height:230px} #skb{height:200px} button{font-size:16px;padding:13px 20px}
-    #results .stars{font-size:80px} #results .big2{font-size:30px} #results p{font-size:18px;max-width:520px} #title h1{font-size:64px} #title p{font-size:18px;max-width:480px} .hud .ttl,.hud .mid{font-size:16px}
+  @keyframes aur{from{opacity:.12;transform:translateX(-14px)}to{opacity:.5;transform:translateX(14px)}}
+  @keyframes shoot{0%,84%{opacity:0;transform:translate(0,0)}86%{opacity:1}100%{opacity:0;transform:translate(-170px,95px)}}
+  @media (min-width:700px) and (min-height:541px){ .top h1{font-size:26px} .chip{font-size:14px;padding:7px 13px}details.more{margin-top:6px}details.more>summary{cursor:pointer;font-size:12px;color:var(--quiet);list-style:none;display:inline-block;padding:3px 0}details.more>summary::-webkit-details-marker{display:none}details.more>summary:after{content:' ▸'}details.more[open]>summary:after{content:' ▾'}#todayStrip .chip{cursor:default}#todayStrip button.chip{cursor:pointer;font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400;box-shadow:none}#audChip{position:fixed;left:10px;bottom:10px;z-index:70;display:none;cursor:pointer;border-color:var(--warn);color:var(--warn)} .card{padding:20px 22px} .card h2{font-size:14px} .card p{font-size:18px;line-height:1.6} .small{font-size:15px} #sv{height:230px} #skb{height:200px} .hud .ttl,.hud .mid{font-size:16px}
   }
   @media (min-width:1000px) and (min-height:541px){
-    #map.on{display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto 1fr;height:100vh;height:100dvh;overflow:hidden}
-    #map .mapHud{grid-column:1;grid-row:1;position:static} #map .top{flex-wrap:wrap} #map #chipIn{max-width:none} #map .mapFoot{grid-column:1;grid-row:2;overflow:auto} #map .mapFoot .rowb{flex-direction:column} #map .mapFoot .rowb button{width:100%;text-align:left}
-    #sceneWrap{grid-column:2;grid-row:1 / span 2;overflow:hidden;min-width:0} #m3{height:100vh!important;height:100dvh!important;min-height:0!important;border-radius:0!important}
   }
   @media (min-width:1000px) and (min-height:541px){
-    #intro.on{display:grid;grid-template-columns:1fr 1.25fr;column-gap:22px;row-gap:14px;align-content:start;max-width:none;padding:18px 26px 24px}
-    #intro>#btnBack,#intro>h1,#intro>p{grid-column:1 / -1} #intro>#btnBack{justify-self:start} #intro>.card{align-self:start;grid-column:1 / -1} #intro>.steps{grid-column:1 / -1} #intro h1{font-size:28px}
     #shrine.on{display:grid;grid-template-columns:1.15fr 1fr;column-gap:24px;row-gap:10px;grid-auto-rows:min-content;align-content:start;max-width:none;padding:14px 26px 18px}
     #shrine>.top,#shrine>h1{grid-column:1 / -1} #shrine>.card{grid-column:1;grid-row:3 / span 7;max-height:calc(100vh - 130px);overflow:auto;-webkit-overflow-scrolling:touch} #shrine>#shStaff,#shrine>#sv,#shrine>#shDemo,#shrine>#skb,#shrine>#shFb,#shrine>#shNav{grid-column:2}
     #shrine .card p{font-size:17px;line-height:1.55} #sv{height:190px} #skb{height:180px}
-  }
-  #arcHud{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px 6px} .arcSide{display:flex;align-items:center;gap:10px} .arcNum{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-weight:800;line-height:1.15} .arcCap{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--quiet)} #arcDial{width:52px;height:52px;border-radius:50%;border:4px solid var(--gold);display:flex;align-items:center;justify-content:center;background:rgba(5,5,12,.85);box-shadow:0 0 14px rgba(255,63,210,.35)} .arcNum b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums} #arcMult{font-size:18px;color:var(--gold)} #arcStreak{font-size:12px;color:var(--quiet)}
-  .arcBars{display:flex;flex-direction:column;gap:4px;flex:1;max-width:260px} .arcBar{height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden} .arcBar i{display:block;height:100%;width:50%;border-radius:5px;background:#3dff9a;transition:width .15s} #arcPower{background:var(--cyan);width:0}
-  #arcade,#arcRes{padding:16px 16px 40px;gap:12px;max-width:620px;margin:0 auto;width:100%;box-sizing:border-box} #arcRes{align-items:center;justify-content:center;text-align:center} #arcRes .stars{font-size:54px;letter-spacing:4px;color:var(--gold)} .arScore{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
-  #lyr{display:none;flex:0 0 auto;height:54px;padding:2px 12px 4px;text-align:center;overflow:hidden;font-weight:800;line-height:1.25} #lyr .now{font-size:20px;color:#6f6a99;white-space:nowrap} #lyr .now b{color:#fff;text-shadow:0 0 12px rgba(255,63,210,.8)} #lyr .nxt{font-size:13px;color:#5a557f;font-weight:600;white-space:nowrap} #arcMine .tierSongs{margin-bottom:6px} .impRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)} .impRow select,#impScr select{background:#0a0818;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:14px;padding:9px;max-width:60%} #impScr label{display:block;margin-top:10px;font-size:12px;color:var(--quiet);font-weight:700;letter-spacing:.5px} #impScr label select{max-width:none;width:100%;margin-top:8px}
-  @media (min-width:700px) and (min-height:541px){ #arcMine .tierSongs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px} #lyr{height:64px} #lyr .now{font-size:26px} #lyr .nxt{font-size:15px} }
-  .tierH{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px} .tierH h2{margin:0;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)} .song{margin-bottom:10px} .song .t{font-size:17px;font-weight:800} .song.locked{opacity:.45} .song .lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .song .lv button:last-child:nth-child(odd){grid-column:1 / -1} .song .lv button{flex:1;min-width:92px;padding:9px 8px;font-size:13px;line-height:1.35} .song .lv small{display:block;color:var(--gold);letter-spacing:1px;font-size:12px}
-  @media (min-width:700px) and (min-height:541px){ #arcade{max-width:none;padding:20px 28px 40px}#warm{padding:20px 28px 40px;gap:12px;width:100%;box-sizing:border-box} #arcList .tierSongs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px} .song{margin:0} #arcRes .stars{font-size:84px} .arScore{font-size:60px} .arcNum b{font-size:30px} .arcBars{max-width:380px} .arcBar{height:10px} }
+  }   #arcMult{font-size:18px;color:var(--gold)}
+  #lyr{display:none;flex:0 0 auto;height:54px;padding:2px 12px 4px;text-align:center;overflow:hidden;font-weight:800;line-height:1.25} #lyr .now{font-size:20px;color:#6f6a99;white-space:nowrap} #lyr .now b{color:#fff;text-shadow:0 0 12px rgba(var(--violet-rgb),.8)} #lyr .nxt{font-size:13px;color:#5a557f;font-weight:600;white-space:nowrap}
+  @media (min-width:700px) and (min-height:541px){  #lyr{height:64px} #lyr .now{font-size:26px} #lyr .nxt{font-size:15px} }
+          
+  @media (min-width:700px) and (min-height:541px){ }
+
+  /* ---- The play screen, copied from design/screens/play.html. Sizes there are for an 834px-high screen. ---- */
+  #play{background:var(--bg);color:var(--ink);--kbh:196px;--persp:1100px}
+  #playSky{position:absolute;left:0;top:-40px;width:100%;height:calc(100% - 74px);background:url(assets/backdrops/play.jpg) 50% 50%/cover no-repeat;filter:saturate(1.25) brightness(1.5)}
+  #playShade{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(4,5,12,.55) 0%,rgba(4,5,12,.05) 22%,rgba(4,5,12,.1) 52%,rgba(4,5,12,.82) 74%,#04050c 100%)}
+  #playVig{position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(2,3,8,.7) 100%)}
+  #play #cv{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--kbh));flex:none;touch-action:none}
+  #kbWrap{position:absolute;left:0;bottom:0;width:100%;height:var(--kbh);perspective:var(--persp);perspective-origin:50% 0%;touch-action:none}
+  #kbTilt{position:absolute;left:0;top:0;width:100%;height:calc(var(--kbh) * 1.2041);transform-origin:50% 0%;transform:rotateX(24deg);background:#04050c}
+  #kb{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  #kbShade{position:absolute;left:0;top:0;width:100%;height:26px;background:linear-gradient(180deg,rgba(3,4,10,.85),transparent);pointer-events:none}
+  #landLine{position:absolute;left:0;bottom:calc(var(--kbh) - 1px);width:100%;height:2px;background:linear-gradient(90deg,transparent 0%,#9a6bff 18%,#35d7ff 50%,#9a6bff 82%,transparent 100%);box-shadow:0 0 14px #35d7ff,0 0 30px rgba(154,107,255,.7);pointer-events:none}
+  #landLine.od{box-shadow:0 0 18px #35d7ff,0 0 44px #35d7ff,0 0 30px rgba(154,107,255,.7)}
+  #kbFade{position:absolute;left:0;bottom:0;width:100%;height:60px;background:linear-gradient(180deg,transparent,rgba(2,3,8,.75));pointer-events:none}
+  #hitWord{position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;z-index:3}
+  #hitWord line{stroke:#6f7aa8;stroke-width:1} #hitWord line.on{stroke:#35d7ff;stroke-width:2}
+  #hitWord b{font-size:26px;font-weight:500;letter-spacing:.42em;padding-left:.42em;color:#f3f1ff;text-shadow:0 0 18px rgba(154,107,255,.9),0 0 4px rgba(255,255,255,.6);text-transform:uppercase}
+  #hitWord span{font-size:13px;font-weight:500;letter-spacing:.12em;color:#7fe3ff;min-height:16px}
+  #hitWord.miss b{color:#aab2d6;text-shadow:none} #hitWord.miss svg{visibility:hidden}
+  #playTop{position:absolute;left:20px;top:18px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;z-index:4;pointer-events:none} #playTop button{pointer-events:auto}
+  #playTop .ptL,#playTop .ptR{display:flex;gap:10px;align-items:flex-start} #playTop .ptBtns{display:flex;flex-direction:column;gap:10px}
+  #play .pBtn{width:44px;height:44px;flex:0 0 auto;padding:0;border-radius:12px;border:1px solid rgba(160,170,230,.28);background:rgba(10,12,28,.55);color:#c9cdf0;display:flex;align-items:center;justify-content:center;box-shadow:none}
+  #play #btnSheet.on{border-color:rgba(53,215,255,.6);color:#7fe3ff}
+  #play .pPanel{padding:12px 16px 14px;border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);display:flex;flex-direction:column;gap:6px}
+  #play #arcHud{align-items:stretch;justify-content:flex-start;min-width:224px;box-shadow:0 0 30px rgba(53,215,255,.08),inset 0 1px 0 rgba(255,255,255,.06)} #hudSong{min-width:264px;max-width:340px;box-shadow:0 0 30px rgba(154,107,255,.08),inset 0 1px 0 rgba(255,255,255,.06)}
+  #play .pLab{font-size:10px;font-weight:600;letter-spacing:.22em;color:#aab2d6;text-transform:uppercase;white-space:nowrap} #play .pRow .pLab{letter-spacing:.18em}
+  #play .pBig{display:flex;align-items:baseline;gap:10px} #arcScore{font-size:30px;font-weight:600;letter-spacing:.02em;color:#fff;line-height:1.15;font-variant-numeric:tabular-nums} #arcMult{font-size:13px;font-weight:600;color:#b79bff}
+  #arcGhost{font-size:11px;font-weight:500;letter-spacing:.04em;color:#aab2d6} #arcGhost:empty{display:none}
+  #play .pRow{display:flex;align-items:center;gap:8px} #play .pBar{flex:1;height:4px;border-radius:2px;background:rgba(160,170,230,.18)} #play .pBar i{display:block;width:0;height:4px;border-radius:2px;background:linear-gradient(90deg,#35d7ff,#9a6bff);box-shadow:0 0 8px #35d7ff;transition:width .2s}
+  #hudSong .pBar{flex:none} #hudSong .pBar i{background:linear-gradient(90deg,#9a6bff,#35d7ff);box-shadow:none}
+  #play .pHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px} #play .pHead .ttl{font-size:16px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #hudTag{color:#7fe3ff!important}
+  #play .pInfo{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;letter-spacing:.06em;color:#aab2d6;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #playMark{font-family:var(--font-disp);font-size:15px;letter-spacing:.5em;padding-left:.5em;color:#c9cdf0;padding-top:12px;white-space:nowrap;text-align:center}
+  #play .ptMid .mid{margin-top:8px;text-align:center;font-size:12px;font-weight:500;letter-spacing:.12em;color:#7fe3ff;min-height:16px;white-space:nowrap}
+  #play .ptMid .mid.count{position:fixed;left:0;right:0;top:150px;margin:0;font-size:26px;letter-spacing:.42em;padding-left:.42em;color:#f3f1ff;text-shadow:0 0 18px rgba(154,107,255,.9),0 0 4px rgba(255,255,255,.6);text-transform:uppercase}
+  #play #lyr{position:absolute;left:0;right:0;top:118px;height:auto;z-index:3;pointer-events:none;padding:0 12px;font-weight:600} #play #lyr .now{color:#7c85b0} #play #lyr .nxt{color:#5d668f}
+  #play #handCard{z-index:20}
+  @media (max-width:820px),(max-height:700px){ #playMark{display:none} #play .ptMid{width:0;flex:0 0 0;overflow:visible} #play .ptMid .mid:not(.count){display:none} #playTop .ptL{min-width:0;flex:1 1 0} #playTop .ptR{min-width:0;flex:1 1 0;justify-content:flex-end} #play #arcHud{min-width:0;flex:1 1 auto} #hudSong{flex:1 1 auto} #playTop{left:8px;right:8px;top:8px;gap:8px} #arcHud{min-width:0} #hudSong{min-width:0;max-width:46vw} #play .pPanel{padding:8px 10px 9px;gap:4px} #arcScore{font-size:22px} #play .pInfo{gap:8px;font-size:11px;flex-wrap:wrap} #hudBar{display:none} #hitWord,#play .ptMid .mid.count{top:130px} #hitWord b{font-size:20px} #play .pBtn{width:38px;height:38px} #arcOdRow .pLab,#arcNdlCap{font-size:8px} }
+  /* ---- The menu, copied from design/screens/menu.html. ---- */
+  #title.on{display:block} #title{position:relative;min-height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+  #menuSky{position:absolute;left:0;top:0;width:100%;height:100%;background:url(assets/backdrops/menu.jpg) 100% 50%/cover no-repeat;filter:brightness(1.35) saturate(1.2)}
+  #menuShade{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(4,5,12,.92) 0%,rgba(4,5,12,.6) 42%,rgba(4,5,12,0) 70%),linear-gradient(180deg,transparent 70%,rgba(4,5,12,.8) 100%)}
+  #menuCol{position:relative;z-index:1;width:420px;max-width:calc(100% - 40px);margin-left:64px;padding-top:84px;padding-bottom:110px;display:flex;flex-direction:column}
+  #menuHead{display:flex;flex-direction:column;gap:14px} #menuHead .mKeys{font-size:15px;font-weight:500;letter-spacing:.62em;color:#c9cdf0}
+  #menuHead .mWord{margin:0;font-family:var(--font-disp);font-weight:400;font-size:96px;line-height:.95;letter-spacing:.08em;color:#dff6ff;text-shadow:0 0 34px rgba(53,215,255,.45),0 0 80px rgba(154,107,255,.35);text-transform:none}
+  #menuHead .mRule{display:flex;align-items:center;gap:12px;margin-top:4px} #menuHead .mRule span:first-child{flex:1;height:1px;background:linear-gradient(90deg,#35d7ff,transparent)} #menuHead .mRule span:last-child{flex:1;height:1px;background:linear-gradient(270deg,#9a6bff,transparent)} #menuHead .mRule span:nth-child(2){font-size:10px;font-weight:600;letter-spacing:.4em;color:#aab2d6;white-space:nowrap}
+  #menuDoors{margin-top:84px;display:flex;flex-direction:column;gap:14px}
+  #title .door{width:100%;height:86px;padding:0 22px;border-radius:16px;border:1px solid rgba(160,170,230,.24);background:rgba(10,12,28,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:#e9e6ff;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;font-family:var(--font-text);text-transform:none;letter-spacing:0;font-weight:400}
+  #title .door.first{border-color:#35d7ff;background:linear-gradient(90deg,rgba(53,215,255,.16),rgba(154,107,255,.08));box-shadow:0 0 30px rgba(53,215,255,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+  #title .door .dT{display:flex;flex-direction:column;gap:6px} #title .door .dN{font-size:19px;font-weight:600;letter-spacing:.24em;color:#dfe2fb} #title .door.first .dN{color:#fff} #title .door .dS{font-size:13px;color:#aab2d6}
+  #title .door .dR{display:flex;align-items:center;gap:8px;font-size:12px;color:#aab2d6;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:4px;background:rgba(160,170,230,.25);display:inline-block} .dot.on{background:#3ddc97}
+  #todayStrip{margin-top:36px;display:flex;flex-wrap:wrap;gap:8px} #todayStrip .chip{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font-size:12px;font-weight:500;letter-spacing:.04em;color:#aab2d6;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  #todayStrip .chip.streak{color:#ffb86b} #todayStrip .chip.ok{border-color:rgba(61,220,151,.35);color:#3ddc97} #todayStrip .chip.warnc{border-color:rgba(255,184,107,.45);color:#ffb86b}
+  #titleNote{margin:10px 0 0;font-size:12px;color:#ffb86b;min-height:0}
+  #menuFoot{position:absolute;z-index:1;left:64px;bottom:34px;display:flex;gap:10px}
+  .mBtn{height:44px;padding:0 18px;border-radius:12px;font:600 12px var(--font-text);letter-spacing:.16em;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(160,170,230,.28);background:rgba(10,12,28,.55);color:#c9cdf0;text-transform:uppercase}
+  #menuNote{position:absolute;z-index:1;right:28px;bottom:30px;font-size:11px;color:#7c85b0;text-align:right} #menuNote span{display:block;margin-top:4px;font-size:10px;opacity:.7}
+  @media (max-width:699px){ #menuCol{margin-left:20px;padding-top:40px} #menuHead .mWord{font-size:64px} #menuDoors{margin-top:36px} #menuFoot{left:20px;bottom:20px} #menuNote{right:16px;bottom:74px;left:20px;text-align:left} #title .door{height:76px;padding:0 16px} #title .door .dN{font-size:16px} #menuCol{padding-bottom:150px} }
+  @media (max-height:760px) and (min-width:700px){ #menuCol{padding-top:36px} #menuHead .mWord{font-size:76px} #menuDoors{margin-top:36px} #title .door{height:74px} #todayStrip{margin-top:20px} }
+  /* ---- Parts shared by the list screens (top bar, title, chips, buttons), from design/screens. ---- */
+  .scrSky{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none} .scrShade{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  .scrTop{position:relative;z-index:1;margin:22px 28px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap} .scrTop .stL{display:flex;align-items:center;gap:16px} .scrTop .stR{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .scrTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:34px;line-height:44px;letter-spacing:.3em;color:#f3f1ff;text-shadow:0 0 20px rgba(154,107,255,.5);text-transform:uppercase}
+  .scrBody{position:relative;z-index:1;margin:26px 28px 40px;display:flex;flex-direction:column;gap:10px}
+  .chipX{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font-size:12px;font-weight:500;letter-spacing:.04em;color:#aab2d6;display:inline-flex;align-items:center;gap:8px;white-space:nowrap} .chipX .xp{color:#f2c14e} .chipX .sep{color:#7c85b0}
+  .mBtn.gold{border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e} .mBtn:disabled{opacity:.45}
+  .chipRow{display:flex;flex-wrap:wrap;gap:8px} .chipRow:empty{display:none} .chipB{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);font:500 12px var(--font-text);letter-spacing:.04em;color:#aab2d6;text-transform:none;display:inline-flex;align-items:center;gap:6px} .chipB.on{border-color:rgba(242,193,78,.6);color:#f2c14e} .chipB:disabled{opacity:.4}
+  /* ---- The Arcade, copied from design/screens/arcade.html. ---- */
+  #arcade{display:none;position:relative;min-height:100%;padding:0;margin:0;max-width:none;width:100%;gap:0;background:var(--bg)} #arcade.on{display:block}
+  #arcSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.9) saturate(1.2)} #arcShade{background:linear-gradient(180deg,rgba(4,5,12,.55) 0%,rgba(4,5,12,.88) 45%,#04050c 100%)}
+  .arcLine{margin:0;font-size:13px;line-height:1.5;color:#aab2d6} .arcLine.dim{font-size:12px;color:#7c85b0} .arcLine:empty{display:none} #impMsg{color:#ffb86b}
+  details.more.inl{display:inline;margin:0} details.more.inl>summary{display:inline;font-size:13px;color:#7fe3ff;text-decoration:underline;padding:0} details.more.inl>summary:after,details.more.inl[open]>summary:after{content:''} details.more.inl .moreBody{display:block;margin-top:8px;font-size:12px;line-height:1.55;color:#aab2d6}
+  .tierH{display:flex;align-items:baseline;gap:14px;margin:16px 0 10px} .tierH h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#35d7ff} .tierH .small{font-size:12px;color:#aab2d6} .tierH .hair{flex:1;height:1px;align-self:center;background:linear-gradient(90deg,rgba(160,170,230,.3),transparent)}
+  .tierSongs{display:flex;flex-direction:column;gap:10px}
+  .srow{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:18px;padding:12px 18px;border-radius:14px;border:1px solid rgba(160,170,230,.2);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)} .srow.mine{border-color:rgba(242,193,78,.45)} .srow.locked{opacity:.6}
+  .srow .sInfo{width:250px;display:flex;flex-direction:column;gap:5px;min-width:0} .srow .t{font-size:16px;font-weight:600;color:#fff} .srow .sKind{font-size:12px;color:#aab2d6;display:flex;align-items:center;gap:6px;flex-wrap:wrap} .srow .yf{font-size:10px;font-weight:600;letter-spacing:.16em;color:#f2c14e} .srow .sep{color:#7c85b0} .srow .sLv{font-size:11px;color:#aab2d6;min-height:14px}
+  .lvd{display:inline-flex;align-items:center;gap:4px} .lvd i{width:6px;height:6px;border-radius:3px;background:rgba(160,170,230,.25)} .lvd i.on{background:#ffb86b} .lvd span{margin-left:4px}
+  .srow .lv{display:flex;width:430px} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .srow .lv .nd{width:22px;height:22px;border-radius:11px;border:2px solid #c9cdf0;background:transparent} .srow .lv button.done .nd{border-color:#35d7ff;background:rgba(53,215,255,.25);box-shadow:0 0 12px rgba(53,215,255,.6)} .srow .lv button:disabled .nd{border-color:rgba(160,170,230,.3)}
+  .srow .lv .ln{position:absolute;left:calc(50% + 15px);top:10px;width:calc(100% - 22px);height:2px;background:rgba(160,170,230,.2)} .srow .lv button.done .ln{background:linear-gradient(90deg,#35d7ff,rgba(160,170,230,.25))}
+  .srow .lv .nm{font-size:10px;font-weight:600;letter-spacing:.1em;color:#aab2d6;text-transform:uppercase;white-space:nowrap} .srow .lv button.done .nm{color:#fff} .srow .lv .sb{font-size:10px;color:#aab2d6} .srow .lv button:disabled .sb{color:#7c85b0} .srow .lv .st5{display:inline-flex;gap:2px} .srow .lv .sd{display:inline-flex;align-items:center;gap:5px}
+  .srow .sRight{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0} .srow .bestN{font-size:18px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums} .srow .bestL{font-size:10px;font-weight:600;letter-spacing:.22em;color:#aab2d6;margin-top:-2px}
+  .srow .unl{height:40px} .srow .sNote{font-size:11px;text-align:right} .srow .sNote.good{color:#3ddc97} .srow .sNote.warn{color:#ffb86b}
+  .srow .sListen{width:44px;height:44px;flex:0 0 auto;padding:0;border-radius:22px;border:1px solid rgba(160,170,230,.28);background:rgba(10,12,28,.55);color:#c9cdf0;display:flex;align-items:center;justify-content:center;box-shadow:none} .srow .sListen.off{border-color:transparent;background:none}
+  /* the fold with the piece's story (or a file's details, rename and remove): its handle sits on the difficulty line, its text opens under the row */
+  .srow details.more{flex:0 0 100%;margin:0} .srow details.more>summary{position:absolute;left:150px;top:56px;font-size:11px;color:#7c85b0;padding:0} .srow details.more .moreBody{margin-top:10px;padding-top:10px;border-top:1px solid rgba(160,170,230,.14);font-size:12px;line-height:1.55;color:#aab2d6} .srow .rl{display:block;margin-top:6px;color:#7c85b0}
+  .srow .renBox{font-size:12px;max-width:420px} .srow .mBtn{height:36px}
+  @media (max-width:980px){ .scrTop{margin:14px 14px 0} .scrBody{margin:16px 14px 30px} .scrTitle{font-size:26px;letter-spacing:.2em} .srow{row-gap:10px;padding:12px 14px} .srow .sInfo{width:100%} .srow .lv{width:100%;order:3} .srow .sRight{order:2;align-items:flex-start} .srow .sListen{order:2;position:absolute;right:12px;top:10px} .srow details.more{order:4} .srow details.more>summary{position:static} }
+  /* ---- Results (Arcade and Journey), copied from design/screens/results.html. ---- */
+  .resScr{display:none;position:relative;min-height:100%;padding:70px 0 40px;background:var(--bg);text-align:center} .resScr.on{display:block}
+  .resSky{background:url(assets/backdrops/play.jpg) 50% 40%/cover no-repeat;filter:brightness(1.3) saturate(1.25)} .resShade{background:linear-gradient(180deg,rgba(4,5,12,.5) 0%,rgba(4,5,12,.35) 40%,rgba(4,5,12,.9) 70%,#04050c 100%)}
+  .resCol{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px}
+  .resLab{font-size:10px;font-weight:600;letter-spacing:.5em;padding-left:.5em;color:#aab2d6;text-transform:uppercase} .resLab.wide{letter-spacing:.4em} .resLab:empty{display:none}
+  .resTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:44px;line-height:1.15;letter-spacing:.12em;color:#f3f1ff;text-shadow:0 0 24px rgba(154,107,255,.5);text-transform:none}
+  .resSub{font-size:12px;font-weight:600;letter-spacing:.3em;color:#7fe3ff;text-transform:uppercase} .resSub:empty{display:none}
+  .resStars{margin-top:10px;font-size:58px;line-height:1;letter-spacing:12px;padding-left:12px;color:#35d7ff;min-height:58px} .resStars .starPop{text-shadow:0 0 18px rgba(53,215,255,.75)} .resStars .starOff,.resStars span[style*="opacity"]{color:#5b648f;opacity:.45!important;text-shadow:none}
+  .resBig{font-size:64px;font-weight:600;line-height:1.2;letter-spacing:.02em;color:#fff;text-shadow:0 0 30px rgba(53,215,255,.5);font-variant-numeric:tabular-nums} .resBig:empty,.resBig:empty+.resLab{display:none}
+  .resCells{position:relative;z-index:1;margin:96px 120px 0;display:flex;gap:14px;text-align:left} .resCells:empty{display:none}
+  .rCell{flex:1;min-width:0;padding:16px 18px;border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px}
+  .rCell .rLab{font-size:10px;font-weight:600;letter-spacing:.22em;color:#aab2d6;text-transform:uppercase} .rCell .rVal{font-size:28px;font-weight:600;line-height:1.2;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums} .rCell .rVal.gold{color:#f2c14e} .rCell .rSub{font-size:12px;line-height:1.4;color:#aab2d6}
+  .resNote{position:relative;z-index:1;margin:30px 120px 0;padding:14px 18px;border-radius:14px;border:1px solid rgba(61,220,151,.4);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:14px;line-height:1.5;color:#d6f7e8;text-align:left} .resNote:empty{display:none} .resNote p{margin:0} .resNote p+p:not(:empty){margin-top:8px} #resCoach{color:#f2c14e;font-style:italic} .resNote b{color:#d6f7e8;font-weight:500} #arBody{color:#aab2d6}
+  .resBtns{position:relative;z-index:1;margin-top:40px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 20px}
+  .mBtn.prim{border:1px solid #35d7ff;background:linear-gradient(180deg,rgba(53,215,255,.28),rgba(154,107,255,.22));color:#fff;box-shadow:0 0 22px rgba(53,215,255,.35)}
+  @media (max-height:800px){ .resCells{margin-top:40px} .resScr{padding-top:40px} }
+  @media (max-width:820px){ .resScr{padding-top:36px} .resTitle{font-size:32px} .resStars{font-size:42px;letter-spacing:8px} .resBig{font-size:48px} .resCells{margin:28px 16px 0;flex-wrap:wrap} .rCell{flex:1 1 40%} .rCell .rVal{font-size:22px} .resNote{margin:18px 16px 0} .resBtns{margin-top:24px} }
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* ---- Warm-up, copied from design/screens/warmup.html. ---- */
+  #warm{display:none;position:relative;min-height:100%;padding:0;margin:0;width:100%;background:var(--bg)} #warm.on{display:block}
+  #warmSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.9) saturate(1.2)} #warmShade{background:linear-gradient(180deg,rgba(4,5,12,.55) 0%,rgba(4,5,12,.9) 50%,#04050c 100%)}
+  #warmMsg:empty{display:none} #warmMsg{padding:12px 16px;border-radius:14px;border:1px solid rgba(61,220,151,.4);background:rgba(10,12,28,.6);font-size:13px;line-height:1.5;color:#d6f7e8}
+  .wCols{display:flex;gap:28px;align-items:flex-start} .wRows{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+  .wrow{padding:16px 18px;border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);display:flex;align-items:center;gap:18px} .wrow.done{border-color:rgba(61,220,151,.45)}
+  .wrow .wNum{width:44px;height:44px;flex:0 0 auto;border-radius:22px;border:1px solid rgba(160,170,230,.35);color:#aab2d6;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600} .wrow.done .wNum{border-color:#3ddc97;color:#3ddc97}
+  .wrow .wText{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .wrow .wHead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap} .wrow .t{font-size:17px;font-weight:600;color:#fff} .wrow .wMins{font-size:12px;color:#aab2d6} .wrow .wDone{font-size:12px;color:#7c85b0} .wrow.done .wDone{color:#3ddc97}
+  .wrow .wBody{font-size:13px;line-height:1.45;color:#aab2d6} .wrow .wBody b{color:#c9cdf0;font-weight:600}
+  .wrow .wBtns{display:flex;flex-direction:column;gap:8px;align-items:stretch} .wrow .wBtns .mBtn{height:40px;justify-content:center;white-space:nowrap}
+  .wStreak{width:284px;flex:0 0 auto;margin-top:0;align-self:flex-start;padding:22px 20px;border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.6);box-shadow:0 0 40px rgba(154,107,255,.18),inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;gap:8px}
+  .rLab{font-size:10px;font-weight:600;letter-spacing:.22em;color:#aab2d6;text-transform:uppercase} .wBigN{font-family:var(--font-disp);font-size:96px;line-height:1;color:#d9c8ff;text-shadow:0 0 30px rgba(154,107,255,.7)} .wDays{font-size:13px;font-weight:600;letter-spacing:.4em;padding-left:.4em;color:#b79bff;text-transform:uppercase} .wSmall{font-size:12px;line-height:1.4;color:#aab2d6;text-align:center;margin-top:6px}
+  .wSheet{margin-top:34px;padding:18px 20px;border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:8px}
+  .wSheetH{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap} .wSheetH span:first-child{font-size:14px;font-weight:600;color:#fff} .wSheetH span:last-child{font-size:12px;color:#aab2d6}
+  .wSheet table{border-collapse:separate;border-spacing:6px 8px;margin:0 0 0 -6px} .wSheet td{padding:0} .wSheet td.wk{width:40px;text-align:center;font-size:10px;font-weight:600;letter-spacing:.1em;color:#7c85b0} .wSheet td.wk.now{color:#35d7ff} .wSheet td.wName{width:110px;font-size:12px;color:#aab2d6;white-space:nowrap}
+  .wCell{width:40px;height:26px;border-radius:7px;border:1px solid rgba(160,170,230,.2);color:#c9cdf0;font-size:12px;display:flex;align-items:center;justify-content:center} .wCell.now{border-color:#35d7ff} .wCell.full{border-color:#3ddc97;background:rgba(61,220,151,.16);color:#3ddc97}
+  @media (max-width:980px){ .wCols{flex-direction:column;gap:14px} .wStreak{width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px} .wBigN{font-size:56px} .wrow{flex-wrap:wrap} .wrow .wBtns{flex-direction:row;flex-wrap:wrap;width:100%} .wSheet{margin-top:16px} }
+  /* ---- Shared: the glass panel and its small parts. ---- */
+  .gPanel{border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .pBarX{height:4px;border-radius:2px;background:rgba(160,170,230,.18)} .pBarX i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#35d7ff,#9a6bff);box-shadow:0 0 8px #35d7ff}
+  /* ---- The Journey map, copied from design/screens/journey.html. ---- */
+  #map{display:none;position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;background:var(--bg)} #map.on{display:block}
+  #mapSky{position:absolute;background:url(assets/backdrops/journey.jpg) 50% 50%/cover no-repeat;filter:brightness(1.3) saturate(1.25);transition:filter 3.5s} #mapShade{position:absolute;background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.08) 30%,rgba(4,5,12,.2) 70%,rgba(4,5,12,.85) 100%)}
+  #sceneWrap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden} #mapStage{position:absolute;left:0;top:0;width:1112px;height:834px;transform-origin:0 0} #mapStage>*{position:absolute} #scene{left:0;top:0;display:block;overflow:visible}
+  .mapMist.a{left:-10%;top:470px;width:120%;height:120px;background:radial-gradient(closest-side,rgba(120,160,255,.16),transparent);filter:blur(14px)} .mapMist.b{left:10%;top:330px;width:80%;height:70px;background:radial-gradient(closest-side,rgba(154,107,255,.22),transparent);filter:blur(12px)}
+  .mTown{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;min-width:0;letter-spacing:0;opacity:1} .mTown:disabled{cursor:default;opacity:1} .mTown::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100%,var(--tap,44px));height:max(100%,var(--tap,44px))}
+  .mTown .tOld{position:absolute;left:0;top:0;width:100%;height:100%;animation:mapOut 1s both} .tSh{border-radius:50%;background:radial-gradient(closest-side,rgba(2,3,10,.7) 0%,transparent 100%)} .tPool{border-radius:50%} .tRing{box-sizing:border-box;border-radius:50%;border:1px solid} .tBeam{background:linear-gradient(0deg,#9a6bffcc 0%,transparent 100%);filter:blur(3px)} .tSh,.tPool,.tHalo,.tRing,.tBeam,.tBadge,.tCard,.tHair,.mapMist,#scene{pointer-events:none}
+  .tBadge{width:120px;display:flex;align-items:center;justify-content:center;gap:5px} .tBadge>span:first-child{border-radius:20px;color:#04101c;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-sizing:content-box} .tBadge>span.tOpen{background:rgba(14,10,34,.8);border:1px solid #b79bff;color:#e6dcff} .tStars{display:inline-flex;gap:2px}
+  .tCard{padding:10px 14px;border-radius:12px;border:1px solid rgba(183,155,255,.6);background:rgba(14,10,34,.8);box-shadow:0 0 30px rgba(154,107,255,.35);display:flex;flex-direction:column;gap:3px;white-space:nowrap} .tCard .rLab{color:#b79bff} .tCardT{font-family:var(--font-disp);font-size:24px;color:#fff} .tHair{width:62px;height:1px;background:linear-gradient(90deg,transparent,#b79bff);transform-origin:0 0}
+  @keyframes mapIn{from{opacity:0}} @keyframes mapOut{to{opacity:0}} @keyframes mapGlow{from{filter:none}} .mTown.mapNew{animation:mapGlow 1s both} @keyframes mapDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}} .mapIn{animation:mapIn 1s both} #mapStage.moment .tw{animation:mapIn .35s both} #scene .rdNew path{stroke-dasharray:1;animation:mapDraw .9s 1.1s both}
+  #map .scrTop{position:absolute;left:28px;right:28px;top:22px;margin:0}
+  #mapHead{position:absolute;left:28px;top:92px;display:flex;flex-direction:column;gap:4px} #mapRegLab{color:#7fe3ff} #mapRegion{font-family:var(--font-disp);font-size:30px;letter-spacing:.06em;color:#f3f1ff;text-shadow:0 0 18px rgba(53,215,255,.35)}
+  #btnTrial{position:absolute;left:28px;top:162px;height:36px}
+  #mapProg{position:absolute;right:28px;top:92px;width:230px;box-sizing:content-box;padding:16px 18px;display:flex;flex-direction:column;gap:8px} #mapProg .mpRow{display:flex;align-items:baseline;gap:8px} #mapProgN{font-size:34px;font-weight:600;line-height:1.15;color:#fff} #mapProgOf{font-size:16px;color:#aab2d6} #mapProgStars{margin-left:auto;font-size:13px;color:#7fe3ff}
+  #mapCur{position:absolute;left:28px;bottom:28px;width:380px;box-sizing:border-box;max-width:calc(100% - 56px);padding:18px 20px;border-color:rgba(154,107,255,.5);box-shadow:0 0 40px rgba(154,107,255,.2),inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:10px}
+  #mapCurLab{color:#b79bff} #mapCurT{font-family:var(--font-disp);font-size:30px;line-height:1.15;letter-spacing:.04em;color:#fff} #mapCurS{display:flex;gap:14px;font-size:12px;color:#aab2d6;flex-wrap:wrap} #mapCurS .ok{color:#3ddc97} #mapGoRow{display:flex;align-items:center;gap:14px} #mapNextLine{font-size:12px;color:#aab2d6}
+  @media (max-width:820px){ #map .scrTop{left:14px;right:14px;top:14px} #mapHead{left:14px;top:112px} #mapRegion{font-size:20px} #btnTrial{left:14px;top:164px} #mapProg{right:14px;top:112px;width:150px;padding:10px 12px} #mapProgN{font-size:24px} #mapCur{left:14px;bottom:14px;max-width:calc(100% - 28px);padding:12px 14px} #mapCurT{font-size:22px} #sceneWrap{top:16%;height:60%} }
+  /* ---- Settings, copied from design/screens/settings.html. ---- */
+  #settings{display:none;position:relative;min-height:100%;padding:0 0 40px;background:var(--bg)} #settings.on{display:block}
+  #setSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #setShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.92) 50%,#04050c 100%)}
+  #setPanel{position:relative;z-index:1;margin:44px auto 0;width:760px;max-width:calc(100% - 28px);padding:6px 28px 10px}
+  .setIntro{padding:18px 0 14px;font-size:13px;color:#aab2d6} .setRow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;border-top:1px solid rgba(160,170,230,.14)}
+  .setT{display:flex;flex-direction:column;gap:4px;min-width:0} .setT b{font-size:16px;font-weight:600;color:#fff} .setT span{font-size:13px;line-height:1.4;color:#aab2d6}
+  #setKb{font-size:13px;font-weight:600;color:#7c85b0;white-space:nowrap} #setKb.ok{color:#3ddc97} .setBtns{display:flex;gap:8px;justify-content:flex-end;flex:0 0 auto} #settings .mBtn{height:40px;white-space:nowrap}
+  .sw{width:64px;height:44px;flex:0 0 auto;padding:6px;border-radius:22px;border:1px solid rgba(160,170,230,.3);background:rgba(10,12,28,.6);display:flex;justify-content:flex-start;align-items:center;font-size:0;color:transparent;box-shadow:none;letter-spacing:0}
+  .sw::before{content:"";width:30px;height:30px;border-radius:15px;background:#6f7aa8} .sw.on{border-color:#35d7ff;background:rgba(53,215,255,.22);justify-content:flex-end} .sw.on::before{background:#dff6ff;box-shadow:0 0 12px #35d7ff}
+  .setNote{margin:-8px 0 14px;font-size:12px;line-height:1.5;color:#ffb86b} .setNote:empty{display:none}
+  .setBox{margin:0 0 16px;padding:14px 16px;border-radius:12px;border:1px solid rgba(160,170,230,.18);background:rgba(4,5,12,.5)} .setBox .small{font-size:12px;color:#aab2d6} .setBox .rowb{gap:8px}
+  @media (max-width:700px){ #setPanel{padding:4px 16px 8px;margin-top:20px} .setRow{flex-wrap:wrap} }
+  /* ---- A Journey stop, copied from design/screens/lesson.html: three cards, then the open step's panel. ---- */
+  #intro{display:none;position:relative;min-height:100%;padding:0 0 40px;background:var(--bg)} #intro.on{display:block}
+  #inSky{background:url(assets/backdrops/journey.jpg) 50% 50%/cover no-repeat;filter:brightness(.7) saturate(1.1)} #inShade{background:linear-gradient(180deg,rgba(4,5,12,.7) 0%,rgba(4,5,12,.86) 40%,#04050c 78%)}
+  .inHead{position:relative;z-index:1;margin:54px 60px 0;display:flex;flex-direction:column;gap:10px} #inStopN{color:#b79bff}
+  #inTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:56px;line-height:1.1;letter-spacing:.04em;color:#f3f1ff;text-shadow:0 0 24px rgba(154,107,255,.45);text-transform:none}
+  #inLead{margin:0;font-size:15px;line-height:1.5;color:#aab2d6;max-width:640px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .inCards{position:relative;z-index:1;margin:64px 60px 0;display:flex;gap:16px}
+  .stCard{flex:1;min-width:0;padding:22px 20px;border-radius:14px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);display:flex;flex-direction:column;gap:12px;min-height:294px;cursor:pointer}
+  .stCard.on{border-color:rgba(53,215,255,.6);box-shadow:0 0 36px rgba(53,215,255,.22),inset 0 1px 0 rgba(255,255,255,.08)} .stCard.shut{cursor:default}
+  .stCard .stN{font-size:10px;font-weight:600;letter-spacing:.22em;color:#7c85b0;text-transform:uppercase} .stCard.on .stN{color:#35d7ff} .stCard.done .stN{color:#3ddc97}
+  .stCard .stT{font-family:var(--font-disp);font-size:40px;line-height:1.1;letter-spacing:.06em;color:#fff} .stCard .stD{font-size:14px;line-height:1.5;color:#aab2d6;flex:1} .stCard .stF{font-size:13px;display:flex;align-items:center;gap:12px;min-height:40px;color:#7c85b0} .stCard .stF .ok{color:#3ddc97} .stCard .stF .mBtn{height:40px}
+  #inArcLine{position:relative;z-index:1;margin:24px 60px 0;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#aab2d6}
+  button.lnk{min-height:0;padding:0;border:0;background:none;color:#7fe3ff;text-decoration:underline;font:500 13px var(--font-text);letter-spacing:0;text-transform:none;box-shadow:none;white-space:nowrap}
+  #inPanels{position:relative;z-index:1;margin:16px 60px 0} #inPanels>.card{padding:20px 22px} #inPanels .card h2{font-size:10px;font-weight:600;letter-spacing:.22em;color:#b79bff;margin:0 0 10px} #inPanels .card p{font-size:15px;line-height:1.55;color:#c9cdf0} #inPanels .card .small{font-size:13px;color:#aab2d6} #inPanels .rowb{gap:10px}
+  #inPanels details>summary{font-size:10px!important;font-weight:600;letter-spacing:.22em;color:#aab2d6!important;text-transform:uppercase}
+  @media (max-height:780px){ .inHead{margin-top:20px} .inCards{margin-top:24px} .stCard{min-height:220px} }
+  @media (max-width:820px){ .inHead,.inCards,#inArcLine,#inPanels{margin-left:14px;margin-right:14px} .inHead{margin-top:16px} #inTitle{font-size:34px} .inCards{flex-direction:column;margin-top:20px;gap:10px} .stCard{min-height:0;padding:14px 16px;gap:6px} .stCard .stT{font-size:28px} }
+  /* ---- Backstage, copied from design/screens/backstage.html. ---- */
+  #hub{display:none;position:relative;min-height:100%;padding:0 0 40px;background:var(--bg)} #hub.on{display:block}
+  #hubSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #hubShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.92) 50%,#04050c 100%)}
+  .hubCols{position:relative;z-index:1;margin:34px 28px 0;display:flex;gap:28px;align-items:flex-start}
+  #hubTabs{width:220px;flex:0 0 auto;display:flex;flex-direction:column;gap:10px} #hubTabs .hTab{height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(160,170,230,.22);background:rgba(10,12,28,.55);color:#c9cdf0;text-align:left;box-shadow:none} #hubTabs .hTab.on{border-color:#35d7ff;background:rgba(53,215,255,.14);color:#fff}
+  #hubBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px} #hubBody .card{margin:0;padding:18px 20px} #hubBody .card h2{font-size:10px;font-weight:600;letter-spacing:.22em;color:#aab2d6;margin:0 0 10px} #hubBody .card p{font-size:14px;line-height:1.5;color:#c9cdf0} #hubBody .small{font-size:12px;color:#aab2d6}
+  .hRank{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:20px} .hRank .hrL{display:flex;flex-direction:column;gap:6px} .hrName{font-family:var(--font-disp);font-size:34px;line-height:1.1;color:#fff} .hrSub{font-size:12px;color:#aab2d6}
+  .hRank .hrM{flex:1;max-width:320px;display:flex;flex-direction:column;gap:6px} .hrBar{height:6px;border-radius:3px;background:rgba(160,170,230,.18)} .hrBar i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#35d7ff,#9a6bff);box-shadow:0 0 10px #35d7ff}
+  .hRank .hrR{display:flex;flex-direction:column;align-items:flex-end;gap:4px} .hrXp{font-size:28px;font-weight:600;color:#f2c14e;white-space:nowrap}
+  .hGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} .hItem{padding:16px 18px;display:flex;flex-direction:column;gap:8px} .hiName{font-size:16px;font-weight:600;color:#fff} .hiFoot{margin-top:4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;min-height:44px} .hiFoot .ok{color:#3ddc97} .hiHint{font-size:12px;color:#aab2d6;flex-basis:100%}
+  #hubBody .badge{border-color:rgba(160,170,230,.2);border-radius:12px;padding:10px 12px;background:rgba(4,5,12,.35)} #hubBody .bar{height:6px;border-radius:3px;background:rgba(160,170,230,.18)} #hubBody .bar i{background:linear-gradient(90deg,#35d7ff,#9a6bff)}
+  @media (max-width:820px){ .hubCols{flex-direction:column;margin:16px 14px 0;gap:14px} #hubTabs{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px} #hubTabs .hTab{flex:1 1 30%;height:40px;padding:0 10px;text-align:center} #hubBody{width:100%} .hGrid{grid-template-columns:1fr 1fr} .hRank{flex-wrap:wrap} }
+  /* ---- Bringing in a song: the check screen, copied from design/screens/import.html. ---- */
+  #impScr{display:none;position:relative;min-height:100%;padding:0 0 96px;background:var(--bg)} #impScr.on{display:block}
+  #impSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #impShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.92) 50%,#04050c 100%)}
+  .impCols{position:relative;z-index:1;margin:34px 28px 0;display:flex;gap:16px;align-items:flex-start} .impLeft{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px} .impFile{padding:8px 24px 16px}
+  .impHead{padding:14px 0;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap} .impHead>span:first-child{font-size:14px;font-weight:600;color:#fff} #impSum{font-size:12px;color:#aab2d6;text-align:right}
+  .impRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgba(160,170,230,.14)} .impRow .ipT{display:flex;flex-direction:column;gap:3px;min-width:0} .impRow .ipT b{font-size:15px;font-weight:600;color:#fff} .impRow .ipT span{font-size:12px;color:#aab2d6}
+  #impScr select,#impScr input{height:44px;margin:0;padding:0 14px;border-radius:10px;border:1px solid rgba(160,170,230,.3);background:rgba(10,12,28,.7);color:#fff;font:500 14px var(--font-text);width:100%} #impScr .impRow select{height:40px;width:auto;min-width:180px;max-width:55%;font-size:13px}
+  .impFoot{margin:0;padding-top:14px;font-size:13px;line-height:1.5;color:#aab2d6} .impFoot:empty{display:none} .impFoot b{color:#e9e6ff;font-weight:600}
+  .impForm{width:400px;flex:0 0 auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px} .impForm label{display:flex;flex-direction:column;gap:6px} .impTwo{display:flex;gap:12px} .impTwo label:first-child{flex:1} .impTwo label:last-child{width:132px}
+  .impLock{padding:12px 14px;border-radius:10px;border:1px solid rgba(242,193,78,.4);font-size:13px;line-height:1.5;color:#f6dfa3} .impLock:empty{display:none} .impBtns{display:flex;gap:10px;flex-wrap:wrap} #impErr{margin:0;font-size:13px;color:var(--bad)} #impErr:empty{display:none}
+  #impWarn .card{padding:12px 16px;border-color:rgba(255,184,107,.45)!important}
+  .impPriv{position:fixed;z-index:1;left:28px;right:28px;bottom:30px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-size:13px;color:#aab2d6}
+  @media (max-width:900px){ .impCols{flex-direction:column;margin:16px 14px 0} .impForm{width:100%} .impPriv{position:static;margin:14px} #impScr{padding-bottom:20px} }
+  /* ---- Screens that were not drawn, built from the same parts: the Learn lesson page. ---- */
+  #shrine{background:linear-gradient(180deg,rgba(4,5,12,.72),#04050c 60%),url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat fixed}
+  #shTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:30px;line-height:1.15;letter-spacing:.06em;color:#f3f1ff;text-shadow:0 0 20px rgba(154,107,255,.45);text-transform:none}
+  #shrine .card p{color:#c9cdf0} #shrine .card .t{color:#fff}
+  .glow{color:#f3f1ff}
+  #audChip{position:fixed;height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,184,107,.5);background:rgba(10,12,28,.85);color:#ffb86b;font-size:12px;align-items:center}
 </style>
 </head>
 <body>
 
 <div class="screen on" id="title">
-  <div class="gridCss" style="z-index:0"></div>
-  <div class="sunCss"></div>
-  <h1 class="glow">Keys of Aether</h1>
-  <p style="color:#e6dcff">The grid has gone silent. Ride the neon path and wake the music, one key at a time.<br><br>Turn your silent switch off, then start.</p>
-  <div class="rowb" style="justify-content:center;position:relative;z-index:2"><button class="big" id="btnStart">▶ Journey</button><button class="big pink" id="btnArcade">★ Arcade</button><button class="big" id="btnWarm" style="background:transparent;border:2px solid var(--gold);color:var(--gold)">♨ Warm-up</button></div><p class="small" style="position:absolute;left:0;right:0;bottom:8px;text-align:center;opacity:.55;z-index:2;font-size:10px">© 2026 Stefan Prisacaru. All rights reserved.</p><p class="small" style="position:relative;z-index:2;max-width:420px;text-align:center;color:#c9c3ee">Journey: learn it, then play it. Arcade: just play. Songs, scores, stars. Warm-up: the same three drills every day, ten minutes.</p>
-  <div id="todayStrip" class="rowb" style="justify-content:center;position:relative;z-index:2;gap:6px;flex-wrap:wrap;max-width:640px"></div>
-  <p id="titleNote"></p>
+  <div id="menuSky" aria-hidden="true"></div><div id="menuShade" aria-hidden="true"></div>
+  <div id="menuCol">
+    <div id="menuHead"><div class="mKeys">KEYS OF</div><h1 class="mWord" aria-label="Keys of Aether">AETHER</h1><div class="mRule"><span aria-hidden="true"></span><span>PRACTICE WITH PURPOSE</span><span aria-hidden="true"></span></div></div>
+    <div id="menuDoors">
+      <button class="door first" id="btnWarm"><span class="dT"><span class="dN">WARM-UP</span><span class="dS">The same three drills, ten minutes.</span></span><span class="dR" id="tsWarm"></span></button>
+      <button class="door" id="btnStart"><span class="dT"><span class="dN">JOURNEY</span><span class="dS">Learn it, feel it, then play it.</span></span><span class="dR" id="doorJ"></span></button>
+      <button class="door" id="btnArcade"><span class="dT"><span class="dN">ARCADE</span><span class="dS">Just play. Songs, scores, stars.</span></span><span class="dR" id="doorA"></span></button>
+    </div>
+    <div id="todayStrip"></div>
+    <p id="titleNote"></p>
+  </div>
+  <div id="menuFoot"><button class="mBtn" id="btnMenuHub">BACKSTAGE</button><button class="mBtn" id="btnMenuSet">SETTINGS</button></div>
+  <div id="menuNote">Turn the silent switch off before you play. <span>© 2026 Stefan Prisacaru. All rights reserved.</span></div>
 </div>
 
 <div class="screen" id="map">
-  <div class="mapHud">
-    <div class="top"><h1 class="glow">Keys of Aether</h1><span class="chip" id="chipIn">Touch keys</span></div>
-    <div class="rowb" style="margin-top:8px"><button class="ghost" id="btnMenu">◀ Menu</button><button class="ghost" id="btnToArc">★ Arcade</button><button class="ghost" id="btnHub">☰ Backstage</button></div>
-    <div class="small" id="daily" style="margin-top:8px"></div>
-    <div class="top" style="margin-top:8px"><span class="chip">LV <b id="lv">1</b> · <span id="xp">0</span> XP</span><span class="chip" id="streak">Day streak 0</span></div>
-    <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
-    <div class="stats" id="stats"></div>
-  </div>
+  <div class="scrSky" id="mapSky" aria-hidden="true"></div><div class="scrShade" id="mapShade" aria-hidden="true"></div>
   <div id="sceneWrap"></div>
-  <div class="mapFoot">
-    <div class="rowb"><button class="gold" id="btnTrial" style="display:none">👁 Reading trial</button><button class="ghost" id="btnMic">Microphone: off</button><button class="ghost" id="btnBeat">Drum beat: on</button><button class="ghost" id="btnSound">Game piano on my keys: auto</button><button class="ghost" id="btnCloud">Cloud save: off</button><button class="ghost" id="btnBackup">Backup save</button><button class="ghost" id="btnTest">Connection test</button><button class="ghost" id="btnReset">Reset progress</button></div>
-    <p class="small" id="micNote" style="margin-top:8px"></p>
-    <div id="cloudBox" style="display:none" class="card"><h2 class="disp">Cloud save</h2><p class="small">Keeps your progress in your own private GitHub repo so phone and iPad share it. The token is stored only on this device.</p>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="btnMenu"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Journey</h1></div>
+    <div class="stR"><span class="chipX" id="mapXp"></span></div></div>
+  <div id="mapHead"><span class="rLab" id="mapRegLab"></span><span id="mapRegion"></span></div>
+  <button class="mBtn" id="btnTrial" style="display:none">Reading trial (optional)</button>
+  <div class="gPanel" id="mapProg"><span class="rLab">Region progress</span><div class="mpRow"><b id="mapProgN">0</b><span id="mapProgOf"></span><span id="mapProgStars"></span></div><div class="pBarX"><i id="mapProgBar"></i></div></div>
+  <div class="gPanel" id="mapCur"><span class="rLab" id="mapCurLab"></span><span id="mapCurT"></span><div id="mapCurS"></div><div id="mapGoRow"><button class="mBtn prim" id="mapGo">Continue</button><span id="mapNextLine"></span></div></div>
+</div>
+
+<div class="screen" id="settings">
+  <div class="scrSky" id="setSky" aria-hidden="true"></div><div class="scrShade" id="setShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="setBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Settings</h1></div><div class="stR"></div></div>
+  <div class="gPanel" id="setPanel">
+    <div class="setIntro">The keyboard over the cable is the instrument. Everything here is saved as you change it.</div>
+    <div class="setRow"><div class="setT"><b>Keyboard</b><span id="chipIn">Touch keys</span></div><span id="setKb">Not connected</span></div>
+    <div class="setRow"><div class="setT"><b>Microphone</b><span>Only for a piano with no cable. Both hands need the cable.</span></div><button class="sw" role="switch" aria-checked="false" id="btnMic">Microphone: off</button></div>
+    <p class="setNote" id="micNote"></p>
+    <div class="setRow"><div class="setT"><b>Drum beat</b><span>A quiet beat under the Journey pieces.</span></div><button class="sw" role="switch" aria-checked="true" aria-label="Drum beat" id="btnBeat"></button></div>
+    <div class="setRow"><div class="setT"><b>Sheet music strip</b><span>Shows the staff above the falling notes.</span></div><button class="sw" role="switch" aria-checked="false" aria-label="Sheet music strip" id="setSheet"></button></div>
+    <div class="setRow"><div class="setT"><b>The game's piano on your keys</b><span>Whether the game sounds the notes you play. Auto: only when the keyboard is silent.</span></div><button class="mBtn" id="btnSound">Game piano on my keys: auto</button></div>
+    <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup save</button></div></div>
+    <div id="cloudBox" class="setBox" style="display:none"><p class="small">Keeps your progress in your own private GitHub repo so phone and iPad share it. The token is stored only on this device.</p>
       <input id="cloudRepo" placeholder="yourname/keys-of-aether-save" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="cloudTok" type="password" placeholder="Access token (starts with github_pat_)" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="rowb" style="margin-top:8px"><button id="btnCloudOn">Connect</button><button class="ghost" id="btnCloudNow">Sync now</button><button class="ghost" id="btnCloudOff">Disconnect</button></div><p class="small" id="cloudNote" style="margin-top:8px"></p></div>
-    <div id="backupBox" style="display:none"><textarea id="saveText"></textarea><div class="rowb" style="margin-top:8px"><button class="ghost" id="btnCopy">Copy</button><button class="ghost" id="btnRestore">Restore from text</button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
+    <div id="backupBox" class="setBox" style="display:none"><textarea id="saveText"></textarea><div class="rowb" style="margin-top:8px"><button class="ghost" id="btnCopy">Copy</button><button class="ghost" id="btnRestore">Restore from text</button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
+    <div class="setRow"><div class="setT"><b>Start again</b><span>Erases progress on this device and in your cloud save. The old save is kept in Backup save.</span></div><div class="setBtns"><button class="mBtn" id="btnTest">Connection test</button><button class="mBtn" id="btnReset">Reset progress</button></div></div>
   </div>
 </div>
 
 <div class="screen" id="intro">
-  <button class="ghost" id="btnBack" style="align-self:flex-start">◀ Path</button>
-  <h1 class="glow" id="inTitle"></h1>
-  <div class="steps" id="inSteps"><button data-step="0"></button><button data-step="1"></button><button data-step="2"></button></div>
-  <div class="card" id="inLearn" style="border-color:var(--gold)"><h2 class="disp" style="color:var(--gold)">Part 1 · Learn</h2><div class="t" id="inLearnT"></div><p class="small" id="inLearnS"></p><div class="rowb" id="inLearnB" style="margin-top:10px"><button id="btnLearn" class="pink">Start the lesson ▶</button></div><div id="inTheory"></div></div>
-  <div class="card" id="inFeel" style="border-color:var(--pink)"><h2 class="disp" style="color:var(--pink)">Part 2 · Feel</h2><p id="feelAsk"></p>
+  <div class="scrSky" id="inSky" aria-hidden="true"></div><div class="scrShade" id="inShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="btnBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Map</button><div class="scrTitle">Journey</div></div><div class="stR"><span class="chipX" id="inXp"></span></div></div>
+  <div class="inHead"><span class="rLab" id="inStopN"></span><h1 id="inTitle"></h1><p id="inLead"></p></div>
+  <div class="inCards" id="inSteps"><div class="stCard" data-step="0"></div><div class="stCard" data-step="1"></div><div class="stCard" data-step="2"></div></div>
+  <div class="gPanel" id="inArcLine" style="display:none"><span id="inArcT"></span><button class="lnk" id="inArcGo">Open the Arcade</button></div>
+  <div id="inPanels">
+  <div class="card" id="inLearn"><h2 class="disp">Step 1 · Learn</h2><div class="t" id="inLearnT"></div><p class="small" id="inLearnS"></p><div id="inTheory"></div></div>
+  <div class="card" id="inFeel"><h2 class="disp">Step 2 · Feel</h2><p id="feelAsk"></p>
     <div class="rowb" style="margin-top:10px"><button id="feelA" class="ghost">▶ Player A</button><button id="feelB" class="ghost">▶ Player B</button></div>
     <p class="small" style="margin-top:12px">Same notes, same speed. Which one would you rather listen to?</p>
     <div class="rowb" style="margin-top:6px"><button id="feelPA">A</button><button id="feelPB">B</button></div>
     <div id="feelAfter" style="display:none"><p id="feelVerdict" style="margin-top:12px;color:var(--gold)"></p><p id="feelTell"></p>
       <div class="t" style="margin-top:14px">Your take</div><p class="small">Play the piece once with nobody keeping score. It is recorded, and you can hear it back afterwards, which is the fastest way there is to improve.</p><div class="rowb" style="margin-top:6px"><button id="btnTake">● Record my take</button></div>
-      <div class="t" style="margin-top:14px">Go and listen</div><p id="feelListen"></p><div class="rowb" id="feelArc" style="margin-top:8px"></div><div class="rowb" style="margin-top:14px"><button id="feelNext" class="pink">On to Part 3 · Play ▶</button></div></div></div>
-<div class="card" id="inPlay" style="border-color:var(--cyan)"><h2 class="disp" style="color:var(--cyan)">Part 3 · Play</h2><p id="inCoach" style="color:var(--gold);font-style:italic"></p><p id="inIdea"></p>
+      <div class="t" style="margin-top:14px">Go and listen</div><p id="feelListen"></p><div class="rowb" id="feelArc" style="margin-top:8px"></div><div class="rowb" style="margin-top:14px"><button id="feelNext" class="pink">On to step 3 · Play</button></div></div></div>
+<div class="card" id="inPlay"><h2 class="disp">Step 3 · Play</h2><p id="inCoach" style="color:var(--gold);font-style:italic"></p><p id="inIdea"></p>
     <div class="rowb" style="margin-top:12px"><button id="btnListen" class="ghost">♪ Listen first</button><button id="btnSlow" class="ghost">① Slow run (70% speed)</button><button id="btnPerform" class="pink">② Full speed ▶</button></div>
     <p class="small" id="inSlowTip" style="margin-top:8px"></p>
     <details id="inSetup" style="margin-top:14px"><summary class="disp" style="font-size:12px;color:var(--quiet);cursor:pointer">Where your hands go</summary>
@@ -156,13 +353,14 @@
     <details id="inMore" style="margin-top:12px"><summary class="disp" style="font-size:12px;color:var(--quiet);cursor:pointer">More practice: endless reps and challenge runs</summary>
       <div id="inReps" style="margin-top:10px"><p class="small">Endless reps: a brand-new sixteen-bar exercise from this stop's notes and rhythms, different every round.</p><div class="rowb" style="margin-top:8px"><button id="btnRepsP" class="gold">∞ Play a fresh round</button></div></div>
       <div id="inChal" style="margin-top:14px"><p class="small" id="inChalT"></p><div class="rowb" style="margin-top:8px"><button id="btnFast" class="gold">⚡ Fast (125% speed)</button><button id="btnBlind" class="gold">👁 Staff only (no highway)</button></div></div></details>
+    <p class="small" style="margin-top:14px">Everything is in time: miss a note and it is gone. Score 40% or better to open the next stop; up to 3 stars for accuracy. A slow run can earn 1 star. Stop if your hand or forearm feels tense or sore.</p>
   </div>
-  <p class="small">Everything is in time: miss a note and it is gone. Score 40% or better to open the next stop; up to 3 stars for accuracy. A slow run can earn 1 star. Stop if your hand or forearm feels tense or sore.</p>
+  </div>
 </div>
 
 <div class="screen" id="shrine">
-  <div class="top"><button class="ghost" id="shBack">◀ Path</button><span class="chip" id="shDots"></span></div>
-  <h1 class="glow" id="shTitle" style="font-size:22px;margin:0"></h1>
+  <div class="top"><button class="mBtn" id="shBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Back</button><span class="chipX" id="shDots"></span></div>
+  <h1 id="shTitle"></h1>
   <div class="card"><div class="t" id="shH" style="font-size:17px"></div><p id="shT"></p></div>
   <div id="shStaff"></div>
   <canvas id="sv"></canvas>
@@ -173,66 +371,88 @@
 </div>
 
 <div class="screen" id="play">
-  <div id="handCard" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(4,2,12,.8);align-items:center;justify-content:center;padding:14px"><div class="card" style="max-width:780px;width:100%;border-color:var(--cyan);box-shadow:0 0 30px rgba(46,242,255,.35)"><div class="small" id="hcKick" style="color:var(--gold);font-weight:800;letter-spacing:1.5px"></div><h2 class="disp" style="margin:6px 0">Where your hands go</h2><p id="hcText" style="color:#cfc9f2"></p><canvas id="hcKeys" style="width:100%;height:150px;margin-top:10px;display:block"></canvas><p class="small" id="hcBlack" style="margin-top:8px"></p><div class="rowb" style="margin-top:12px;justify-content:space-between;align-items:center"><label class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><input type="checkbox" id="hcSkip" style="width:auto;margin:0"> Skip this on Hard and Expert</label><button class="pink" id="hcGo">Got it · start ▶</button></div></div></div>
-  <div class="hud"><button class="ghost" id="btnQuit">✕</button><div class="ttl" id="hudTitle"></div><div class="mid" id="hudMid"></div><button class="ghost" id="btnSheet" style="padding:6px 10px;font-size:11px"></button></div>
-  <div id="arcHud" style="display:none"><div class="arcSide"><svg width="88" height="60" viewBox="0 0 76 52"><g fill="none" stroke-width="8"><path d="M6 40 A32 32 0 0 1 22 12.3" stroke="#ff4d6d"/><path d="M22 12.3 A32 32 0 0 1 54 12.3" stroke="#ffd24a"/><path d="M54 12.3 A32 32 0 0 1 70 40" stroke="#3dff9a"/></g><line id="arcNdl" x1="38" y1="40" x2="38" y2="11" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="40" r="3.5" fill="#fff"/><text id="arcNdlCap" x="38" y="51" text-anchor="middle" font-size="6.5" font-weight="700" letter-spacing="1" fill="#8f88c2">CROWD</text></svg><div class="arcNum"><b id="arcScore">0</b><span id="arcGhost" style="font-size:12px;font-weight:700"></span></div></div><div class="arcBars"><div class="arcBar" title="Overdrive"><i id="arcPower"></i></div><span class="arcCap" id="arcMidCap" style="text-align:center">OVERDRIVE</span></div><div class="arcSide"><div id="arcDial"><span id="arcMult">×1</span></div><div class="arcNum" style="align-items:flex-start"><b id="arcStreakN">0</b><span class="arcCap">STREAK</span></div></div><i id="arcCrowd" style="display:none"></i><span id="arcStreak" style="display:none"></span></div>
-  <div id="lyr"><div class="now" id="lyrNow"></div><div class="nxt" id="lyrNxt"></div></div>
+  <div id="playSky" aria-hidden="true"></div><div id="playShade" aria-hidden="true"></div><div id="playVig" aria-hidden="true"></div>
+  <div id="handCard" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(4,2,12,.8);align-items:center;justify-content:center;padding:14px"><div class="card" style="max-width:780px;width:100%;border-color:var(--cyan);box-shadow:0 0 30px rgba(var(--cyan-rgb),.35)"><div class="small" id="hcKick" style="color:var(--gold);font-weight:800;letter-spacing:1.5px"></div><h2 class="disp" style="margin:6px 0">Where your hands go</h2><p id="hcText" style="color:var(--soft)"></p><canvas id="hcKeys" style="width:100%;height:150px;margin-top:10px;display:block"></canvas><p class="small" id="hcBlack" style="margin-top:8px"></p><div class="rowb" style="margin-top:12px;justify-content:space-between;align-items:center"><label class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><input type="checkbox" id="hcSkip" style="width:auto;margin:0"> Skip this on Hard and Expert</label><button class="pink" id="hcGo">Got it · start ▶</button></div></div></div>
   <canvas id="cv"></canvas>
+  <div id="kbWrap"><div id="kbTilt"><canvas id="kb"></canvas><div id="kbShade" aria-hidden="true"></div></div></div>
+  <div id="landLine" aria-hidden="true"></div><div id="kbFade" aria-hidden="true"></div>
+  <div id="hitWord"><svg id="hitTicks" aria-hidden="true" width="120" height="34" viewBox="0 0 120 34"><line x1="-10" y1="17.0" x2="-10" y2="24.0"/><line x1="-3" y1="15.2" x2="-3" y2="26.2"/><line x1="4" y1="13.5" x2="4" y2="20.5"/><line x1="11" y1="12.0" x2="11" y2="19.0"/><line x1="18" y1="10.6" x2="18" y2="21.6"/><line x1="25" y1="9.4" x2="25" y2="16.4"/><line x1="32" y1="8.3" x2="32" y2="15.3"/><line x1="39" y1="7.4" x2="39" y2="18.4"/><line x1="46" y1="6.7" x2="46" y2="13.7"/><line x1="53" y1="6.2" x2="53" y2="13.2"/><line x1="60" y1="6.0" x2="60" y2="17.0"/><line x1="67" y1="6.2" x2="67" y2="13.2"/><line x1="74" y1="6.7" x2="74" y2="13.7"/><line x1="81" y1="7.4" x2="81" y2="18.4"/><line x1="88" y1="8.3" x2="88" y2="15.3"/><line x1="95" y1="9.4" x2="95" y2="16.4"/><line x1="102" y1="10.6" x2="102" y2="21.6"/><line x1="109" y1="12.0" x2="109" y2="19.0"/><line x1="116" y1="13.5" x2="116" y2="20.5"/><line x1="123" y1="15.2" x2="123" y2="26.2"/><line x1="130" y1="17.0" x2="130" y2="24.0"/></svg><b></b><span></span></div>
+  <div id="lyr"><div class="now" id="lyrNow"></div><div class="nxt" id="lyrNxt"></div></div>
+  <div id="playTop">
+    <div class="ptL"><div class="ptBtns"><button class="pBtn" id="btnQuit" aria-label="Leave the song"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><button class="pBtn" id="btnSheet" aria-label="Sheet music"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M1 2h16M1 5h16M1 8h16M1 11h16M1 14h16"/><ellipse cx="6" cy="9.5" rx="2" ry="1.5" fill="currentColor" stroke="none"/><path d="M8 9.5V3"/></svg></button></div>
+      <div class="pPanel" id="arcHud" style="display:none"><div class="pLab" id="arcCap0">SCORE</div><div class="pBig"><b id="arcScore">0</b><span id="arcMult">×1</span></div><div id="arcGhost"></div><div class="pRow"><span class="pLab" id="arcNdlCap">CROWD</span><div class="pBar"><i id="arcCrowd"></i></div></div><div class="pRow" id="arcOdRow"><span class="pLab" id="arcMidCap">OVERDRIVE</span><div class="pBar"><i id="arcPower"></i></div></div></div></div>
+    <div class="ptMid"><div id="playMark">KEYS OF AETHER</div><div class="mid" id="hudMid"></div></div>
+    <div class="ptR"><div class="pPanel" id="hudSong"><div class="pHead"><span class="ttl" id="hudTitle"></span><span class="pLab" id="hudTag"></span></div><div class="pInfo"><span id="arcInfo"></span><span id="hudBar"></span><span><span id="arcStreakN">0</span> streak</span></div><div class="pBar"><i id="hudProg"></i></div></div></div>
+  </div>
 </div>
 
 <div class="screen" id="arcade">
-  <div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="rowb"><button class="ghost" id="arcBack">◀ Menu</button><button class="ghost" id="arcToJ">▶ Journey</button><button class="ghost" id="arcHub">☰ Backstage</button></span><div class="chip" id="arcRank"></div></div>
-  <h1 class="disp glow" style="margin:0">Arcade</h1>
-  <div class="rowb" id="arcTop"></div>
-  <p class="small" id="arcNote"></p>
-  <div id="arcJump"></div><input type="file" id="impFile" multiple style="display:none">
-  <div id="arcList"></div>
-  <div id="arcMine"></div>
+  <div class="scrSky" id="arcSky" aria-hidden="true"></div><div class="scrShade" id="arcShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="arcBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Arcade</h1></div>
+    <div class="stR"><span class="chipX" id="arcRank"></span><button class="mBtn gold" id="impPick">+ Bring in a song file</button></div></div>
+  <div class="scrBody">
+    <div class="arcLine" id="arcNote"></div>
+    <input type="file" id="impFile" multiple style="display:none">
+    <p class="arcLine" id="impMsg"></p>
+    <div id="arcList"></div>
+    <div id="arcMine"></div>
+    <div class="tierH"><h2 class="disp" style="color:#aab2d6">Note colours and microphone</h2><span class="hair" aria-hidden="true"></span></div>
+    <div class="chipRow" id="arcTop"></div>
+  </div>
 </div>
-<div class="screen" id="impScr" style="padding:16px 18px 30px">
-  <div class="top"><button class="ghost" id="impBack">◀ Cancel</button></div>
-  <h1 class="disp glow" style="margin:0">Bring in a song</h1>
-  <p class="small">Your file stays on this device. It is not uploaded anywhere and it never becomes part of the game's own files.</p>
-  <div class="card"><div id="impSum"></div>
-    <label>Which song is this?<select id="impSlot"></select></label>
-    <label>Title<input id="impTitle" maxlength="60"></label>
-    <label>Name for this version<input id="impVer" maxlength="30" placeholder="Solo, Easy, Sing and play…"></label>
-    <label>Speed, in beats a minute<input id="impTempo" type="number" min="30" max="600" inputmode="numeric"></label></div>
-  <div class="card"><h2 class="disp" style="margin:0 0 4px">Who plays what</h2><p class="small">Each line in the file needs a job. The game has made a first guess. A <b>guide</b> line is played softly by the game and not scored: use it for the tune when you are going to sing.</p><div id="impParts"></div><div class="impRow" id="impSplitRow"><span class="small">Split point: notes from here up go to the right hand</span><select id="impSplit"></select></div><p class="small" id="impHands" style="margin-top:10px"></p></div>
-  <div id="impWarn"></div>
-  <div class="rowb" style="margin-top:12px"><button class="pink" id="impSave">Save to my Arcade</button></div><p class="small" id="impErr" style="color:#ff4d6d"></p>
+<div class="screen" id="impScr">
+  <div class="scrSky" id="impSky" aria-hidden="true"></div><div class="scrShade" id="impShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="impBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Arcade</button><h1 class="scrTitle">Bring in a song</h1></div><div class="stR"></div></div>
+  <div class="impCols">
+    <div class="impLeft">
+      <div class="gPanel impFile"><div class="impHead"><span>What is in the file</span><span id="impSum"></span></div><div id="impParts"></div><div class="impRow" id="impSplitRow"><span class="ipT"><b>Split point</b><span>Notes from here up go to the right hand.</span></span><select id="impSplit"></select></div><p class="impFoot">The game makes the first guess. A guide line plays softly while you play the piano part, and its words show on screen.</p><p class="impFoot" id="impHands"></p></div>
+      <div id="impWarn"></div>
+    </div>
+    <div class="gPanel impForm">
+      <label><span class="rLab">Title</span><input id="impTitle" maxlength="60"></label>
+      <div class="impTwo"><label><span class="rLab">Version</span><input id="impVer" maxlength="30" placeholder="Solo, Easy, Sing and play…"></label><label><span class="rLab">Beats a minute</span><input id="impTempo" type="number" min="30" max="600" inputmode="numeric"></label></div>
+      <label><span class="rLab">Which song is this?</span><select id="impSlot"></select></label>
+      <div class="impLock" id="impLock"></div>
+      <div class="impBtns"><button class="mBtn prim" id="impSave">Save to the Arcade</button><button class="mBtn" id="impCancel">Cancel</button></div>
+      <p id="impErr"></p>
+    </div>
+  </div>
+  <div class="gPanel impPriv"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3ddc97" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5l5 2v4c0 3.2-2.1 5.9-5 7-2.9-1.1-5-3.8-5-7v-4z"/><path d="M5.8 8.2l1.6 1.6 2.9-3.1"/></svg>Your file stays in this browser and in your own private save. It never goes into the game's public files.</div>
 </div>
 
-<div class="screen" id="arcRes">
-  <div class="stars" id="arStars"></div>
-  <div class="big2" id="arHead"></div>
-  <div class="arScore" id="arScore"></div>
-  <p id="arBody"></p>
-  <div class="rowb" style="justify-content:center"><button id="arAgain" class="pink">Again</button><button id="arNext" class="gold" style="display:none"></button><button id="arList" class="ghost">Song list</button></div>
+<div class="screen resScr" id="arcRes">
+  <div class="scrSky resSky" aria-hidden="true"></div><div class="scrShade resShade" aria-hidden="true"></div>
+  <div class="resCol"><div class="resLab" id="arHead"></div><h1 class="resTitle" id="arTitle"></h1><div class="resSub" id="arSub"></div><div class="stars resStars" id="arStars"></div><div class="resBig" id="arPct"></div><div class="resLab wide">NOTES ON TIME</div></div>
+  <div class="resCells" id="arCells"></div>
+  <div class="resNote" id="arBody"></div>
+  <div class="resBtns"><button class="mBtn" id="arAgain">Play again</button><button class="mBtn prim" id="arNext" style="display:none"></button><button class="mBtn" id="arList">Back to Arcade</button></div>
 </div>
 
-<div class="screen" id="hub" style="padding:16px 18px 30px">
-  <div class="rowb"><button class="ghost" id="hubBack">◀ Back</button></div>
-  <h1 class="glow" style="margin:6px 0">Backstage</h1>
-  <div class="steps" id="hubTabs"><button data-tab="card"><b>YOU</b>Player card</button><button data-tab="shop"><b>SPEND XP</b>Shop</button><button data-tab="cards"><b>COLLECT</b>Cards</button><button data-tab="gloss"><b>WORDS</b>Glossary</button></div>
-  <div id="hubBody"></div>
+<div class="screen" id="hub">
+  <div class="scrSky" id="hubSky" aria-hidden="true"></div><div class="scrShade" id="hubShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="hubBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Back</button><h1 class="scrTitle">Backstage</h1></div><div class="stR"><span class="chipX" id="hubXp"></span></div></div>
+  <div class="hubCols"><div id="hubTabs"><button data-tab="card">Player card</button><button data-tab="shop">Shop</button><button data-tab="cards">Cards</button><button data-tab="gloss">Glossary</button><button data-tab="mastery">Mastery</button><button data-tab="health">Health</button></div>
+  <div id="hubBody"></div></div>
 </div>
 
 <div class="chip" id="audChip">🔇 Sound is paused: tap here</div>
 <div class="screen" id="warm">
-  <div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="rowb"><button class="ghost" id="warmBack">◀ Menu</button><button class="ghost" id="warmToJ">▶ Journey</button><button class="ghost" id="warmToA">★ Arcade</button></span><div class="chip" id="warmChip"></div></div>
-  <h1 class="disp glow" style="margin:0">Warm-up</h1>
-  <p class="small" id="warmNote"></p>
-  <div id="warmMsg"></div>
-  <div id="warmBody"></div>
+  <div class="scrSky" id="warmSky" aria-hidden="true"></div><div class="scrShade" id="warmShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="warmBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Menu</button><h1 class="scrTitle">Warm-up</h1></div>
+    <div class="stR"><span class="chipX" id="warmChip"></span><span class="chipX" id="warmToday"></span><span class="chipX" id="warmXp"></span></div></div>
+  <div class="scrBody">
+    <p class="arcLine" id="warmNote"></p>
+    <div id="warmMsg"></div>
+    <div id="warmBody"></div>
+  </div>
 </div>
 
-<div class="screen" id="results">
-  <div class="stars" id="resStars"></div>
-  <div class="big2" id="resHead"></div>
-  <p id="resBody"></p>
-  <p id="resCoach" style="color:var(--gold);font-style:italic;max-width:640px;margin:10px auto 0"></p>
-  <div class="rowb" style="justify-content:center"><button id="btnMore" class="gold" style="display:none">Another round ▶</button><button id="btnHear" style="display:none">♪ Hear it back</button><button id="btnAgain" class="ghost">Again</button><button id="btnMap" class="ghost">Path</button><button id="btnNextStop" class="pink" style="display:none">Next stop ▶</button></div>
+<div class="screen resScr" id="results">
+  <div class="scrSky resSky" aria-hidden="true"></div><div class="scrShade resShade" aria-hidden="true"></div>
+  <div class="resCol"><div class="resLab" id="resHead"></div><h1 class="resTitle" id="resTitle"></h1><div class="resSub" id="resSub"></div><div class="stars resStars" id="resStars"></div><div class="resBig" id="resPct"></div><div class="resLab wide" id="resPctLab">NOTES ON TIME</div></div>
+  <div class="resCells" id="resCells"></div>
+  <div class="resNote"><p id="resBody"></p><p id="resCoach"></p></div>
+  <div class="resBtns"><button class="mBtn" id="btnHear" style="display:none">♪ Hear it back</button><button class="mBtn" id="btnAgain">Play again</button><button class="mBtn prim" id="btnMore" style="display:none">Another round</button><button class="mBtn prim" id="btnNextStop" style="display:none">Next stop</button><button class="mBtn" id="btnMap">Back to the path</button></div>
 </div>
 
 <script>
@@ -249,8 +469,6 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="audio/samples.js"></script>
 <script src="arcade/songs.js"></script>
 <script src="import/koa-import.js"></script>
-<script src="vendor/three.min.js"></script>
-<script src="vendor/three-post.js"></script>
 <script src="vendor/vexflow.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/save.js"></script>

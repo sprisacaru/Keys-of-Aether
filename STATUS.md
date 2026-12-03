@@ -404,6 +404,31 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Run just before the merge, on exactly what was merged, headless Chromium: the checkers, the format check, `t66` (every song, five rungs), `t69`, `t65`, `t19`. All clean.
 - Still true: none of this has been run by me in Safari. What is known from the iPad is Stefan's own look at the preview.
 
+## 1 Dec, night: redesign step 1, shared colours and type (on a branch, not merged)
+
+- **One palette for everything.** The colours live as settings at the top of the stylesheet (`:root` in `index.html`): near-black blue ground, cyan first, violet second, magenta kept for sparing use, gold for "yours" and XP. The drawn parts of the game read the same settings through `UI` in `js/core.js`. About 240 hard-coded colours in the stylesheet and the code now point at them.
+- **Type.** Titles in Cormorant Garamond (light, wide-tracked capitals), everything else in Inter, labels as wide-tracked small capitals. Both are open-licence (SIL OFL) and served from `assets/fonts/`; the game no longer loads a font from Google. Credited in `THIRD-PARTY-NOTICES.md`.
+- **Panels and buttons** are thin-bordered and slightly glassy with a soft glow. The scan-line overlay is gone. The old pink is now violet; the old sunset title colours are cyan and violet.
+- **No layout changed** in this step. The menu still has its sun and grid (recoloured); it is redesigned in its own step.
+- `tools/bundle.py` embeds anything the stylesheet loads from `assets/` so the single-file bundle and the preview stand alone.
+- Guesses: every colour value and the two typefaces are my choices from the brief; say if any is off.
+
+## 1 Dec, night: redesign step 2, the play screen (on a branch, in the preview, not merged)
+
+The style anchor. Same in Journey, Arcade and Warm-up, since they share one play screen.
+- **Backdrop:** Stefan's night sky and ridge (`assets/backdrops/play.jpg`) behind the top bar and the upper field, darkened so nothing in it is brighter than a note; near black behind the lower field and the keys.
+- **Notes:** soft glowing rounded bars, cyan for the right hand, violet for the left, a bluer tone for the right hand's black keys, pale gold for gold-phrase notes. Length still shows how long to hold. The glow is layered fills, not blur.
+- **No lane lines.** The key under an approaching note glows in the note's colour, stays lit while the note sounds, and flashes white on the hit (red on a wrong key). Only bar lines cross the field, very faint; beat lines are gone.
+- **Keyboard** drawn like an instrument: key gaps, rounded fronts, a lit left edge and shaded right edge on each white key, black keys with a top face and a shadow. Note names and Middle C are still marked.
+- **Hit word:** "Perfect", "Good" or "Miss" in the middle of the field with "23 ms late" or "18 ms early" (or "on the beat"), gone in about two thirds of a second. No number with the microphone, where the timing is not exact. The old per-key PERFECT/GOOD text and the orange flames are removed; a hit gives a soft bloom on the key and a few sparks on a Perfect.
+- **Top bar:** two glass panels (crowd needle and score; multiplier and streak), the song title in small capitals, the overdrive or progress bar, and a new line with tempo and bar count ("54 BPM · BAR 3 / 69").
+- **Removed:** the five per-song colour sets (`palFor`); every song now uses the one cyan and violet scheme. Also removed: unreachable perspective drawing code, the twinkling drawn stars, the vertical guide lines at C and F.
+- **Kept and working:** the sheet-music strip with loudness marks and pedal brackets, the words line, crowd meter and multiplier, hand card, count-in, streak callouts, the shop and Arcade colour themes (they still tint the notes and keys, not the sky).
+- **Frame rate**, headless Chromium, iPad-landscape size at double density, Clair de Lune on Expert with a bot playing: about 54 frames a second before, about 60 after (the old notes used a blur each; the new ones do not, and the keyboard is drawn once and copied). This is a same-machine comparison, not a measurement on the iPad.
+- **Test:** `tools/tests/t70.py`, also in the automatic checks: on five songs at iPad and phone sizes every falling note is centred on its key and no wider than it; an empty field has no long vertical strokes; no hand-written text mentions a mouse or computer keyboard. `t67` now recognises a "done" dot by its look, not by the old green's colour code.
+- Guesses: note width (68% of a white key), glow strengths, how fast the key glow builds (from 1.25 beats out), the hit word's size, position and timing, the wording "on the beat" under 8 ms.
+- Not verified: on the iPad; the frame rate there; the look in Safari.
+
 ## 2 Dec: the redesign now has a coded specification
 
 - The first build of the new play screen (on the redesign branch) did not come close to the brief: bright flat keyboard, pastel notes, the backdrop hidden, text piled mid-screen. Working from a picture and a written plan was the problem.
@@ -412,7 +437,136 @@ Stefan's call: the iPad is on iPadOS 17 and is the only device he plays on.
 - Stefan has seen the play screen rendered on the canvas. The other nine were rendered and checked here in headless Chromium (no overflow, no overlaps after three fixes); he has not reviewed them yet. The display font did not load in the sandbox shots.
 - Nothing in the game changed in this entry.
 
+## 2 Dec: the play screen rebuilt to match design/screens/play.html (on the branch and in the preview, not merged)
+
+Stefan's verdict on the first play screen: not what he wanted. It is replaced, not adjusted. Values are copied from the design file.
+- **Palette and parts** (`:root`): the design's ground, text, cyan, violet, gold, green and amber; the glass panel; label and button type. These apply to every screen, so the screens not yet redone already carry the new colours; their layouts are unchanged until their turn.
+- **Sky:** the backdrop brightened and saturated as in the file, under the same dark gradient and vignette.
+- **Notes:** 62% of a white key wide (a black key's own width on black keys), 7px corners, white-hot core fading to the hand's colour at both edges, 1px light border, glows of 10, 28 and 60px. Cyan right hand, violet left hand. The glow is drawn once per colour and width and copied, never blurred per frame. Finger number at the foot of the note.
+- **Keyboard:** 196px tall on the iPad, dark, tilted 24 degrees about its top edge by the stylesheet, exactly as in the file, on its own canvas. A key being played takes the note's colour at its top and glows; the next key to play is tinted at its top. It is redrawn only when a light changes. Touches are mapped back through the tilt.
+- **Landing line, burst, hit word** (26px, wide-spaced, violet glow, the early/late figure in cyan, the arc of ticks with one lit left or right of centre), **two corner panels** (score, multiplier, crowd bar; piece, rung, tempo, bar, streak, progress) and the small wordmark: as in the file.
+- **In the game but not in the design file, fitted in the same style:** an OVERDRIVE bar under CROWD in the Arcade (in the Journey the panel reads NOTES and ACCURACY, or NERVE and THE SILENCE on the boss); a second square button under the close button for the sheet-music strip; with the strip on, it sits below the panels; the words line for sing-and-play; short messages ("×2 multiplier", "Held", the count-in, "LIFE LOST") under the wordmark, the count-in in the hit word's place; gold notes for the Arcade's gold phrases; a red top on a wrong key.
+- **Differences from the file, on purpose:** the C keys' names are placed where they can be seen (in the file the tilt pushes them off the bottom of the screen). The design shows no bar lines, so there are none now.
+- **Removed:** the first attempt's light keyboard, pastel notes, per-key glow ramp and bar lines; the streak banner ("25 NOTE STREAK!"; the streak is the number in the panel, the crowd swell and flash remain); the note name on every white key (C keys only now); the third note colour for right-hand black keys.
+- **Tests:** `t70` now also checks that the tilted keyboard's top edge is on the landing line, that its drawn shape agrees with the touch maths to within a pixel, and that a touch on every key plays that key, at iPad and phone sizes.
+- **Frame rate**, headless Chromium, same machine, double density: Clair de Lune about 52 a second on the live game, 60 now; The Entertainer (the busiest) about 43 on the live game, 48 now. The wide glows cost more than the first attempt's (which reached 58 on The Entertainer). Not measured on the iPad.
+- Not verified: on the iPad or in Safari (the tilt, the glow pictures, the frame rate).
+
+## 2 Dec: the menu rebuilt to match design/screens/menu.html (on the branch and in the preview, not merged)
+
+- Stefan's grand piano backdrop on the right under the file's gradient; "KEYS OF" over the AETHER wordmark with its glow; the rule with "PRACTICE WITH PURPOSE" (the design's line).
+- Three doors, Warm-up first and lit: each says where he is. Warm-up shows today's three drills as dots; Journey shows "Stop 7 of 13" from his real progress; Arcade shows how many songs it holds, his files included.
+- Chips below: day streak (when there is one), today's setlist, and the save state (green when backed up, amber when a backup failed). The warm-up dots moved from a chip to the Warm-up door, as drawn.
+- BACKSTAGE at the foot opens Backstage from the menu (new: it used to be reachable only from the Journey map and the Arcade). The silent-switch reminder and the copyright line sit bottom right.
+- **Not there yet:** the SETTINGS button in the design. The game has no settings screen until that screen is built (it is eighth in the order); the button arrives with it.
+- **Removed:** the striped sun, the perspective grid, the three-line description under the buttons (each door now carries its own line).
+- `t67` updated: it finds the warm-up dots on the Warm-up door, and expects two chips, not three.
+- Tested in headless Chromium: `t67`, `t68`, `t60` at iPad and phone sizes, `t42`, `t19`, all clean.
+
+## 2 Dec: the Arcade list rebuilt to match design/screens/arcade.html (on the branch and in the preview, not merged)
+
+- **One row per song**, not a card grid: title, kind (Real score or Arrangement, composer and year; YOUR FILE in gold for his files) and the difficulty dots on the left; the five rungs as connected nodes; best score on the right; a round Listen button. His files have a gold border.
+- **Rung nodes:** a rung he has stars on is lit cyan with its stars under it (and its speed beside them when it is a slowed rung, since Hard and Easy climb); an open rung shows its speed ("50%", "full"); a locked one says "locked"; a missing part says "no part". A full combo adds a small ✦ to the rung's name. Tapping a node starts that rung, as the buttons did.
+- **Right side:** the song's best score across rungs; or for a locked file the gold UNLOCK button with its price, "Good one to unlock first" on the gentlest, and how much XP or how many stars are still missing.
+- **Top:** MENU, the title, a chip with XP to spend, rank and stars, and the gold "+ BRING IN A SONG FILE" button (it used to sit in a box at the foot).
+- **Tier headings** are a spaced label with "open" or "opens at 8 ★ · you have 14" and a hairline.
+- **Kept, fitted in:** the fold on every row ("About this piece", or "Details · rename · remove" on his files) sits on the difficulty line and opens under the row; it now also lists each rung's speed and best score, since a lit node shows stars only. "How the rungs and scoring work" is the link in the first line. The note-colour themes and the microphone button moved to the foot of the page. The "Your files" note (how many, backed up or not) is at the foot.
+- **Removed:** the Journey and Backstage shortcut buttons at the top of the Arcade (both are on the menu, one tap away; three old tests that used the Journey shortcut now go through the menu); the "Your files: 3 unlocked…" jump line; the import box at the foot.
+- Per-rung best scores are no longer on the row itself: they are in the fold and in each node's tooltip. Say if you want them back on the row.
+- `t64` updated: it counted locked files from the removed jump line and now counts the unlock buttons. Tested in headless Chromium, all clean: `t64`, `t65`, `t66`, `t33`, `t42`, `t63`, `t60` at iPad and phone sizes, `t41`, `t47`, `t51`, `t67`.
+
+## 2 Dec: the results screens rebuilt to match design/screens/results.html (on the branch and in the preview, not merged)
+
+One layout for both the Arcade's and the Journey's results.
+- **Top:** a small spaced line (the game's own verdict: "Huge", "Full combo", "The grid lights up"), the piece's name in the title face, the rung and speed that run was played at, the stars in cyan, and the share of notes landed in large figures over "NOTES ON TIME".
+- **Four panels:** Score (with "best so far, up 2,350" or "your best is…"), Timing, Expression, Earned (XP in gold, and how much there is to spend). In the Journey the first panel is Notes.
+- **Timing is new**, because the design shows it: the average of how early or late the keys went down over the run ("12 ms late", "on the beat") and whether it was steady. The game already measured each hit; it now keeps the total. Not measured with the microphone. The "steady / a little uneven / uneven" cut-offs (30 and 55 ms of spread) are guesses.
+- **Note box:** one or two lines: what this run changed ("Three stars on Hard: next time it runs at 65% speed", a new tier, rank or high score), then the count of notes and the best streak. In the Journey it holds the run's line and the teacher's remark.
+- **Buttons:** Play again, the lit next step ("Next: Hard at 65%", "Next: Medium", "Next stop"), Back to Arcade or Back to the path; Hear it back and Another round where the Journey has them.
+- Fixed while here: after stepping up Easy on one of his files, the "next" button used to start Hard; it now repeats the rung that sped up.
+- Removed: the gold stars and the separate large score line; unfilled stars are dim filled stars, not outlines.
+- Tested in headless Chromium, all clean: `t33`, `t19`, `t60` at iPad and phone sizes, `t64`, `t13`, `t30`, `t40`, `t44`, `t47`, `t70`, `t68`. `t66` (every song) was last run before this screen changed.
+
+## 2 Dec, later: the rest of the game rebuilt to the design (on the branch and in the preview, not merged)
+
+Stefan saw the play screen, menu, Arcade and results in the preview ("this is lit") and asked for every remaining screen, then a QC pass.
+
+**Warm-up** (`design/screens/warmup.html`): three drill rows with a numbered ring (green when done today), the lit button for the next thing to do, the streak panel, and the twelve-week sheet. Chips for the week, today's three dots and XP. The result of a drill shows in a green-edged note above the rows. The Journey and Arcade shortcut buttons are gone from its top bar.
+
+**Journey map** (`journey.html`): the 3D map is replaced by a flat glowing path over Stefan's valley picture. Done stops are cyan ticks, the current stop is the large violet one, a stop that is open but not next (the boss, always) is a small violet number, locked stops are padlocks. Region progress top right, the current stop's card with Learn, Feel and Play state and CONTINUE bottom left, the next stop and what opens it bottom right. Tapping any open stop still opens it. The boss moment (the picture greys, then colour returns with the motif and confetti) is kept. The reading trial is a button under the region name once the boss is down.
+- **Removed with the old map:** all the 3D map code (about 690 lines), the hand-drawn flat fallback, the walking bard, and three.js itself (`vendor/three.min.js`, `three-post.js`, its licence file and its notice): about 600 KB less to load. Also the level and XP bar, the stats chips, the daily setlist line and the Arcade and Backstage shortcuts that sat beside the map; level, stats and the setlist are on the Backstage player card, and the menu shows the setlist dots.
+
+**Settings** (`settings.html`), new, from the menu's SETTINGS button: everything that used to be a button beside the map. Keyboard state, microphone and drum beat and sheet-music strip as switches, the game's own piano on your keys, cloud save with its connect box and Backup save (with both undo buttons), reset progress, connection test.
+- **Not built from that design:** piano volume. The game has no volume setting; the row is left out.
+
+**Journey stop** (`lesson.html`): the stop opens on three cards, Learn, Feel and Play. The step to do next is lit and carries START; a done step says Done (Learn keeps a "Review the lesson" button, Play shows its stars and mastery); a step not yet open says what it waits for. Learn's START goes straight into the lesson. Feel and Play open their panel under the cards. The line under the cards names the real score in the Arcade when the stop has one.
+
+**Backstage** (`backstage.html`): side tabs, the rank panel (rank, next rank, XP earned, XP to spend) and the shop as a three-column grid with gold price buttons. Six tabs: Player card, Shop, Cards, Glossary, and Mastery and Health as their own tabs (they were sections of the player card). Item descriptions are now tooltips.
+
+**Bringing in a song** (`import.html`): what is in the file on the left, one row per line with its job; title, version, speed, which wish-list song, the gold "Not earned yet" note, SAVE TO THE ARCADE and CANCEL on the right; the privacy line across the foot.
+
+**Screens that were not drawn**, built from the same parts: the Learn lesson page (new header and title face), the Feel and Play panels, the hand card, Cards, Glossary, Mastery, Health, the sound-paused chip. Buttons everywhere are now the three kinds in the design (ghost, lit primary, gold), 44px high.
+
+**Tests changed, and why:** seven tests clicked controls that moved from the map to Settings and now open Settings first; `t41`, `t42`, `t47`, `t51` used the removed shortcut buttons or the map's setlist line; `t60` opens the Feel step before using it; `t64` reads the "Not earned yet" note from its own box; `t46` (the 3D map) is deleted with the 3D map.
+
+## 2 Dec, later: QC of the whole rebuilt game
+
+- **All 29 browser tests, one at a time, headless Chromium, on the final build: clean.** `t13 t19 t22b t30 t31 t33 t40 t41 t42 t44 t45 t47 t48 t49 t51 t52 t60` (iPad landscape, iPad portrait and phone) `t61 t62 t63 t64 t65 t66 t67 t68 t69 t70`. The three checkers and the formatting check pass.
+- Six of those first failed in the QC run and were test updates, not game faults: `t64` and `t63` looked for the shop's old card class; `t40`, `t41`, `t62` clicked into the Feel step without opening it; `t66` looked for the rung's name and the next-rung wording where they used to be. Each was rerun alone after its fix. No game bug was found by the run.
+- A cross-check of the page, the styles and the code for leftovers found and removed: the old top-bar styles, and a setlist drawer nothing called.
+- Desktop size (1440 by 900, for looking around on the Mac): eight screens laid out without overflow, and a pointer press on the tilted on-screen keys played the right key.
+- **Not verified:** anything on the iPad or in Safari; the frame rate there; the tilted keyboard under real fingers; the sound; cloud save against the real GitHub. Stefan has seen the play screen, menu, Arcade and results in the preview; he has not yet seen Warm-up, the map, the stop page, Backstage, Settings or the import screen.
+- **Waiting on Stefan:** a look at those six in the preview, then the word to merge.
+
 ## 2 Dec: Journey map redrawn in the specification
 
 - Stefan reviewed the rebuilt screens in the preview: all matched what he wanted except the Journey map, which read as dots on a photograph. That was the design's fault, not the build's; the build matched it.
 - `design/screens/journey.html` (and its shot) is redrawn as a lit road winding into the distance, with stops as spheres on pools of light with columns rising from them, a diamond for the boss, rings and a floating name card on the current stop. `design/DESIGN.md` has the curve and the rules. Rendered here in headless Chromium; Stefan has not seen it yet. The game is unchanged.
+
+## 2 Dec, evening: the Journey map rebuilt as towns on a road
+
+Built from the "Journey map" entry in `design/DESIGN.md` and `design/screens/journey.html`. Only the map changed.
+
+- **The road** is the curve in `DESIGN.md`, as a function (`roadAt` in `js/journey-map.js`): it places any number of stops, and nothing is hand-placed. The road behind the current stop is lit; ahead it is a faint dotted line.
+- **Each stop is a town drawn by code** (`townSvg`): a back row of plain blocks, a front row of five buildings chosen from house, block, tower and hall, two lamps, two trees. The boss stop and the last stop get a sixth building, a clock tower. A town is drawn from its stop number, so it is always the same town, dark or lit.
+- **Three states:** dark silhouette (not reached), lit cyan with its number and stars (done), lit violet and larger with ground rings, a beam and a floating name card (current). Far towns are drawn first; every town can be touched in at least a 44px square.
+- **Clearing a stop lights its town as a moment:** its windows come on over about a second, the road to the next town draws itself, then that town turns violet. It is skipped when the device asks for reduced motion. The game remembers which towns were lit only while it is open; nothing new is saved.
+- **The Next card is gone.** "Next: (the stop's name)" is a line beside CONTINUE in the current-stop card. The old card's second line ("Opens when you clear stop 6") went with it.
+- The header is now "REGION 1 OF 7" over the region's name, and the progress panel also shows the region's stars.
+- **Kept:** which stops are open, the stop card, the boss rule, the reading trial button, the colour-returns moment after the boss, Settings and Backup save, the progress count.
+- **One thing the design does not show, decided here and flagged:** a town that is open but not lit and not current (the boss, always; the others once the boss is beaten) stays a dark silhouette but carries its number in a small violet outline, so it can be seen to be open.
+- **Removed:** the hand-placed path points, the round stop buttons with ticks and padlocks, the Next card.
+- **Tested, headless Chromium in the cloud only:** see the list below. Looked at beside the design at 1112 by 834 with six stops done, with all thirteen done, during the lighting moment, at 1440 by 900 and at phone size.
+- **Not verified:** on the iPad or in Safari; how smoothly the lighting moment runs there (thirteen towns with glow filters).
+- **Browser tests run one at a time on the final build, all clean:** `t19`, `t60` (iPad landscape and phone), `t70`, `t68`, `t69`, `t64`, `t33`, `t44`, `t45`, `t13`, `t41`, `t42`. The three checkers, the formatting check and the bundle's syntax check pass.
+
+## 2 Dec, night: full QC before Stefan tests the preview
+
+- **All 29 browser tests, one at a time, headless Chromium, on the build that is in the preview: clean on the first attempt.** `t13 t19 t22b t30 t31 t33 t40 t41 t42 t44 t45 t47 t48 t49 t51 t52 t60` (iPad landscape, iPad portrait, phone) `t61 t62 t63 t64 t65 t66 t67 t68 t69 t70`. The three checkers, the formatting check and the bundle's syntax check pass. The automatic checks on GitHub passed on the same commit.
+- **Sound, measured rather than heard:** a meter on the game's own output, in the headless browser. All four piano sounds (grand, electric piano, synth lead, music box) sound at four pitches from low A to high C and at the right pitch (the music box sounds an octave up, as it is written to); the 13 grand-piano recordings load; the metronome click, kick, hi-hat and both chimes sound. Pedal: a released key keeps sounding with the pedal down, stops when it comes up, and stops at once with no pedal.
+- **Looked at:** every screen on the `t60` sheets at iPad landscape and phone size, the map with none, six and all thirteen stops done, and the map's lighting moment frame by frame. Nothing out of place.
+- A cross-check of the page against the code found no button or panel the code looks for that is missing.
+- **Not verified, and cannot be from here:** how any of it sounds through a speaker, the real pedal, the real keyboard's timing, the microphone, the iPad's frame rate, Safari.
+
+## 3 Dec: PR 1, the redesign plus a save-safety check
+
+Stefan's plan from here: four pull requests, one preview at a time, each merged only on his word, with `main` tagged (`live-YYYY-MM-DD`) before every merge. PR 1 is the redesign as it stands, plus this check. (PR 4 is to be the progress chart only; recording and playback were dropped at his say-so.)
+
+**Every saved field, and how two devices merge it.** The save (`koa_save_v1`): `xp`, `reps`, `stats` (larger); `lessons` (per stop: stars, best, and the badges fast, blind, slow, take); `shrines` and `owned` (kept if either side has them; a song unlocked with XP keeps the higher price); `arcade` (XP; per song and rung: stars, score, step, full combo, and the run to race); `warm` (days, speeds, chord-ladder stages, weekly bonuses, start, which progression); `week`, `daily`, `streak`; the choices `sound`, `sheet`, `handSkip`, `arcade.theme`; `resetAt` (a newer reset wins outright). Device only, never merged: `micLag`, `echo`, `beat`, the cloud settings, the save copies, the error log. Imported songs travel as one file each, newest edit wins, removals in `_gone.json`.
+
+**Found and fixed** (commit "Save merge: same result whichever device merges, nothing dropped"), with a new test `t71` that merges thousands of random saves both ways and with themselves:
+- A stop's "take" badge (the record-your-own-take step) was dropped when both devices had played the stop; the badge pays 60 XP once, so it could have paid twice.
+- The theme, piano sound, sheet-music switch and "skip the hand card" depended on which device did the merge: each device kept its own. Now the choice made last wins everywhere (`prefAt`, set with `prefSet`). A save with no `prefAt` (every save until now) lets a real choice beat the starting value, so a fresh device picks up his theme instead of overwriting it.
+- Merging a save with itself added an empty warm-up record (harmless, but it made the game keep an extra save copy).
+- Arcade rungs are now merged from the list each side has rather than a fixed 0 to 4, and records keep fields this version does not know. This is groundwork for PR 3's Learn rung: the live version still drops rungs it does not know, so Learn must not ship while any device runs the old version.
+
+**Checked, nothing lost:**
+- `t72`: a save made by playing the live game (four Journey stops with stars and a slow-run badge, five Arcade rungs with full combos and a stepped-up Left hand, warm-up drills and earlier days, the public-domain Ode to Joy test file imported and unlocked with XP, the Ice theme, the electric piano and the All of Me slot bought, Gold theme in use) loads into this version with every number, flag, choice and the song byte for byte; the map, Arcade chip and shop show the same counts; and it still holds after a run is played here.
+- `t73` (by hand): one simulated device on the live game, one on this version, one simulated GitHub. Four rounds: each way, both playing before syncing, a song imported on the new one and renamed on the live one, shop purchases on each; then the live one moved to this version. Every stop, rung, unlock, warm-up day and song ended up on both.
+- Two limits, both by design and unchanged: while a device runs the live version, a theme or piano sound chosen on the other does not reach it (the live version keeps its own; progress is unaffected). XP takes the larger of the two sides, so XP earned on two devices between syncs is not added up; the game syncs whenever it comes back on screen, so this needs two devices in use at the same time.
+- `t69` (the save copy before a cloud merge, and undo) and `t68` (the preview wall) pass.
+- Nothing in the change contains a music file, notes from his imports, a token, his email or a real save-repo name (the only repo names are the tests' made-up `me/koa-save` and the sign-in box's placeholder).
+- Frame rate on the busiest built-in song (The Entertainer, Expert, about 12 notes a second, over 100 notes on screen), bot playing every note, 20 seconds: 59.7 frames a second at iPad size, 59.7 at 1440 by 900, 99th-percentile frame 16.8 ms, one or two frames over 33 ms. The live version measured the same. Headless Chromium in the cloud only: this says nothing about the iPad.
+- `t60` now also takes `mac` (1440 by 900).
+- **The full run then caught two faults in my own merge change, both fixed before this went anywhere:** the merge could put a save's fields in a different order, and the game compared saves as plain text, so an unchanged save looked changed (it kept spare save copies and the undo picked the wrong one); and when neither save had chosen a piano sound, the merge dropped the field. Saves are now compared with their fields in a fixed order (`saveText`), and `t71` has a case for the second. `t69` caught both.
+- **All tests one at a time on the final build:** every test from `t13` to `t72`, with `t60` at iPad landscape, iPad portrait, phone and Mac sizes (no layout notes on any screen), plus `t73` by hand. All clean.

@@ -461,7 +461,7 @@ function myLevel(s) {
 }
 const lvDots = (s) => {
     const lv = myLevel(s);
-    return `<span title="difficulty" style="color:#ff9a3d;letter-spacing:1px">${'●●●●●'.slice(0, lv)}<span style="opacity:.3">${'●●●●●'.slice(lv)}</span></span> ${['Gentle', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}`;
+    return `<span title="difficulty" style="color:${UI.warn};letter-spacing:1px">${'●●●●●'.slice(0, lv)}<span style="opacity:.3">${'●●●●●'.slice(lv)}</span></span> ${['Gentle', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}`;
   },
   myFirst = () => {
     const c = ARC.filter((s) => s.mine && myLocked(s) && tierOpen(s));

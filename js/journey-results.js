@@ -104,7 +104,7 @@ function handCard(G, mode, tier) {
   wk.forEach((m, i) => {
     const u = use[m];
     x.fillStyle = u ? (u.h === 'L' ? '#ddd3ff' : '#c4f9ff') : '#f1efff';
-    x.strokeStyle = '#1d1838';
+    x.strokeStyle = UI.track;
     x.fillRect(i * w + 1, 0, w - 2, H);
     x.strokeRect(i * w + 1, 0, w - 2, H);
     if (w >= 15) {
@@ -120,13 +120,13 @@ function handCard(G, mode, tier) {
       x.arc(i * w + w / 2, H - 42, r, 0, 2 * Math.PI);
       x.fill();
       if (first[m]) {
-        x.strokeStyle = '#ffd24a';
+        x.strokeStyle = UI.gold;
         x.lineWidth = 3;
         x.stroke();
         x.lineWidth = 1;
       }
       if (u.f) {
-        x.fillStyle = '#07060f';
+        x.fillStyle = UI.bg;
         x.font = `800 ${Math.round(r * 1.15)}px sans-serif`;
         x.fillText(u.f, i * w + w / 2, H - 42 + r * 0.4);
       }
@@ -139,7 +139,7 @@ function handCard(G, mode, tier) {
       x.fillStyle = u ? (u.h === 'L' ? G.pal[1] : G.pal[2]) : '#17122e';
       x.fillRect((i + 1) * w - w * 0.3, 0, w * 0.6, H * 0.58);
       if (u && u.f && w >= 12) {
-        x.fillStyle = '#07060f';
+        x.fillStyle = UI.bg;
         x.font = `800 ${Math.round(Math.min(13, w * 0.4))}px sans-serif`;
         x.textAlign = 'center';
         x.fillText(u.f, (i + 1) * w, H * 0.46);
@@ -148,6 +148,7 @@ function handCard(G, mode, tier) {
 }
 $('hcGo').onclick = () => {
   save.handSkip = $('hcSkip').checked;
+  prefSet('handSkip');
   persist();
   $('handCard').style.display = 'none';
   if (game) {
@@ -157,15 +158,69 @@ $('hcGo').onclick = () => {
 };
 {
   const lab = () => {
-    $('btnSheet').textContent = '♪ Sheet music: ' + (save.sheet === true ? 'on' : 'off');
+    $('btnSheet').className = 'pBtn' + (save.sheet === true ? ' on' : '');
+    $('btnSheet').setAttribute('aria-label', 'Sheet music: ' + (save.sheet === true ? 'on' : 'off'));
   };
   lab();
   $('btnSheet').onclick = () => {
     save.sheet = save.sheet !== true;
+    prefSet('sheet');
     persist();
     lab();
     if (game) game.sc = null;
   };
+}
+/* ---- the results screens' four panels (design/screens/results.html) ---- */
+function timingCell(G) {
+  const T = G.tm;
+  if (!T || !T.n) return ['Timing', '—', mic ? 'not measured with the microphone' : 'no notes were timed'];
+  const avg = T.s / T.n,
+    sd = Math.sqrt(Math.max(0, T.q / T.n - avg * avg));
+  return [
+    'Timing',
+    Math.abs(avg) < 8 ? 'on the beat' : Math.round(Math.abs(avg)) + ' ms ' + (avg > 0 ? 'late' : 'early'),
+    'on average; ' + (sd < 30 ? 'steady' : sd < 55 ? 'a little uneven' : 'uneven'),
+  ];
+}
+function exprCell(G) {
+  const e = G.ex || {},
+    P = [];
+  if (e.pedN) P.push([e.pedOk + ' of ' + e.pedN, 'pedal changes caught']);
+  if (e.holdN) P.push([e.holdOk + ' of ' + e.holdN, 'long notes held']);
+  if (e.touchN) P.push([e.touchOk + ' of ' + e.touchN, 'notes at the marked loudness']);
+  if (!P.length) return ['Expression', '—', 'nothing to judge in this run'];
+  return [
+    'Expression',
+    P[0][0],
+    P[0][1] +
+      P.slice(1)
+        .map((p) => ' · ' + p[0] + ' ' + p[1])
+        .join(''),
+  ];
+}
+const cellsHtml = (cells) =>
+  cells
+    .filter(Boolean)
+    .map(
+      (c) =>
+        `<div class="rCell"><span class="rLab">${c[0]}</span><span class="rVal${c[3] ? ' gold' : ''}"${c[4] ? ' id="' + c[4] + '"' : ''}>${c[1]}</span><span class="rSub">${c[2] || ''}</span></div>`,
+    )
+    .join('');
+/* the Journey's results start from this: the piece, the kind of run, and the two panels every run has */
+function resBase(G) {
+  $('resTitle').textContent = String(G.L.title || '').replace(/^(BOSS|HEROIC|SONG) · /, '');
+  $('resSub').textContent = $('hudTag').textContent || (G.mode === 'wait' ? 'practice' : 'full speed');
+  $('resPct').textContent = '';
+  $('resCells').innerHTML = cellsHtml([timingCell(G), exprCell(G)]);
+}
+function resExtra(G, o) {
+  $('resPct').textContent = o.pct == null ? '' : Math.round(o.pct * 100) + '%';
+  $('resCells').innerHTML = cellsHtml([
+    o.notes ? ['Notes', o.notes[0] + ' of ' + o.notes[1], 'best run of ' + G.best + ' in a row'] : null,
+    timingCell(G),
+    exprCell(G),
+    o.gain != null ? ['Earned', '+' + o.gain + ' XP', wallet().toLocaleString() + ' to spend', 1] : null,
+  ]);
 }
 function journeyHud(G) {
   /* the same top bar as the Arcade, fed with Journey numbers */ const hit = G.notes.filter(
@@ -183,26 +238,29 @@ function journeyHud(G) {
     : G.mode === 'listen'
       ? 'listening'
       : '';
-  $('arcGhost').style.color = '#ff4d6d';
+  $('arcGhost').style.color = UI.bad;
+  $('arcCap0').textContent = 'NOTES';
   $('arcNdlCap').textContent = S ? 'NERVE' : 'ACCURACY';
-  $('arcNdl').setAttribute(
-    'transform',
-    'rotate(' + Math.round(-90 + 180 * Math.max(0, Math.min(1, S ? S.meter : acc))) + ' 38 40)',
-  );
-  $('arcMidCap').textContent = boss ? 'THE SILENCE' : 'PROGRESS';
-  $('arcPower').style.width =
-    Math.round(100 * (boss ? 1 - hit / total : Math.max(0, Math.min(1, G.beat / (G.end || 1))))) + '%';
-  $('arcPower').style.background = boss ? '#ff3fd2' : '';
+  {
+    const v = Math.max(0, Math.min(1, S ? S.meter : acc)),
+      c = $('arcCrowd');
+    c.style.width = Math.round(v * 100) + '%';
+    c.style.background = v < 0.25 ? UI.bad : v < 0.5 ? UI.gold : '';
+  }
+  /* the second bar is only for the boss, whose health it shows; the piece's progress is in the other panel */
+  $('arcOdRow').style.display = boss ? '' : 'none';
+  $('arcMidCap').textContent = 'THE SILENCE';
+  $('arcPower').style.width = Math.round(100 * (1 - hit / total)) + '%';
+  $('arcPower').style.background = boss ? UI.violet : '';
   $('arcPower').style.boxShadow = 'none';
   const P = G.L.pass || {},
     st =
       hit + miss === 0 ? 0 : acc >= (P.stars3 || 0.9) ? 3 : acc >= (P.stars2 || 0.7) ? 2 : acc >= 0.4 ? 1 : 0,
-    mc = ['#cfc9f2', '#ffd24a', '#ff9a3d', '#ff3fd2'][st];
+    mc = [UI.soft, UI.gold, UI.warn, UI.violet][st];
   $('arcMult').textContent = '★' + st;
   $('arcMult').style.color = mc;
-  $('arcDial').style.borderColor = mc;
   $('arcStreakN').textContent = G.combo;
-  return '';
+  return G.call && performance.now() - G.call.t < 1500 ? G.call.s : '';
 }
 function touchStreak() {
   const today = new Date().toLocaleDateString('en-CA'),

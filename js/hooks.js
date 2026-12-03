@@ -1,6 +1,8 @@
 // Hooks the browser tests use (window.__koa). Loaded last.
 'use strict';
 window.__koa = {
+  layout,
+  kbScreen,
   syncSnaps,
   syncUndo,
   ctxNow: () => ctx,
@@ -71,9 +73,7 @@ window.__koa = {
   get mic() {
     return mic;
   },
-  get m3() {
-    return M3;
-  },
+  openSettings,
   openShrine,
   answer,
   get shrine() {

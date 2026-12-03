@@ -170,8 +170,8 @@ function renderShrine() {
     sh.doSt = { i: 0, seen: {}, first: null };
     if (p.do)
       $('shFb').innerHTML = sh.doOk
-        ? '<span style="color:#3dff9a">Done.</span>'
-        : '<b style="color:#ffd24a">' + p.do.text + '</b>';
+        ? '<span style="color:' + UI.good + '">Done.</span>'
+        : '<b style="color:' + UI.gold + '">' + p.do.text + '</b>';
     sh.viz = p.viz || null;
     sh.hl = p.hl || {};
     sh.circle = !!p.circle;
@@ -250,7 +250,7 @@ function doDone() {
   const sh = shrine;
   sh.doOk = true;
   (sh.doneDo = sh.doneDo || {})[sh.step] = 1;
-  $('shFb').innerHTML = '<span style="color:#3dff9a">Done.</span>';
+  $('shFb').innerHTML = '<span style="color:' + UI.good + '">Done.</span>';
   const b = $('shNext');
   if (b) {
     b.disabled = false;
@@ -289,7 +289,7 @@ function doStep(m) {
     if (st.i >= d.seq.length) return doDone();
     left = `${st.i} of ${d.seq.length}.`;
   }
-  $('shFb').innerHTML = '<b style="color:#ffd24a">' + d.text + '</b> ' + left;
+  $('shFb').innerHTML = '<b style="color:' + UI.gold + '">' + d.text + '</b> ' + left;
 }
 function answer(ok) {
   const sh = shrine,
@@ -299,11 +299,11 @@ function answer(ok) {
       sh.tried = true;
       sh.miss++;
     }
-    $('shFb').innerHTML = '<span style="color:#ff4d6d">Not quite.</span> ' + it.hint;
+    $('shFb').innerHTML = '<span style="color:' + UI.bad + '">Not quite.</span> ' + it.hint;
     return;
   }
   sh.lock = true;
-  $('shFb').innerHTML = '<span style="color:#3dff9a">Correct.</span> ' + (it.why || '');
+  $('shFb').innerHTML = '<span style="color:' + UI.good + '">Correct.</span> ' + (it.why || '');
   [79, 84].forEach((m, i) => setTimeout(() => tone(m, 0.4, 0.4), i * 90));
   setTimeout(() => {
     if (shrine !== sh) return;
@@ -354,12 +354,12 @@ function shLoop(now) {
           strong = i === 0 && !sh.plain;
         x.beginPath();
         x.arc(cx, H * 0.45, (strong ? 22 : 15) + (on ? 8 : 0), 0, 2 * Math.PI);
-        x.fillStyle = on ? (strong ? '#ff3fd2' : '#2ef2ff') : '#1d1838';
+        x.fillStyle = on ? (strong ? UI.violet : UI.cyan) : UI.track;
         x.shadowColor = x.fillStyle;
         x.shadowBlur = on ? 22 : 0;
         x.fill();
         x.shadowBlur = 0;
-        x.fillStyle = '#9a93c9';
+        x.fillStyle = UI.quiet;
         x.font = `${strong ? 800 : 600} ${strong ? 15 : 12}px sans-serif`;
         x.textAlign = 'center';
         x.fillText(strong ? 'ONE' : ['one', 'two', 'three', 'four'][i], cx, H - 14);
@@ -374,14 +374,14 @@ function shLoop(now) {
         lit[m % 12] = 1;
       });
       const pt = (i) => [cx + R * Math.sin((i * Math.PI) / 6), cy - R * Math.cos((i * Math.PI) / 6)];
-      x.strokeStyle = '#2a2450';
+      x.strokeStyle = UI.line;
       x.lineWidth = 1.5;
       x.beginPath();
       x.arc(cx, cy, R, 0, 2 * Math.PI);
       x.stroke();
-      x.strokeStyle = '#ffd24a';
+      x.strokeStyle = UI.gold;
       x.lineWidth = 2;
-      x.shadowColor = '#ffd24a';
+      x.shadowColor = UI.gold;
       x.shadowBlur = 8;
       for (let i = 0; i < 12; i++) {
         const a = ORD[i],
@@ -402,17 +402,17 @@ function shLoop(now) {
           on = lit[pc];
         x.beginPath();
         x.arc(px, py, on ? 11 : 8, 0, 2 * Math.PI);
-        x.fillStyle = on ? (bl ? '#ff3fd2' : '#ffe9a0') : '#1d1838';
+        x.fillStyle = on ? (bl ? UI.violet : '#ffe9a0') : UI.track;
         x.shadowColor = x.fillStyle;
         x.shadowBlur = on ? 12 : 0;
         x.fill();
         x.shadowBlur = 0;
-        x.fillStyle = on ? '#120f24' : '#6d66a3';
+        x.fillStyle = on ? UI.panel : UI.dim;
         x.font = '700 9px sans-serif';
         x.textAlign = 'center';
         x.fillText(NAMES[pc], px, py + 3);
       });
-      x.fillStyle = '#9a93c9';
+      x.fillStyle = UI.quiet;
       x.font = '600 10px sans-serif';
       x.textAlign = 'left';
       x.fillText('each step clockwise', 8, 16);
@@ -422,7 +422,7 @@ function shLoop(now) {
     } else if (sh.viz) {
       const ns = sh.viz,
         base = Math.min(...ns),
-        cols = ['#2ef2ff', '#ff3fd2'],
+        cols = [UI.cyan, UI.violet],
         rows = ns.length + (ns.length > 1 ? 1 : 0),
         band = H / rows,
         ph = now / 500;
@@ -445,7 +445,7 @@ function shLoop(now) {
         const P = { 12: 1, 7: 2, 5: 3, 4: 4, 3: 5 }[Math.abs(ns[1] - ns[0])];
         if (P) {
           x.save();
-          x.strokeStyle = 'rgba(255,210,74,.55)';
+          x.strokeStyle = 'rgba(' + UI.goldRgb + ',.55)';
           x.lineWidth = 1;
           x.setLineDash([4, 5]);
           for (let k = Math.ceil(-ph / (2 * Math.PI) / P) * P; ; k += P) {
@@ -487,7 +487,7 @@ function shLoop(now) {
           2.4,
         );
         const d = Math.abs(ns[1] - ns[0]);
-        x.fillStyle = '#ece9ff';
+        x.fillStyle = UI.ink;
         x.font = '700 11px sans-serif';
         x.fillText(
           `Together${RATIO[d] ? ' · ratio ' + RATIO[d] : ''}${BLEND[d] ? ' · ' + BLEND[d] : ''}`,
@@ -506,16 +506,16 @@ function shLoop(now) {
     kx = (m) => (!isBlack(m) ? (whites.indexOf(m) + 0.5) * ww : whites.indexOf(m - 1) * ww + ww);
   const lit = (m) => sh.flash[m] && now - sh.flash[m] < 320;
   whites.forEach((m, i) => {
-    k.fillStyle = lit(m) || held[m] ? '#2ef2ff' : sh.hl[m] ? '#ffe9a0' : '#ece9ff';
+    k.fillStyle = lit(m) || held[m] ? UI.cyan : sh.hl[m] ? '#ffe9a0' : UI.ink;
     k.fillRect(i * ww + 1, 0, ww - 2, H - 2);
-    k.fillStyle = sh.hl[m] ? '#7a5a00' : '#8a84b5';
+    k.fillStyle = sh.hl[m] ? '#7a5a00' : UI.dim;
     k.font = '700 11px sans-serif';
     k.textAlign = 'center';
     k.fillText(sh.hl[m] || (m % 12 === 0 ? 'C' : ''), (i + 0.5) * ww, H - 10);
   });
   for (let m = SKLO; m <= SKHI; m++)
     if (isBlack(m)) {
-      k.fillStyle = lit(m) || held[m] ? '#ff3fd2' : sh.hl[m] ? '#c79a00' : '#15122a';
+      k.fillStyle = lit(m) || held[m] ? UI.violet : sh.hl[m] ? '#c79a00' : UI.panel;
       k.fillRect(kx(m) - bw / 2, 0, bw, H * 0.6);
       if (sh.hl[m]) {
         k.fillStyle = '#fff';
@@ -575,17 +575,17 @@ function finderSVG(lo, hi) {
     if (isBlack(m)) continue;
     const on = m >= lo && m <= hi;
     if (m === 60) mcX = wi * ww + ww / 2;
-    s += `<rect x="${(wi * ww).toFixed(1)}" y="14" width="${(ww - 0.8).toFixed(1)}" height="34" rx="1.5" fill="${on ? '#2ef2ff' : '#d8d3f3'}"/>`;
+    s += `<rect x="${(wi * ww).toFixed(1)}" y="14" width="${(ww - 0.8).toFixed(1)}" height="34" rx="1.5" fill="${on ? UI.cyan : '#d8d3f3'}"/>`;
     wi++;
   }
   wi = 0;
   for (let m = 21; m <= 108; m++) {
     if (isBlack(m)) {
       const on = m >= lo && m <= hi;
-      s += `<rect x="${(wi * ww - ww * 0.3).toFixed(1)}" y="14" width="${(ww * 0.6).toFixed(1)}" height="21" fill="${on ? '#ff3fd2' : '#15122a'}"/>`;
+      s += `<rect x="${(wi * ww - ww * 0.3).toFixed(1)}" y="14" width="${(ww * 0.6).toFixed(1)}" height="21" fill="${on ? UI.violet : UI.panel}"/>`;
     } else wi++;
   }
-  s += `<path d="M${mcX} 50l-5 8h10z" fill="#ffd24a"/><text x="${mcX}" y="70" text-anchor="middle" fill="#ffd24a" font-size="11" font-weight="700">Middle C</text><text x="0" y="9" fill="#9a93c9" font-size="9">low</text><text x="${W}" y="9" text-anchor="end" fill="#9a93c9" font-size="9">high</text>`;
+  s += `<path d="M${mcX} 50l-5 8h10z" fill="${UI.gold}"/><text x="${mcX}" y="70" text-anchor="middle" fill="${UI.gold}" font-size="11" font-weight="700">Middle C</text><text x="0" y="9" fill="${UI.quiet}" font-size="9">low</text><text x="${W}" y="9" text-anchor="end" fill="${UI.quiet}" font-size="9">high</text>`;
   return `<svg viewBox="0 0 ${W} 74" style="width:100%;display:block">${s}</svg>`;
 }
 const rangeOf = (L) => {
@@ -630,10 +630,10 @@ function staffSVG(o) {
     flats = FLAT_KEYS.includes(o.key);
   let s = '';
   for (let i = 0; i < 5; i++)
-    s += `<line x1="8" x2="${W - 8}" y1="${bottom - i * sp}" y2="${bottom - i * sp}" stroke="#8a84b5" stroke-width="1"/>`;
+    s += `<line x1="8" x2="${W - 8}" y1="${bottom - i * sp}" y2="${bottom - i * sp}" stroke="${UI.dim}" stroke-width="1"/>`;
   s += bass
-    ? `<text x="12" y="${bottom - sp * 0.9}" font-size="${sp * 3.6}" fill="#c9c3ee" font-family="serif">𝄢</text>`
-    : `<text x="10" y="${bottom + sp * 0.9}" font-size="${sp * 5.2}" fill="#c9c3ee" font-family="serif">𝄞</text>`;
+    ? `<text x="12" y="${bottom - sp * 0.9}" font-size="${sp * 3.6}" fill="${UI.soft}" font-family="serif">𝄢</text>`
+    : `<text x="10" y="${bottom + sp * 0.9}" font-size="${sp * 5.2}" fill="${UI.soft}" font-family="serif">𝄞</text>`;
   notes.forEach((m, i) => {
     const x = x0 + i * dx,
       info = dia(m, flats),
@@ -641,28 +641,28 @@ function staffSVG(o) {
       len = (o.lens || [])[i] || 1,
       name = (flats ? NAMESF : NAMES)[m % 12] + (m === 60 ? ' (Middle C)' : '');
     for (let d = base - 2; d >= info.d; d -= 2)
-      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="#8a84b5" stroke-width="1.4"/>`;
+      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="${UI.dim}" stroke-width="1.4"/>`;
     for (let d = base + 10; d <= info.d; d += 2)
-      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="#8a84b5" stroke-width="1.4"/>`;
-    s += `<ellipse cx="${x}" cy="${y}" rx="${sp * 0.64}" ry="${sp * 0.47}" transform="rotate(-20 ${x} ${y})" fill="${len >= 2 ? 'none' : '#ffd24a'}" stroke="#ffd24a" stroke-width="1.8"/>`;
+      s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="${UI.dim}" stroke-width="1.4"/>`;
+    s += `<ellipse cx="${x}" cy="${y}" rx="${sp * 0.64}" ry="${sp * 0.47}" transform="rotate(-20 ${x} ${y})" fill="${len >= 2 ? 'none' : UI.gold}" stroke="${UI.gold}" stroke-width="1.8"/>`;
     const up = info.d < base + 4;
     if (len < 4) {
       s += up
-        ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 0.58}" y1="${y}" y2="${y - sp * 3}" stroke="#ffd24a" stroke-width="1.6"/>`
-        : `<line x1="${x - sp * 0.58}" x2="${x - sp * 0.58}" y1="${y}" y2="${y + sp * 3}" stroke="#ffd24a" stroke-width="1.6"/>`;
+        ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 0.58}" y1="${y}" y2="${y - sp * 3}" stroke="${UI.gold}" stroke-width="1.6"/>`
+        : `<line x1="${x - sp * 0.58}" x2="${x - sp * 0.58}" y1="${y}" y2="${y + sp * 3}" stroke="${UI.gold}" stroke-width="1.6"/>`;
       if (len < 1)
         s += up
-          ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 1.45}" y1="${y - sp * 3}" y2="${y - sp * 1.7}" stroke="#ffd24a" stroke-width="1.6"/>`
-          : `<line x1="${x - sp * 0.58}" x2="${x + sp * 0.3}" y1="${y + sp * 3}" y2="${y + sp * 1.7}" stroke="#ffd24a" stroke-width="1.6"/>`;
+          ? `<line x1="${x + sp * 0.58}" x2="${x + sp * 1.45}" y1="${y - sp * 3}" y2="${y - sp * 1.7}" stroke="${UI.gold}" stroke-width="1.6"/>`
+          : `<line x1="${x - sp * 0.58}" x2="${x + sp * 0.3}" y1="${y + sp * 3}" y2="${y + sp * 1.7}" stroke="${UI.gold}" stroke-width="1.6"/>`;
     }
     if (info.acc)
-      s += `<text x="${x - sp * 0.9}" y="${y + sp * 0.6}" text-anchor="end" font-size="${sp * 1.9}" fill="#ffd24a" font-family="serif">${info.acc}</text>`;
+      s += `<text x="${x - sp * 0.9}" y="${y + sp * 0.6}" text-anchor="end" font-size="${sp * 1.9}" fill="${UI.gold}" font-family="serif">${info.acc}</text>`;
     if (len === 1.5 || len === 3)
-      s += `<circle cx="${x + sp * 1.2}" cy="${y - ((info.d - base) % 2 === 0 ? sp * 0.3 : 0)}" r="1.9" fill="#ffd24a"/>`;
+      s += `<circle cx="${x + sp * 1.2}" cy="${y - ((info.d - base) % 2 === 0 ? sp * 0.3 : 0)}" r="1.9" fill="${UI.gold}"/>`;
     if (!o.noLabel)
-      s += `<text x="${x}" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd24a">${o.lens ? (len === 1 ? '1 beat' : len === 0.5 ? '½ beat' : len + ' beats') : name}</text>`;
+      s += `<text x="${x}" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="${UI.gold}">${o.lens ? (len === 1 ? '1 beat' : len === 0.5 ? '½ beat' : len + ' beats') : name}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} 124" style="display:block;width:${W}px;max-width:100%;margin:6px 0 4px;background:#0a0818;border-radius:10px">${s}</svg>`;
+  return `<svg viewBox="0 0 ${W} 124" style="display:block;width:${W}px;max-width:100%;margin:6px 0 4px;background:${UI.inset};border-radius:10px">${s}</svg>`;
 }
 
 // ---------------- Intro ----------------
@@ -672,27 +672,29 @@ function openIntro(id) {
   const L = current,
     [lo, hi] = rangeOf(L),
     r = rec(id);
-  $('inTitle').textContent = L.title;
-  $('inIdea').textContent = L.intro;
   {
-    const LS = SHRINES.find((s) => s.learn === id || (s.also || []).includes(id)),
-      dn = LS && save.shrines[LS.id];
-    $('inLearnB').style.display = LS ? '' : 'none';
-    if (!LS) {
-      $('inLearnT').textContent = '';
-      $('inLearnS').textContent = 'The full lesson for this stop is not written yet. Short notes for now:';
-    }
-    if (LS) {
-      $('inLearnT').textContent = LS.short + (dn ? '  ✓ passed' : '');
-      $('inLearnS').textContent = dn
-        ? 'You passed this. Open it again any time to review.'
-        : 'About 15 minutes. Do this first: the playing is built on it.';
-      $('btnLearn').textContent = dn ? 'Review the lesson' : 'Start the lesson ▶';
-      $('btnLearn').onclick = () => {
-        openShrine(LS.id);
-        if (shrine) shrine.from = id;
-      };
-    }
+    const o = order();
+    $('inStopN').textContent =
+      'Stop ' + (o.indexOf(id) + 1) + ' of ' + o.length + (L.boss ? ' · boss' : L.heroic ? ' · heroic' : '');
+  }
+  $('inTitle').textContent = stopName(L);
+  $('inLead').textContent = L.intro;
+  $('inIdea').textContent = L.intro;
+  $('inXp').innerHTML = xpChip();
+  {
+    const LS = SHRINES.find((s) => s.learn === id || (s.also || []).includes(id));
+    $('inLearnT').textContent = LS ? LS.short : '';
+    $('inLearnS').textContent = LS
+      ? ''
+      : 'The full lesson for this stop is not written yet. Short notes for now:';
+  }
+  {
+    /* the line under the cards: where this piece's real score is in the Arcade, if it is there */
+    const F = FEEL[id],
+      song = F && F.arc && ARC.find((x) => x.id === F.arc);
+    $('inArcLine').style.display = song ? '' : 'none';
+    if (song)
+      $('inArcT').textContent = 'In the Arcade: the real score behind this stop is ' + song.title + '.';
   }
   $('inFind').innerHTML = finderSVG(lo, hi);
   const firstR = L.notes.find((n) => n.hand === 'R' && n.pitch !== 'any'),
@@ -891,7 +893,7 @@ function feelOpen(id) {
       persist();
       dailyMark('f');
     }
-    stepShow(1);
+    stepShow(1, true);
   };
   $('feelPA').onclick = () => pick('A');
   $('feelPB').onclick = () => pick('B');
@@ -904,31 +906,81 @@ function stepState(id) {
     d1 = !FEEL[id] || !!save.shrines['feel-' + id] || cleared;
   return { done: [d0, d1, cleared], open: [true, d0, d0 && d1], has: [true, !!FEEL[id], true] };
 }
-function stepShow(k) {
-  const st = stepState(current.id);
+/* The stop opens on its three cards (design/screens/lesson.html): the step to do next is lit and carries
+   START. Learn starts its lesson straight from the card; Feel and Play open their panel under the cards. */
+let stepOpen = false;
+function stepShow(k, open) {
+  const id = current.id,
+    st = stepState(id),
+    LS = SHRINES.find((x) => x.learn === id || (x.also || []).includes(id));
   if (!st.open[k] || !st.has[k]) return;
   stepAt = k;
+  stepOpen = !!open && (k > 0 || !LS);
   feelStop();
   ['inLearn', 'inFeel', 'inPlay'].forEach((c, i) => {
-    $(c).style.display = i === k ? '' : 'none';
+    $(c).style.display = stepOpen && i === k ? '' : 'none';
   });
+  const M = mastery(id),
+    r = rec(id),
+    desc = [
+      LS
+        ? LS.short + '. About fifteen minutes: the idea, things to try on the keys, a short check.'
+        : 'Short notes on what this stop is about.',
+      'Two players, the same notes. Hear the difference, then record your own take, with nobody keeping score.',
+      'The piece itself, with the falling notes. One star opens the next stop; three is the piece learned.',
+    ],
+    foot = [
+      LS
+        ? st.done[0]
+          ? '<span class="ok">Done</span><button class="mBtn" id="btnLearn">Review the lesson</button>'
+          : '<button class="mBtn prim stGo" id="btnLearn">Start</button><span>+120 XP</span>'
+        : '<button class="mBtn stGo">Open</button>',
+      st.done[1]
+        ? '<span class="ok">Done</span>'
+        : st.open[1]
+          ? '<button class="mBtn prim stGo">Start</button><span>+20 XP</span>'
+          : '<span>After Learn</span>',
+      st.done[2]
+        ? `<span class="ok">${'★'.repeat(r.stars || 0)}${'☆'.repeat(3 - (r.stars || 0))} ${M.name}</span><button class="mBtn stGo">Play</button>`
+        : st.open[2]
+          ? '<button class="mBtn prim stGo">Start</button>'
+          : `<span>After ${st.has[1] && !st.done[1] && st.done[0] ? 'Feel' : 'Learn'}</span>`,
+    ];
   [...$('inSteps').children].forEach((b, i) => {
-    b.className = (i === k ? 'on ' : '') + (st.done[i] ? 'done' : '');
-    b.disabled = !st.open[i];
+    b.className =
+      'stCard' + (i === k ? ' on' : '') + (st.done[i] ? ' done' : '') + (st.open[i] ? '' : ' shut');
     b.style.display = st.has[i] ? '' : 'none';
-    b.innerHTML = `<b>PART ${i + 1} ${st.done[i] ? '✓' : st.open[i] ? '' : '🔒'}</b>${['Learn', 'Feel', 'Play'][i]}<span class="small" style="display:block;font-weight:400;text-transform:none;letter-spacing:0">${[st.done[0] ? 'lesson passed' : 'the lesson · +120 XP', st.done[1] ? 'done' : st.open[1] ? 'two players, your take · +20 XP' : 'pass the lesson first', st.done[2] ? mastery(current.id).icon + ' ' + mastery(current.id).name + ' · ' + mastery(current.id).next : st.open[2] ? 'the piece, in time · XP by accuracy' : 'do Feel first'][i]}</span>`;
+    b.innerHTML = `<span class="stN">Step ${i + 1}</span><span class="stT">${['Learn', 'Feel', 'Play'][i]}</span><span class="stD">${desc[i]}</span><div class="stF">${foot[i]}</div>`;
   });
-  window.scrollTo(0, 0);
+  const bl = $('btnLearn');
+  if (bl && LS)
+    bl.onclick = (e) => {
+      e.stopPropagation();
+      openShrine(LS.id);
+      if (shrine) shrine.from = id;
+    };
+  if (stepOpen) {
+    const el = $(['inLearn', 'inFeel', 'inPlay'][k]);
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } else window.scrollTo(0, 0);
 }
 function stepInit(id) {
   const st = stepState(id);
   stepShow(st.done[2] ? 2 : !st.done[0] ? 0 : !st.done[1] && st.has[1] ? 1 : 2);
 }
 $('inSteps').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (b && !b.disabled) stepShow(+b.dataset.step);
+  const c = e.target.closest('.stCard');
+  if (!c || c.classList.contains('shut')) return;
+  const k = +c.dataset.step,
+    bl = k === 0 && $('btnLearn');
+  if (bl) bl.onclick(e);
+  else stepShow(k, true);
 };
-$('feelNext').onclick = () => stepShow(2);
+$('inArcGo').onclick = () => {
+  feelStop();
+  renderArcade();
+};
+$('feelNext').onclick = () => stepShow(2, true);
 $('btnTake').onclick = () => {
   feelStop();
   startGame('perform', 'take');
