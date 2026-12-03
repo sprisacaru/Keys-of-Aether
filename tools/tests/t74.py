@@ -24,8 +24,8 @@ async def main():
         for t in pal: ok(t['ok'] and t['ratio'] >= 1.35, '%s is a palette whose two hands differ in lightness (%.2f : 1)' % (t['id'], t['ratio']))
         # the swatches at the top of the Arcade
         await pg.evaluate("() => window.__koa.renderArcade()"); await pg.wait_for_timeout(300)
-        sw = await pg.evaluate("() => [...document.querySelectorAll('#arcThemes .thSw')].map(b => ({ id: b.dataset.theme, on: b.classList.contains('on'), lock: b.classList.contains('lock'), tag: b.textContent.trim() }))")
-        ok(len(sw) == 7 and [s['id'] for s in sw if s['on']] == ['neon'], 'seven swatches beside the XP chip, Neon ringed: %s' % [s['id'] for s in sw if s['on']])
+        sw = await pg.evaluate("() => [...document.querySelectorAll('#arcThemes .thSw')].map(b => ({ id: b.dataset.theme, on: b.classList.contains('on'), lock: b.classList.contains('lock'), tag: (b.querySelector('.thT') || { textContent: '' }).textContent.trim(), name: (b.querySelector('.thN') || { textContent: '' }).textContent.trim() }))")
+        ok([s['name'] for s in sw] == ['Neon', 'Ember', 'Emerald', 'Gold', 'Ice', 'Sunset', 'Noir'], 'every swatch is named under it'); ok(len(sw) == 7 and [s['id'] for s in sw if s['on']] == ['neon'], 'seven swatches beside the XP chip, Neon ringed: %s' % [s['id'] for s in sw if s['on']])
         ok(await pg.evaluate("() => document.getElementById('arcThemes').parentElement === document.getElementById('arcRank').parentElement"), 'the swatches sit in the Arcade header with the XP chip')
         ok([s['tag'] for s in sw if s['lock']] == ['10 ★', '25 ★', 'FC', '400 XP', '600 XP', '800 XP'], 'locked swatches show what earns them: %s' % [s['tag'] for s in sw if s['lock']])
         await pg.click('#arcThemes [data-theme="ember"]'); await pg.wait_for_timeout(200)

@@ -215,7 +215,7 @@ function startGame(mode, tier, L0) {
     onPress(m, t, src) {
       if (this.mode === 'listen' || this.done) return;
       const byMic = src === 'mic',
-        lag = byMic ? micLag() : 0,
+        lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
         beatNow = this.beat - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
@@ -279,6 +279,12 @@ function startGame(mode, tier, L0) {
           T.n++;
           T.s += ms;
           T.q += ms * ms;
+          if (src === 'midi') {
+            /* from the keyboard only: what the timing adjustment learns from */
+            T.mn = (T.mn || 0) + 1;
+            T.ms = (T.ms || 0) + ms;
+            T.mq = (T.mq || 0) + ms * ms;
+          }
         }
         if (byMic)
           this.notes.forEach((x) => {
@@ -482,7 +488,7 @@ function frame(now) {
         G.hit(n, m, 'perfect');
       } else if (
         G.mode === 'perform' &&
-        (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD)
+        (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD + Math.max(0, keyLag.ms))
       ) {
         n.state = 3;
         n.missT = performance.now();
@@ -1475,7 +1481,7 @@ function drawStaffVF(lay) {
       g2.textAlign = 'left';
       g2.fillText(pedalDown ? '● PEDAL' : pedalSeen ? '○ pedal' : '', 6, h - 4);
     }
-    g2.strokeStyle = UI.cyan;
+    g2.strokeStyle = UI.accent;
     g2.lineWidth = 2;
     g2.beginPath();
     g2.moveTo(headX, 6);
@@ -1635,7 +1641,7 @@ function drawStaff(lay) {
     g2.font = '700 10px sans-serif';
     g2.fillText(pedalDown ? '● PEDAL' : pedalSeen ? '○ pedal' : '', 6, h - 4);
   }
-  g2.strokeStyle = UI.cyan;
+  g2.strokeStyle = UI.accent;
   g2.lineWidth = 2;
   g2.beginPath();
   g2.moveTo(headX, 6);

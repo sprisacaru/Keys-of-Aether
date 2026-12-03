@@ -320,6 +320,65 @@ function chipIn() {
   }
 }
 
+// ---------------- The timing adjustment for this device's screen and cable ----------------
+/* Kept on this device only, not in the save: it belongs to the screen and the cable, not to the player. ms is how
+   late (positive) or early his notes land through no fault of his; the last few runs' averages are kept to see
+   whether that offset is steady. skip counts runs before the offer may come back after "Not now". */
+const LAGKEY = 'koa_keylag_v1';
+const keyLag = (() => {
+  try {
+    const o = JSON.parse(localStorage.getItem(LAGKEY) || 'null');
+    if (o && typeof o.ms === 'number' && Array.isArray(o.runs)) return o;
+  } catch (e) {}
+  return { ms: 0, runs: [], skip: 0 };
+})();
+const keyLagSave = () => {
+  try {
+    localStorage.setItem(LAGKEY, JSON.stringify(keyLag));
+  } catch (e) {}
+};
+/* after a run with at least 20 notes from the keyboard, keep its average; once per run */
+function keyLagRun(G) {
+  if (G._lagRun) return;
+  G._lagRun = true;
+  const T = G.tm;
+  if (!T || !T.mn || T.mn < 20) return;
+  const avg = T.ms / T.mn,
+    sd = Math.sqrt(Math.max(0, T.mq / T.mn - avg * avg));
+  keyLag.runs = keyLag.runs.concat([{ a: Math.round(avg), s: Math.round(sd), n: T.mn }]).slice(-6);
+  if (keyLag.skip > 0) keyLag.skip--;
+  keyLagSave();
+}
+/* how much to adjust by, or 0: five runs in a row off in the same direction, on average by 15 ms or more,
+   each steady enough that the offset is the device's and not the player's */
+function keyLagSuggest() {
+  const R = keyLag.runs.slice(-5);
+  if (R.length < 5 || keyLag.skip > 0) return 0;
+  const m = R.reduce((t, r) => t + r.a, 0) / R.length;
+  if (Math.abs(m) < 15) return 0;
+  if (!R.every((r) => Math.sign(r.a) === Math.sign(m) && Math.abs(r.a) >= 8 && r.s < 70)) return 0;
+  return Math.round(Math.max(-150, Math.min(150, m)));
+}
+/* the offer on a results screen, or '' */
+function lagOffer(G) {
+  keyLagRun(G);
+  const v = keyLagSuggest();
+  if (!v) return '';
+  return `<div class="lagOffer">Your notes have landed about ${Math.abs(v)} ms ${v > 0 ? 'late' : 'early'} on average over your last five runs, every run the same way. That is usually this screen and the cable, not your hands.<div class="lagB"><button class="mBtn prim" data-lag="${v}">Adjust the timing</button><button class="mBtn" data-lag="0">Not now</button></div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.lagOffer [data-lag]');
+  if (!b) return;
+  const v = +b.dataset.lag;
+  if (v) {
+    keyLag.ms = Math.max(-200, Math.min(200, keyLag.ms + v));
+    keyLag.runs = [];
+    toast('Timing adjusted by ' + Math.abs(v) + ' ms for this device. Settings can undo it.');
+  } else keyLag.skip = 10;
+  keyLagSave();
+  b.closest('.lagOffer').remove();
+});
+
 // ---------------- Microphone input (single notes; for playing without a cable) ----------------
 let mic = null;
 const micLag = () =>

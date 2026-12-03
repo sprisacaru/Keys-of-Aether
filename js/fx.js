@@ -27,9 +27,28 @@ const FX_CAP = { full: 700, light: 180, off: 0 },
 
 /* ---- the palette of the chosen theme: right hand, left hand, gold phrases, and what a hit gives off ---- */
 let PAL = { R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', kind: 'sparks' };
+/* The theme also tints the rest of the app, subtly: the accents of buttons, highlights and headings, the lit towns
+   on the Journey, and a faint cast over the pictures. Gold (his files, XP), green (done) and amber (streaks) keep
+   their meaning in every theme. Neon is the stylesheet's own colours, so it sets nothing. */
+function themeApply(t) {
+  const r = document.documentElement,
+    st = r.style,
+    K = ['--accent', '--accent-soft', '--accent2', '--accent2-soft'];
+  if (t.id === 'neon' || !t.ui) {
+    K.concat(['--accent-rgb', '--accent2-rgb']).forEach((k) => st.removeProperty(k));
+    r.classList.remove('themed');
+  } else {
+    K.forEach((k, i) => st.setProperty(k, t.ui[i]));
+    st.setProperty('--accent-rgb', rgbOf(t.ui[0]));
+    st.setProperty('--accent2-rgb', rgbOf(t.ui[2]));
+    r.classList.add('themed');
+  }
+  uiRead();
+}
 function palUse(id) {
   const t = THEMES.find((x) => x.id === id) || THEMES[0];
   PAL = { id: t.id, R: t.R, L: t.L, star: t.star, kind: t.kind };
+  themeApply(t);
   const line = $('landLine');
   if (line) {
     line.style.setProperty('--lR', t.R);

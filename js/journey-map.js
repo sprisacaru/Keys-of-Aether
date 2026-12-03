@@ -72,7 +72,7 @@ function townSvg(k, state, big, wait) {
   const R = rng(1000 + k * 7919),
     r = (a, b) => a + (b - a) * R(),
     lit = state !== 'dark',
-    acc = state === 'cur' ? '#9a6bff' : '#35d7ff',
+    acc = state === 'cur' ? UI.accent2 : UI.accent,
     F = lit ? `url(#tf${k})` : '#070916',
     B = lit ? `url(#tb${k})` : '#05060f',
     S = lit ? acc : 'rgba(160,170,230,0.30)',
@@ -267,7 +267,7 @@ function renderMap() {
     if (i >= ci || isNew)
       road += `<path ${rd} stroke="#8f9bd8" stroke-width="${f(20)}" opacity="0.10" filter="url(#jb2)"/><path ${rd} stroke="#aab2d6" stroke-width="${f(2.25)}" stroke-dasharray="${f(2)} ${f(9)}" opacity="0.7"/>`;
     if (i < ci)
-      road += `<g${isNew ? ' class="rdNew"' : ''}><path ${rd} pathLength="1" stroke="#9a6bff" stroke-width="${f(34)}" opacity="0.22" filter="url(#jb1)"/><path ${rd} pathLength="1" stroke="#35d7ff" stroke-width="${f(12)}" opacity="0.55" filter="url(#jb2)"/><path ${rd} pathLength="1" stroke="#eafaff" stroke-width="${f(3.2)}"/></g>`;
+      road += `<g${isNew ? ' class="rdNew"' : ''}><path ${rd} pathLength="1" stroke="${UI.accent2}" stroke-width="${f(34)}" opacity="0.22" filter="url(#jb1)"/><path ${rd} pathLength="1" stroke="${UI.accent}" stroke-width="${f(12)}" opacity="0.55" filter="url(#jb2)"/><path ${rd} pathLength="1" stroke="#eafaff" stroke-width="${f(3.2)}"/></g>`;
   }
   let h =
     `<svg id="scene" aria-hidden="true" width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}"><defs><filter id="jb1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="jb2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>${road}</svg>` +
@@ -285,7 +285,7 @@ function renderMap() {
       [x, y] = roadAt(d),
       w = (isCur ? 176 : l.boss || i === n - 1 ? 150 : 132) * s,
       th = (w * 134) / 160,
-      acc = isCur ? '#9a6bff' : '#35d7ff',
+      acc = isCur ? UI.accent2 : UI.accent,
       isNew = moment && (isCur || fresh.includes(id)),
       wait = isNew ? (isCur ? 2 : 0) : null,
       T = townSvg(i + 1, state, l.boss || i === n - 1, wait),
@@ -319,7 +319,7 @@ function renderMap() {
       if (state !== 'dark')
         h += `<div class="tBadge${fade}left:${px(x - 60)};top:${px(y + 12)}"><span style="${pill};background:${acc}">${i + 1}</span>${
           st >= 1
-            ? `<span role="img" aria-label="${st} of 3 stars" class="tStars">${[0, 1, 2].map((j) => `<svg aria-hidden="true" width="${s > 0.85 ? 9 : 8}" height="${s > 0.85 ? 9 : 8}" viewBox="0 0 12 12"><path d="${STAR_PATH}" fill="${j < st ? '#35d7ff' : 'rgba(160,170,230,0.22)'}"/></svg>`).join('')}</span>`
+            ? `<span role="img" aria-label="${st} of 3 stars" class="tStars">${[0, 1, 2].map((j) => `<svg aria-hidden="true" width="${s > 0.85 ? 9 : 8}" height="${s > 0.85 ? 9 : 8}" viewBox="0 0 12 12"><path d="${STAR_PATH}" fill="${j < st ? UI.accent : 'rgba(160,170,230,0.22)'}"/></svg>`).join('')}</span>`
             : ''
         }</div>`;
       else if (open)
@@ -329,7 +329,7 @@ function renderMap() {
     if (isCur) {
       const flip = x + 70 + 240 > MAP_W - 28,
         top = Math.max(150, y - th - 145);
-      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${l.boss ? ' · boss' : l.heroic ? ' · heroic' : ''}</span><span class="tCardT">${nm}</span></div>`;
+      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${l.boss ? ' · boss' : l.heroic ? ' · heroic' : ''}</span></div>`;
       h += `<div aria-hidden="true" class="tHair${fade}left:${px(flip ? x - 22 : x + 22)};top:${px(top + 100)};transform:rotate(${flip ? -138 : -42}deg);"></div>`;
     }
   }
@@ -399,6 +399,14 @@ function renderSettings() {
           ? 'Not backed up yet: saved on this device.'
           : 'Cloud save is on.') + (songsNote ? ' ' + songsNote + '.' : '');
   $('btnTest').style.display = window.KOA_BUNDLE ? 'none' : '';
+  $('setLagS').textContent = keyLag.ms
+    ? 'Adjusted by ' +
+      Math.abs(keyLag.ms) +
+      ' ms on this device, because your notes kept landing ' +
+      (keyLag.ms > 0 ? 'late' : 'early') +
+      ' by the same amount: that is usually the screen and the cable.'
+    : 'Not adjusted. After a few runs, if every note lands early or late by the same amount, the game offers to correct for this device.';
+  $('btnLag').style.display = keyLag.ms ? '' : 'none';
 }
 function openSettings(from) {
   setFrom = from || 'title';
@@ -411,6 +419,12 @@ $('setBack').onclick = () => {
   else show('title');
 };
 $('btnMenuSet').onclick = () => openSettings('title');
+$('btnLag').onclick = () => {
+  keyLag.ms = 0;
+  keyLag.runs = [];
+  keyLagSave();
+  renderSettings();
+};
 $('setSheet').onclick = () => {
   save.sheet = save.sheet !== true;
   prefSet('sheet');

@@ -292,6 +292,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && cloud && index) cloudSync();
 });
 // ---------------- Boot ----------------
+palUse(arcSave().theme);
 setTimeout(() => {
   try {
     renderToday();

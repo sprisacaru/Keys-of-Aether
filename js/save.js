@@ -330,7 +330,11 @@ async function cloudSync(tries) {
       );
     const before = saveText(shared(save)),
       beforeAll = JSON.stringify(save);
-    if (remote && remote.stats) save = mergeSaves(save, remote);
+    if (remote && remote.stats) {
+      save = mergeSaves(save, remote);
+      /* the theme may have been changed on the other device */
+      if (typeof palUse === 'function') palUse(arcSave().theme);
+    }
     const mine = saveText(shared(save)),
       pulled = mine !== before;
     if (pulled) {

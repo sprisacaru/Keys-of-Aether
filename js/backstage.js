@@ -321,7 +321,7 @@ function hubDraw() {
       got = SHRINES.filter((S) => save.shrines[S.id]).length,
       heardN = o.filter((id) => save.shrines['heard-' + id]).length;
     el.innerHTML = `<div class="card"><h2 class="disp">Idea cards · ${got} of ${SHRINES.length}</h2><p class="small">One card for each lesson you pass: the one idea worth keeping from it.</p><div class="grid2" style="margin-top:10px">${SHRINES.map((S, i) => (save.shrines[S.id] ? `<div class="badge" style="border-color:var(--gold)"><div style="font-size:26px">${ICON[i % ICON.length]}</div><b>${S.short}</b><div class="small" style="margin-top:4px;color:${UI.soft}">${S.takeaway}</div></div>` : `<div class="badge off"><div style="font-size:26px">🂠</div><b>Lesson ${i + 1}</b><div class="small">Pass the lesson to turn this card over.</div></div>`)).join('')}</div></div>
-        <div class="card"><h2 class="disp">People · ${PEOPLE.filter((p) => p[2]()).length} of ${PEOPLE.length}</h2><p class="small">The people behind what you are learning. Each one is earned.</p><div class="grid2" style="margin-top:10px">${PEOPLE.map((p) => (p[2]() ? `<div class="badge" style="border-color:var(--cyan)"><b>${p[0]}</b><div class="small" style="color:var(--cyan)">${p[1]}</div><div class="small" style="margin-top:4px;color:${UI.soft}">${p[4]}</div></div>` : `<div class="badge off"><b>🔒 ${p[0]}</b><div class="small">${p[3]}</div></div>`)).join('')}</div></div>
+        <div class="card"><h2 class="disp">People · ${PEOPLE.filter((p) => p[2]()).length} of ${PEOPLE.length}</h2><p class="small">The people behind what you are learning. Each one is earned.</p><div class="grid2" style="margin-top:10px">${PEOPLE.map((p) => (p[2]() ? `<div class="badge" style="border-color:var(--accent)"><b>${p[0]}</b><div class="small" style="color:var(--accent)">${p[1]}</div><div class="small" style="margin-top:4px;color:${UI.soft}">${p[4]}</div></div>` : `<div class="badge off"><b>🔒 ${p[0]}</b><div class="small">${p[3]}</div></div>`)).join('')}</div></div>
         <div class="card"><h2 class="disp">Listening log · ${heardN} of ${o.filter((id) => FEEL[id]).length}</h2><p class="small">Each stop's Feel part names one real piece. Go and hear it, then tick it here for 10 XP.</p>${
           o
             .filter((id) => FEEL[id])
@@ -513,7 +513,7 @@ function confetti() {
   const W = (c.width = window.innerWidth),
     H = (c.height = window.innerHeight),
     x = c.getContext('2d'),
-    cols = [UI.cyan, UI.violet, UI.gold, UI.good, UI.violetDeep],
+    cols = [UI.accent, UI.accent2, UI.gold, UI.good, UI.accent2Deep],
     P = Array.from({ length: 110 }, () => ({
       x: W / 2 + (Math.random() - 0.5) * W * 0.3,
       y: H * 0.32,

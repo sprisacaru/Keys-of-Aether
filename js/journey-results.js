@@ -214,6 +214,12 @@ function resBase(G) {
   $('resCells').innerHTML = cellsHtml([timingCell(G), exprCell(G)]);
 }
 function resExtra(G, o) {
+  {
+    const old = document.querySelector('#results .lagOffer');
+    if (old) old.remove();
+    const h = lagOffer(G);
+    if (h) $('resCoach').insertAdjacentHTML('afterend', h);
+  }
   $('resPct').textContent = o.pct == null ? '' : Math.round(o.pct * 100) + '%';
   $('resCells').innerHTML = cellsHtml([
     o.notes ? ['Notes', o.notes[0] + ' of ' + o.notes[1], 'best run of ' + G.best + ' in a row'] : null,
@@ -251,12 +257,12 @@ function journeyHud(G) {
   $('arcOdRow').style.display = boss ? '' : 'none';
   $('arcMidCap').textContent = 'THE SILENCE';
   $('arcPower').style.width = Math.round(100 * (1 - hit / total)) + '%';
-  $('arcPower').style.background = boss ? UI.violet : '';
+  $('arcPower').style.background = boss ? UI.accent2 : '';
   $('arcPower').style.boxShadow = 'none';
   const P = G.L.pass || {},
     st =
       hit + miss === 0 ? 0 : acc >= (P.stars3 || 0.9) ? 3 : acc >= (P.stars2 || 0.7) ? 2 : acc >= 0.4 ? 1 : 0,
-    mc = [UI.soft, UI.gold, UI.warn, UI.violet][st];
+    mc = [UI.soft, UI.gold, UI.warn, UI.accent2][st];
   $('arcMult').textContent = '★' + st;
   $('arcMult').style.color = mc;
   $('arcStreakN').textContent = G.combo;

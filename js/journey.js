@@ -354,7 +354,7 @@ function shLoop(now) {
           strong = i === 0 && !sh.plain;
         x.beginPath();
         x.arc(cx, H * 0.45, (strong ? 22 : 15) + (on ? 8 : 0), 0, 2 * Math.PI);
-        x.fillStyle = on ? (strong ? UI.violet : UI.cyan) : UI.track;
+        x.fillStyle = on ? (strong ? UI.accent2 : UI.accent) : UI.track;
         x.shadowColor = x.fillStyle;
         x.shadowBlur = on ? 22 : 0;
         x.fill();
@@ -402,7 +402,7 @@ function shLoop(now) {
           on = lit[pc];
         x.beginPath();
         x.arc(px, py, on ? 11 : 8, 0, 2 * Math.PI);
-        x.fillStyle = on ? (bl ? UI.violet : '#ffe9a0') : UI.track;
+        x.fillStyle = on ? (bl ? UI.accent2 : '#ffe9a0') : UI.track;
         x.shadowColor = x.fillStyle;
         x.shadowBlur = on ? 12 : 0;
         x.fill();
@@ -422,7 +422,7 @@ function shLoop(now) {
     } else if (sh.viz) {
       const ns = sh.viz,
         base = Math.min(...ns),
-        cols = [UI.cyan, UI.violet],
+        cols = [UI.accent, UI.accent2],
         rows = ns.length + (ns.length > 1 ? 1 : 0),
         band = H / rows,
         ph = now / 500;
@@ -506,7 +506,7 @@ function shLoop(now) {
     kx = (m) => (!isBlack(m) ? (whites.indexOf(m) + 0.5) * ww : whites.indexOf(m - 1) * ww + ww);
   const lit = (m) => sh.flash[m] && now - sh.flash[m] < 320;
   whites.forEach((m, i) => {
-    k.fillStyle = lit(m) || held[m] ? UI.cyan : sh.hl[m] ? '#ffe9a0' : UI.ink;
+    k.fillStyle = lit(m) || held[m] ? UI.accent : sh.hl[m] ? '#ffe9a0' : UI.ink;
     k.fillRect(i * ww + 1, 0, ww - 2, H - 2);
     k.fillStyle = sh.hl[m] ? '#7a5a00' : UI.dim;
     k.font = '700 11px sans-serif';
@@ -515,7 +515,7 @@ function shLoop(now) {
   });
   for (let m = SKLO; m <= SKHI; m++)
     if (isBlack(m)) {
-      k.fillStyle = lit(m) || held[m] ? UI.violet : sh.hl[m] ? '#c79a00' : UI.panel;
+      k.fillStyle = lit(m) || held[m] ? UI.accent2 : sh.hl[m] ? '#c79a00' : UI.panel;
       k.fillRect(kx(m) - bw / 2, 0, bw, H * 0.6);
       if (sh.hl[m]) {
         k.fillStyle = '#fff';
@@ -575,14 +575,14 @@ function finderSVG(lo, hi) {
     if (isBlack(m)) continue;
     const on = m >= lo && m <= hi;
     if (m === 60) mcX = wi * ww + ww / 2;
-    s += `<rect x="${(wi * ww).toFixed(1)}" y="14" width="${(ww - 0.8).toFixed(1)}" height="34" rx="1.5" fill="${on ? UI.cyan : '#d8d3f3'}"/>`;
+    s += `<rect x="${(wi * ww).toFixed(1)}" y="14" width="${(ww - 0.8).toFixed(1)}" height="34" rx="1.5" fill="${on ? UI.accent : '#d8d3f3'}"/>`;
     wi++;
   }
   wi = 0;
   for (let m = 21; m <= 108; m++) {
     if (isBlack(m)) {
       const on = m >= lo && m <= hi;
-      s += `<rect x="${(wi * ww - ww * 0.3).toFixed(1)}" y="14" width="${(ww * 0.6).toFixed(1)}" height="21" fill="${on ? UI.violet : UI.panel}"/>`;
+      s += `<rect x="${(wi * ww - ww * 0.3).toFixed(1)}" y="14" width="${(ww * 0.6).toFixed(1)}" height="21" fill="${on ? UI.accent2 : UI.panel}"/>`;
     } else wi++;
   }
   s += `<path d="M${mcX} 50l-5 8h10z" fill="${UI.gold}"/><text x="${mcX}" y="70" text-anchor="middle" fill="${UI.gold}" font-size="11" font-weight="700">Middle C</text><text x="0" y="9" fill="${UI.quiet}" font-size="9">low</text><text x="${W}" y="9" text-anchor="end" fill="${UI.quiet}" font-size="9">high</text>`;

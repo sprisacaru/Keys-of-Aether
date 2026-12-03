@@ -10,13 +10,76 @@ const RANKS = [
 /* Each theme is a palette: the right hand's colour, the left hand's (always lighter or darker, not only a
    different hue), the gold phrases, and what a hit gives off. How each is earned is unchanged. */
 const THEMES = [
-  { id: 'neon', name: 'Neon', R: '#35d7ff', L: '#9a6bff', star: '#f2c14e', kind: 'sparks', need: 0 },
-  { id: 'ember', name: 'Ember', R: '#ffb347', L: '#ff5a36', star: '#7fe3ff', kind: 'embers', need: 10 },
-  { id: 'emerald', name: 'Emerald', R: '#3dffb0', L: '#2bb3ff', star: '#f2c14e', kind: 'sparks', need: 25 },
-  { id: 'gold', name: 'Gold', R: '#ffd36b', L: '#e8962a', star: '#7fe3ff', kind: 'glints', fc: true },
-  { id: 'ice', name: 'Ice', R: '#c4f1ff', L: '#7fb8ff', star: '#f2c14e', kind: 'shards', price: 400 },
-  { id: 'sunset', name: 'Sunset', R: '#ffb3c8', L: '#ff8a3d', star: '#7fe3ff', kind: 'embers', price: 600 },
-  { id: 'noir', name: 'Noir', R: '#ffffff', L: '#9aa3b8', star: '#f2c14e', kind: 'dust', price: 800 },
+  {
+    id: 'neon',
+    name: 'Neon',
+    R: '#35d7ff',
+    L: '#9a6bff',
+    star: '#f2c14e',
+    kind: 'sparks',
+    need: 0,
+    ui: ['#35d7ff', '#7fe3ff', '#9a6bff', '#b79bff'],
+  },
+  {
+    id: 'ember',
+    name: 'Ember',
+    R: '#ffb347',
+    L: '#ff5a36',
+    star: '#7fe3ff',
+    kind: 'embers',
+    need: 10,
+    ui: ['#ff9a5c', '#ffc29b', '#ff6f3d', '#ffa585'],
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald',
+    R: '#3dffb0',
+    L: '#2bb3ff',
+    star: '#f2c14e',
+    kind: 'sparks',
+    need: 25,
+    ui: ['#2fe0c0', '#86eedb', '#2bb3ff', '#80d1ff'],
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    R: '#ffd36b',
+    L: '#e8962a',
+    star: '#7fe3ff',
+    kind: 'glints',
+    fc: true,
+    ui: ['#f3dfb2', '#f8ecd2', '#b48cff', '#cfb6ff'],
+  },
+  {
+    id: 'ice',
+    name: 'Ice',
+    R: '#c4f1ff',
+    L: '#7fb8ff',
+    star: '#f2c14e',
+    kind: 'shards',
+    price: 400,
+    ui: ['#9fe8ff', '#c9f3ff', '#7fb8ff', '#b0d3ff'],
+  },
+  {
+    id: 'sunset',
+    name: 'Sunset',
+    R: '#ffb3c8',
+    L: '#ff8a3d',
+    star: '#7fe3ff',
+    kind: 'embers',
+    price: 600,
+    ui: ['#ff8fb1', '#ffbdd1', '#ff8a3d', '#ffb98a'],
+  },
+  {
+    id: 'noir',
+    name: 'Noir',
+    R: '#ffffff',
+    L: '#9aa3b8',
+    star: '#f2c14e',
+    kind: 'dust',
+    price: 800,
+    ui: ['#e6e9f2', '#f2f4f8', '#9aa3b8', '#c2c8d6'],
+  },
 ];
 const arcSave = () => arcMig(save.arcade || (save.arcade = { xp: 0, songs: {}, theme: 'neon', v: 2 }));
 const arcRec = (id, d) => (arcSave().songs[id] || {})[d] || { stars: 0, score: 0 };
@@ -165,7 +228,7 @@ function arcFrame(G, adv, now) {
   $('arcScore').textContent = a.score.toLocaleString();
   $('arcMult').textContent = '×' + a.mult * (a.on ? 2 : 1);
   $('arcStreakN').textContent = a.streak;
-  $('arcMult').style.color = a.on ? UI.cyan : '';
+  $('arcMult').style.color = a.on ? UI.accent : '';
   const c = $('arcCrowd');
   c.style.width = Math.round(a.meter * 100) + '%';
   c.style.background =
@@ -175,7 +238,7 @@ function arcFrame(G, adv, now) {
         ? UI.gold
         : ''; /* the design's cyan-to-violet bar while the crowd is with you */
   $('arcPower').style.width = Math.round(a.power * 100) + '%';
-  $('arcPower').style.boxShadow = a.on ? '0 0 10px ' + UI.cyan : 'none';
+  $('arcPower').style.boxShadow = a.on ? '0 0 10px ' + UI.accent : 'none';
   return a.failed
     ? 'The crowd is leaving…'
     : now - a.popT < 1400
@@ -272,6 +335,7 @@ function arcFinish(G) {
       ? `. You got ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through. Miss fewer in a row and the crowd stays.`
       : '');
   $('arPctL').textContent = 'NOTES ON TIME';
+  $('arBody').insertAdjacentHTML('beforeend', lagOffer(G));
   troubleShow(G, id, d);
   $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
@@ -338,7 +402,7 @@ function renderArcade() {
   $('arcTop').innerHTML = `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>`;
   $('arcThemes').innerHTML = THEMES.map((t) => {
     const open = themeOpen(t);
-    return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i>${open ? '' : themeTag(t)}</button>`;
+    return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i><span class="thN">${t.name}</span>${open ? '' : `<span class="thT">${themeTag(t)}</span>`}</button>`;
   }).join('');
   $('arcNote').innerHTML =
     'Six rungs a song: learn it, right hand slow, right hand, left hand, both hands slow, both hands. ' +
@@ -362,7 +426,7 @@ const STAR_PATH = 'M6 0.8l1.6 3.3 3.6 0.5-2.6 2.5 0.6 3.6L6 9l-3.2 1.7 0.6-3.6L0
     [0, 1, 2, 3, 4]
       .map(
         (i) =>
-          `<svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12"><path d="${STAR_PATH}" fill="${i < n ? '#35d7ff' : 'rgba(160,170,230,0.22)'}"/></svg>`,
+          `<svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12"><path d="${STAR_PATH}" fill="${i < n ? UI.accent : 'rgba(160,170,230,0.22)'}"/></svg>`,
       )
       .join('') +
     '</span>',
@@ -391,7 +455,7 @@ function rungRow(s, off) {
         done = !why && (r.stars || 0) > 0,
         lsub = d === 5 && !done && !why ? learnSub(s) : '';
       return (
-        `<button class="${done ? 'done' : ''}${d === 5 ? ' lrn' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
+        `<button class="${done ? 'done' : ''}${d === 5 ? ' lrn' : ''}" ${why ? 'disabled' : ''} data-song="${s.id}" data-d="${d}" aria-label="${DIFF[d]}${why ? ', ' + why : done ? ', ' + r.stars + ' of 5 stars' : ''}" title="${hesc(diffSub(s, d))}${r.score ? ' · best ' + r.score.toLocaleString() : ''}">` +
         `<span class="nd" aria-hidden="true"></span>${i < RUNGS.length - 1 ? '<span class="ln" aria-hidden="true"></span>' : ''}` +
         `<span class="nm">${DIFF[d]}${r.fc ? ' ✦' : ''}</span>` +
         (why
@@ -414,36 +478,57 @@ const rungLines = (s) =>
   }).join(' ') +
   '</span>';
 const bestOf = (s) => Math.max(0, ...RUNGS.map((d) => arcRec(s.id, d).score || 0));
+/* which songs the list shows: all of them, only those he can play now, or only his own files (not saved) */
+let arcFilter = 'all';
 function arcCards() {
   const tot = arcStars(),
     mineAll = ARC.filter((s) => s.mine),
-    first = myFirst();
-  $('arcList').innerHTML = TIERS.map((t, ti) => {
-    const open = tot >= t.need,
-      mine = mineAll
-        .filter((s) => myTier(s) === ti)
-        .sort((a, b) => myLocked(a) - myLocked(b) || myLevel(a) - myLevel(b) || (a.title < b.title ? -1 : 1));
-    if (t.extra && !mine.length) return '';
-    return (
-      `<div class="tierH"><h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot}</span><span class="hair" aria-hidden="true"></span></div><div class="tierSongs">` +
-      ARC.filter((s) => !s.mine && s.tier === ti)
-        .map((s) => {
-          const best = bestOf(s);
-          return (
-            `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
-            rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
-            `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : ''}</div>` +
-            (open
-              ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
-              : '<span class="sListen off" aria-hidden="true"></span>') +
-            `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
-          );
-        })
-        .join('') +
-      mine.map((s) => myCard(s, open, t, tot, first)).join('') +
-      '</div>'
-    );
-  }).join('');
+    first = myFirst(),
+    f = mineAll.length ? arcFilter : arcFilter === 'mine' ? 'all' : arcFilter;
+  $('arcFilt').innerHTML = [
+    ['all', 'All songs'],
+    ['play', 'Playable now'],
+    ...(mineAll.length ? [['mine', 'Your files']] : []),
+  ]
+    .map(([k, n]) => `<button data-filt="${k}" aria-pressed="${f === k}">${n}</button>`)
+    .join('');
+  const head = `<div class="rungHead" aria-hidden="true"><div class="rh">${RUNGS.map((d) => `<b>${DIFF[d]}</b>`).join('')}</div></div>`;
+  let shown = 0;
+  $('arcList').innerHTML =
+    head +
+    TIERS.map((t, ti) => {
+      const open = tot >= t.need,
+        mine = mineAll
+          .filter((s) => myTier(s) === ti && (f !== 'play' || (open && !myLocked(s))))
+          .sort(
+            (a, b) => myLocked(a) - myLocked(b) || myLevel(a) - myLevel(b) || (a.title < b.title ? -1 : 1),
+          ),
+        built = f === 'mine' || (f === 'play' && !open) ? [] : ARC.filter((s) => !s.mine && s.tier === ti);
+      if ((t.extra || f !== 'all') && !mine.length && !built.length) return '';
+      shown += mine.length + built.length;
+      const n = built.length + mine.length,
+        hd = `<h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot + ` · <b>${n} song${n === 1 ? '' : 's'}, tap to look</b>`}</span><span class="hair" aria-hidden="true"></span>`,
+        songs =
+          built
+            .map((s) => {
+              const best = bestOf(s);
+              return (
+                `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+                rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
+                `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : ''}</div>` +
+                (open
+                  ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
+                  : '<span class="sListen off" aria-hidden="true"></span>') +
+                `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+              );
+            })
+            .join('') + mine.map((s) => myCard(s, open, t, tot, first)).join('');
+      /* a tier he cannot play yet is folded to its heading, so the list is mostly what he can play */
+      return open || f !== 'all'
+        ? `<div class="tierH">${hd}</div><div class="tierSongs">${songs}</div>`
+        : `<details class="tierFold"><summary class="tierH">${hd}</summary><div class="tierSongs">${songs}</div></details>`;
+    }).join('') +
+    (shown ? '' : '<p class="arcLine">Nothing here yet.</p>');
 }
 function myDraw() {
   const el = $('arcMine');
@@ -823,10 +908,17 @@ $('arcThemes').onclick = (e) => {
   arcSave().theme = t.id;
   prefSet('theme');
   persist();
+  palUse(t.id);
   renderArcade();
   $('impMsg').textContent = `Highway theme: ${t.name}.`;
 };
 $('arcBack').onclick = () => show('title');
+$('arcFilt').onclick = (e) => {
+  const b = e.target.closest('[data-filt]');
+  if (!b) return;
+  arcFilter = b.dataset.filt;
+  arcCards();
+};
 $('arList').onclick = () => renderArcade();
 $('btnArcade').onclick = () => {
   initAudio();
@@ -1066,7 +1158,7 @@ function dayBest(days, pct) {
   for (const k in o) if (k <= cut) delete o[k];
   return mergeDays(o, null);
 }
-const PROG_COL = () => ({ 5: UI.soft, 0: UI.cyan, 1: UI.violet, 4: UI.magenta, 2: UI.gold, 3: UI.good });
+const PROG_COL = () => ({ 5: UI.soft, 0: UI.accent, 1: UI.accent2, 4: UI.magenta, 2: UI.gold, 3: UI.good });
 function progChart(s) {
   const recs = arcSave().songs[s.id] || {},
     col = PROG_COL(),
