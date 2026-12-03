@@ -601,3 +601,11 @@ Recording and playback were dropped at Stefan's say-so; this is the progress par
 
 **Tested** (headless Chromium): new `t76` (today's best kept and not lowered by a worse run, an old day dropped and a recent one kept, the stored save, the chart and its key, no chart for an unplayed song, the merge day by day) and `t71` with progress days in its random saves.
 **Not verified:** on the iPad; whether the chart reads well at a glance.
+
+## 2 Dec, night: all four PRs merged; the redesign is live
+
+- Stefan approved after playing the preview. PRs 1 to 4 were merged into `main` in order, each as its own merge commit: the redesign with the save-safety fixes, hit effects and theme palettes, the Learn rung and trouble-spot loop, the progress chart.
+- **Undo point:** the live game as it was just before is kept as the branch `live-2026-12-02` (tags cannot be pushed from these sessions). To put it back: `git push --force origin live-2026-12-02:main`, then reload the game. The save format only gained fields, so a save made by the new version still loads in the old one; the old version drops the Learn rung's records when it syncs.
+- Checked just before merging, on exactly what was merged: the automatic checks were green on all four PR heads; the checkers, the formatting check and the bundle's syntax check passed; `t64`, `t68`, `t69`, `t71`, `t72`, `t74`, `t75` and `t76` were run one at a time in headless Chromium and were clean. The merged tree is identical to PR 4's head apart from `preview/index.html`.
+- Stefan should close and reopen the game on each device after the merge, so no old copy left open syncs and drops Learn results.
+- `preview/index.html` on `main` is still PR 4's build; it is overwritten by the next preview.
