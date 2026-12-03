@@ -641,3 +641,10 @@ Tested in the headless browser in the cloud sandbox: t77, t74, t75, t70, t19, t3
 - **Previews built by GitHub Actions: not done, by design.** It needs a change in the repo's Pages settings (Source: GitHub Actions), which is Stefan's to make. When he wants it: a workflow on push to `main` builds the bundle into `_site/`, the preview with `tools/preview.py` into `_site/preview/`, copies the static files, and deploys with `actions/deploy-pages`. Then `tools/publish-preview.sh` and the 4 MB per publish in history go away. Until then the current script stays.
 
 Tested in the headless browser in the cloud sandbox only. Not verified: a real report from his iPad (it will appear after his next sync with cloud save on).
+
+## 3 Dec 2026: batch 3 (the road to All of Me)
+
+- **The road to All of Me**: a card at the top of Backstage's player card, and a chip on the menu ("All of Me · step N of 6: …") that opens it. Six steps, each worked out from what is already saved (no new saved field): region 1 stops cleared; the Warm-up chord drill's first progression (Em, C, G, D: the easy version's chords) climbed through all its steps; the All of Me slot owned; his file brought in (matched by the slot or the title, on this device); at least one star on each of the five rungs of it (the stars per rung are listed); three stars on Expert, then play and sing (not measured; the step says what to do). It says plainly that the road is the easy version in G he owns, and that the original (A flat) needs later regions. No new regions were built.
+- Test: new `t79` (each step in turn; the chip opens the card; nothing stored). The stand-in for his file in the test is a bare record with only a title, no notes.
+
+Tested in the headless browser in the cloud sandbox only.

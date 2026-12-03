@@ -44,8 +44,24 @@ function renderToday() {
   el.innerHTML =
     (n ? `<span class="chip streak">${n}-day streak</span>` : '') +
     `<span class="chip" title="Today's setlist: practise, feel, arcade">Setlist ${['r', 'f', 'a'].map((k) => dot(D[k])).join('')}</span>` +
+    (typeof roadAom === 'function'
+      ? (() => {
+          let R;
+          try {
+            R = roadAom();
+          } catch (e) {
+            return ''; /* the Journey's lessons are not loaded yet */
+          }
+          return R.at < R.steps.length
+            ? `<button class="chip road" id="tsRoad" title="The road to All of Me">All of Me · step ${R.at + 1} of 6: ${R.steps[R.at].t.toLowerCase()}</button>`
+            : '<span class="chip ok">All of Me: played and sung</span>';
+        })()
+      : '') +
     `<span class="chip${saveState}" id="tsSave">${!cloud ? 'Saved on this device only' : cloudOk === true ? 'Backed up ' + cloudAt : cloudOk === false ? 'Not backed up yet · saved on this device' : 'Cloud save on · checking…'}</span>`;
 }
+$('todayStrip').onclick = (e) => {
+  if (e.target.closest('#tsRoad')) openHub('title', 'card');
+};
 setInterval(() => {
   const c = $('audChip');
   if (c) c.style.display = ctx && ctx.state !== 'running' ? 'block' : 'none';

@@ -233,6 +233,75 @@ function weekGet() {
   }
   return { got: Math.max(0, totalXp() - save.week.x0), goal: WEEK_GOAL };
 }
+/* ---------- The road to All of Me: the headline goal as six steps, all worked out from what is already saved ----------
+   Nothing new is stored. The song itself comes only from his own file (never from this repo). */
+function roadAom() {
+  const o = (index ? order() : menuStops) || [] /* the menu knows the stops before the Journey is opened */,
+    cleared = o.filter((id) => starsOf(id) >= 1).length,
+    w = save.warm || {},
+    stg =
+      (w.stage || {})[0] || 0 /* the warm-up's first progression is the four chords of the easy version */,
+    owned = !!(save.owned || {})['song-allofme'],
+    mine = ARC.filter((s) => s.mine && (myKey(s) === 'song-allofme' || /all of me/i.test(s.title || ''))),
+    best = (d) => Math.max(0, ...mine.map((s) => arcRec(s.id, d).stars || 0)),
+    R = [0, 1, 4, 2, 3].map((d) => [DIFF[d], best(d)]),
+    rungsDone = R.filter((r) => r[1] >= 1).length,
+    exp = best(3);
+  const steps = [
+    {
+      t: 'The ground floor',
+      d: 'Clear the stops of region 1: the keys, the five-finger position, the left hand, both hands together.',
+      a: cleared,
+      b: o.length,
+    },
+    {
+      t: 'The four chords',
+      d: 'The chord drill in the Warm-up starts on Em, C, G and D: the chords under the easy version. Climb all its steps.',
+      a: Math.min(stg, WSTAGE.length),
+      b: WSTAGE.length,
+    },
+    {
+      t: 'The song slot',
+      d: 'Earn the All of Me slot in the Shop with XP.',
+      a: owned ? 1 : 0,
+      b: 1,
+      note: owned ? '' : wallet().toLocaleString() + ' of 3,000 XP to spend',
+    },
+    {
+      t: 'Your score',
+      d: 'Bring in the score you bought or downloaded (MusicXML or MIDI) on the Arcade screen.',
+      a: mine.length ? 1 : 0,
+      b: 1,
+    },
+    {
+      t: 'Up the rungs',
+      d: 'Easy, Medium, Left hand, Hard, Expert: at least one star on each.',
+      a: rungsDone,
+      b: 5,
+      note: mine.length ? R.map((r) => r[0] + ' ' + r[1] + '★').join(' · ') : '',
+    },
+    {
+      t: 'Play it and sing it',
+      d: 'Three stars on Expert, then play it at Hard with the sound low and sing the melody over your hands.',
+      a: exp >= 3 ? 1 : 0,
+      b: 1,
+    },
+  ];
+  const at = steps.findIndex((x) => x.a < x.b);
+  return { steps, at: at < 0 ? steps.length : at };
+}
+function roadHtml() {
+  const R = roadAom();
+  return `<div class="card" id="roadAom"><h2 class="disp">The road to All of Me · step ${Math.min(R.at + 1, 6)} of 6</h2>${R.steps
+    .map((x, i) => {
+      const done = x.a >= x.b,
+        cur = i === R.at;
+      return `<div class="roadS${done ? ' done' : cur ? ' cur' : ''}"><span class="roadN">${done ? '✓' : i + 1}</span><div><b>${x.t}</b>${x.b > 1 ? ` <span class="small">· ${x.a} of ${x.b}</span>` : ''}<div class="small">${x.d}${x.note ? ` <i>${x.note}</i>` : ''}</div>${x.b > 1 && !done ? `<div class="bar"><i style="width:${Math.round((100 * x.a) / x.b)}%"></i></div>` : ''}</div></div>`;
+    })
+    .join(
+      '',
+    )}<p class="small" style="margin-top:8px">This road is the easy version in G that you own. The original is in A flat, four flats, with left-hand patterns and a swing that later regions teach.</p></div>`;
+}
 let hubFrom = 'map',
   hubTab = 'card';
 function hubDraw() {
@@ -255,7 +324,7 @@ function hubDraw() {
     el.innerHTML =
       rankPanel +
       `<div class="card"><h2 class="disp">Level ${1 + Math.floor(save.xp / 200)} · day streak ${save.streak.count}</h2><p>Journey ${save.xp.toLocaleString()} XP · Arcade ${arcSave().xp.toLocaleString()} XP</p><p class="small" style="margin-top:8px">${dailyHtml()}</p><div class="small" style="margin-top:10px"><b style="color:var(--ink)">This week</b> · ${Math.min(weekGet().got, weekGet().goal)} of ${weekGet().goal} XP${weekGet().got >= weekGet().goal ? ' · <b style="color:var(--gold)">goal met</b>' : ''}</div><div class="bar"><i style="width:${Math.min(100, Math.round((100 * weekGet().got) / weekGet().goal))}%"></i></div></div>
-        <div class="card"><h2 class="disp">The three goals · region 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
+        ${roadHtml()}<div class="card"><h2 class="disp">The three goals · region 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
         <div class="card"><h2 class="disp">Badges · ${B.filter((b) => b[2]).length} of ${B.length}</h2><div class="grid2">${B.map((b) => `<div class="badge${b[2] ? '' : ' off'}"><b>${b[2] ? '🏅' : '🔒'} ${b[0]}</b><div class="small">${b[1]}</div></div>`).join('')}</div></div>`;
   }
   if (hubTab === 'mastery') {

@@ -45,6 +45,10 @@
   .top h1{font-size:19px;margin:0}
   .chip{font-size:12px;color:var(--quiet);border:1px solid var(--edge);border-radius:20px;padding:5px 10px;white-space:nowrap;background:rgba(var(--panel-rgb),.7)}
   .chip.ok{color:var(--good);border-color:var(--good)} .chip b{color:var(--ink)}
+  button.chip.road{font:inherit;font-size:12px;cursor:pointer;color:var(--soft);border-color:rgba(var(--accent-rgb),.45);text-transform:none;letter-spacing:0;box-shadow:none;height:auto;min-height:0} button.chip.road:hover{color:var(--ink)}
+  .roadS{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)} .roadS:first-of-type{border-top:0} .roadS>div{flex:1} .roadS .bar{margin:6px 0 0}
+  .roadN{flex:0 0 26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1px solid var(--edge);color:var(--quiet)}
+  .roadS.done .roadN{border-color:var(--good);color:var(--good)} .roadS.done b{color:var(--soft)} .roadS.cur .roadN{border-color:var(--accent);color:#fff;background:rgba(var(--accent-rgb),.18);box-shadow:var(--glow-accent)}
   @keyframes bob{50%{transform:translateY(-5px)}} @keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(18px,-26px);opacity:.1}}
   @keyframes pulse{50%{opacity:.35}} @keyframes sway{50%{transform:rotate(1.6deg)}}
   .rowb{display:flex;gap:8px;flex-wrap:wrap}
