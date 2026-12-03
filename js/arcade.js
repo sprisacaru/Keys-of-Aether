@@ -208,13 +208,15 @@ function arcFinish(G) {
     !a.failed &&
     stars >= 3 &&
     (old.step || 0) < 2;
-  (S.songs[id] = S.songs[id] || {})[d] = {
+  (S.songs[id] = S.songs[id] || {})[d] = Object.assign({}, old, {
     step: (old.step || 0) + (stepUp ? 1 : 0),
     stars: Math.max(old.stars || 0, stars),
     score: Math.max(old.score || 0, a.failed ? 0 : a.score),
     fc: !!(old.fc || fc),
     ghost: !a.failed && a.score >= (old.score || 0) ? a.trace : old.ghost,
-  };
+    days: a.failed ? old.days : dayBest(old.days, Math.round((100 * hit) / (total || 1))),
+  });
+  if (!S.songs[id][d].days) delete S.songs[id][d].days;
   S.xp += gain;
   touchStreak();
   persist();
@@ -434,7 +436,7 @@ function arcCards() {
             (open
               ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
               : '<span class="sListen off" aria-hidden="true"></span>') +
-            `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+            `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
           );
         })
         .join('') +
@@ -482,7 +484,7 @@ function myCard(s, open, t, tot, first) {
     `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
     (ren
       ? `<div class="renBox">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="mBtn gold" data-rensave="${s.id}">Save</button><button class="mBtn" data-rencancel="1">Cancel</button></div>`
-      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
+      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}${progChart(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
     '</div></details></div>'
   );
 }
@@ -934,6 +936,7 @@ function learnFinish(G) {
   rec[step] = Math.max(old[step] || 0, stars);
   if (last) rec.stars = Math.max(old.stars || 0, stars);
   rec.score = old.score || 0;
+  rec.days = dayBest(old.days, Math.round(acc * 100));
   (S.songs[id] = S.songs[id] || {})[5] = rec;
   S.xp += gain;
   touchStreak();
@@ -1052,4 +1055,59 @@ function loopFinish(G) {
       : 'Not clean yet: again at ' + Math.round(f * 100) + '%',
   );
   startLoop(id, d, loop.bars, f);
+}
+
+/* ---- progress: the best accuracy on each rung, one number a day, for the last 60 days ---- */
+function dayBest(days, pct) {
+  const o = Object.assign({}, days || {}),
+    t = today(),
+    cut = new Date(Date.now() - DAYS_KEEP * 864e5).toLocaleDateString('en-CA');
+  o[t] = Math.max(o[t] || 0, pct);
+  for (const k in o) if (k <= cut) delete o[k];
+  return mergeDays(o, null);
+}
+const PROG_COL = () => ({ 5: UI.soft, 0: UI.cyan, 1: UI.violet, 4: UI.magenta, 2: UI.gold, 3: UI.good });
+function progChart(s) {
+  const recs = arcSave().songs[s.id] || {},
+    col = PROG_COL(),
+    t0 = new Date(today() + 'T12:00:00').getTime(),
+    W = 300,
+    H = 96,
+    L0 = 26,
+    T0 = 6,
+    PW = W - L0 - 6,
+    PH = H - T0 - 16,
+    xOf = (k) => L0 + PW * (1 - (t0 - new Date(k + 'T12:00:00').getTime()) / (864e5 * (DAYS_KEEP - 1))),
+    yOf = (v) => T0 + PH * (1 - v / 100);
+  const lines = RUNGS.filter((d) => recs[d] && recs[d].days && Object.keys(recs[d].days).length).map((d) => {
+    const pts = Object.keys(recs[d].days)
+      .sort()
+      .filter((k) => xOf(k) >= L0 - 0.5)
+      .map((k) => [xOf(k), yOf(recs[d].days[k])]);
+    return { d, pts };
+  });
+  if (!lines.some((l) => l.pts.length)) return '';
+  const grid = [0, 50, 100]
+    .map(
+      (v) =>
+        `<line x1="${L0}" x2="${W - 6}" y1="${yOf(v)}" y2="${yOf(v)}" stroke="${UI.line}" stroke-width="0.5"/><text x="${L0 - 4}" y="${yOf(v) + 3}" text-anchor="end">${v}%</text>`,
+    )
+    .join('');
+  const marks = lines
+    .map(
+      (l) =>
+        (l.pts.length > 1
+          ? `<polyline fill="none" stroke="${col[l.d]}" stroke-width="1.5" stroke-linejoin="round" points="${l.pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`
+          : '') +
+        l.pts
+          .map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${col[l.d]}"/>`)
+          .join(''),
+    )
+    .join('');
+  return (
+    `<div class="prog"><div class="progH">Best accuracy each day, last ${DAYS_KEEP} days</div>` +
+    `<svg class="progC" viewBox="0 0 ${W} ${H}" role="img" aria-label="Best accuracy each day on each rung">${grid}${marks}` +
+    `<text x="${L0}" y="${H - 2}">${DAYS_KEEP} days ago</text><text x="${W - 6}" y="${H - 2}" text-anchor="end">today</text></svg>` +
+    `<div class="progK">${lines.map((l) => `<span><i style="background:${col[l.d]}"></i>${DIFF[l.d]}</span>`).join('')}</div></div>`
+  );
 }
