@@ -1,0 +1,144 @@
+// Fast checks of the game's plain rules, in Node, in a second or two: no browser, no real-time play.
+// They complement the browser tests (which play the game) and run first in the automatic checks.
+// Run: node tools/fast/test-fast.mjs
+import fs from 'fs';
+import path from 'path';
+import { load } from './harness.mjs';
+
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const fails = [];
+let n = 0;
+const ok = (c, m) => {
+  n++;
+  if (!c) {
+    fails.push(m);
+    console.log('FAIL ' + m);
+  }
+};
+const g = load(),
+  sb = g.sb;
+
+/* ---- the save merge, with the random saves of t71 (its generator, run here) ---- */
+{
+  const t71 = fs.readFileSync(path.join(ROOT, 'tools/tests/t71.py'), 'utf8');
+  const gen = /GEN = r'''([\s\S]*?)'''/.exec(t71)[1];
+  g.run(gen);
+  const mergeSaves = g.get('mergeSaves'),
+    saveText = g.get('saveText'),
+    shared = g.get('shared'),
+    T = (o) => saveText(shared(o)),
+    C = (o) => JSON.parse(JSON.stringify(o));
+  let comm = 0,
+    self = 0,
+    lower = 0;
+  const N = 300;
+  for (let i = 0; i < N; i++) {
+    const a = sb.__rndSave(1000 + i),
+      b = sb.__rndSave(5000 + i);
+    const ab = mergeSaves(C(a), C(b)),
+      ba = mergeSaves(C(b), C(a));
+    if (T(ab) !== T(ba)) comm++;
+    const aa = mergeSaves(C(a), C(a)),
+      aaa = mergeSaves(C(aa), C(aa));
+    if (T(aa) !== T(aaa)) self++;
+    for (const [id, r] of Object.entries(a.lessons || {}))
+      if (!a.resetAt && !b.resetAt && ((ab.lessons[id] || {}).stars || 0) < (r.stars || 0)) lower++;
+    if (!a.resetAt && !b.resetAt && ab.xp < Math.max(a.xp, b.xp)) lower++;
+  }
+  ok(comm === 0, `merge: a with b equals b with a (${comm} of ${N} differ)`);
+  ok(self === 0, `merge: merging a merged save with itself changes nothing (${self} of ${N} differ)`);
+  ok(lower === 0, `merge: never lowers stars or XP (${lower} lowered)`);
+}
+
+/* ---- the timing adjustment's rule ---- */
+{
+  const keyLag = g.get('keyLag'),
+    run = (a, s = 20, mn = 40) => g.get('keyLagRun')({ tm: { mn, ms: mn * a, mq: mn * (a * a + s * s) } }),
+    sug = () => g.get('keyLagSuggest')(),
+    reset = () => {
+      keyLag.ms = 0;
+      keyLag.runs = [];
+      keyLag.skip = 0;
+    };
+  reset();
+  [40, 40, 40, 40].forEach((a) => run(a));
+  ok(sug() === 0, 'timing: four runs are not enough');
+  run(40);
+  ok(sug() === 40, 'timing: five steady late runs suggest their average');
+  reset();
+  [-30, -30, -30, -30, -30].forEach((a) => run(a));
+  ok(sug() === -30, 'timing: early works the same way');
+  reset();
+  [40, 40, -20, 40, 40].forEach((a) => run(a));
+  ok(sug() === 0, 'timing: mixed directions suggest nothing');
+  reset();
+  [40, 40, 40, 40, 40].forEach((a) => run(a, 90));
+  ok(sug() === 0, 'timing: an unsteady player is not "corrected"');
+  reset();
+  [400, 400, 400, 400, 400].forEach((a) => run(a));
+  ok(sug() === 150, 'timing: one suggestion is at most 150 ms');
+  reset();
+  [40, 40, 40, 40, 40].forEach((a) => run(a, 20, 12));
+  ok(keyLag.runs.length === 0, 'timing: runs with under 20 keyboard notes are not counted');
+  reset();
+}
+
+/* ---- difficulty of songs: the computed level, tried on the built-in songs ---- */
+{
+  const ARC = g.get('ARC'),
+    myLevel = g.get('myLevel'),
+    built = ARC.filter((s) => !s.mine),
+    lv = (s) => myLevel(Object.assign({}, s, { _lv: 0 })),
+    byTier = [0, 1, 2].map((t) => built.filter((s) => s.tier === t).map(lv));
+  ok(
+    built.every((s) => [1, 2, 3, 4, 5].includes(lv(s))),
+    'difficulty: every built-in song gets a level from 1 to 5',
+  );
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1),
+    m = byTier.map(mean);
+  ok(
+    m[0] <= m[1] && m[1] <= m[2],
+    `difficulty: on average the rule agrees with the hand-set tiers (${m.map((x) => x.toFixed(2)).join(' ≤ ')})`,
+  );
+  const s = built.find((x) => x.levels[2].notes.length > 20),
+    fast = JSON.parse(JSON.stringify(s));
+  fast.levels[2].tempo *= 2;
+  fast.levels[2].notes.forEach((x) => (x.pitch += [1, 3, 6, 8, 10].includes((x.pitch + 1) % 12) ? 1 : 0));
+  ok(lv(fast) >= lv(s), 'difficulty: twice as fast, with more black keys, is never easier');
+}
+
+/* ---- the road to All of Me: a fresh save is on step 1 and nothing is stored ---- */
+{
+  ok(g.get('roadAom')().at === 0, 'road: step 1 is not done before the stops are known');
+  g.run('menuStops = KOA_BUNDLE.index.regions.flatMap((r) => r.lessons)');
+  const R = g.get('roadAom')();
+  ok(R.at === 0 && R.steps[0].b === 13 && R.steps.length === 6, 'road: a fresh save is on step 1 of 6');
+  ok(!JSON.stringify(g.get('save')).includes('road'), 'road: nothing about it is stored');
+}
+
+/* ---- Arcade stars from a result: never more for a worse run ---- */
+{
+  const ls = g.get('learnStars');
+  let mono = true;
+  for (let a = 0, prev = 0; a <= 1.0001; a += 0.01) {
+    const st = ls(a);
+    if (st < prev) mono = false;
+    prev = st;
+  }
+  ok(mono && ls(1) === 5 && ls(0) === 1, 'stars: Learn stars rise with accuracy, 1 to 5');
+}
+
+/* ---- a Journey run's stars ---- */
+{
+  const ja = g.get('journeyAcc'),
+    L = { pass: { stars3: 0.9, stars2: 0.75 } },
+    c = (p, gd, t) => ({ total: t, perfect: p, good: gd, miss: t - p - gd });
+  ok(ja({ L, strays: 0 }, c(100, 0, 100)).stars === 3, 'stars: all perfect is three stars');
+  ok(ja({ L, strays: 0 }, c(0, 100, 100)).stars === 1, 'stars: all good (70%) is one star here');
+  ok(ja({ L, strays: 50 }, c(100, 0, 100)).acc === 0, 'stars: wrong keys lower the accuracy, never below 0');
+  ok(ja({ L, mode: 'wait', strays: 5 }, c(0, 0, 20)).stars === 1, 'stars: the wait mode gives one star');
+}
+
+console.log(`${n} fast checks, ${fails.length} failed`);
+console.log('failed checks:', fails);
+process.exit(fails.length ? 1 : 0);

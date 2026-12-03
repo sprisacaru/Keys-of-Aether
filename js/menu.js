@@ -93,100 +93,115 @@ function finish() {
     openIntro(G.L.id);
     return;
   }
-  const total = G.notes.length,
-    perfect = G.notes.filter((n) => n.state === 1).length,
-    good = G.notes.filter((n) => n.state === 2).length,
-    miss = total - perfect - good;
+  const c = noteCount(G);
   moreFn = null;
   coachAfter(G, false);
   resBase(G);
-  if (G.tier === 'take') {
-    save.stats.feeling = (save.stats.feeling || 0) + 1;
-    touchStreak();
-    persist();
-    dailyMark('f');
-    coachAfter(G, true);
-    $('btnMore').style.display = 'none';
-    $('btnNextStop').style.display = 'none';
-    $('resStars').textContent = '♪';
-    $('resHead').textContent = 'Your take';
-    $('resBody').innerHTML =
-      'Nobody was counting. Now press <b>Hear it back</b> and listen the way you listened to the two players: where does it lean, where does it rest, and is the last note an arrival?' +
-      (exLine(G) ? '<br>' + exLine(G) : '');
-    show('results');
-    return;
-  }
-  if (G.stakes && G.stakes.dead) {
-    coachAfter(G, false);
-    $('btnMore').style.display = 'none';
-    $('btnNextStop').style.display = 'none';
-    $('resStars').textContent = '☆☆☆';
-    $('resHead').textContent = 'The Silence holds';
-    $('resBody').innerHTML =
-      `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The slow run has no stakes: use it to learn the notes, then come back.`;
-    show('results');
-    return;
-  }
-  let acc, stars;
-  if (G.mode === 'wait') {
-    acc = total / (total + G.strays);
-    stars = 1;
-  } else {
-    acc = Math.max(0, (perfect + 0.7 * good) / total - G.strays * 0.02);
-    stars = acc >= G.L.pass.stars3 ? 3 : acc >= G.L.pass.stars2 ? 2 : acc >= 0.4 ? 1 : 0;
-  }
+  if (G.tier === 'take') return finishTake(G);
+  if (G.stakes && G.stakes.dead) return finishSilence(G, c);
+  const { acc, stars } = journeyAcc(G, c);
   $('btnMore').style.display = G.reps ? '' : 'none';
   $('btnNextStop').style.display = 'none';
-  if (G.L.trial) {
-    const st = acc >= 0.9 ? 3 : acc >= 0.8 ? 2 : acc >= 0.65 ? 1 : 0,
-      r = save.lessons['trial-r1'] || { stars: 0, best: 0 },
-      firstPass = st >= 1 && !r.stars,
-      gain = Math.round(30 + 70 * acc) + (firstPass ? 100 : 0);
-    r.stars = Math.max(r.stars, st);
-    r.best = Math.max(r.best, Math.round(acc * 100));
-    save.lessons['trial-r1'] = r;
-    save.xp += gain;
-    save.stats.reading = (save.stats.reading || 0) + (st ? 4 : 1);
-    touchStreak();
-    persist();
-    dailyMark('r');
-    chime(st >= 1);
-    moreFn = startTrial;
-    resExtra(G, { pct: acc, notes: [perfect + good, total], gain });
-    $('btnMore').style.display = '';
-    $('resStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st) + ' 👁';
-    $('resHead').textContent = st ? 'You can read music' : 'Not yet. The page will still be there tomorrow';
-    $('resBody').innerHTML =
-      `Accuracy ${Math.round(acc * 100)}% on a piece that did not exist until you pressed the button, with no falling notes · ${perfect} perfect, ${good} good, ${miss} missed. +${gain} XP.<br>` +
-      (st
-        ? 'That was reading: eyes on the staff, hands finding the keys. Every round is a new piece, so this never becomes memory.'
-        : 'Pass mark is 65%. Look one note ahead of the one you are playing, and keep going after a slip.');
-    show('results');
-    return;
-  }
-  if (G.reps) {
-    const gain = G.mode === 'wait' ? 12 : Math.round(12 + 36 * acc);
-    save.xp += gain;
-    save.reps = (save.reps || 0) + 1;
-    G.L.skills.forEach((s) => {
-      save.stats[s] = (save.stats[s] || 0) + 1;
-    });
-    touchStreak();
-    persist();
-    dailyMark('r');
-    lastReps = G.mode;
-    chime(true);
-    resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });
-    $('resStars').textContent = '∞';
-    $('resHead').textContent = 'Reps round ' + save.reps + ' done';
-    $('resBody').innerHTML =
-      (G.mode === 'wait'
-        ? `${total} fresh notes read, ${G.strays} wrong key${G.strays === 1 ? '' : 's'}.`
-        : `Accuracy ${Math.round(acc * 100)}% on music you had never seen · ${perfect} perfect, ${good} good, ${miss} missed.`) +
-      ` +${gain} XP.<br>Every round is new, so this is real sight-reading practice.`;
-    show('results');
-    return;
-  }
+  if (G.L.trial) return finishTrial(G, c, acc);
+  if (G.reps) return finishReps(G, c, acc);
+  finishStop(G, c, acc, stars);
+}
+/* how the notes of a finished run went: perfect, good, missed */
+function noteCount(G) {
+  const total = G.notes.length,
+    perfect = G.notes.filter((n) => n.state === 1).length,
+    good = G.notes.filter((n) => n.state === 2).length;
+  return { total, perfect, good, miss: total - perfect - good };
+}
+/* a Journey run's accuracy and stars (0 to 3); the wait mode always gives one star */
+function journeyAcc(G, c) {
+  if (G.mode === 'wait') return { acc: c.total / (c.total + G.strays), stars: 1 };
+  const acc = Math.max(0, (c.perfect + 0.7 * c.good) / c.total - G.strays * 0.02);
+  return { acc, stars: acc >= G.L.pass.stars3 ? 3 : acc >= G.L.pass.stars2 ? 2 : acc >= 0.4 ? 1 : 0 };
+}
+/* "Your take" on a Feel stop: nothing is scored */
+function finishTake(G) {
+  save.stats.feeling = (save.stats.feeling || 0) + 1;
+  touchStreak();
+  persist();
+  dailyMark('f');
+  coachAfter(G, true);
+  $('btnMore').style.display = 'none';
+  $('btnNextStop').style.display = 'none';
+  $('resStars').textContent = '♪';
+  $('resHead').textContent = 'Your take';
+  $('resBody').innerHTML =
+    'Nobody was counting. Now press <b>Hear it back</b> and listen the way you listened to the two players: where does it lean, where does it rest, and is the last note an arrival?' +
+    (exLine(G) ? '<br>' + exLine(G) : '');
+  show('results');
+}
+/* the boss run, lost on lives */
+function finishSilence(G, c) {
+  const { total, perfect, good } = c;
+  coachAfter(G, false);
+  $('btnMore').style.display = 'none';
+  $('btnNextStop').style.display = 'none';
+  $('resStars').textContent = '☆☆☆';
+  $('resHead').textContent = 'The Silence holds';
+  $('resBody').innerHTML =
+    `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The slow run has no stakes: use it to learn the notes, then come back.`;
+  show('results');
+}
+/* the reading trial: a new piece each time, scored on its own marks */
+function finishTrial(G, c, acc) {
+  const { total, perfect, good, miss } = c;
+  const st = acc >= 0.9 ? 3 : acc >= 0.8 ? 2 : acc >= 0.65 ? 1 : 0,
+    r = save.lessons['trial-r1'] || { stars: 0, best: 0 },
+    firstPass = st >= 1 && !r.stars,
+    gain = Math.round(30 + 70 * acc) + (firstPass ? 100 : 0);
+  r.stars = Math.max(r.stars, st);
+  r.best = Math.max(r.best, Math.round(acc * 100));
+  save.lessons['trial-r1'] = r;
+  save.xp += gain;
+  save.stats.reading = (save.stats.reading || 0) + (st ? 4 : 1);
+  touchStreak();
+  persist();
+  dailyMark('r');
+  chime(st >= 1);
+  moreFn = startTrial;
+  resExtra(G, { pct: acc, notes: [perfect + good, total], gain });
+  $('btnMore').style.display = '';
+  $('resStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st) + ' 👁';
+  $('resHead').textContent = st ? 'You can read music' : 'Not yet. The page will still be there tomorrow';
+  $('resBody').innerHTML =
+    `Accuracy ${Math.round(acc * 100)}% on a piece that did not exist until you pressed the button, with no falling notes · ${perfect} perfect, ${good} good, ${miss} missed. +${gain} XP.<br>` +
+    (st
+      ? 'That was reading: eyes on the staff, hands finding the keys. Every round is a new piece, so this never becomes memory.'
+      : 'Pass mark is 65%. Look one note ahead of the one you are playing, and keep going after a slip.');
+  show('results');
+}
+/* a reps round: fresh music for practice, XP but no stars */
+function finishReps(G, c, acc) {
+  const { total, perfect, good, miss } = c;
+  const gain = G.mode === 'wait' ? 12 : Math.round(12 + 36 * acc);
+  save.xp += gain;
+  save.reps = (save.reps || 0) + 1;
+  G.L.skills.forEach((s) => {
+    save.stats[s] = (save.stats[s] || 0) + 1;
+  });
+  touchStreak();
+  persist();
+  dailyMark('r');
+  lastReps = G.mode;
+  chime(true);
+  resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });
+  $('resStars').textContent = '∞';
+  $('resHead').textContent = 'Reps round ' + save.reps + ' done';
+  $('resBody').innerHTML =
+    (G.mode === 'wait'
+      ? `${total} fresh notes read, ${G.strays} wrong key${G.strays === 1 ? '' : 's'}.`
+      : `Accuracy ${Math.round(acc * 100)}% on music you had never seen · ${perfect} perfect, ${good} good, ${miss} missed.`) +
+    ` +${gain} XP.<br>Every round is new, so this is real sight-reading practice.`;
+  show('results');
+}
+/* a Journey stop: stars, the challenge runs, XP and the next stop */
+function finishStop(G, c, acc, stars) {
+  const { total, perfect, good, miss } = c;
   const slow = G.tier === 'slow';
   if (slow) stars = Math.min(stars, 1);
   if (slow && acc >= 0.4 && !G.L.reps && save.lessons) {

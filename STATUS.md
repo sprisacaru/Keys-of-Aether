@@ -648,3 +648,11 @@ Tested in the headless browser in the cloud sandbox only. Not verified: a real r
 - Test: new `t79` (each step in turn; the chip opens the card; nothing stored). The stand-in for his file in the test is a bare record with only a title, no notes.
 
 Tested in the headless browser in the cloud sandbox only.
+
+## 3 Dec 2026: batch 4 (paying down tech debt)
+
+- **Name clash check**: `tools/check-names.mjs` compiles all of `js/` as one script (V8 reports any let/const/class declared twice or clashing with a function), finds two top-level functions of one name (the later silently wins), top-level const/let named like a page fixture (`top`, `location`, ...), and a file in `js/` with no script tag. Runs in the automatic checks.
+- **Fast tests**: `tools/fast/harness.mjs` loads the whole game into Node with a do-nothing page (nothing drawn, no timers); `tools/fast/test-fast.mjs` checks the plain rules in under a second: the save merge on 300 random pairs from t71's generator (order does not matter, self-merge changes nothing, never lowers stars or XP; it was checked to catch a deliberately broken merge), the timing adjustment rule, Journey and Learn stars, the imported-song difficulty rule against the built-in tiers (on average it agrees with the hand-set tiers), and the road. Runs first in the automatic checks.
+- **`finish()` split** (menu.js, was 189 lines): a short dispatcher plus `noteCount`, `journeyAcc` (accuracy and stars, now tested), `finishTake`, `finishSilence`, `finishTrial`, `finishReps`, `finishStop`. Behaviour unchanged.
+- Found by the fast tests: before the Journey's stop list is known, the road's first step counted as done (0 of 0). Fixed.
+- Not done: splitting `draw`, `shLoop`, `songsSync`, `startGame` and the other long functions. Each touches drawing or sync, where a mechanical cut is riskier than it is worth without his eyes on the result; better done when that area next changes.

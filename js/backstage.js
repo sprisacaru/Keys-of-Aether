@@ -252,7 +252,7 @@ function roadAom() {
       t: 'The ground floor',
       d: 'Clear the stops of region 1: the keys, the five-finger position, the left hand, both hands together.',
       a: cleared,
-      b: o.length,
+      b: o.length || 1 /* until the stops are known, not done */,
     },
     {
       t: 'The four chords',

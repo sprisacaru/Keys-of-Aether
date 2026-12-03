@@ -31,6 +31,9 @@ jobs:
           node tools/check-lessons.mjs
           node tools/check-learn.mjs
           node tools/check-import.mjs
+          node tools/check-names.mjs
+      - name: Fast tests (the game's rules in Node, no browser)
+        run: node tools/fast/test-fast.mjs
       - name: Formatting (the code must already be formatted, so diffs stay small)
         run: npx --yes prettier@3.10.1 --check .
       - name: Bundle and syntax check
