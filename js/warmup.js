@@ -264,12 +264,16 @@ function warmFinish(G) {
   } else if (acc < 0.5)
     h = `<b>${K.kind === 'five' ? 'Five-finger drill' : 'Chords'}: ${hit} of ${total} notes.</b> That one does not count yet. Have another go, it only needs to be mostly there.`;
   else if (K.kind === 'five') {
-    xp = warmTally(1);
+    /* each hand is marked for today (8 right, 16 left); the drill counts, with its XP, once both hands are done */
+    const d = today(),
+      hb = K.hand === 'R' ? 8 : 16;
+    w.days[d] = (w.days[d] || 0) | hb;
+    if ((w.days[d] & 24) === 24) xp = warmTally(1);
     const E = warmEven(G),
       up = acc >= 0.95 && E && E.even >= 80 && w.bpm[K.hand] < WBPM1;
     if (up) w.bpm[K.hand] = Math.min(WBPM1, w.bpm[K.hand] + 6);
     persist();
-    h = `<b>Five-finger drill, ${K.hand === 'R' ? 'right' : 'left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:' + UI.good + '">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
+    h = `${(w.days[d] & 24) === 24 ? '<b>Both hands done: the five-finger drill counts for today.</b> ' : `<b>${K.hand === 'R' ? 'Right hand done. Now the left hand.' : 'Left hand done. Now the right hand.'}</b> `}<b>${K.hand === 'R' ? 'Right' : 'Left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:' + UI.good + '">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
   } else {
     xp = warmTally(2);
     const cur = w.stage[w.prog] || 0,
@@ -293,7 +297,10 @@ function renderWarm() {
     cnt = (wkI, b) => Object.keys(w.days).filter((x) => wWeek(x) === wkI && w.days[x] & b).length,
     nToday = [1, 2, 4].filter((b) => had & b).length,
     streak = (save.streak || {}).count || 0,
-    rk = arcRank();
+    rk = arcRank(),
+    /* which hands of the five-finger drill are done today (a day counted before hands were marked counts as both) */
+    hDone = { R: !!(had & 8) || !!(had & 1), L: !!(had & 16) || !!(had & 1) },
+    hNext = !hDone.R ? 'R' : !hDone.L ? 'L' : '';
   $('warmChip').innerHTML = 'Week ' + (k + 1) + `<span class="vh"> · ${nToday} of 3 today</span>`;
   $('warmToday').innerHTML =
     'Today ' +
@@ -302,7 +309,7 @@ function renderWarm() {
     `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${arcStars()} ★`;
   $('warmNote').textContent = 'Ten minutes. The drills never change; only the speed and the chords do.';
   const row = (n, title, mins, bit, body, btns) =>
-    `<div class="song wrow${had & bit ? ' done' : ''}"><div class="wNum" aria-hidden="true">${n}</div><div class="wText"><div class="wHead"><span class="t"><span class="vh">${n}. </span>${title}</span><span class="wMins">${mins}</span><span class="wDone">${had & bit ? 'Done today' : 'Not yet today'}</span></div><div class="wBody">${body}</div></div><div class="wBtns">${btns}</div></div>`;
+    `<div class="song wrow${had & bit ? ' done' : ''}"><div class="wNum" aria-hidden="true">${n}</div><div class="wText"><div class="wHead"><span class="t"><span class="vh">${n}. </span>${title}</span><span class="wMins">${mins}</span><span class="wDone">${had & bit ? 'Done today' : bit === 1 && hDone.R ? 'Right hand done · left hand next' : bit === 1 && hDone.L ? 'Left hand done · right hand next' : 'Not yet today'}</span></div><div class="wBody">${body}</div></div><div class="wBtns">${btns}</div></div>`;
   $('warmBody').innerHTML =
     '<div class="wCols"><div class="wRows">' +
     row(
@@ -311,7 +318,12 @@ function renderWarm() {
       '2 minutes a hand',
       1,
       'Up to the pinky and back, twice, then one key higher. Play it with the wrist: down and out toward the pinky, up and in toward the thumb. Scored on how even the notes are.',
-      `<button class="mBtn prim" data-warm="five" data-arg="R">Right hand · ${w.bpm.R}<span class="vh"> a minute</span></button><button class="mBtn" data-warm="five" data-arg="L">Left hand · ${w.bpm.L}<span class="vh"> a minute</span></button>`,
+      ['R', 'L']
+        .map(
+          (hd) =>
+            `<button class="mBtn${hNext === hd ? ' prim' : ''}${hDone[hd] ? ' got' : ''}" data-warm="five" data-arg="${hd}">${hDone[hd] ? '✓ ' : ''}${hd === 'R' ? 'Right' : 'Left'} hand · ${w.bpm[hd]}<span class="vh"> a minute${hDone[hd] ? ', done today' : ''}</span></button>`,
+        )
+        .join(''),
     ) +
     row(
       2,

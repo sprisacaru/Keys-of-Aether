@@ -681,3 +681,12 @@ Stefan's plan: each Journey region is a world, cleared in turn; each world teach
 
 Not verified: how his actual All of Me file's first eight bars suit World 1 (I have not seen the file); whether eight bars is the right size (a guess). Headless browser only.
 - Later the same evening: the current stop now skips the optional stops (heroic Ode, Für Elise) and leads to the All of Me stops and the final boss; they stay open to play any time. t81 checks it. t60 at iPad and phone sizes clean. Merged to main at Stefan's say-so.
+
+## 4 Dec 2026: the five-finger drill counts both hands
+
+Stefan's flag: after the right hand the drill showed "Done today" and the glow stayed on the right-hand button, with nothing on the left.
+
+- Each hand is now marked for the day (bits 8 right and 16 left in `warm.days`, merged by OR like the others, so no merge change). The drill counts, with its 20 XP and its tick on the twelve-week sheet, once both hands are done.
+- The highlighted button moves: right hand first, then left. A done hand gets a tick and a green edge; the row says "Right hand done · left hand next" in between, "Done today" after both. The results line says "Now the left hand" or "Both hands done".
+- A day already counted under the old rule (one hand) shows both hands as done.
+- t67 updated and checks the highlight moving. Headless browser only.
