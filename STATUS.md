@@ -656,3 +656,14 @@ Tested in the headless browser in the cloud sandbox only.
 - **`finish()` split** (menu.js, was 189 lines): a short dispatcher plus `noteCount`, `journeyAcc` (accuracy and stars, now tested), `finishTake`, `finishSilence`, `finishTrial`, `finishReps`, `finishStop`. Behaviour unchanged.
 - Found by the fast tests: before the Journey's stop list is known, the road's first step counted as done (0 of 0). Fixed.
 - Not done: splitting `draw`, `shLoop`, `songsSync`, `startGame` and the other long functions. Each touches drawing or sync, where a mechanical cut is riskier than it is worth without his eyes on the result; better done when that area next changes.
+
+## 3 Dec 2026: fixing the hands of his own files
+
+Asked for after he imported a one-track MIDI of a piece (no sheet music as MusicXML to be had).
+
+- **A better first guess.** A file that does not say which hand plays what used to be split at middle C. The new choice "Both hands: follow each hand (best guess)" is now the default for one-line files (`hands()` in `import/koa-import.js`): it goes chord by chord, tries every way of cutting each chord into a left and a right part, and keeps the twelve cheapest histories, where a cut costs more for a hand jumping away from where it has been, a hand stretching past an octave (counting held notes), the left hand above the right, a note on the far side of middle C from its hand, and more than five notes in a hand. Weights tuned on the built-in Arcade scores whose hands are known: 89.6% of notes land in the written hand, against 74.3% for the middle-C split (a fast test checks this). Not tuned to any song. "Split by pitch" is still offered.
+- **Fix the hands screen** (new `js/hands.js`), from "Fix the hands" in the details of any of his files: a piano roll of four bars (two on a phone), coloured by hand, with middle C dashed. Tap a note to move it to the other hand, drag across several to move them together; a white ring marks moved notes; Undo; Hear these bars (with a moving line); Guess all the hands again (asks first; undoable); Save writes the hands into his copy, which then syncs like a rename. Leaving with unsaved moves warns once. The page he was on is remembered per song (`koa_hands_page`, device only).
+- Songs already imported keep their hands until he uses Guess again or fixes them by hand.
+- Test: new `t80` (with Moonlight packed as if imported with a middle-C split: tap, drag, undo, guess again raising agreement with the written hands from 78% to 91%, hear, save, sync mark, phone layout). t64, t65, t19, t33, t68, t70, t71 clean.
+
+Tested in the headless browser in the cloud sandbox only. Not tried with his imported file or on the iPad. How well the guess fits his piece is unknown (no score to check against): on his file it moves only a few dozen notes from the middle-C split; the rest is for his ears and the fix screen.

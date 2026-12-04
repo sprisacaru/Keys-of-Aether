@@ -569,7 +569,7 @@ function myCard(s, open, t, tot, first) {
     `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
     (ren
       ? `<div class="renBox">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="mBtn gold" data-rensave="${s.id}">Save</button><button class="mBtn" data-rencancel="1">Cancel</button></div>`
-      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}${progChart(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
+      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}${progChart(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-hands="${s.id}">Fix the hands</button><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
     '</div></details></div>'
   );
 }
@@ -593,7 +593,8 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     chime(true);
     confetti();
     myDraw();
-  } else if (b.dataset.ren) {
+  } else if (b.dataset.hands) openHands(b.dataset.hands);
+  else if (b.dataset.ren) {
     renId = b.dataset.ren;
     myDraw();
   } else if (b.dataset.rencancel) {
@@ -643,6 +644,7 @@ let imp = null,
 const ROLES = [
   ['R', 'Right hand'],
   ['L', 'Left hand'],
+  ['auto', 'Both hands: follow each hand (best guess)'],
   ['split', 'Both hands: split by pitch'],
   ['spread', 'Both hands: lowest note left, rest right'],
   ['guide', 'Guide: the game plays it softly'],

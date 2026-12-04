@@ -295,6 +295,14 @@
   @media (max-width:820px){ .hubCols{flex-direction:column;margin:16px 14px 0;gap:14px} #hubTabs{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px} #hubTabs .hTab{flex:1 1 30%;height:40px;padding:0 10px;text-align:center} #hubBody{width:100%} .hGrid{grid-template-columns:1fr 1fr} .hRank{flex-wrap:wrap} }
   /* ---- Bringing in a song: the check screen, copied from design/screens/import.html. ---- */
   #impScr{display:none;position:relative;min-height:100%;padding:0 0 96px;background:var(--bg)} #impScr.on{display:block}
+  #handScr{display:none;position:relative;min-height:100%;padding:0 0 40px;background:var(--bg)} #handScr.on{display:block}
+  #hfSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #hfShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.92) 50%,#04050c 100%)}
+  .hfName{color:var(--soft);font-size:13px} .hfPanel{position:relative;margin:0 28px;padding:16px 18px}
+  .hfTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px} .hfTop b{min-width:150px;text-align:center;font-weight:600;font-size:14px} .hfTop .mBtn{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0} #hfSeek{flex:1;min-width:120px;accent-color:var(--accent)}
+  .hfKey{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)} .hfKey i{width:14px;height:10px;border-radius:3px;display:inline-block;margin-left:8px} .hfKey i.r{background:var(--accent)} .hfKey i.l{background:var(--accent2)}
+  #hfCv{display:block;width:100%;height:min(56vh,460px);border-radius:10px;background:rgba(6,8,20,.75);border:1px solid var(--line);touch-action:none;cursor:pointer}
+  .hfCount{margin:10px 0 6px;color:var(--soft);font-size:13px} .hfBtns{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:700px){ .hfPanel{margin:0 10px;padding:12px} .hfKey{display:none} }
   #impSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #impShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.92) 50%,#04050c 100%)}
   .impCols{position:relative;z-index:1;margin:34px 28px 0;display:flex;gap:16px;align-items:flex-start} .impLeft{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px} .impFile{padding:8px 24px 16px}
   .impHead{padding:14px 0;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap} .impHead>span:first-child{font-size:14px;font-weight:600;color:#fff} #impSum{font-size:12px;color:#aab2d6;text-align:right}
@@ -468,6 +476,18 @@
   <div class="gPanel impPriv"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3ddc97" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5l5 2v4c0 3.2-2.1 5.9-5 7-2.9-1.1-5-3.8-5-7v-4z"/><path d="M5.8 8.2l1.6 1.6 2.9-3.1"/></svg>Your file stays in this browser and in your own private save. It never goes into the game's public files.</div>
 </div>
 
+<div class="screen" id="handScr">
+  <div class="scrSky" id="hfSky" aria-hidden="true"></div><div class="scrShade" id="hfShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="hfBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Arcade</button><h1 class="scrTitle">Fix the hands</h1></div><div class="stR"><span class="hfName" id="hfName"></span></div></div>
+  <div class="gPanel hfPanel">
+    <div class="hfTop"><button class="mBtn" id="hfPrev" aria-label="Earlier bars"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg></button><b id="hfPage"></b><button class="mBtn" id="hfNext" aria-label="Later bars"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button><input type="range" id="hfSeek" min="0" step="1" aria-label="Go to a bar"><span class="hfKey"><i class="r"></i>Right hand<i class="l"></i>Left hand</span></div>
+    <canvas id="hfCv" aria-label="The notes of these bars, coloured by hand"></canvas>
+    <p class="hfCount" id="hfCount"></p>
+    <div class="hfBtns"><button class="mBtn" id="hfHear">Hear these bars</button><button class="mBtn" id="hfUndo">Undo</button><button class="mBtn" id="hfGuess">Guess all the hands again</button><button class="mBtn prim" id="hfSave">Save</button></div>
+    <p class="impFoot">Tap a note to move it to the other hand; drag across several to move them together. A white ring marks a note you moved. The dashed line is middle C. Nothing changes in the Arcade until you press Save.</p>
+  </div>
+</div>
+
 <div class="screen resScr" id="arcRes">
   <div class="scrSky resSky" aria-hidden="true"></div><div class="scrShade resShade" aria-hidden="true"></div>
   <div class="resCol"><div class="resLab" id="arHead"></div><h1 class="resTitle" id="arTitle"></h1><div class="resSub" id="arSub"></div><div class="stars resStars" id="arStars"></div><div class="resBig" id="arPct"></div><div class="resLab wide" id="arPctL">NOTES ON TIME</div></div>
@@ -530,6 +550,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/songs.js"></script>
 <script src="js/arcade.js"></script>
 <script src="js/warmup.js"></script>
+<script src="js/hands.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/backstage.js"></script>
 <script src="js/hooks.js"></script>

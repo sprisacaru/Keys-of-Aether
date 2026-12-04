@@ -78,3 +78,6 @@ jobs:
       - name: Road to All of Me (t79)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t79
+      - name: Fix the hands (t80)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t80

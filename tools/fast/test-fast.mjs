@@ -139,6 +139,29 @@ const g = load(),
   ok(ja({ L, mode: 'wait', strays: 5 }, c(0, 0, 20)).stars === 1, 'stars: the wait mode gives one star');
 }
 
+/* ---- the hand guesser for files that do not say which hand plays what, against the built-in scores ---- */
+{
+  const I = g.get('KOA_IMPORT'),
+    real = g.get('ARC').filter((x) => !x.mine && x.real);
+  let m = 0,
+    f = 0,
+    t = 0;
+  real.forEach((x) => {
+    const N = x.levels[2].notes.filter((y) => typeof y.pitch === 'number'),
+      H = I.hands(N.map((y) => ({ p: y.pitch, s: y.start, l: y.len })));
+    N.forEach((y, i) => {
+      t++;
+      if (H[i] === y.hand) m++;
+      if ((y.pitch >= 60 ? 'R' : 'L') === y.hand) f++;
+    });
+  });
+  ok(
+    m / t >= 0.88 && m > f,
+    `hands: the guess puts ${((100 * m) / t).toFixed(1)}% of notes of the real scores in the written hand (middle-C split: ${((100 * f) / t).toFixed(1)}%)`,
+  );
+  console.log(`hands: ${((100 * m) / t).toFixed(1)}% right, middle-C split ${((100 * f) / t).toFixed(1)}%`);
+}
+
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

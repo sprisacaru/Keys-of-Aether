@@ -74,6 +74,10 @@ window.__koa = {
     return mic;
   },
   openSettings,
+  openHands,
+  get hf() {
+    return hf;
+  },
   openShrine,
   answer,
   get shrine() {
