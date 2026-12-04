@@ -81,3 +81,6 @@ jobs:
       - name: Fix the hands (t80)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t80
+      - name: World 1 final boss (t81)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t81

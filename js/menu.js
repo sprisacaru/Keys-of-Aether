@@ -209,6 +209,11 @@ function finishStop(G, c, acc, stars) {
     r1.slow = true;
   }
   const r = save.lessons[G.L.id] || { stars: 0, best: 0 },
+    worldNow =
+      G.L.final &&
+      !G.tier &&
+      stars >= 1 &&
+      !(r.stars >= 1) /* the world's final boss, beaten for the first time */,
     first = stars > r.stars,
     passedTier = G.tier && !slow && stars >= 2,
     newBadge = passedTier && !r[G.tier];
@@ -243,13 +248,15 @@ function finishStop(G, c, acc, stars) {
       : stars >= 2
         ? G.tier
           ? 'Challenge passed!'
-          : G.L.boss
-            ? 'The Silence breaks!'
-            : G.L.heroic
-              ? 'Heroic clear!'
-              : G.L.quest
-                ? 'Song cleared!'
-                : 'The grid lights up'
+          : G.L.final
+            ? 'Final boss down!'
+            : G.L.boss
+              ? 'The Silence breaks!'
+              : G.L.heroic
+                ? 'Heroic clear!'
+                : G.L.quest
+                  ? 'Song cleared!'
+                  : 'The grid lights up'
         : stars === 1
           ? slow
             ? 'Cleared at slow speed. Now full speed'
@@ -268,6 +275,11 @@ function finishStop(G, c, acc, stars) {
     const o = order(),
       n = o[o.indexOf(G.L.id) + 1];
     $('btnNextStop').style.display = n && unlocked(n) ? '' : 'none';
+  }
+  if (worldNow) {
+    $('resHead').textContent = 'World 1 clear!';
+    $('resBody').innerHTML +=
+      '<br>You played the opening of All of Me with both hands. World 2 is next on the map.';
   }
   if (exLine(G)) $('resBody').innerHTML += '<br>' + exLine(G);
   resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });

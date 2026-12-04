@@ -1,0 +1,39 @@
+{
+ "region": 1,
+ "id": "r1-15-final-aom",
+ "title": "FINAL BOSS · All of Me",
+ "final": true,
+ "advanced": true,
+ "fromSong": {
+  "slot": "song-allofme",
+  "bars": 8,
+  "hand": "both"
+ },
+ "timeSig": [
+  4,
+  4
+ ],
+ "key": "C",
+ "tempo": 80,
+ "hand": "both",
+ "pass": {
+  "stars2": 0.7,
+  "stars3": 0.9
+ },
+ "skills": [
+  "technique",
+  "reading",
+  "rhythm"
+ ],
+ "introduces": {
+  "pitches": [],
+  "lengths": []
+ },
+ "technique": {
+  "title": "Two hands, one song",
+  "feel": "Same bars as the stop before, now with the left hand. Three lives at full speed, as with every boss; the slow run has none, so learn it there first."
+ },
+ "theory": [],
+ "intro": "The opening of All of Me, both hands, from your own file. Beat it to clear World 1.",
+ "notes": []
+}

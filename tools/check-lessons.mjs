@@ -32,6 +32,12 @@ for (const region of idx.regions) {
     ])
       if (l[f] == null) err(id, `missing field "${f}"`);
     if (l.id !== id) err(id, 'id does not match file name');
+    if (l.fromSong) {
+      /* filled on his device from his own file: the repo must hold no notes for it */
+      if (l.notes.length) err(id, 'a stop made from his file must not carry notes in the repo');
+      console.log(`ok   ${id} (from his ${l.fromSong.slot} file, ${l.fromSong.bars} bars)`);
+      continue;
+    }
     (l.introduces?.pitches || []).forEach((p) => taughtP.add(midi(p)));
     (l.introduces?.lengths || []).forEach((x) => taughtL.add(x));
     const bar = (l.timeSig[0] * 4) / l.timeSig[1];

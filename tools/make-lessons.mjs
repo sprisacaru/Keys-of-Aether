@@ -268,7 +268,7 @@ const lessons = [
   L(
     {
       id: 'r1-07-boss-ode',
-      title: 'BOSS · Ode to Joy',
+      title: 'MINI-BOSS · Ode to Joy',
       boss: true,
       tempo: 92,
       skills: ['technique', 'reading', 'rhythm'],
@@ -387,6 +387,53 @@ const lessons = [
     'r:2 E5:.5:5 D#5:.5:4 | E5:.5:5 D#5:.5:4 E5:.5:5 B4:.5:2 D5:.5:4 C5:.5:3 | A4:1:1 r:.5 C4:.5:1 E4:.5:2 A4:.5:4 | B4:1:5 r:.5 E4:.5:1 G#4:.5:2 B4:.5:4 | C5:1:5 r:.5 E4:.5:1 E5:.5:5 D#5:.5:4 | E5:.5:5 D#5:.5:4 E5:.5:5 B4:.5:2 D5:.5:4 C5:.5:3 | A4:1:1 r:.5 C4:.5:1 E4:.5:2 A4:.5:4 | B4:1:5 r:.5 E4:.5:1 C5:.5:4 B4:.5:3 | A4:3:2',
     'r:3 | r:3 | A2:.5:5 E3:.5:2 A3:.5:1 r:1.5 | E2:.5:5 E3:.5:1 G#3:.5:2 r:1.5 | A2:.5:5 E3:.5:2 A3:.5:1 r:1.5 | r:3 | A2:.5:5 E3:.5:2 A3:.5:1 r:1.5 | E2:.5:5 E3:.5:1 G#3:.5:2 r:1.5 | A2:.5:5 E3:.5:2 A3:2:1',
   ),
+  /* The world's final boss: the opening of All of Me, from his own file. No notes are written here (his files
+     never enter the game's files): the game fills these two stops from the file on his device, eight bars from
+     the first bar with notes, and writes the notes about them from what it finds. */
+  {
+    region: 1,
+    id: 'r1-14-aom-rh',
+    title: 'SONG · All of Me, right hand',
+    quest: true,
+    advanced: true,
+    fromSong: { slot: 'song-allofme', bars: 8, hand: 'R' },
+    timeSig: [4, 4],
+    key: 'C',
+    tempo: 80,
+    hand: 'R',
+    pass: { stars2: 0.7, stars3: 0.9 },
+    skills: ['technique', 'reading'],
+    introduces: { pitches: [], lengths: [] },
+    technique: {
+      title: 'Melody first',
+      feel: 'This is the tune you will sing. Play it with the slow run until it sits under your fingers, and hum along: the right hand and the voice follow the same line.',
+    },
+    theory: [],
+    intro: 'The opening of All of Me, right hand only, from your own file.',
+    notes: [],
+  },
+  {
+    region: 1,
+    id: 'r1-15-final-aom',
+    title: 'FINAL BOSS · All of Me',
+    final: true,
+    advanced: true,
+    fromSong: { slot: 'song-allofme', bars: 8, hand: 'both' },
+    timeSig: [4, 4],
+    key: 'C',
+    tempo: 80,
+    hand: 'both',
+    pass: { stars2: 0.7, stars3: 0.9 },
+    skills: ['technique', 'reading', 'rhythm'],
+    introduces: { pitches: [], lengths: [] },
+    technique: {
+      title: 'Two hands, one song',
+      feel: 'Same bars as the stop before, now with the left hand. Three lives at full speed, as with every boss; the slow run has none, so learn it there first.',
+    },
+    theory: [],
+    intro: 'The opening of All of Me, both hands, from your own file. Beat it to clear World 1.',
+    notes: [],
+  },
 ];
 for (const l of lessons) writeFileSync(`lessons/${l.id}.json`, JSON.stringify(l, null, 1));
 writeFileSync(

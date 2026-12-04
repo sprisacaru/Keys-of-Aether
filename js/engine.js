@@ -211,7 +211,7 @@ function startGame(mode, tier, L0) {
     ex: { holdN: 0, holdOk: 0, touchN: 0, touchOk: 0, pedN: 0, pedOk: 0 },
     beat: -bar - 0.001,
     two: notes.some((n) => n.hand === 'L'),
-    bossy: !!(L.boss || L.heroic),
+    bossy: !!(L.boss || L.heroic || L.final),
     onPress(m, t, src) {
       if (this.mode === 'listen' || this.done) return;
       const byMic = src === 'mic',
