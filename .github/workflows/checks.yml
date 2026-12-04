@@ -84,3 +84,6 @@ jobs:
       - name: World 1 final boss (t81)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t81
+      - name: Menu glow and XP card (t82)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t82

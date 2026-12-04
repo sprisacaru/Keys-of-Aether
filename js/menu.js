@@ -27,6 +27,11 @@ function renderToday() {
     dot = (on) => `<span class="dot${on ? ' on' : ''}" aria-hidden="true"></span>`,
     n = (save.streak || {}).count || 0,
     saveState = !cloud ? '' : cloudOk === true ? ' ok' : cloudOk === false ? ' warnc' : '';
+  /* the glow says what to do next: the Warm-up until today's three drills are done, then Journey and Arcade */
+  const warmDone = (had & 7) === 7;
+  $('btnWarm').classList.toggle('first', !warmDone);
+  $('btnStart').classList.toggle('first', warmDone);
+  $('btnArcade').classList.toggle('first', warmDone);
   /* today's three warm-up drills show on the Warm-up door itself */
   $('tsWarm').innerHTML = 'Today ' + [1, 2, 4].map((b) => dot(had & b)).join('');
   {

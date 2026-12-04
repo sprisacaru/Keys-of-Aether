@@ -690,3 +690,9 @@ Stefan's flag: after the right hand the drill showed "Done today" and the glow s
 - The highlighted button moves: right hand first, then left. A done hand gets a tick and a green edge; the row says "Right hand done · left hand next" in between, "Done today" after both. The results line says "Now the left hand" or "Both hands done".
 - A day already counted under the old rule (one hand) shows both hands as done.
 - t67 updated and checks the highlight moving. Headless browser only.
+
+## 4 Dec 2026: the menu glow follows the day; where the XP went
+
+- **Menu glow.** The Warm-up door used to glow all the time. Now it glows until today's three drills are done; then Journey and Arcade glow instead (the same highlight, `first` class, set in `renderToday`).
+- **XP.** Stefan saw his XP drop from about 1,000 to 378 after unlocking one of his files. Checked the sums: the XP to spend is everything earned minus every purchase (shop items, themes, sounds, song slots, and each file unlocked by its price, 600 to 3,000 XP by difficulty); nothing else takes XP, and earned XP is merged by taking the larger side. An unlock of his file at the lowest price (600) explains the drop; I cannot see his save to confirm. Backstage's player card now has "Where your XP went": earned, spent, to spend, and each purchase with its price.
+- Test: new `t82`. t42, t67, t60 (iPad) clean. Headless browser only.

@@ -292,6 +292,21 @@ function roadAom() {
   const at = steps.findIndex((x) => x.a < x.b);
   return { steps, at: at < 0 ? steps.length : at };
 }
+/* where the XP went: everything earned, each thing bought with its price, and what is left */
+function xpHtml() {
+  const own = save.owned || {},
+    rows = SHOP.filter((it) => own[it.id] && it.price).map((it) => [it.name, it.price]);
+  for (const k in own)
+    if (k.slice(0, 3) === 'my:' && typeof own[k] === 'number') {
+      const s = ARC.find((x) => x.mine && myKey(x) === k);
+      rows.push([(s ? s.title : 'One of your files') + ' (your file, unlocked)', own[k]]);
+    }
+  return `<div class="card" id="xpCard"><h2 class="disp">Where your XP went</h2><p>${totalXp().toLocaleString()} XP earned, ${spent().toLocaleString()} spent, <b style="color:var(--gold)">${wallet().toLocaleString()} to spend</b>.</p>${
+    rows.length
+      ? `<div class="small" style="margin-top:6px">${rows.map((r) => `${hesc(r[0])} · ${r[1].toLocaleString()} XP`).join('<br>')}</div>`
+      : '<p class="small">Nothing bought yet.</p>'
+  }<p class="small" style="margin-top:8px">Earned XP never goes down; spending only moves it into what you bought. XP earned on two devices before they sync is counted once, from the device with more.</p></div>`;
+}
 function roadHtml() {
   const R = roadAom();
   return `<div class="card" id="roadAom"><h2 class="disp">The road to All of Me · step ${Math.min(R.at + 1, 6)} of 6</h2>${R.steps
@@ -326,7 +341,7 @@ function hubDraw() {
     el.innerHTML =
       rankPanel +
       `<div class="card"><h2 class="disp">Level ${1 + Math.floor(save.xp / 200)} · day streak ${save.streak.count}</h2><p>Journey ${save.xp.toLocaleString()} XP · Arcade ${arcSave().xp.toLocaleString()} XP</p><p class="small" style="margin-top:8px">${dailyHtml()}</p><div class="small" style="margin-top:10px"><b style="color:var(--ink)">This week</b> · ${Math.min(weekGet().got, weekGet().goal)} of ${weekGet().goal} XP${weekGet().got >= weekGet().goal ? ' · <b style="color:var(--gold)">goal met</b>' : ''}</div><div class="bar"><i style="width:${Math.min(100, Math.round((100 * weekGet().got) / weekGet().goal))}%"></i></div></div>
-        ${roadHtml()}<div class="card"><h2 class="disp">The three goals · world 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
+        ${roadHtml()}${xpHtml()}<div class="card"><h2 class="disp">The three goals · world 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
         <div class="card"><h2 class="disp">Badges · ${B.filter((b) => b[2]).length} of ${B.length}</h2><div class="grid2">${B.map((b) => `<div class="badge${b[2] ? '' : ' off'}"><b>${b[2] ? '🏅' : '🔒'} ${b[0]}</b><div class="small">${b[1]}</div></div>`).join('')}</div></div>`;
   }
   if (hubTab === 'mastery') {
