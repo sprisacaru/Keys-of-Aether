@@ -38,6 +38,7 @@ async def main():
         ok(await pg.evaluate("() => !unlocked('r1-14-aom-rh') && !unlocked('r1-15-final-aom')"), 'with the file, still shut until he gets there')
         # clear the core stops (not the optional heroic or Für Elise ones) and the right-hand stop
         await pg.evaluate("""() => { const s = window.__koa.save; order().forEach((id) => { const L = lessons[id]; if (!L.heroic && !(L.advanced && !L.fromSong) && !L.final) s.lessons[id] = { stars: 2, best: 90 }; }); renderMap(); }""")
+        ok(await pg.evaluate("() => frontier()") == 'r1-15-final-aom', 'the current stop skips the optional ones and leads to the final boss')
         ok(await pg.evaluate("() => unlocked('r1-15-final-aom')"), 'the final boss opens when every core stop is cleared (Für Elise and heroic are optional)')
         await pg.evaluate("() => openIntro('r1-15-final-aom')"); await pg.wait_for_timeout(300)
         it = await pg.evaluate("() => ({ n: document.getElementById('inStopN').textContent, t: document.getElementById('inTitle').textContent, th: document.getElementById('inTheory').textContent })")

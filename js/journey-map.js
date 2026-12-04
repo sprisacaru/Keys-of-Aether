@@ -137,14 +137,16 @@ const unlocked = (id) => {
   if (l.fromSong && l.needFile) return false;
   if (l.final)
     /* the final boss: every stop before it cleared, except the optional heroic and Für Elise ones */
-    return o
-      .slice(0, i)
-      .every((x) => starsOf(x) >= 1 || lessons[x].heroic || (lessons[x].advanced && !lessons[x].fromSong));
+    return o.slice(0, i).every((x) => starsOf(x) >= 1 || optional(x));
   return i === 0 || bossDown || starsOf(o[i - 1]) >= 1;
 };
+/* optional stops (the heroic run, Für Elise): open, but the road leads past them to the world's final boss */
+const optional = (id) =>
+  lessons[id].heroic || (lessons[id].advanced && !lessons[id].fromSong && !lessons[id].final);
 const frontier = () => {
   const o = order();
   return (
+    o.find((id) => unlocked(id) && starsOf(id) < 1 && !lessons[id].boss && !optional(id)) ||
     o.find((id) => unlocked(id) && starsOf(id) < 1 && !lessons[id].boss) ||
     o.find((id) => starsOf(id) < 1) ||
     o[o.length - 1]

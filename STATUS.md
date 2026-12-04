@@ -680,3 +680,4 @@ Stefan's plan: each Journey region is a world, cleared in turn; each world teach
 - Test: new `t81` (with When the Saints packed as his file). t19, t22b, t13, t33, t67, t68 and the rest clean.
 
 Not verified: how his actual All of Me file's first eight bars suit World 1 (I have not seen the file); whether eight bars is the right size (a guess). Headless browser only.
+- Later the same evening: the current stop now skips the optional stops (heroic Ode, Für Elise) and leads to the All of Me stops and the final boss; they stay open to play any time. t81 checks it. t60 at iPad and phone sizes clean. Merged to main at Stefan's say-so.
