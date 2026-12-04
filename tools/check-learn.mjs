@@ -85,6 +85,8 @@ const FEEL = win.KOA_FEEL || {},
   );
 for (const id of lessonIds) {
   const F = FEEL[id];
+  /* a stop made from his own file has no Feel part: Feel plays phrases written into the game, and his songs are not */
+  if (!F && JSON.parse(fs.readFileSync('lessons/' + id + '.json')).fromSong) continue;
   if (!F) {
     errs.push(`feel: stop ${id} has no Feel part`);
     continue;

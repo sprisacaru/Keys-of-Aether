@@ -136,7 +136,7 @@ function badges() {
     ['Scholar', 'Pass every lesson in region 1', passed >= SHRINES.length && SHRINES.length > 0],
     ['First light', 'Clear your first stop', cleared >= 1],
     ['The Silence breaks', 'Beat the region 1 boss', starsOf(bossId()) >= 1],
-    ['Region 1 complete', 'Clear every stop', cleared >= o.length],
+    ['World 1 clear', 'Clear every stop', cleared >= o.length],
     ['Reader', 'Pass the reading trial', starsOf('trial-r1') >= 1],
     ['From the soul', 'Do Feel on five stops', feels >= 5],
     ['On stage', 'Earn 8 Arcade stars', arcStars() >= 8],
@@ -236,7 +236,9 @@ function weekGet() {
 /* ---------- The road to All of Me: the headline goal as six steps, all worked out from what is already saved ----------
    Nothing new is stored. The song itself comes only from his own file (never from this repo). */
 function roadAom() {
-  const o = (index ? order() : menuStops) || [] /* the menu knows the stops before the Journey is opened */,
+  /* the menu knows the stops before the Journey is opened; World 1's two All of Me stops are not part of this step
+     (they need the file, which is step 4) */
+  const o = ((index ? order() : menuStops) || []).filter((id) => !/-aom/.test(id)),
     cleared = o.filter((id) => starsOf(id) >= 1).length,
     w = save.warm || {},
     stg =
@@ -250,7 +252,7 @@ function roadAom() {
   const steps = [
     {
       t: 'The ground floor',
-      d: 'Clear the stops of region 1: the keys, the five-finger position, the left hand, both hands together.',
+      d: 'Clear the stops of World 1 on the Journey: the keys, the five-finger position, the left hand, both hands together. Its final boss is the opening of All of Me itself.',
       a: cleared,
       b: o.length || 1 /* until the stops are known, not done */,
     },
@@ -324,7 +326,7 @@ function hubDraw() {
     el.innerHTML =
       rankPanel +
       `<div class="card"><h2 class="disp">Level ${1 + Math.floor(save.xp / 200)} · day streak ${save.streak.count}</h2><p>Journey ${save.xp.toLocaleString()} XP · Arcade ${arcSave().xp.toLocaleString()} XP</p><p class="small" style="margin-top:8px">${dailyHtml()}</p><div class="small" style="margin-top:10px"><b style="color:var(--ink)">This week</b> · ${Math.min(weekGet().got, weekGet().goal)} of ${weekGet().goal} XP${weekGet().got >= weekGet().goal ? ' · <b style="color:var(--gold)">goal met</b>' : ''}</div><div class="bar"><i style="width:${Math.min(100, Math.round((100 * weekGet().got) / weekGet().goal))}%"></i></div></div>
-        ${roadHtml()}<div class="card"><h2 class="disp">The three goals · region 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
+        ${roadHtml()}<div class="card"><h2 class="disp">The three goals · world 1 of 7</h2>${bar('Play the piano', o.filter((id) => starsOf(id) >= 1).length, o.length, 'stops cleared')}${bar('Understand the why', SHRINES.filter((S) => save.shrines[S.id]).length, SHRINES.length, 'lessons passed')}${bar('Feel it', o.filter((id) => save.shrines['feel-' + id]).length, o.length, 'Feel parts done')}<p class="small">The finish line is the end of region 7: explain why the piano is the way it is, and play Für Elise complete and All of Me in full. Reading sheet music is optional: switch it on in the play screen whenever you are curious, and take it up properly later if you want to. Beyond it, the encore, and at the very top Ravel's Une barque sur l'océan.</p></div>
         <div class="card"><h2 class="disp">Badges · ${B.filter((b) => b[2]).length} of ${B.length}</h2><div class="grid2">${B.map((b) => `<div class="badge${b[2] ? '' : ' off'}"><b>${b[2] ? '🏅' : '🔒'} ${b[0]}</b><div class="small">${b[1]}</div></div>`).join('')}</div></div>`;
   }
   if (hubTab === 'mastery') {

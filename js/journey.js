@@ -668,14 +668,14 @@ function staffSVG(o) {
 // ---------------- Intro ----------------
 let current = null;
 function openIntro(id) {
+  songStops();
   current = lessons[id];
   const L = current,
     [lo, hi] = rangeOf(L),
     r = rec(id);
   {
     const o = order();
-    $('inStopN').textContent =
-      'Stop ' + (o.indexOf(id) + 1) + ' of ' + o.length + (L.boss ? ' · boss' : L.heroic ? ' · heroic' : '');
+    $('inStopN').textContent = 'Stop ' + (o.indexOf(id) + 1) + ' of ' + o.length + stopTag(L);
   }
   $('inTitle').textContent = stopName(L);
   $('inLead').textContent = L.intro;

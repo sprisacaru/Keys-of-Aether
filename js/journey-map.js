@@ -8,6 +8,7 @@ async function loadLessons() {
     index = window.KOA_BUNDLE.index;
     Object.assign(lessons, window.KOA_BUNDLE.lessons);
     $('btnTest').style.display = 'none';
+    songStops();
     return;
   }
   index = await (await fetch('lessons/index.json')).json();
@@ -18,6 +19,109 @@ async function loadLessons() {
         lessons[id] = await (await fetch('lessons/' + id + '.json')).json();
       }),
   );
+  songStops();
+}
+/* ---- stops made from his own file (the world's final boss) ----
+   The repo holds only the stop's frame; the notes come from his file on this device, eight bars from the first
+   bar that has notes, and the notes about the stop are worked out from what is found. Without the file the stop
+   stays shut and says how to open it. */
+const POS = [
+  ['C', 60],
+  ['G', 67],
+  ['F', 65],
+]; /* the three five-finger positions World 1 teaches, right hand, by their thumb note */
+function songStops() {
+  for (const id in lessons) {
+    const L = lessons[id],
+      F = L.fromSong;
+    if (!F) continue;
+    const all = ARC.filter((s) => s.mine && myKey(s) === F.slot),
+      s = all[all.length - 1];
+    if (!L._frame) L._frame = { intro: L.intro, theory: L.theory, tempo: L.tempo };
+    if (!s) {
+      Object.assign(L, {
+        notes: [],
+        needFile: true,
+        songId: '',
+        intro: 'Bring in your All of Me file in the Arcade to open this stop.',
+        theory: [],
+      });
+      continue;
+    }
+    const hi = s.levels[2],
+      bar = s.timeSig[0],
+      first = Math.min(...hi.notes.map((n) => n.start)),
+      b0 = Math.floor(first / bar + 1e-6),
+      t0 = b0 * bar,
+      t1 = t0 + F.bars * bar,
+      notes = hi.notes
+        .filter(
+          (n) => n.start >= t0 - 1e-6 && n.start < t1 - 1e-6 && (F.hand === 'both' || n.hand === F.hand),
+        )
+        .map((n) => ({
+          pitch: n.pitch,
+          start: n.start - t0,
+          len: Math.min(n.len, t1 - n.start),
+          hand: n.hand,
+          finger: 0,
+          vel: n.vel,
+        }));
+    const R = notes.filter((n) => n.hand === 'R').map((n) => n.pitch),
+      Lh = notes.filter((n) => n.hand === 'L').map((n) => n.pitch),
+      nmK = (m) => (FLAT_KEYS.includes(s.key) ? NAMESF : NAMES)[m % 12] + (Math.floor(m / 12) - 1),
+      /* how many right-hand notes are notes of each five-finger position World 1 teaches (by note name, any octave) */
+      fit = POS.map(([k, th]) => {
+        /* the same shape from each thumb note: C D E F G, G A B C D, F G A B-flat C */
+        const set = [0, 2, 4, 5, 7].map((x) => (th + x) % 12);
+        return [k, R.filter((p) => set.includes(p % 12)).length];
+      }).sort((a, b) => b[1] - a[1]),
+      sig = {
+        C: 'no sharps or flats',
+        G: 'one sharp, F sharp',
+        D: 'two sharps',
+        A: 'three sharps',
+        E: 'four sharps',
+        F: 'one flat, B flat',
+        Bb: 'two flats',
+        Eb: 'three flats',
+        Ab: 'four flats',
+        Db: 'five flats',
+      }[s.key],
+      theory = [];
+    if (sig)
+      theory.push({
+        q: 'Key of ' + s.key.replace('b', ' flat').replace('#', ' sharp'),
+        a: `Your file is written in ${s.key.replace('b', ' flat').replace('#', ' sharp')}: ${sig}. ${s.key === 'G' ? 'G is the second hand position you learned in World 1: the F sharp is the black key just right of F.' : 'That is the home note the song keeps returning to.'}`,
+      });
+    if (R.length)
+      theory.push({
+        q: 'Where your right hand sits',
+        a: `The tune runs from ${nmK(Math.min(...R))} to ${nmK(Math.max(...R))}, ${R.length} notes in these ${F.bars} bars. ${fit[0][1]} of them fall under the ${fit[0][0]} position from World 1; the rest need the hand to move, which is what the three-homes stop practised.`,
+      });
+    if (Lh.length)
+      theory.push({
+        q: 'The left hand',
+        a: `It plays ${Lh.length} notes, from ${nmK(Math.min(...Lh))} to ${nmK(Math.max(...Lh))}. Learn the right hand first (the stop before this one), then add the left with the slow run.`,
+      });
+    Object.assign(L, {
+      notes,
+      needFile: false,
+      songId: s.id,
+      key: s.key,
+      timeSig: s.timeSig,
+      tempo: hi.tempo,
+      pedal:
+        F.hand === 'both'
+          ? (hi.pedal || [])
+              .filter((p) => p[0] >= t0 && p[0] < t1)
+              .map((p) => [p[0] - t0, Math.min(p[1], t1) - t0])
+          : [],
+      intro:
+        L._frame.intro +
+        ` Bars ${b0 + 1} to ${b0 + F.bars}${F.hand === 'R' ? ', the melody' : ''}, at ${hi.tempo} beats a minute.`,
+      theory,
+    });
+  }
 }
 const order = () => index.regions.flatMap((r) => r.lessons);
 const rec = (id) => save.lessons[id] || {};
@@ -30,6 +134,12 @@ const unlocked = (id) => {
     bossDown = starsOf(bossId()) >= 1;
   if (l.boss) return true;
   if (l.heroic) return bossDown;
+  if (l.fromSong && l.needFile) return false;
+  if (l.final)
+    /* the final boss: every stop before it cleared, except the optional heroic and Für Elise ones */
+    return o
+      .slice(0, i)
+      .every((x) => starsOf(x) >= 1 || lessons[x].heroic || (lessons[x].advanced && !lessons[x].fromSong));
   return i === 0 || bossDown || starsOf(o[i - 1]) >= 1;
 };
 const frontier = () => {
@@ -218,7 +328,8 @@ function townSvg(k, state, big, wait) {
       '</svg>',
   };
 }
-const stopName = (L) => String(L.title || '').replace(/^(BOSS|HEROIC|SONG) · /, ''),
+const stopName = (L) => String(L.title || '').replace(/^(MINI-BOSS|FINAL BOSS|BOSS|HEROIC|SONG) · /, ''),
+  stopTag = (L) => (L.final ? ' · final boss' : L.boss ? ' · mini-boss' : L.heroic ? ' · heroic' : ''),
   xpChip = () => {
     const rk = arcRank();
     return `<span class="xp">${wallet().toLocaleString()} XP</span><span class="sep">·</span>${rk[1]}<span class="sep">·</span>${arcStars()} ★`;
@@ -235,7 +346,10 @@ function mapFit() {
   st.style.setProperty('--tap', (44 / k).toFixed(1) + 'px'); /* every town can be touched in a 44px square */
 }
 window.addEventListener('resize', mapFit);
+/* World 1 is cleared when its final boss is beaten */
+const worldClear = () => order().some((id) => lessons[id].final && starsOf(id) >= 1);
 function renderMap() {
+  songStops();
   const o = order(),
     n = o.length,
     cur = frontier(),
@@ -250,7 +364,7 @@ function renderMap() {
     moment = fresh.length > 0;
   mapSeen = new Set(o.filter((id) => starsOf(id) >= 1));
   $('mapXp').innerHTML = xpChip();
-  $('mapRegLab').textContent = 'Region ' + index.regions[0].id + ' of 7';
+  $('mapRegLab').textContent = 'World ' + index.regions[0].id + ' of 7';
   $('mapRegion').textContent = index.regions[0].name;
   $('mapProgN').textContent = doneN;
   $('mapProgOf').textContent = 'of ' + n + ' stops';
@@ -329,7 +443,7 @@ function renderMap() {
     if (isCur) {
       const flip = x + 70 + 240 > MAP_W - 28,
         top = Math.max(150, y - th - 145);
-      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${l.boss ? ' · boss' : l.heroic ? ' · heroic' : ''}</span></div>`;
+      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${stopTag(l)}</span></div>`;
       h += `<div aria-hidden="true" class="tHair${fade}left:${px(flip ? x - 22 : x + 22)};top:${px(top + 100)};transform:rotate(${flip ? -138 : -42}deg);"></div>`;
     }
   }
@@ -343,9 +457,9 @@ function renderMap() {
     const S = stepState(cur),
       r = rec(cur),
       i = o.indexOf(cur);
-    $('mapCurLab').textContent = all
-      ? 'Region complete · stop ' + (i + 1)
-      : 'Current stop · ' + (i + 1) + (L.boss ? ' · boss' : L.heroic ? ' · heroic' : '');
+    $('mapCurLab').textContent = worldClear()
+      ? 'World 1 clear · World 2 is next'
+      : 'Current stop · ' + (i + 1) + stopTag(L);
     $('mapCurT').textContent = stopName(L);
     $('mapCurS').innerHTML =
       (S.has[0] ? `<span class="${S.done[0] ? 'ok' : ''}">Learn${S.done[0] ? ' ✓' : ''}</span>` : '') +

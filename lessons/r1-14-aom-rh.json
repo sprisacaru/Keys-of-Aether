@@ -1,0 +1,38 @@
+{
+ "region": 1,
+ "id": "r1-14-aom-rh",
+ "title": "SONG · All of Me, right hand",
+ "quest": true,
+ "advanced": true,
+ "fromSong": {
+  "slot": "song-allofme",
+  "bars": 8,
+  "hand": "R"
+ },
+ "timeSig": [
+  4,
+  4
+ ],
+ "key": "C",
+ "tempo": 80,
+ "hand": "R",
+ "pass": {
+  "stars2": 0.7,
+  "stars3": 0.9
+ },
+ "skills": [
+  "technique",
+  "reading"
+ ],
+ "introduces": {
+  "pitches": [],
+  "lengths": []
+ },
+ "technique": {
+  "title": "Melody first",
+  "feel": "This is the tune you will sing. Play it with the slow run until it sits under your fingers, and hum along: the right hand and the voice follow the same line."
+ },
+ "theory": [],
+ "intro": "The opening of All of Me, right hand only, from your own file.",
+ "notes": []
+}

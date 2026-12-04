@@ -667,3 +667,16 @@ Asked for after he imported a one-track MIDI of a piece (no sheet music as Music
 - Test: new `t80` (with Moonlight packed as if imported with a middle-C split: tap, drag, undo, guess again raising agreement with the written hands from 78% to 91%, hear, save, sync mark, phone layout). t64, t65, t19, t33, t68, t70, t71 clean.
 
 Tested in the headless browser in the cloud sandbox only. Not tried with his imported file or on the iPad. How well the guess fits his piece is unknown (no score to check against): on his file it moves only a few dozen notes from the middle-C split; the rest is for his ears and the fix screen.
+
+## 3 Dec 2026: World 1 (the Journey's regions become worlds; All of Me is World 1's final boss)
+
+Stefan's plan: each Journey region is a world, cleared in turn; each world teaches its theory as now, has a mini-boss, and a final boss that is a piece of All of Me or Nuvole Bianche, so that by the last world he plays both. Only World 1 is built; nothing about the look changed.
+
+- Region 1 is now **World 1** ("World 1 of 7", "World progress"). Ode to Joy is the **mini-boss** (title and tags).
+- Two new stops at the end, made from **his own All of Me file** (`fromSong` in the lesson): `r1-14-aom-rh` (right hand) and `r1-15-final-aom` (**final boss**, both hands, three lives at full speed like every boss, double XP). The repo holds only their frame, with no notes (check-lessons fails if one ever carries notes). On his device `songStops()` fills them: eight bars from the first bar of his file that has notes, the file's key, time and speed, its pedal for the both-hands stop, and Learn notes worked out from the file (the key and its sharps or flats; the right hand's range and how many of its notes belong to the C, G or F position World 1 teaches; the left hand's range). No Feel part (check-learn allows that for these two only).
+- Without his file the two stops stay shut and say to bring it in. The final boss opens when every core stop is cleared (heroic Ode and the two Für Elise stops stay optional) and the right-hand stop is cleared.
+- Beating the final boss the first time: "World 1 clear!" on the results, and "World 1 clear · World 2 is next" on the map. World 2 is not built.
+- The road to All of Me: its first step no longer counts the two All of Me stops (they need the file, its step 4).
+- Test: new `t81` (with When the Saints packed as his file). t19, t22b, t13, t33, t67, t68 and the rest clean.
+
+Not verified: how his actual All of Me file's first eight bars suit World 1 (I have not seen the file); whether eight bars is the right size (a guess). Headless browser only.
