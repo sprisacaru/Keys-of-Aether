@@ -705,3 +705,11 @@ Stefan: in the Arcade previews (Listen), the sound came slightly after the notes
 - Fix: in listen mode each note is now scheduled on the audio clock up to 0.12 s ahead, timed to the moment it reaches the line minus the output delay the browser reports (`outLag()`: `outputLatency`, else `baseLatency`). `tone()` and `stopTone()` take a start offset for this. The hit flash is unchanged.
 - Not changed: the drum beat in listen mode and the guide tones in play mode still start on the frame; Bluetooth speakers or headphones add delay the browser may not report fully.
 - Test: new `t83` (every note of a listen run is timed to its arrival). t33, t19, t70, t67 clean. Headless browser only; not heard on the iPad.
+
+## 5 Dec 2026: wait mode glides instead of jumping
+
+Stefan: in the Learn (wait) mode, a note played a little early made the music jump to it; it felt clunky.
+
+- Cause: a right key pressed up to 0.6 beat before its note arrived set the music's position straight to that note in one frame.
+- Fix: it now glides there (`G.glide`): most of the gap closes in about a tenth of a second, then the music carries on and waits for the next note as before. Applies wherever wait mode runs (Arcade Learn rung, Journey Learn runs).
+- Test: new `t84` (largest single step a fifth of the gap, was all of it; reaches the note in about 0.2 s). t75, t19 clean. Headless browser only.

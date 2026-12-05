@@ -248,7 +248,8 @@ function startGame(mode, tier, L0) {
             this.notes.forEach((x) => {
               if (!x.state && x.start === n.start) x.state = 1;
             });
-          this.beat = Math.max(this.beat, n.start);
+          /* played a little early: glide the music forward to that note over a moment, rather than jumping */
+          this.glide = Math.max(this.glide || 0, n.start);
         } else stray();
         return;
       }
@@ -474,6 +475,11 @@ function frame(now) {
   if (G.mode !== 'free') {
     let adv = dt / G.spb;
     if (G.mode === 'wait') {
+      if (G.glide > G.beat) {
+        /* close most of the gap to an early-played note in about a tenth of a second, then carry on as normal */
+        adv = Math.max(adv, (G.glide - G.beat) * Math.min(1, dt / 0.09));
+        if (G.glide - G.beat - adv < 0.01) adv = G.glide - G.beat;
+      }
       const n = G.notes.find((x) => x.state === 0);
       if (n && G.beat + adv > n.start) adv = Math.max(0, n.start - G.beat);
     }

@@ -90,3 +90,6 @@ jobs:
       - name: Listen in time (t83)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t83
+      - name: Wait mode glides (t84)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t84
