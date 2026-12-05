@@ -696,3 +696,12 @@ Stefan's flag: after the right hand the drill showed "Done today" and the glow s
 - **Menu glow.** The Warm-up door used to glow all the time. Now it glows until today's three drills are done; then Journey and Arcade glow instead (the same highlight, `first` class, set in `renderToday`).
 - **XP.** Stefan saw his XP drop from about 1,000 to 378 after unlocking one of his files. Checked the sums: the XP to spend is everything earned minus every purchase (shop items, themes, sounds, song slots, and each file unlocked by its price, 600 to 3,000 XP by difficulty); nothing else takes XP, and earned XP is merged by taking the larger side. An unlock of his file at the lowest price (600) explains the drop; I cannot see his save to confirm. Backstage's player card now has "Where your XP went": earned, spent, to spend, and each purchase with its price.
 - Test: new `t82`. t42, t67, t60 (iPad) clean. Headless browser only.
+
+## 5 Dec 2026: Listen in time with the falling notes
+
+Stefan: in the Arcade previews (Listen), the sound came slightly after the notes reached the line.
+
+- Cause: the listen mode started each note's sound only on the first frame after the note had arrived (up to one frame late), and the sound then still had the device's output delay to travel (32 ms reported in the test browser; on an iPad it varies, more over Bluetooth).
+- Fix: in listen mode each note is now scheduled on the audio clock up to 0.12 s ahead, timed to the moment it reaches the line minus the output delay the browser reports (`outLag()`: `outputLatency`, else `baseLatency`). `tone()` and `stopTone()` take a start offset for this. The hit flash is unchanged.
+- Not changed: the drum beat in listen mode and the guide tones in play mode still start on the frame; Bluetooth speakers or headphones add delay the browser may not report fully.
+- Test: new `t83` (every note of a listen run is timed to its arrival). t33, t19, t70, t67 clean. Headless browser only; not heard on the iPad.

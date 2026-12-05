@@ -481,11 +481,23 @@ function frame(now) {
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
+      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= 0.12) {
+        /* the listen mode plays each note on the audio clock, a little ahead, timed so the sound reaches the
+           speaker as the note reaches the line (the browser's reported output delay is taken off); it used to
+           start the sound only once the note had arrived, one frame late plus that delay */
+        n._snd = 1;
+        const m = n.pitch === 'any' ? 72 : n.pitch;
+        tone(
+          m,
+          n.hand === 'L' ? 0.45 : 0.6,
+          n.len * G.spb * 1.1,
+          false,
+          (n.start - G.beat) * G.spb - outLag(),
+        );
+      }
       if (G.mode === 'listen' && G.beat >= n.start) {
         n.state = 1;
-        const m = n.pitch === 'any' ? 72 : n.pitch;
-        tone(m, n.hand === 'L' ? 0.45 : 0.6, n.len * G.spb * 1.1);
-        G.hit(n, m, 'perfect');
+        G.hit(n, n.pitch === 'any' ? 72 : n.pitch, 'perfect');
       } else if (
         G.mode === 'perform' &&
         (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD + Math.max(0, keyLag.ms))

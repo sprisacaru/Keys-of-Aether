@@ -87,3 +87,6 @@ jobs:
       - name: Menu glow and XP card (t82)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t82
+      - name: Listen in time (t83)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t83

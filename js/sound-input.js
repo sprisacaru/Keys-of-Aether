@@ -74,16 +74,18 @@ function loadSamples() {
     } catch (e) {}
   });
 }
-function tone(m, vel, dur, exact) {
-  /* exact: stop the note when dur is up (a real key release), instead of letting it ring */
+function tone(m, vel, dur, exact, at) {
+  /* exact: stop the note when dur is up (a real key release), instead of letting it ring.
+     at: start this many seconds from now (scheduled on the audio clock, for the listen mode) */
   if (!ctx) return;
-  stopTone(m, true);
+  at = Math.max(0, at || 0);
+  stopTone(m, true, at);
   loadSamples();
   if ((save.sound || 'grand') === 'grand') {
     let best = null;
     for (const k in SMP) if (best === null || Math.abs(k - m) < Math.abs(best - m)) best = +k;
     if (best !== null) {
-      const now = ctx.currentTime,
+      const now = ctx.currentTime + at,
         S = SMP[best],
         src = ctx.createBufferSource(),
         g = ctx.createGain(),
@@ -108,7 +110,7 @@ function tone(m, vel, dur, exact) {
     }
   }
   const f = 440 * Math.pow(2, (m - 69) / 12),
-    now = ctx.currentTime,
+    now = ctx.currentTime + at,
     v = 0.15 + 0.5 * vel;
   const g = ctx.createGain(),
     lp = ctx.createBiquadFilter();
@@ -136,11 +138,11 @@ function tone(m, vel, dur, exact) {
   oscs.forEach((o) => o.stop(now + decay + 0.05));
   voices[m] = { g, oscs };
 }
-function stopTone(m, hard) {
+function stopTone(m, hard, at) {
   const vc = voices[m];
   if (!vc || !ctx) return;
   delete voices[m];
-  const now = ctx.currentTime,
+  const now = ctx.currentTime + (at || 0),
     rel = hard ? 0.03 : 0.2;
   try {
     vc.g.gain.cancelScheduledValues(now);
@@ -149,6 +151,8 @@ function stopTone(m, hard) {
     vc.oscs.forEach((o) => o.stop(now + rel + 0.02));
   } catch (e) {}
 }
+/* how long sound takes from the game to the speaker, in seconds, as the browser reports it */
+const outLag = () => (ctx ? ctx.outputLatency || ctx.baseLatency || 0 : 0);
 function click(strong, soft) {
   if (!ctx) return;
   const o = ctx.createOscillator(),
