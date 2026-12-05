@@ -713,3 +713,4 @@ Stefan: in the Learn (wait) mode, a note played a little early made the music ju
 - Cause: a right key pressed up to 0.6 beat before its note arrived set the music's position straight to that note in one frame.
 - Fix: it now glides there (`G.glide`): most of the gap closes in about a tenth of a second, then the music carries on and waits for the next note as before. Applies wherever wait mode runs (Arcade Learn rung, Journey Learn runs).
 - Test: new `t84` (largest single step a fifth of the gap, was all of it; reaches the note in about 0.2 s). t75, t19 clean. Headless browser only.
+- t70's keyboard-edge check had failed now and then on GitHub (the keyboard's top edge 1 to 1.5 px off the landing line). Cause: it measured while the field was still in its short shake after the previous run ended. The test now measures the still layout. No game change.
