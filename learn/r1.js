@@ -796,7 +796,11 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
           `Sometimes, in place of 4/4, you will see a large letter C. Every music teacher alive will tell you it stands for "common time". It does not. It is not even a letter.`,
           `Medieval theorists thought three was the perfect number, on account of the Trinity, so music in threes was marked with a perfect shape: a full circle. Music in twos and fours was "imperfect", and got a circle with a piece missing. That broken circle is still printed on music today, eight hundred years later, quietly passing itself off as a C.`,
         ],
-        pulse: 4,
+        timesig: true,
+        demos: [
+          { label: '▶ Hear 4/4', pulse: 4 },
+          { label: '▶ Hear 3/4', pulse: 3 },
+        ],
       },
       {
         h: `Note names are fractions`,

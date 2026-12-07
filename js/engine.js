@@ -493,13 +493,7 @@ function frame(now) {
            start the sound only once the note had arrived, one frame late plus that delay */
         n._snd = 1;
         const m = n.pitch === 'any' ? 72 : n.pitch;
-        tone(
-          m,
-          n.hand === 'L' ? 0.45 : 0.6,
-          n.len * G.spb * 1.1,
-          false,
-          (n.start - G.beat) * G.spb - outLag(),
-        );
+        tone(m, n.hand === 'L' ? 0.45 : 0.6, n.len * G.spb * 1.1, false, audAt(G, n.start));
       }
       if (G.mode === 'listen' && G.beat >= n.start) {
         n.state = 1;
@@ -519,10 +513,11 @@ function frame(now) {
     if (G.L.guide) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
-      while (G.gi < gd.length && G.beat >= gd[G.gi][1]) {
+      /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
+      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
-          tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true);
+          tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));
       }
     }
     if (G.L.lyr) lyrDraw(G);

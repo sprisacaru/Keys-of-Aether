@@ -153,11 +153,12 @@ function stopTone(m, hard, at) {
 }
 /* how long sound takes from the game to the speaker, in seconds, as the browser reports it */
 const outLag = () => (ctx ? ctx.outputLatency || ctx.baseLatency || 0 : 0);
-function click(strong, soft) {
+/* click, noise, kick, hat and snare take at: start that many seconds from now, on the audio clock */
+function click(strong, soft, at) {
   if (!ctx) return;
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
-    now = ctx.currentTime;
+    now = ctx.currentTime + Math.max(0, at || 0);
   o.frequency.value = strong ? 1500 : 1000;
   g.gain.setValueAtTime((strong ? 0.25 : 0.14) * (soft ? 0.45 : 1), now);
   g.gain.exponentialRampToValueAtTime(0.0005, now + (soft ? 0.03 : 0.05));
@@ -167,7 +168,7 @@ function click(strong, soft) {
   o.stop(now + 0.06);
 }
 let noiseBuf = null;
-function noise(dur, type, freq, v) {
+function noise(dur, type, freq, v, at) {
   if (!ctx) return;
   if (!noiseBuf) {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
@@ -177,7 +178,7 @@ function noise(dur, type, freq, v) {
   const s = ctx.createBufferSource(),
     f = ctx.createBiquadFilter(),
     g = ctx.createGain(),
-    now = ctx.currentTime;
+    now = ctx.currentTime + Math.max(0, at || 0);
   s.buffer = noiseBuf;
   f.type = type;
   f.frequency.value = freq;
@@ -189,11 +190,11 @@ function noise(dur, type, freq, v) {
   s.start(now);
   s.stop(now + dur + 0.02);
 }
-function kick(v) {
+function kick(v, at) {
   if (!ctx) return;
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
-    now = ctx.currentTime;
+    now = ctx.currentTime + Math.max(0, at || 0);
   o.frequency.setValueAtTime(160, now);
   o.frequency.exponentialRampToValueAtTime(42, now + 0.13);
   g.gain.setValueAtTime(v, now);
@@ -203,39 +204,73 @@ function kick(v) {
   o.start(now);
   o.stop(now + 0.24);
 }
-const hat = (v) => noise(0.045, 'highpass', 7500, v),
-  snare = (v) => {
-    noise(0.13, 'bandpass', 1900, v);
+const hat = (v, at) => noise(0.045, 'highpass', 7500, v, at),
+  snare = (v, at) => {
+    noise(0.13, 'bandpass', 1900, v, at);
   };
+/* The click, count-in and drum beat. Each beat is scheduled on the audio clock a little ahead, timed so it reaches
+   the speaker when the music's position reaches it (the browser's reported output delay taken off). It used to
+   sound on the first frame after the beat had passed, one frame late plus that delay. */
+const BEAT_AHEAD = 0.1; /* seconds of beats scheduled ahead */
+/* When, in seconds from now, a sound for beat b should start so it is heard as the music's position reaches b.
+   The music's position belongs to the screen's frame clock (G.last is the frame time G.beat was worked out for);
+   sounds go on the audio clock, which moves in steps. Each run keeps an anchor, a beat and the audio time it
+   falls on, and counts every sound from it, so evenly spaced beats stay exactly even. The anchor is placed from
+   the gap between the two clocks, measured on every call and smoothed (one reading is off by a few ms), and it
+   is placed again only if the music drifts from it by more than 30 ms (a pause, a stalled frame). */
+let clockOff = null;
+function audAt(G, b) {
+  const spb = G.spb || 60 / 112,
+    sample = ctx.currentTime - performance.now() / 1000;
+  if (clockOff == null || Math.abs(sample - clockOff) > 0.05) clockOff = sample;
+  else clockOff += 0.1 * (sample - clockOff);
+  const est = (G.last || performance.now()) / 1000 + (b - G.beat) * spb + clockOff,
+    A = G.aud;
+  let t = A ? A.t + (b - A.b) * spb : est;
+  if (!A || Math.abs(t - est) > 0.03) {
+    G.aud = { t: est, b };
+    t = est;
+  }
+  return t - ctx.currentTime - outLag();
+}
 function drums(G, beat, bar) {
+  const spb = G.spb || 60 / 112,
+    when = (b) => audAt(G, b),
+    upTo = Math.floor(beat + BEAT_AHEAD / spb + 1e-6),
+    /* from the beat after the last one scheduled; at the start (or after a jump) from the current beat */
+    from = (last, b0) => (last == null || last < Math.floor(b0) - 1 ? Math.ceil(b0 - 1e-6) : last + 1),
+    quiet = (at) => {
+      if (mic) mic.muteUntil = performance.now() + Math.max(0, at) * 1000 + 150;
+    };
   if (G.L && G.L.timeSig && G.L.timeSig[1] === 8) {
-    const f9 = Math.floor(beat + 1e-6);
-    if (f9 !== G.lastClick) {
-      G.lastClick = f9;
+    /* 3/8, 9/8: a soft click on the main pulses, no drum kit */
+    for (let f9 = from(G.lastClick, beat); f9 <= upTo; f9++) {
       const i = ((f9 % bar) + bar) % bar;
       if (i % 3 === 0) {
-        click(i === 0, true);
-        if (mic) mic.muteUntil = performance.now() + 150;
+        click(i === 0, true, when(f9));
+        quiet(when(f9));
       }
     }
+    G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
     return;
-  } /* 3/8, 9/8: a soft click on the main pulses, no drum kit */
-  const fb = Math.floor(beat + 1e-6),
-    hb = Math.floor(beat * 2 + 1e-6);
-  if (fb !== G.lastClick) {
-    G.lastClick = fb;
-    const i = ((fb % bar) + bar) % bar;
-    if (save.beat && beat >= 0) {
-      kick(i === 0 ? 0.95 : 0.7);
-      if (bar === 4 ? i === 1 || i === 3 : i === bar - 1) snare(0.3);
+  }
+  for (let fb = from(G.lastClick, beat); fb <= upTo; fb++) {
+    const i = ((fb % bar) + bar) % bar,
+      at = when(fb);
+    if (save.beat && fb >= 0) {
+      kick(i === 0 ? 0.95 : 0.7, at);
+      if (bar === 4 ? i === 1 || i === 3 : i === bar - 1) snare(0.3, at);
     } else {
-      click(i === 0, !!mic);
-      if (mic) mic.muteUntil = performance.now() + 150;
+      click(i === 0, !!mic, at);
+      quiet(at);
     }
   }
-  if (save.beat && beat >= 0 && hb !== G.lastHat) {
-    G.lastHat = hb;
-    if (((hb % 2) + 2) % 2 === 1) hat(0.1);
+  G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
+  if (save.beat && beat >= 0) {
+    const hUp = Math.floor((beat + BEAT_AHEAD / spb) * 2 + 1e-6);
+    for (let hb = from(G.lastHat, beat * 2); hb <= hUp; hb++)
+      if (((hb % 2) + 2) % 2 === 1) hat(0.1, when(hb / 2));
+    G.lastHat = Math.max(G.lastHat == null ? -1e9 : G.lastHat, hUp);
   }
 }
 function chime(ok) {

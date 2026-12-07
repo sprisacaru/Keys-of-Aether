@@ -24,11 +24,22 @@ function sizeCv(c) {
   x.setTransform(d, 0, 0, d, 0, 0);
   return [x, r.width, r.height];
 }
+/* start the pulse on a Learn page: n beats to the bar, count clicks in all (then it stops) */
+function pulseStart(sh, n, count) {
+  if (!ctx) initAudio();
+  sh.pulseN = n;
+  sh.pulseT0 = performance.now() + 60; /* a moment's lead, so the first click can be scheduled on time */
+  sh.pulseCtx = ctx
+    ? ctx.currentTime + 0.06
+    : 0; /* the same moment on the audio clock: clicks are counted from it */
+  sh.pulseEnd = count;
+  sh.pulseSched = 0;
+}
 function playSound(snd) {
   if (snd.pulse) {
-    shrine.pulseN = snd.pulse;
-    shrine.pulseT0 = performance.now();
-    shrine.pulseLeft = snd.pulse * 3;
+    shrine.plain = false; /* the strong first beat is the whole point here (a plain pulse page may have come before) */
+    pulseStart(shrine, snd.pulse, snd.pulse * 4);
+    $('sv').style.display = 'block'; /* in the check the circles are hidden until a pulse is played */
     return;
   }
   if (snd.chords) {
@@ -76,8 +87,8 @@ function openShrine(id) {
     flash: {},
     pulseN: 0,
     pulseT0: 0,
-    pulseLast: -1,
-    pulseLeft: 0,
+    pulseEnd: 0,
+    pulseSched: 0,
     lock: false,
     onPress(m) {
       this.flash[m] = performance.now();
@@ -101,7 +112,8 @@ function renderShrine() {
   $('shFb').textContent = '';
   sh.lock = false;
   sh.pulseN = 0;
-  sh.pulseLeft = 0;
+  sh.pulseEnd = 0;
+  sh.tsig = false;
   const btn = (label, cls, fn) => {
     const b = document.createElement('button');
     b.textContent = label;
@@ -176,19 +188,38 @@ function renderShrine() {
     sh.hl = p.hl || {};
     sh.circle = !!p.circle;
     $('shStaff').innerHTML = p.staff ? staffSVG(p.staff) : '';
-    if (p.pulse) {
-      sh.pulseN = p.pulse;
-      sh.pulseT0 = performance.now();
-      sh.pulseLeft = 1e9;
+    sh.tsig = !!p.timesig;
+    if (p.pulse || p.timesig) {
+      /* the beat circles show, but the click only runs when asked, for a few bars (eight on a page that asks
+         him to tap along), so it does not tick on while he reads */
+      sh.pulseN = p.pulse || 4;
+      sh.pulseEnd = 0;
       sh.plain = !!p.plain;
+      if (!(p.demos || []).some((d) => d.pulse)) {
+        const bars = p.do ? 8 : 4,
+          b = btn('▶ Hear the pulse', 'gold', () => {
+            if (sh.pulseEnd && sh.pulseSched < sh.pulseEnd) {
+              sh.pulseEnd = 0;
+              b.textContent = '▶ Hear the pulse';
+              return;
+            }
+            pulseStart(sh, p.pulse || 4, (p.pulse || 4) * bars);
+            b.textContent = '■ Stop';
+            setTimeout(
+              () => {
+                if (b.textContent === '■ Stop') b.textContent = '▶ Hear the pulse';
+              },
+              (60000 / 84) * (p.pulse || 4) * bars + 200,
+            );
+          });
+        demo.appendChild(b);
+      }
     }
     (p.demos || []).forEach((d) =>
       demo.appendChild(
         btn(d.label, 'gold', () => {
           if (d.pulse) {
-            sh.pulseN = d.pulse;
-            sh.pulseT0 = performance.now();
-            sh.pulseLast = -1;
+            pulseStart(sh, d.pulse, d.pulse * 4);
             sh.plain = false;
           } else playSound(d);
         }),
@@ -244,7 +275,8 @@ function renderShrine() {
       );
     else $('shFb').textContent = 'Tap a key below, or play it on your piano.';
   }
-  $('sv').style.display = sh.viz || sh.pulseN || sh.circle ? 'block' : 'none';
+  $('sv').style.display = sh.viz || sh.pulseN || sh.circle || sh.tsig ? 'block' : 'none';
+  $('sv').classList.toggle('tall', !!sh.tsig);
 }
 function doDone() {
   const sh = shrine;
@@ -330,24 +362,101 @@ function answer(ok) {
     }
   }, 1500);
 }
+/* The time signature, drawn: 4/4 and 3/4 side by side, what each number means, and one bar of beats under each.
+   The beats of whichever one is playing light up in time with the click. */
+function tsigDraw(x, W, H, sh, now, period) {
+  const k = Math.floor((now - sh.pulseT0) / period),
+    running = sh.pulseEnd > 0 && k >= 0 && k < sh.pulseEnd,
+    half = W / 2;
+  [4, 3].forEach((top, side) => {
+    const cx = half * side + half / 2,
+      on = running && sh.pulseN === top,
+      numX = cx - Math.min(70, half * 0.28);
+    /* the two numbers, stacked */
+    x.textAlign = 'center';
+    x.fillStyle = on ? '#fff' : UI.ink;
+    x.font = `700 44px ${UI.fontDisp}`;
+    x.fillText(String(top), numX, 52);
+    x.fillText('4', numX, 98);
+    x.fillStyle = UI.line;
+    x.fillRect(numX - 20, 60, 40, 2);
+    /* what each means */
+    x.textAlign = 'left';
+    x.font = `700 14px ${UI.fontText}`;
+    x.fillStyle = UI.accent;
+    x.fillText(`${top} beats`, numX + 32, 38);
+    x.font = `500 12px ${UI.fontText}`;
+    x.fillStyle = UI.soft;
+    x.fillText('in each bar', numX + 32, 54);
+    /* a quarter note, drawn: a filled oval and a stem */
+    const qx = numX + 40,
+      qy = 90;
+    x.fillStyle = UI.ink;
+    x.beginPath();
+    x.ellipse(qx, qy, 6, 4.4, -0.35, 0, 2 * Math.PI);
+    x.fill();
+    x.fillRect(qx + 4.6, qy - 24, 1.6, 24);
+    x.font = `700 14px ${UI.fontText}`;
+    x.fillStyle = UI.accent;
+    x.fillText('= one beat', qx + 14, qy - 2);
+    x.font = `500 12px ${UI.fontText}`;
+    x.fillStyle = UI.soft;
+    x.fillText('a quarter note', qx + 14, qy + 14);
+    /* one bar of beats */
+    const bw = Math.min(half - 40, 70 * top),
+      x0 = cx - bw / 2;
+    for (let i = 0; i < top; i++) {
+      const bx = x0 + (bw * (i + 0.5)) / top,
+        lit = on && ((k % top) + top) % top === i,
+        strong = i === 0;
+      x.beginPath();
+      x.arc(bx, H - 46, (strong ? 15 : 11) + (lit ? 6 : 0), 0, 2 * Math.PI);
+      x.fillStyle = lit ? (strong ? UI.accent2 : UI.accent) : UI.track;
+      x.shadowColor = x.fillStyle;
+      x.shadowBlur = lit ? 18 : 0;
+      x.fill();
+      x.shadowBlur = 0;
+      x.fillStyle = UI.quiet;
+      x.textAlign = 'center';
+      x.font = `${strong ? 800 : 600} 11px ${UI.fontText}`;
+      x.fillText(strong ? 'ONE' : ['one', 'two', 'three', 'four'][i], bx, H - 14);
+    }
+    /* bar lines either side of the bar */
+    x.fillStyle = UI.line;
+    x.fillRect(x0 - 6, H - 66, 2, 40);
+    x.fillRect(x0 + bw + 4, H - 66, 2, 40);
+  });
+  x.fillStyle = UI.line;
+  x.fillRect(half - 0.5, 16, 1, H - 32);
+}
 function shLoop(now) {
   if (!shrine) return;
   const sh = shrine;
   // viz
   const sv = $('sv');
+  {
+    const period = 60000 / 84;
+    /* each click is scheduled on the audio clock a little ahead, so it is heard as its circle lights up
+     (the browser's reported output delay taken off); it used to sound a frame late plus that delay */
+    while (sh.pulseN && sh.pulseSched < sh.pulseEnd && sh.pulseT0 + sh.pulseSched * period <= now + 120) {
+      const j = sh.pulseSched++;
+      if (ctx)
+        click(
+          !sh.plain && j % sh.pulseN === 0,
+          false,
+          sh.pulseCtx + (j * period) / 1000 - ctx.currentTime - outLag(),
+        );
+    }
+  }
   if (sv.style.display !== 'none') {
     const [x, W, H] = sizeCv(sv);
     x.clearRect(0, 0, W, H);
-    if (sh.pulseN) {
-      const period = 60000 / 84,
-        k = Math.floor((now - sh.pulseT0) / period),
+    const period = 60000 / 84;
+    if (sh.tsig) tsigDraw(x, W, H, sh, now, period);
+    else if (sh.pulseN) {
+      const k = Math.floor((now - sh.pulseT0) / period),
         n = sh.pulseN,
-        running = sh.pulseLeft > 0;
-      if (running && k !== sh.pulseLast) {
-        sh.pulseLast = k;
-        sh.pulseLeft--;
-        click(!sh.plain && k % n === 0);
-      }
+        running = k >= 0 && k < sh.pulseEnd;
       for (let i = 0; i < n; i++) {
         const cx = (W * (i + 0.5)) / n,
           on = running && k % n === i,
@@ -766,7 +875,7 @@ let feelT = [],
   lastTake = null,
   moreFn = null;
 function feelStop() {
-  feelT.forEach(clearTimeout);
+  feelT.forEach((t) => (t && t.iv ? clearInterval(t.iv) : clearTimeout(t)));
   feelT = [];
   ['feelA', 'feelB', 'btnHear'].forEach((id) => {
     const b = $(id);
@@ -786,10 +895,22 @@ function feelRun(evs, btn) {
   btn.dataset.on = '1';
   btn.textContent = '■ Stop';
   let end = 0;
-  evs.forEach((e) => {
-    feelT.push(setTimeout(() => tone(e.m, e.vel, e.dur, !!e.x), e.at * 1000));
-    end = Math.max(end, e.at + Math.min(e.dur, 1.2));
-  });
+  evs.forEach((e) => (end = Math.max(end, e.at + Math.min(e.dur, 1.2))));
+  /* each note goes to the audio clock a quarter second ahead of time, from a timer every 50 ms: steady timing
+     however busy the page is, and Stop cuts it off within that quarter second */
+  const t0 = (ctx ? ctx.currentTime : 0) + 0.08,
+    todo = evs.slice().sort((a, b) => a.at - b.at);
+  let i = 0;
+  const pump = () => {
+    if (!ctx) return;
+    while (i < todo.length && t0 + todo[i].at <= ctx.currentTime + 0.25) {
+      const e = todo[i++];
+      tone(e.m, e.vel, e.dur, !!e.x, t0 + e.at - ctx.currentTime);
+    }
+  };
+  pump();
+  const iv = setInterval(pump, 50);
+  feelT.push({ iv });
   feelT.push(
     setTimeout(
       () => {
