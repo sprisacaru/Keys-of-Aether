@@ -62,7 +62,7 @@
   .hud button{padding:6px 10px;font-size:12px}
   #cv{flex:1 1 0;min-height:0;height:0;width:100%;display:block;touch-action:none} #play{overflow:hidden}
   #shrine{padding:14px 14px 30px;max-width:560px;margin:0 auto;width:100%;gap:10px}
-  #sv,#skb{width:100%;display:block;border-radius:12px;background:var(--inset)} #sv{height:150px} #skb{height:130px;touch-action:none}
+  #sv,#skb{width:100%;display:block;border-radius:12px;background:var(--inset)} #sv{height:150px} #sv.tall{height:220px} #skb{height:130px;touch-action:none}
   @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
   @keyframes aur{from{opacity:.12;transform:translateX(-14px)}to{opacity:.5;transform:translateX(14px)}}
   @keyframes shoot{0%,84%{opacity:0;transform:translate(0,0)}86%{opacity:1}100%{opacity:0;transform:translate(-170px,95px)}}
@@ -538,8 +538,8 @@
 // The game code itself is unchanged. tools/tests/t68.py checks all of this.
 (function () {
   'use strict';
-  var BUILD = 'c52b014-20261205194613',
-    LABEL = 'main, 05 Dec 19:46 UTC';
+  var BUILD = '28d8727-20261207023048',
+    LABEL = 'main, 07 Dec 02:30 UTC';
   var P = 'koa_pv:',
     TOMB = '\u0000koa_pv_removed',
     BIG = 300000;
@@ -1548,7 +1548,11 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
           `Sometimes, in place of 4/4, you will see a large letter C. Every music teacher alive will tell you it stands for "common time". It does not. It is not even a letter.`,
           `Medieval theorists thought three was the perfect number, on account of the Trinity, so music in threes was marked with a perfect shape: a full circle. Music in twos and fours was "imperfect", and got a circle with a piece missing. That broken circle is still printed on music today, eight hundred years later, quietly passing itself off as a C.`,
         ],
-        pulse: 4,
+        timesig: true,
+        demos: [
+          { label: '▶ Hear 4/4', pulse: 4 },
+          { label: '▶ Hear 3/4', pulse: 3 },
+        ],
       },
       {
         h: `Note names are fractions`,
@@ -5990,11 +5994,12 @@ function stopTone(m, hard, at) {
 }
 /* how long sound takes from the game to the speaker, in seconds, as the browser reports it */
 const outLag = () => (ctx ? ctx.outputLatency || ctx.baseLatency || 0 : 0);
-function click(strong, soft) {
+/* click, noise, kick, hat and snare take at: start that many seconds from now, on the audio clock */
+function click(strong, soft, at) {
   if (!ctx) return;
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
-    now = ctx.currentTime;
+    now = ctx.currentTime + Math.max(0, at || 0);
   o.frequency.value = strong ? 1500 : 1000;
   g.gain.setValueAtTime((strong ? 0.25 : 0.14) * (soft ? 0.45 : 1), now);
   g.gain.exponentialRampToValueAtTime(0.0005, now + (soft ? 0.03 : 0.05));
@@ -6004,7 +6009,7 @@ function click(strong, soft) {
   o.stop(now + 0.06);
 }
 let noiseBuf = null;
-function noise(dur, type, freq, v) {
+function noise(dur, type, freq, v, at) {
   if (!ctx) return;
   if (!noiseBuf) {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
@@ -6014,7 +6019,7 @@ function noise(dur, type, freq, v) {
   const s = ctx.createBufferSource(),
     f = ctx.createBiquadFilter(),
     g = ctx.createGain(),
-    now = ctx.currentTime;
+    now = ctx.currentTime + Math.max(0, at || 0);
   s.buffer = noiseBuf;
   f.type = type;
   f.frequency.value = freq;
@@ -6026,11 +6031,11 @@ function noise(dur, type, freq, v) {
   s.start(now);
   s.stop(now + dur + 0.02);
 }
-function kick(v) {
+function kick(v, at) {
   if (!ctx) return;
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
-    now = ctx.currentTime;
+    now = ctx.currentTime + Math.max(0, at || 0);
   o.frequency.setValueAtTime(160, now);
   o.frequency.exponentialRampToValueAtTime(42, now + 0.13);
   g.gain.setValueAtTime(v, now);
@@ -6040,39 +6045,73 @@ function kick(v) {
   o.start(now);
   o.stop(now + 0.24);
 }
-const hat = (v) => noise(0.045, 'highpass', 7500, v),
-  snare = (v) => {
-    noise(0.13, 'bandpass', 1900, v);
+const hat = (v, at) => noise(0.045, 'highpass', 7500, v, at),
+  snare = (v, at) => {
+    noise(0.13, 'bandpass', 1900, v, at);
   };
+/* The click, count-in and drum beat. Each beat is scheduled on the audio clock a little ahead, timed so it reaches
+   the speaker when the music's position reaches it (the browser's reported output delay taken off). It used to
+   sound on the first frame after the beat had passed, one frame late plus that delay. */
+const BEAT_AHEAD = 0.1; /* seconds of beats scheduled ahead */
+/* When, in seconds from now, a sound for beat b should start so it is heard as the music's position reaches b.
+   The music's position belongs to the screen's frame clock (G.last is the frame time G.beat was worked out for);
+   sounds go on the audio clock, which moves in steps. Each run keeps an anchor, a beat and the audio time it
+   falls on, and counts every sound from it, so evenly spaced beats stay exactly even. The anchor is placed from
+   the gap between the two clocks, measured on every call and smoothed (one reading is off by a few ms), and it
+   is placed again only if the music drifts from it by more than 30 ms (a pause, a stalled frame). */
+let clockOff = null;
+function audAt(G, b) {
+  const spb = G.spb || 60 / 112,
+    sample = ctx.currentTime - performance.now() / 1000;
+  if (clockOff == null || Math.abs(sample - clockOff) > 0.05) clockOff = sample;
+  else clockOff += 0.1 * (sample - clockOff);
+  const est = (G.last || performance.now()) / 1000 + (b - G.beat) * spb + clockOff,
+    A = G.aud;
+  let t = A ? A.t + (b - A.b) * spb : est;
+  if (!A || Math.abs(t - est) > 0.03) {
+    G.aud = { t: est, b };
+    t = est;
+  }
+  return t - ctx.currentTime - outLag();
+}
 function drums(G, beat, bar) {
+  const spb = G.spb || 60 / 112,
+    when = (b) => audAt(G, b),
+    upTo = Math.floor(beat + BEAT_AHEAD / spb + 1e-6),
+    /* from the beat after the last one scheduled; at the start (or after a jump) from the current beat */
+    from = (last, b0) => (last == null || last < Math.floor(b0) - 1 ? Math.ceil(b0 - 1e-6) : last + 1),
+    quiet = (at) => {
+      if (mic) mic.muteUntil = performance.now() + Math.max(0, at) * 1000 + 150;
+    };
   if (G.L && G.L.timeSig && G.L.timeSig[1] === 8) {
-    const f9 = Math.floor(beat + 1e-6);
-    if (f9 !== G.lastClick) {
-      G.lastClick = f9;
+    /* 3/8, 9/8: a soft click on the main pulses, no drum kit */
+    for (let f9 = from(G.lastClick, beat); f9 <= upTo; f9++) {
       const i = ((f9 % bar) + bar) % bar;
       if (i % 3 === 0) {
-        click(i === 0, true);
-        if (mic) mic.muteUntil = performance.now() + 150;
+        click(i === 0, true, when(f9));
+        quiet(when(f9));
       }
     }
+    G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
     return;
-  } /* 3/8, 9/8: a soft click on the main pulses, no drum kit */
-  const fb = Math.floor(beat + 1e-6),
-    hb = Math.floor(beat * 2 + 1e-6);
-  if (fb !== G.lastClick) {
-    G.lastClick = fb;
-    const i = ((fb % bar) + bar) % bar;
-    if (save.beat && beat >= 0) {
-      kick(i === 0 ? 0.95 : 0.7);
-      if (bar === 4 ? i === 1 || i === 3 : i === bar - 1) snare(0.3);
+  }
+  for (let fb = from(G.lastClick, beat); fb <= upTo; fb++) {
+    const i = ((fb % bar) + bar) % bar,
+      at = when(fb);
+    if (save.beat && fb >= 0) {
+      kick(i === 0 ? 0.95 : 0.7, at);
+      if (bar === 4 ? i === 1 || i === 3 : i === bar - 1) snare(0.3, at);
     } else {
-      click(i === 0, !!mic);
-      if (mic) mic.muteUntil = performance.now() + 150;
+      click(i === 0, !!mic, at);
+      quiet(at);
     }
   }
-  if (save.beat && beat >= 0 && hb !== G.lastHat) {
-    G.lastHat = hb;
-    if (((hb % 2) + 2) % 2 === 1) hat(0.1);
+  G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
+  if (save.beat && beat >= 0) {
+    const hUp = Math.floor((beat + BEAT_AHEAD / spb) * 2 + 1e-6);
+    for (let hb = from(G.lastHat, beat * 2); hb <= hUp; hb++)
+      if (((hb % 2) + 2) % 2 === 1) hat(0.1, when(hb / 2));
+    G.lastHat = Math.max(G.lastHat == null ? -1e9 : G.lastHat, hUp);
   }
 }
 function chime(ok) {
@@ -7133,11 +7172,22 @@ function sizeCv(c) {
   x.setTransform(d, 0, 0, d, 0, 0);
   return [x, r.width, r.height];
 }
+/* start the pulse on a Learn page: n beats to the bar, count clicks in all (then it stops) */
+function pulseStart(sh, n, count) {
+  if (!ctx) initAudio();
+  sh.pulseN = n;
+  sh.pulseT0 = performance.now() + 60; /* a moment's lead, so the first click can be scheduled on time */
+  sh.pulseCtx = ctx
+    ? ctx.currentTime + 0.06
+    : 0; /* the same moment on the audio clock: clicks are counted from it */
+  sh.pulseEnd = count;
+  sh.pulseSched = 0;
+}
 function playSound(snd) {
   if (snd.pulse) {
-    shrine.pulseN = snd.pulse;
-    shrine.pulseT0 = performance.now();
-    shrine.pulseLeft = snd.pulse * 3;
+    shrine.plain = false; /* the strong first beat is the whole point here (a plain pulse page may have come before) */
+    pulseStart(shrine, snd.pulse, snd.pulse * 4);
+    $('sv').style.display = 'block'; /* in the check the circles are hidden until a pulse is played */
     return;
   }
   if (snd.chords) {
@@ -7185,8 +7235,8 @@ function openShrine(id) {
     flash: {},
     pulseN: 0,
     pulseT0: 0,
-    pulseLast: -1,
-    pulseLeft: 0,
+    pulseEnd: 0,
+    pulseSched: 0,
     lock: false,
     onPress(m) {
       this.flash[m] = performance.now();
@@ -7210,7 +7260,8 @@ function renderShrine() {
   $('shFb').textContent = '';
   sh.lock = false;
   sh.pulseN = 0;
-  sh.pulseLeft = 0;
+  sh.pulseEnd = 0;
+  sh.tsig = false;
   const btn = (label, cls, fn) => {
     const b = document.createElement('button');
     b.textContent = label;
@@ -7285,19 +7336,38 @@ function renderShrine() {
     sh.hl = p.hl || {};
     sh.circle = !!p.circle;
     $('shStaff').innerHTML = p.staff ? staffSVG(p.staff) : '';
-    if (p.pulse) {
-      sh.pulseN = p.pulse;
-      sh.pulseT0 = performance.now();
-      sh.pulseLeft = 1e9;
+    sh.tsig = !!p.timesig;
+    if (p.pulse || p.timesig) {
+      /* the beat circles show, but the click only runs when asked, for a few bars (eight on a page that asks
+         him to tap along), so it does not tick on while he reads */
+      sh.pulseN = p.pulse || 4;
+      sh.pulseEnd = 0;
       sh.plain = !!p.plain;
+      if (!(p.demos || []).some((d) => d.pulse)) {
+        const bars = p.do ? 8 : 4,
+          b = btn('▶ Hear the pulse', 'gold', () => {
+            if (sh.pulseEnd && sh.pulseSched < sh.pulseEnd) {
+              sh.pulseEnd = 0;
+              b.textContent = '▶ Hear the pulse';
+              return;
+            }
+            pulseStart(sh, p.pulse || 4, (p.pulse || 4) * bars);
+            b.textContent = '■ Stop';
+            setTimeout(
+              () => {
+                if (b.textContent === '■ Stop') b.textContent = '▶ Hear the pulse';
+              },
+              (60000 / 84) * (p.pulse || 4) * bars + 200,
+            );
+          });
+        demo.appendChild(b);
+      }
     }
     (p.demos || []).forEach((d) =>
       demo.appendChild(
         btn(d.label, 'gold', () => {
           if (d.pulse) {
-            sh.pulseN = d.pulse;
-            sh.pulseT0 = performance.now();
-            sh.pulseLast = -1;
+            pulseStart(sh, d.pulse, d.pulse * 4);
             sh.plain = false;
           } else playSound(d);
         }),
@@ -7353,7 +7423,8 @@ function renderShrine() {
       );
     else $('shFb').textContent = 'Tap a key below, or play it on your piano.';
   }
-  $('sv').style.display = sh.viz || sh.pulseN || sh.circle ? 'block' : 'none';
+  $('sv').style.display = sh.viz || sh.pulseN || sh.circle || sh.tsig ? 'block' : 'none';
+  $('sv').classList.toggle('tall', !!sh.tsig);
 }
 function doDone() {
   const sh = shrine;
@@ -7439,24 +7510,101 @@ function answer(ok) {
     }
   }, 1500);
 }
+/* The time signature, drawn: 4/4 and 3/4 side by side, what each number means, and one bar of beats under each.
+   The beats of whichever one is playing light up in time with the click. */
+function tsigDraw(x, W, H, sh, now, period) {
+  const k = Math.floor((now - sh.pulseT0) / period),
+    running = sh.pulseEnd > 0 && k >= 0 && k < sh.pulseEnd,
+    half = W / 2;
+  [4, 3].forEach((top, side) => {
+    const cx = half * side + half / 2,
+      on = running && sh.pulseN === top,
+      numX = cx - Math.min(70, half * 0.28);
+    /* the two numbers, stacked */
+    x.textAlign = 'center';
+    x.fillStyle = on ? '#fff' : UI.ink;
+    x.font = `700 44px ${UI.fontDisp}`;
+    x.fillText(String(top), numX, 52);
+    x.fillText('4', numX, 98);
+    x.fillStyle = UI.line;
+    x.fillRect(numX - 20, 60, 40, 2);
+    /* what each means */
+    x.textAlign = 'left';
+    x.font = `700 14px ${UI.fontText}`;
+    x.fillStyle = UI.accent;
+    x.fillText(`${top} beats`, numX + 32, 38);
+    x.font = `500 12px ${UI.fontText}`;
+    x.fillStyle = UI.soft;
+    x.fillText('in each bar', numX + 32, 54);
+    /* a quarter note, drawn: a filled oval and a stem */
+    const qx = numX + 40,
+      qy = 90;
+    x.fillStyle = UI.ink;
+    x.beginPath();
+    x.ellipse(qx, qy, 6, 4.4, -0.35, 0, 2 * Math.PI);
+    x.fill();
+    x.fillRect(qx + 4.6, qy - 24, 1.6, 24);
+    x.font = `700 14px ${UI.fontText}`;
+    x.fillStyle = UI.accent;
+    x.fillText('= one beat', qx + 14, qy - 2);
+    x.font = `500 12px ${UI.fontText}`;
+    x.fillStyle = UI.soft;
+    x.fillText('a quarter note', qx + 14, qy + 14);
+    /* one bar of beats */
+    const bw = Math.min(half - 40, 70 * top),
+      x0 = cx - bw / 2;
+    for (let i = 0; i < top; i++) {
+      const bx = x0 + (bw * (i + 0.5)) / top,
+        lit = on && ((k % top) + top) % top === i,
+        strong = i === 0;
+      x.beginPath();
+      x.arc(bx, H - 46, (strong ? 15 : 11) + (lit ? 6 : 0), 0, 2 * Math.PI);
+      x.fillStyle = lit ? (strong ? UI.accent2 : UI.accent) : UI.track;
+      x.shadowColor = x.fillStyle;
+      x.shadowBlur = lit ? 18 : 0;
+      x.fill();
+      x.shadowBlur = 0;
+      x.fillStyle = UI.quiet;
+      x.textAlign = 'center';
+      x.font = `${strong ? 800 : 600} 11px ${UI.fontText}`;
+      x.fillText(strong ? 'ONE' : ['one', 'two', 'three', 'four'][i], bx, H - 14);
+    }
+    /* bar lines either side of the bar */
+    x.fillStyle = UI.line;
+    x.fillRect(x0 - 6, H - 66, 2, 40);
+    x.fillRect(x0 + bw + 4, H - 66, 2, 40);
+  });
+  x.fillStyle = UI.line;
+  x.fillRect(half - 0.5, 16, 1, H - 32);
+}
 function shLoop(now) {
   if (!shrine) return;
   const sh = shrine;
   // viz
   const sv = $('sv');
+  {
+    const period = 60000 / 84;
+    /* each click is scheduled on the audio clock a little ahead, so it is heard as its circle lights up
+     (the browser's reported output delay taken off); it used to sound a frame late plus that delay */
+    while (sh.pulseN && sh.pulseSched < sh.pulseEnd && sh.pulseT0 + sh.pulseSched * period <= now + 120) {
+      const j = sh.pulseSched++;
+      if (ctx)
+        click(
+          !sh.plain && j % sh.pulseN === 0,
+          false,
+          sh.pulseCtx + (j * period) / 1000 - ctx.currentTime - outLag(),
+        );
+    }
+  }
   if (sv.style.display !== 'none') {
     const [x, W, H] = sizeCv(sv);
     x.clearRect(0, 0, W, H);
-    if (sh.pulseN) {
-      const period = 60000 / 84,
-        k = Math.floor((now - sh.pulseT0) / period),
+    const period = 60000 / 84;
+    if (sh.tsig) tsigDraw(x, W, H, sh, now, period);
+    else if (sh.pulseN) {
+      const k = Math.floor((now - sh.pulseT0) / period),
         n = sh.pulseN,
-        running = sh.pulseLeft > 0;
-      if (running && k !== sh.pulseLast) {
-        sh.pulseLast = k;
-        sh.pulseLeft--;
-        click(!sh.plain && k % n === 0);
-      }
+        running = k >= 0 && k < sh.pulseEnd;
       for (let i = 0; i < n; i++) {
         const cx = (W * (i + 0.5)) / n,
           on = running && k % n === i,
@@ -7875,7 +8023,7 @@ let feelT = [],
   lastTake = null,
   moreFn = null;
 function feelStop() {
-  feelT.forEach(clearTimeout);
+  feelT.forEach((t) => (t && t.iv ? clearInterval(t.iv) : clearTimeout(t)));
   feelT = [];
   ['feelA', 'feelB', 'btnHear'].forEach((id) => {
     const b = $(id);
@@ -7895,10 +8043,22 @@ function feelRun(evs, btn) {
   btn.dataset.on = '1';
   btn.textContent = '■ Stop';
   let end = 0;
-  evs.forEach((e) => {
-    feelT.push(setTimeout(() => tone(e.m, e.vel, e.dur, !!e.x), e.at * 1000));
-    end = Math.max(end, e.at + Math.min(e.dur, 1.2));
-  });
+  evs.forEach((e) => (end = Math.max(end, e.at + Math.min(e.dur, 1.2))));
+  /* each note goes to the audio clock a quarter second ahead of time, from a timer every 50 ms: steady timing
+     however busy the page is, and Stop cuts it off within that quarter second */
+  const t0 = (ctx ? ctx.currentTime : 0) + 0.08,
+    todo = evs.slice().sort((a, b) => a.at - b.at);
+  let i = 0;
+  const pump = () => {
+    if (!ctx) return;
+    while (i < todo.length && t0 + todo[i].at <= ctx.currentTime + 0.25) {
+      const e = todo[i++];
+      tone(e.m, e.vel, e.dur, !!e.x, t0 + e.at - ctx.currentTime);
+    }
+  };
+  pump();
+  const iv = setInterval(pump, 50);
+  feelT.push({ iv });
   feelT.push(
     setTimeout(
       () => {
@@ -8639,13 +8799,7 @@ function frame(now) {
            start the sound only once the note had arrived, one frame late plus that delay */
         n._snd = 1;
         const m = n.pitch === 'any' ? 72 : n.pitch;
-        tone(
-          m,
-          n.hand === 'L' ? 0.45 : 0.6,
-          n.len * G.spb * 1.1,
-          false,
-          (n.start - G.beat) * G.spb - outLag(),
-        );
+        tone(m, n.hand === 'L' ? 0.45 : 0.6, n.len * G.spb * 1.1, false, audAt(G, n.start));
       }
       if (G.mode === 'listen' && G.beat >= n.start) {
         n.state = 1;
@@ -8665,10 +8819,11 @@ function frame(now) {
     if (G.L.guide) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
-      while (G.gi < gd.length && G.beat >= gd[G.gi][1]) {
+      /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
+      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
-          tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true);
+          tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));
       }
     }
     if (G.L.lyr) lyrDraw(G);
