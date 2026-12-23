@@ -1,0 +1,15 @@
+# Player feedback
+
+What Stefan reports from real playing. Newest first. Older reports, all resolved, are in `STATUS.md`.
+
+| Date | What he saw | Where | Status |
+|---|---|---|---|
+| 23 Dec | Streak still shown after a week away | iPad, menu | Fixed, live. Not yet confirmed by him |
+| 23 Dec | "Sound is paused: tap here" did nothing until a refresh (AirPods connecting) | iPad | Fixed, live. **Can only be confirmed on the iPad** |
+| 23 Dec | Keys lit before the sound in lesson 5 | iPad | Fixed, live, with a Sound delay setting. The 25 ms allowance is a guess |
+| 23 Dec | The right side of lesson pages should picture what the left says | iPad, Learn | Lesson 5 done; about 35 pages left |
+| 5 Dec | Learn jumped to a note played early | Arcade, Learn | Fixed, live. Not confirmed |
+| 5 Dec | Sound late in Listen | Arcade | Fixed, live. Not confirmed |
+| 3 Dec | Hit effect was "just a little poof" | Arcade | Notes now disintegrate. iPad frame rate unknown |
+
+New entry: date, what he saw, screen, device and sound output, how to repeat it, priority, what was done, whether he confirmed it.

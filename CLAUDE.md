@@ -2,7 +2,14 @@
 
 Keys of Aether is Stefan's own piano and music-theory game: a synthwave, Guitar-Hero-style web game he plays on an 88-key Alesis keyboard over a MIDI cable, on an iPad and a Mac. It is a personal learning project with one player. His goals, in his words: play, understand the theory and history, and feel the music. Reading sheet music is optional. The headline goal is to play and sing All of Me well.
 
-Read `STATUS.md` first (a running log, newest at the bottom), then `README.md`. They say what exists, what was removed, and what is known to be unfinished or unverified.
+Read `docs/DEVELOPMENT_HANDOFF.md` first: it is short and says where the work stands and what is next. Open the others only when the task needs them:
+- `docs/AETHER_2_ROADMAP.md`: what exists, the order of batches, where the brief should change.
+- `docs/SAVE_ARCHITECTURE.md`: before touching anything that is stored.
+- `docs/QA_LOG.md` (known bugs, test baseline), `docs/PRODUCT_DECISIONS.md`, `docs/PLAYER_FEEDBACK.md` (add what he reports from real playing).
+- `docs/AETHER_2_MASTER_BRIEF.md`: the 2.0 vision, 2,100 lines. Read only the section you need (`grep -n '^# ' docs/AETHER_2_MASTER_BRIEF.md`).
+- `STATUS.md`: the running log, newest at the bottom. Read its last section or two, or search it. `README.md` for the layout.
+
+At the end of a batch, update the handoff, the roadmap table and `STATUS.md`. Work one batch at a time, then stop and report.
 
 ## Rules that are not negotiable
 
