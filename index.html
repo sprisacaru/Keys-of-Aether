@@ -72,7 +72,7 @@
   }
   @media (min-width:1000px) and (min-height:541px){
     #shrine.on{display:grid;grid-template-columns:1.15fr 1fr;column-gap:24px;row-gap:10px;grid-auto-rows:min-content;align-content:start;max-width:none;padding:14px 26px 18px}
-    #shrine>.top,#shrine>h1{grid-column:1 / -1} #shrine>.card{grid-column:1;grid-row:3 / span 7;max-height:calc(100vh - 130px);overflow:auto;-webkit-overflow-scrolling:touch} #shrine>#shStaff,#shrine>#sv,#shrine>#shDemo,#shrine>#skb,#shrine>#shFb,#shrine>#shNav{grid-column:2}
+    #shrine>.top,#shrine>h1{grid-column:1 / -1} #shrine>.card{grid-column:1;grid-row:3 / span 7;max-height:calc(100vh - 130px);overflow:auto;-webkit-overflow-scrolling:touch} #shrine>#shPic,#shrine>#shStaff,#shrine>#sv,#shrine>#shDemo,#shrine>#skb,#shrine>#shFb,#shrine>#shNav{grid-column:2}
     #shrine .card p{font-size:17px;line-height:1.55} #sv{height:190px} #skb{height:180px}
   }   #arcMult{font-size:18px;color:var(--gold)}
   #lyr{display:none;flex:0 0 auto;height:54px;padding:2px 12px 4px;text-align:center;overflow:hidden;font-weight:800;line-height:1.25} #lyr .now{font-size:20px;color:#6f6a99;white-space:nowrap} #lyr .now b{color:#fff;text-shadow:0 0 12px rgba(var(--accent2-rgb),.8)} #lyr .nxt{font-size:13px;color:#5a557f;font-weight:600;white-space:nowrap}
@@ -298,6 +298,9 @@
   #handScr{display:none;position:relative;min-height:100%;padding:0 0 40px;background:var(--bg)} #handScr.on{display:block}
   #hfSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #hfShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.92) 50%,#04050c 100%)}
   .wBtns .mBtn.got{border-color:var(--good)}
+  #shPic svg{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.6);font-family:var(--font-text)}
+  .pN{transition:filter .12s} .pN.lit{fill:#fff;filter:drop-shadow(0 0 7px var(--accent)) drop-shadow(0 0 14px var(--accent))} path.pN.lit{fill:none;stroke:#fff}
+  #shDemo .picV[aria-pressed="true"]{border-color:var(--accent);background:rgba(var(--accent-rgb),.14);color:#fff}
   .sndDot{width:18px;height:18px;border-radius:50%;background:var(--track);align-self:center;margin-right:4px} .sndDot.on{background:var(--accent);box-shadow:0 0 16px var(--accent)}
   .hfName{color:var(--soft);font-size:13px} .hfPanel{position:relative;margin:0 28px;padding:16px 18px}
   .hfTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px} .hfTop b{min-width:150px;text-align:center;font-weight:600;font-size:14px} .hfTop .mBtn{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0} #hfSeek{flex:1;min-width:120px;accent-color:var(--accent)}
@@ -418,6 +421,7 @@
   <div class="top"><button class="mBtn" id="shBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Back</button><span class="chipX" id="shDots"></span></div>
   <h1 id="shTitle"></h1>
   <div class="card"><div class="t" id="shH" style="font-size:17px"></div><p id="shT"></p></div>
+  <div id="shPic" style="display:none"></div>
   <div id="shStaff"></div>
   <canvas id="sv"></canvas>
   <div class="rowb" id="shDemo"></div>
@@ -546,6 +550,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/save.js"></script>
 <script src="js/sound-input.js"></script>
 <script src="js/journey-map.js"></script>
+<script src="js/pictures.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/fx.js"></script>

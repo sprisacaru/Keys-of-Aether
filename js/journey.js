@@ -58,11 +58,18 @@ function playSound(snd) {
   sh.snd = playTimed(evs, (e) => {
     if (shrine !== sh) return;
     if (viz) sh.viz = viz;
+    if (!sh.quiz && !snd.chords) staffLit(evs, e);
     [].concat(e.m).forEach((m) => {
       sh.flash[m] = performance.now();
       if (snd.keep) sh.hl = Object.assign({}, sh.hl, { [m]: NAMES[m % 12] });
     });
   });
+}
+/* when a demo plays the very notes on the page's staff, each notehead lights as it is heard */
+function staffLit(evs, e) {
+  const p = shrine.S.pages[shrine.step],
+    n = p && p.staff && p.staff.notes;
+  if (n && n.length === evs.length && evs.every((x, i) => x.m === n[i])) picLit(evs.indexOf(e), 0.3);
 }
 function openShrine(id) {
   const S = SHRINES.find((x) => x.id === id);
@@ -105,6 +112,8 @@ function renderShrine() {
   $('shFb').textContent = '';
   sh.lock = false;
   if (sh.snd) sh.snd.stop();
+  $('shPic').style.display = 'none';
+  $('skb').style.display = 'block';
   sh.pulseN = 0;
   sh.pulseEnd = 0;
   sh.tsig = false;
@@ -219,6 +228,11 @@ function renderShrine() {
         }),
       ),
     );
+    if (p.pic) {
+      picShow(p.pic, sh, demo, btn);
+      /* the picture takes the keyboard's place, unless the page asks him to play or marks keys */
+      if (!p.do && !p.hl) $('skb').style.display = 'none';
+    }
     if (sh.step > 0)
       nav.appendChild(
         btn('◀ Back', 'ghost', () => {
@@ -751,7 +765,7 @@ function staffSVG(o) {
       s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="${UI.dim}" stroke-width="1.4"/>`;
     for (let d = base + 10; d <= info.d; d += 2)
       s += `<line x1="${x - sp * 1.1}" x2="${x + sp * 1.1}" y1="${bottom - ((d - base) * sp) / 2}" y2="${bottom - ((d - base) * sp) / 2}" stroke="${UI.dim}" stroke-width="1.4"/>`;
-    s += `<ellipse cx="${x}" cy="${y}" rx="${sp * 0.64}" ry="${sp * 0.47}" transform="rotate(-20 ${x} ${y})" fill="${len >= 2 ? 'none' : UI.gold}" stroke="${UI.gold}" stroke-width="1.8"/>`;
+    s += `<ellipse class="pN" data-i="${i}" cx="${x}" cy="${y}" rx="${sp * 0.64}" ry="${sp * 0.47}" transform="rotate(-20 ${x} ${y})" fill="${len >= 2 ? 'none' : UI.gold}" stroke="${UI.gold}" stroke-width="1.8"/>`;
     const up = info.d < base + 4;
     if (len < 4) {
       s += up

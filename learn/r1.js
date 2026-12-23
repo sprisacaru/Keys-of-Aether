@@ -970,6 +970,7 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
     pages: [
       {
         h: `How would you write down a sound?`,
+        pic: 'words',
         t: [
           `Try it. Describe a tune to a friend using only words, well enough that they could sing it without ever having heard it. "It goes up a bit, then, sort of, down, then there is a long one." You will give up in under a minute.`,
           `Europe was stuck exactly there for about a thousand years. If the last monk who knew a chant died, the chant died with him.`,
@@ -989,6 +990,7 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
       },
       {
         h: `It started as one scratched line`,
+        pic: 'lines',
         t: [
           `You met the squiggles called neumes in lesson 3: marks above the words that showed a tune going up or down, but not by how much. The first improvement was almost childishly simple. A scribe scratched one straight line across the page and said: marks on this line are this note. Now higher and lower had something to be measured against.`,
           `Then came a second line, and colour. One line was ruled in <b>red</b> for F. Another in <b>yellow</b> for C.`,
@@ -997,6 +999,7 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
       },
       {
         h: `Guido again, and an impressed pope`,
+        pic: 'howmany',
         t: [
           `Our friend Guido of Arezzo, the do-re-mi man, took those lines and finished the job. Around 1030 he set out a system with lines stacked a third apart, and notes sitting both <b>on</b> the lines and in the <b>spaces</b> between them. Four lines was enough to hold any chant.`,
           `Word got around. Pope John XIX sent for him. By Guido's own account, the pope looked over the new songbook, had the rules explained, and then refused to get up from his seat until he had sung a verse he had never heard before, straight off the page. It is one of the first recorded cases of somebody learning a tune from paper alone, and the somebody was a pope.`,
@@ -1063,6 +1066,7 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
       },
       {
         h: `What you can now explain at dinner`,
+        pic: 'staffmap',
         t: [
           `The staff is a graph, with time running left to right and pitch running bottom to top. Each line and space is one letter, so next-door positions are steps and line-to-line is a skip. The clef is an old letter that names one line: the treble clef is a G. Middle C sits on its own short line below. And the staff only has room for the seven letters, so black keys borrow a place and add a sign.`,
           `Read the shape, not the names. That is the whole trick, and the sooner you trust it the faster you will read.`,

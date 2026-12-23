@@ -96,3 +96,12 @@ jobs:
       - name: Rhythm on the audio clock (t85)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t85
+      - name: Day streak runs out (t86)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t86
+      - name: Sound comes back; lights wait for it (t87)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t87
+      - name: Lesson pictures (t88)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t88
