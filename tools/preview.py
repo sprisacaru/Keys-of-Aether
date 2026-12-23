@@ -1,5 +1,6 @@
 # Builds the preview: the single-file bundle of the current checkout with the preview wall
 # (tools/preview-prelude.js) as its first script. Run: python3 tools/preview.py OUTDIR [label]
+# KOA_PREVIEW=b3 makes a second preview that keeps its own storage, so that two can be tried side by side.
 # Writes OUTDIR/index.html. To publish, that one file is committed to main as preview/index.html
 # and nothing else on main changes (see CLAUDE.md, "Preview build").
 import os, subprocess, sys, tempfile, time
@@ -17,7 +18,9 @@ with tempfile.TemporaryDirectory() as t:
     subprocess.check_call([sys.executable, os.path.join(here, 'bundle.py'), tmp], cwd=root)
     s = open(tmp).read()
 pre = open(os.path.join(here, 'preview-prelude.js')).read()
-for a, b in (('__KOA_PREVIEW_BUILD__', build), ('__KOA_PREVIEW_LABEL__', label)):
+slot = os.environ.get('KOA_PREVIEW', '')
+assert slot == '' or slot.isalnum(), slot
+for a, b in (('__KOA_PREVIEW_BUILD__', build), ('__KOA_PREVIEW_LABEL__', label), ('__KOA_PREVIEW_PREFIX__', 'koa_pv%s:' % (slot and '_' + slot))):
     assert pre.count(a) == 1, a
     assert "'" not in b and '\\' not in b and '<' not in b, b
     pre = pre.replace(a, b)

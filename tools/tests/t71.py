@@ -44,6 +44,17 @@ GEN = r'''
       for (const k of ['a', 'b']) if (P(0.5)) o.warm.stage[k] = I(5);
       if (P(0.3)) o.warm.bonus['2026-W' + (40 + I(5))] = 1;
     }
+    if (P(0.6)) {
+      o.heart = {};
+      for (const id of SONGS) if (P(0.5)) {
+        const r = (o.heart[id] = { p: {}, x: {}, days: {}, runs: {}, best: {} }), T = () => 1000 + I(9) * 100;
+        for (const k of ['a1', 'a2', 'b']) if (P(0.6)) r.p[k] = { lv: I(8), t: T(), b: I(5) };
+        for (const k of ['seen:a1:0', 'join:a1-a2', 'start', 'dist']) if (P(0.5)) r.x[k] = T();
+        for (let i = 0; i < 4; i++) if (P(0.5)) r.days[day()] = T();
+        for (let i = 0; i < 4; i++) if (P(0.5)) r.runs[T()] = { ok: I(2), pc: 50 + I(50) };
+        for (const k of ['h', 'k', 'kl']) if (P(0.4)) r.best[k] = T();
+      }
+    }
     if (P(0.5)) o.week = { k: '2026-W' + (40 + I(3)), x0: I(4000) };
     if (P(0.5)) o.daily = { d: day(), r: I(2), a: I(2), f: I(2), c: I(2) };
     if (P(0.5)) o.sound = pick(['grand', 'epiano', 'synth']);

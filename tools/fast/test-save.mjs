@@ -26,6 +26,7 @@ const J = JSON.stringify,
     beat: false,
     arcade: { v: 2, xp: 900, theme: 'ice', songs: { ode: { 0: { stars: 5, score: 9100, fc: true, ghost: [1, 2, 3], days: { '2026-12-20': 99 } } }, 'my-a': { 3: { stars: 2, score: 400 } } } },
     warm: { start: '2026-12-01', days: { '2026-12-02': 7 }, bpm: { R: 72, L: 66 }, stage: { 0: 2 }, prog: 0, bonus: {} },
+    heart: { ode: { p: { a1: { lv: 7, t: 9000, b: 4 }, b: { lv: 2, t: 9500, b: 1 } }, x: { 'seen:a1:0': 8000, 'join:a1-a2': 9100 }, days: { '2026-12-19': 8000, '2026-12-20': 9000 }, runs: { 9600: { ok: 1, pc: 97 } }, best: { h: 9600 } } },
     somethingNew: { from: 'a later version' },
   },
   song = (id, m, title, o) =>

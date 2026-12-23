@@ -13,10 +13,13 @@
   'use strict';
   var BUILD = '__KOA_PREVIEW_BUILD__',
     LABEL = '__KOA_PREVIEW_LABEL__';
-  var P = 'koa_pv:',
+  var P = '__KOA_PREVIEW_PREFIX__',
     TOMB = '\u0000koa_pv_removed',
     BIG = 300000;
   var NEVER = { koa_cloud_v1: 1, koa_songs_sha: 1 };
+  // spare copies of a save that is itself only a copy: kept for the visit, so that two previews on one
+  // address do not take the room the live game needs
+  var VISIT = { koa_save_good_v1: 1, koa_before_restore_v1: 1, koa_save_before_sync: 1 };
   // If the wall cannot be put up, or does not hold when tried, nothing after this script may run:
   // the rest of the page is turned into inert text, so the game never starts against the real save.
   function refuse(why) {
@@ -84,7 +87,7 @@
     k = String(k);
     v = String(v);
     if (this !== ls) return rSet.call(this, P + k, v);
-    if (v.length > BIG) {
+    if (v.length > BIG || VISIT[k]) {
       mem[k] = v;
       try {
         rDel.call(ls, P + k);

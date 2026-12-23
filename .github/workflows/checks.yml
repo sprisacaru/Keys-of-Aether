@@ -12,7 +12,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       KOA_BUNDLE: ${{ github.workspace }}/_bundle/index.html
       KOA_CHROME: /usr/bin/google-chrome
@@ -36,6 +36,8 @@ jobs:
         run: node tools/fast/test-fast.mjs
       - name: Save protection (damaged saves, refused writes, backup and restore, song sync; in Node)
         run: node tools/fast/test-save.mjs
+      - name: By heart rules (fast)
+        run: node tools/fast/test-heart.mjs
       - name: Formatting (the code must already be formatted, so diffs stay small)
         run: npx --yes prettier@3.10.1 --check .
       - name: Bundle and syntax check
@@ -50,6 +52,15 @@ jobs:
       # One at a time: they play the game in real time and report false misses when they compete for the processor.
       - name: Preview wall (t68)
         run: python3 tools/run-test.py t68
+      - name: The second preview's wall, and neither preview touching the other (t68 b3)
+        if: ${{ !cancelled() }}
+        run: KOA_PREVIEW=b3 python3 tools/run-test.py t68
+      - name: By heart, start to finish (t93)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t93
+      - name: Learn, Loop and Listen on every song, All of Me free (t94)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t94
       - name: Save copy before a cloud merge, and undo (t69)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t69

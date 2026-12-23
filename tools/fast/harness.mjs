@@ -117,10 +117,9 @@ export function load(seed = {}, opts = {}) {
   const srcs = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g)]
     .map((m) => m[1])
     .filter((f) => !/vexflow|samples/.test(f));
-  /* one script, as the page has one top-level scope; then a door out for the tests */
-  const code =
-    srcs.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n;\n') +
-    '\n;globalThis.__get = (n) => eval(n);';
-  vm.runInContext(code, ctx, { filename: 'game.js' });
+  /* one after the other, as on the page: they share one top-level scope, and a file that needs something from a later
+     file while it loads fails here too */
+  for (const f of srcs) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
+  vm.runInContext('globalThis.__get = (n) => eval(n);', ctx);
   return { get: (n) => sb.__get(n), run: (src) => sb.__get(src), sb, mem };
 }
