@@ -58,7 +58,8 @@ export function load(seed = {}, opts = {}) {
     return e;
   };
   const document = stub();
-  document.getElementById = () => el();
+  const byId = {}; /* the same stand-in each time, so a test can press the button the game wired up */
+  document.getElementById = (id) => byId[id] || (byId[id] = el());
   document.querySelector = () => null;
   document.querySelectorAll = () => [];
   document.createElement = () => el();

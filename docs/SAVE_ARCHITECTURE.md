@@ -114,8 +114,10 @@ And its limits: "Restore from text" there replaces the save at once, with no che
 | S5 | No backup held his songs | Fixed, tested: export, empty browser, restore, identical |
 | S6 | Fix the hands could save into an old copy of a song replaced by a sync | Fixed: it writes into the library's own copy, and refuses if the notes differ. By reading; no browser test |
 | S7 | The browser may clear storage that is not used for a while | **Open.** The game now asks for lasting storage; whether the MIDIWeb app grants it is unknown |
-| S8 | The game open twice on one device: the last to save wins | **Open**, low |
-| S9 | Resetting twice kept only the second copy | Fixed |
+| S8 | The game open twice on one device: the last to save wins | **Open**, P1 since the review (finding 9): with cloud save off the newer progress is lost |
+| S9 | Resetting twice kept only the second copy | **Partly.** The first copy is kept, but no button reaches it, and three syncs drop it (finding 2) |
+
+The independent review of 23 Dec 2026 found nine significant issues, all open: `SAVE_REVIEW_BATCH2.md`. Among them, "both corrections are kept" when one song is corrected on two devices is true in one order only (finding 8).
 
 Other limits: one song file over 1 MB would not come back from GitHub's simple reading route (no song comes near it). Every copy on the device goes if the app is deleted, so a backup must also live somewhere else. There is no dated copy in the private repo, because its history already holds every version.
 

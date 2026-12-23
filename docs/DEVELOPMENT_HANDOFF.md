@@ -7,7 +7,8 @@ Keep this short. Updated 23 Dec 2026.
 - **Save protection:** his real save and private repo were never touched. S1 to S6 and S9 are fixed on the branch and **still live problems in the game he plays today**. See `SAVE_ARCHITECTURE.md`.
 - **Tests:** baseline in `QA_LOG.md`. Everything was run in a simulated browser. Nothing on the iPad.
 - **Decisions:** his eleven of 23 Dec are in `PRODUCT_DECISIONS.md`. Numbers 1 to 3 (All of Me free, Learn, Loop and Listen open everywhere) are decided but **not built**: they open batch 3.
-- **Specialist package:** one small independent review of `js/store.js`, `js/save.js`, `js/songs.js` and `js/backup.js` before the merge. None for batch 3.
+- **Independent save review:** done, `SAVE_REVIEW_BATCH2.md`. **Safe after specific fixes: do not merge before the nine P1 are fixed** or he decides otherwise. Reproduce with `node tools/fast/review-batch2.mjs`. The fixes are one small batch in `js/store.js`, `js/save.js`, `js/songs.js`, `js/backup.js` and `impMany`.
+- **Batch 3** is on its own branch, `claude/batch3-by-heart`, built on this one.
 
 ## His checklist: iPad and piano (preview, about 15 minutes)
 
