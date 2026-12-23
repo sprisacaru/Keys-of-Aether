@@ -129,6 +129,30 @@
   #menuSky{position:absolute;left:0;top:0;width:100%;height:100%;background:url(assets/backdrops/menu.jpg) 100% 50%/cover no-repeat;filter:brightness(1.35) saturate(1.2)}
   #menuShade{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(4,5,12,.92) 0%,rgba(4,5,12,.6) 42%,rgba(4,5,12,0) 70%),linear-gradient(180deg,transparent 70%,rgba(4,5,12,.8) 100%)}
   #menuCol{position:relative;z-index:1;width:420px;max-width:calc(100% - 40px);margin-left:64px;padding-top:84px;padding-bottom:110px;display:flex;flex-direction:column}
+  /* By heart */
+  #hpSky{background:url(assets/backdrops/journey.jpg) 50% 60%/cover no-repeat;filter:brightness(.8) saturate(1.1)} #hpShade{background:linear-gradient(180deg,rgba(4,5,12,.6) 0%,rgba(4,5,12,.86) 40%,#04050c 100%)}
+  .hBody{position:relative;z-index:1;width:min(1040px,calc(100% - 56px));margin:20px auto 40px;display:flex;flex-direction:column;gap:18px}
+  .hHead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 28px;flex-wrap:wrap;margin-bottom:14px} .hName{margin:0;font-family:var(--font-disp);font-weight:400;font-size:44px;line-height:1.05;letter-spacing:.02em;text-transform:none;color:#fff} .hBy{font-size:13px;color:var(--quiet)}
+  #hpTrack{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);white-space:nowrap} .hSt{display:inline-flex;align-items:center;gap:8px} .hSt i{width:10px;height:10px;border-radius:50%;border:1px solid var(--dim)} .hStL{width:22px;height:1px;background:var(--line)} .hSt.past{color:var(--soft)} .hSt.past i{background:var(--accent);border-color:var(--accent)} .hSt.now{color:#fff;font-weight:600} .hSt.now i{background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px rgba(var(--accent-rgb),.8)} .hSt.was i{border-color:var(--gold);background:var(--gold)} .hSt.was{color:var(--gold)}
+  #hpMap{display:flex;gap:10px} .hSeg{min-width:0;height:auto;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-radius:14px;border:1px solid var(--line);background:var(--glass);text-transform:none;letter-spacing:0;text-align:left;font-weight:400} .hSeg.on{border-color:var(--accent);box-shadow:var(--glow-accent)} .hSeg svg{width:100%;height:74px;margin-bottom:8px;overflow:visible} .hSegN{font-size:15px;font-weight:600;color:var(--ink)} .hSegB{font-size:12px;color:var(--quiet)} .hSegP{display:block;width:100%;height:3px;border-radius:2px;background:var(--track);margin-top:8px;overflow:hidden} .hSegP i{display:block;height:100%;background:var(--accent)}
+  #heart rect.hr{fill:var(--accent)} #heart rect.hl{fill:var(--accent2)} #heart rect.hg{fill:var(--gold)} #heart rect{transition:opacity .12s,filter .12s} #heart rect.lit{fill:#fff;filter:drop-shadow(0 0 6px #fff)} .hbl{stroke:var(--line);stroke-width:1} .htx{font:500 13px var(--font-text);fill:var(--quiet)} .hwd{font:600 13px var(--font-text);letter-spacing:.14em;fill:var(--quiet)} .hwd.on{fill:var(--accent2-soft)}
+  #hpBody{padding:26px 28px} .hH{margin:8px 0 10px;font-family:var(--font-disp);font-weight:500;font-size:32px;line-height:1.15;letter-spacing:.01em;text-transform:none;color:#fff;text-wrap:balance} .hH.big{font-size:44px} .hP{margin:0;max-width:62ch;font-size:16px;line-height:1.55;color:var(--soft)} .hP.dim{margin-top:10px;color:var(--quiet);font-size:14px}
+  .hNote{margin:0 0 18px;padding:12px 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),.3);background:rgba(var(--accent-rgb),.07);font-size:15px;line-height:1.5;color:var(--ink)}
+  .hRow{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap} .hRow.hGo{margin-top:24px} .hGo .prim{min-height:52px;padding:0 30px;font-size:13px} .hDl{width:48px;font-size:13px;color:var(--quiet)}
+  .hDial{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:rgba(10,12,28,.72);overflow:hidden} .hDial button{min-height:44px;padding:0 16px;border:0;border-radius:0;background:none;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--quiet)} .hDial button+button{border-left:1px solid var(--line)} .hDial button[aria-pressed="true"]{color:#fff;font-weight:600;background:rgba(var(--accent-rgb),.2)}
+  .hMore{margin-top:20px;font-size:14px;color:var(--quiet)} .hMore summary{cursor:pointer;min-height:32px;line-height:32px} .hMore p{max-width:70ch;margin:6px 0 10px;line-height:1.55} .hMore b{color:var(--ink);font-weight:600} .hFoot{margin:6px 0 0;font-size:13px;color:var(--dim)}
+  .hRet{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px} .hRet span{padding:7px 14px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--dim)} .hRet .ok{color:var(--good);border-color:rgba(var(--good-rgb),.4)} .hRet .nx{color:#fff;border-color:var(--accent)}
+  .hIdea{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start} .hTxt{font-size:16px;line-height:1.6;color:var(--soft)} .hTxt p{margin:0 0 12px} .hTxt ul{margin:0 0 12px;padding-left:20px} .hTxt li{margin-bottom:4px} .hTxt b{color:#fff} .hTxt .key{padding-left:14px;border-left:2px solid var(--gold);color:var(--ink)} .hPic{width:100%;height:auto;display:block;margin-bottom:14px}
+  .hQ{margin:18px 0 10px;font-size:16px;color:var(--ink)} .hOpts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px} .hOpts button{height:auto;padding:10px 16px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500} .hOpts .good{border-color:var(--good);color:var(--good)} .hOpts .pick{border-color:var(--warn);color:var(--warn)} .hA{margin:14px 0 0;font-size:15px;line-height:1.55;color:var(--soft);max-width:62ch}
+  .hParts{display:flex;gap:14px;margin-top:22px} .hParts span{font-size:14px;color:var(--ink)} .hParts b{font-size:12px;font-weight:500;color:var(--quiet)} .hParts div>i{display:block;height:5px;margin:8px 0 6px;border-radius:3px;background:var(--track);overflow:hidden} .hParts i i{display:block;height:100%;border-radius:3px;background:var(--warn)} .hParts .ok i i{background:var(--good)} .hList{margin:18px 0 0;padding-left:18px;font-size:15px;line-height:1.7;color:var(--soft)} .hStage{max-width:640px;margin:0 auto;padding:24px 0;text-align:center} .hStage .hH{font-size:52px} .hStage .hRow{justify-content:center}
+  /* the play screen during a run by heart, and bare during a performance */
+  #hpHud,#hpMsg,#hpQuiet,#hpEnd{display:none} #play.heart #hpHud{display:block;position:absolute;z-index:5;left:76px;right:76px;top:18px} .hhT{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap} .hhP{display:flex;gap:3px;margin-top:14px} .hhP i{height:4px;border-radius:2px;background:var(--track)} .hhP i.on{background:var(--accent)} .hhP i.sl{background:var(--warn)}
+  #play.heart #hpMsg{display:flex;position:absolute;z-index:4;left:20px;right:20px;top:24%;flex-direction:column;align-items:center;gap:12px;text-align:center;pointer-events:none} #hpMsg b{font-family:var(--font-disp);font-weight:400;font-size:52px;line-height:1.1;color:#fff;text-shadow:0 0 34px rgba(var(--accent-rgb),.4)} #hpMsg span{font-size:16px;color:var(--soft)} #hpMsg .mBtn{pointer-events:auto;margin-top:6px}
+  #play.heart #arcHud,#play.heart .ptR,#play.heart .ptMid,#play.heart #hitWord,#play.heart #btnSheet{display:none!important}
+  #play.bare #playTop,#play.bare #hitWord,#play.bare #landLine,#play.bare #lyr{display:none!important} #play.bare #playSky{filter:brightness(.55) saturate(.9)} #play.nokeys #kbWrap,#play.nokeys #kbFade{visibility:hidden}
+  #play.bare #hpQuiet{display:flex;position:absolute;z-index:4;left:20px;right:20px;top:30%;flex-direction:column;align-items:center;gap:14px;text-align:center;pointer-events:none;transition:opacity 1.6s} #hpQuiet b{font-family:var(--font-disp);font-weight:400;font-size:60px;line-height:1.1;color:#fff} #hpQuiet span{font-size:16px;color:var(--quiet)} #hpQuiet.gone{opacity:0}
+  #play.bare #hpEnd{display:inline-flex;position:absolute;z-index:5;right:20px;top:18px;background:none;border-color:transparent;color:var(--dim)}
+  @media (max-width:820px){ .hBody{width:calc(100% - 28px);margin-top:14px} .hIdea{grid-template-columns:1fr;gap:20px} #hpMap{flex-wrap:wrap} .hSeg{flex:1 1 calc(50% - 10px)!important} #hpTrack{gap:6px;font-size:12px} .hStL{width:8px} .hName{font-size:36px} .hH{font-size:27px} .hH.big,.hStage .hH{font-size:36px} #hpBody{padding:20px 18px} .hParts{flex-wrap:wrap} .hParts>div{flex:1 1 40%!important} #hpMsg b{font-size:36px} #play.heart #hpHud{left:64px;right:12px;top:10px} .hhT .rLab{display:none} .hDial button{padding:0 11px;font-size:12px} }
   #menuHead{display:flex;flex-direction:column;gap:14px} #menuHead .mKeys{font-size:15px;font-weight:500;letter-spacing:.62em;color:#c9cdf0}
   #menuHead .mWord{margin:0;font-family:var(--font-disp);font-weight:400;font-size:96px;line-height:.95;letter-spacing:.08em;color:#dff6ff;text-shadow:0 0 34px rgba(var(--accent-rgb),.45),0 0 80px rgba(var(--accent2-rgb),.35);text-transform:none}
   #menuHead .mRule{display:flex;align-items:center;gap:12px;margin-top:4px} #menuHead .mRule span:first-child{flex:1;height:1px;background:linear-gradient(90deg,var(--accent),transparent)} #menuHead .mRule span:last-child{flex:1;height:1px;background:linear-gradient(270deg,var(--accent2),transparent)} #menuHead .mRule span:nth-child(2){font-size:10px;font-weight:600;letter-spacing:.4em;color:#aab2d6;white-space:nowrap}
@@ -145,7 +169,8 @@
   .mBtn{height:44px;padding:0 18px;border-radius:12px;font:600 12px var(--font-text);letter-spacing:.16em;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(160,170,230,.28);background:rgba(10,12,28,.55);color:#c9cdf0;text-transform:uppercase}
   #menuNote{position:absolute;z-index:1;right:28px;bottom:30px;font-size:11px;color:#7c85b0;text-align:right} #menuNote span{display:block;margin-top:4px;font-size:10px;opacity:.7}
   @media (max-width:699px){ #menuCol{margin-left:20px;padding-top:40px} #menuHead .mWord{font-size:64px} #menuDoors{margin-top:36px} #menuFoot{left:20px;bottom:20px} #menuNote{right:16px;bottom:74px;left:20px;text-align:left} #title .door{height:76px;padding:0 16px} #title .door .dN{font-size:16px} #menuCol{padding-bottom:150px} }
-  @media (max-height:760px) and (min-width:700px){ #menuCol{padding-top:36px} #menuHead .mWord{font-size:76px} #menuDoors{margin-top:36px} #title .door{height:74px} #todayStrip{margin-top:20px} }
+  @media (max-height:900px) and (min-width:700px){ #menuCol{padding-top:36px} #menuHead .mWord{font-size:76px} #menuDoors{margin-top:36px} #title .door{height:74px} #todayStrip{margin-top:20px} }
+  @media (max-height:780px) and (min-width:700px){ #menuCol{padding-top:22px;padding-bottom:92px} #menuHead{gap:8px} #menuHead .mWord{font-size:64px} #menuDoors{margin-top:22px;gap:10px} #title .door{height:64px} #todayStrip{margin-top:14px} #menuFoot{bottom:22px} }
   /* ---- Parts shared by the list screens (top bar, title, chips, buttons), from design/screens. ---- */
   .scrSky{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none} .scrShade{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .scrTop{position:relative;z-index:1;margin:22px 28px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap} .scrTop .stL{display:flex;align-items:center;gap:16px} .scrTop .stR{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -176,6 +201,7 @@
 .lv button.lrn .nd{border-style:dashed}
 .lv button.lrn.done .nd{border-style:solid}
 .lpWrap{position:fixed;inset:0;z-index:40;background:rgba(5,6,16,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.loopR{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;color:#e9e6ff;font-size:15px} .loopS{display:flex;align-items:center;gap:8px} .loopS b{min-width:34px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums} .loopS .mBtn{width:44px;padding:0;justify-content:center;font-size:18px;letter-spacing:0} .loopH{display:flex;gap:8px;flex-wrap:wrap} .loopH .mBtn{flex:1;justify-content:center;padding:0 10px;letter-spacing:.06em;text-transform:none;white-space:nowrap} .loopH .mBtn[aria-pressed="true"]{border-color:var(--accent);color:#fff;background:rgba(var(--accent-rgb),.16)} .lpBox>.mBtn{justify-content:center}
 .gPanel.lpBox{background:rgba(12,14,32,.94);width:min(440px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
 .lpNote{margin:0;font-size:13px;line-height:1.5;color:#aab2d6}
 #lpSteps{display:flex;flex-direction:column;gap:8px}
@@ -355,6 +381,7 @@
       <button class="door" id="btnWarm"><span class="dT"><span class="dN">WARM-UP</span><span class="dS">The same three drills, ten minutes.</span></span><span class="dR" id="tsWarm"></span></button>
       <button class="door" id="btnStart"><span class="dT"><span class="dN">JOURNEY</span><span class="dS">Learn it, feel it, then play it.</span></span><span class="dR" id="doorJ"></span></button>
       <button class="door" id="btnArcade"><span class="dT"><span class="dN">ARCADE</span><span class="dS">Just play. Songs, scores, stars.</span></span><span class="dR" id="doorA"></span></button>
+      <button class="door" id="btnHeart"><span class="dT"><span class="dN">BY HEART</span><span class="dS">Learn it so well you can leave us here.</span></span><span class="dR" id="doorH"></span></button>
     </div>
     <div id="todayStrip"></div>
     <p id="titleNote"></p>
@@ -448,6 +475,7 @@
   <div id="handCard" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(4,2,12,.8);align-items:center;justify-content:center;padding:14px"><div class="card" style="max-width:780px;width:100%;border-color:var(--accent);box-shadow:0 0 30px rgba(var(--accent-rgb),.35)"><div class="small" id="hcKick" style="color:var(--gold);font-weight:800;letter-spacing:1.5px"></div><h2 class="disp" style="margin:6px 0">Where your hands go</h2><p id="hcText" style="color:var(--soft)"></p><canvas id="hcKeys" style="width:100%;height:150px;margin-top:10px;display:block"></canvas><p class="small" id="hcBlack" style="margin-top:8px"></p><div class="rowb" style="margin-top:12px;justify-content:space-between;align-items:center"><label class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><input type="checkbox" id="hcSkip" style="width:auto;margin:0"> Skip this on Hard and Expert</label><button class="pink" id="hcGo">Got it · start ▶</button></div></div></div>
   <canvas id="cv"></canvas>
   <div id="kbWrap"><div id="kbTilt"><canvas id="kb"></canvas><div id="kbShade" aria-hidden="true"></div></div></div>
+  <div id="hpHud"></div><div id="hpMsg" role="status"></div><div id="hpQuiet"></div><button class="mBtn" id="hpEnd">Finish</button>
   <div id="landLine" aria-hidden="true"></div><div id="kbFade" aria-hidden="true"></div>
   <div id="hitWord"><svg id="hitTicks" aria-hidden="true" width="120" height="34" viewBox="0 0 120 34"><line x1="-10" y1="17.0" x2="-10" y2="24.0"/><line x1="-3" y1="15.2" x2="-3" y2="26.2"/><line x1="4" y1="13.5" x2="4" y2="20.5"/><line x1="11" y1="12.0" x2="11" y2="19.0"/><line x1="18" y1="10.6" x2="18" y2="21.6"/><line x1="25" y1="9.4" x2="25" y2="16.4"/><line x1="32" y1="8.3" x2="32" y2="15.3"/><line x1="39" y1="7.4" x2="39" y2="18.4"/><line x1="46" y1="6.7" x2="46" y2="13.7"/><line x1="53" y1="6.2" x2="53" y2="13.2"/><line x1="60" y1="6.0" x2="60" y2="17.0"/><line x1="67" y1="6.2" x2="67" y2="13.2"/><line x1="74" y1="6.7" x2="74" y2="13.7"/><line x1="81" y1="7.4" x2="81" y2="18.4"/><line x1="88" y1="8.3" x2="88" y2="15.3"/><line x1="95" y1="9.4" x2="95" y2="16.4"/><line x1="102" y1="10.6" x2="102" y2="21.6"/><line x1="109" y1="12.0" x2="109" y2="19.0"/><line x1="116" y1="13.5" x2="116" y2="20.5"/><line x1="123" y1="15.2" x2="123" y2="26.2"/><line x1="130" y1="17.0" x2="130" y2="24.0"/></svg><b></b><span></span></div>
   <div id="lyr"><div class="now" id="lyrNow"></div><div class="nxt" id="lyrNxt"></div></div>
@@ -462,7 +490,17 @@
 <div class="lpWrap" id="pauseBox" style="display:none" role="dialog" aria-label="Paused"><div class="gPanel lpBox pzBox"><div class="resLab">PAUSED</div><div class="pzT" id="pzWhere"></div><p class="pzWhy" id="pzWhy"></p><button class="mBtn prim" id="pzGo">Resume</button><p class="lpNote" id="pzNote"></p><div class="pzB"><button class="mBtn" id="pzAgain">Start again</button><button class="mBtn" id="pzQuit">Leave the song</button></div></div></div>
 <div id="saveWarn" role="alert" style="display:none"></div>
 
-<div class="lpWrap" id="learnPick" style="display:none" role="dialog" aria-label="Learn"><div class="gPanel lpBox"><div class="resLab">LEARN · <span id="lpTitle"></span></div><p class="lpNote">Wait mode: each note waits at the line until you play it. Stars count the keys right on the first press, not timing. Optional: every other rung is open anyway.</p><div id="lpSteps"></div><button class="mBtn" id="lpClose">Close</button></div></div>
+<div class="lpWrap" id="learnPick" style="display:none" role="dialog" aria-label="Learn"><div class="gPanel lpBox"><div class="resLab">LEARN · <span id="lpTitle"></span></div><p class="lpNote">Wait mode: each note waits at the line until you play it. Stars count the keys right on the first press, not timing. Optional: every other rung is open anyway.</p><div id="lpSteps"></div><button class="mBtn" id="lpLoop">Loop some bars</button><button class="mBtn" id="lpClose">Close</button></div></div>
+<div class="lpWrap" id="loopBox" style="display:none" role="dialog" aria-label="Loop some bars"><div class="gPanel lpBox"><div class="resLab">LOOP · <span id="loopTitle"></span></div><p class="lpNote">Pick a few bars. They start slow and speed up a step after each clean pass. No score.</p><div id="loopRows"></div><button class="mBtn prim" id="loopGo">Start the loop</button><button class="mBtn" id="loopClose">Close</button></div></div>
+
+<div class="screen" id="heart">
+  <div class="scrSky" id="hpSky" aria-hidden="true"></div><div class="scrShade" id="hpShade" aria-hidden="true"></div>
+  <div class="scrTop"><div class="stL"><button class="mBtn" id="hpBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Back</button><h1 class="scrTitle">By heart</h1></div><div class="stR"></div></div>
+  <div class="hBody">
+    <div id="hpTop"><div class="hHead"><div><h2 class="hName" id="hpTitle"></h2><span class="hBy" id="hpBy"></span></div><div id="hpTrack"></div></div><div id="hpMap"></div></div>
+    <div class="gPanel" id="hpBody"></div>
+  </div>
+</div>
 
 <div class="screen" id="arcade">
   <div class="scrSky" id="arcSky" aria-hidden="true"></div><div class="scrShade" id="arcShade" aria-hidden="true"></div>
@@ -558,6 +596,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="learn/r1.js"></script>
 <script src="learn/feel-r1.js"></script>
 <script src="learn/glossary.js"></script>
+<script src="learn/heart-ode.js"></script>
 <script src="audio/samples.js"></script>
 <script src="arcade/songs.js"></script>
 <script src="import/koa-import.js"></script>
@@ -576,10 +615,12 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/journey-results.js"></script>
 <script src="js/songs.js"></script>
 <script src="js/arcade.js"></script>
+<script src="js/heart.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/warmup.js"></script>
 <script src="js/hands.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/heart-play.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/backstage.js"></script>
 <script src="js/hooks.js"></script>

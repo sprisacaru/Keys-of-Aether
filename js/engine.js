@@ -233,6 +233,7 @@ function startGame(mode, tier, L0) {
     bossy: !!(L.boss || L.heroic || L.final),
     onPress(m, t, src) {
       if (this.mode === 'listen' || this.done || this.paused || this.hold) return;
+      if (this.hr) return heartPress(this, m, t, src);
       const byMic = src === 'mic',
         lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
         /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
@@ -348,6 +349,9 @@ function startGame(mode, tier, L0) {
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
     game.stakes = { lives: 3, meter: 0.6, dead: false };
+  $('play').classList.remove('heart', 'bare', 'nokeys');
+  if (L.heart) heartBegin(game);
+  else if (/^arc-|^r1-/.test(L.id || '')) heartMet(L.id);
   arcSetup(L.arcade && mode === 'perform' && !L.arcade.loop ? game : null);
   show('play');
   resize();
@@ -362,9 +366,15 @@ $('btnQuit').onclick = () => {
   const arc = game && game.L && game.L.arcade,
     pr = game && game.L && game.L.prac,
     wm = game && game.L && game.L.warm,
+    ht = game && game.L && game.L.heart,
     back = game && game.mode !== 'free' && current;
   game = null;
   pauseShow();
+  if (ht) {
+    heartLeave();
+    hv.view = 'home';
+    return renderHeart('');
+  }
   pr ? pr.src.back() : wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
 };
 /* Sizes. The keyboard is 196px tall on an iPad-sized screen, as in the design, and the field is everything
@@ -404,7 +414,7 @@ function layout() {
       : G.two
         ? Math.min(PH > 700 ? 270 : 190, PH * (W > PH ? 0.27 : 0.3))
         : Math.min(PH > 700 ? 170 : 120, PH * 0.2),
-    sheetOff = save.sheet !== true && G.tier !== 'blind' && !free,
+    sheetOff = (save.sheet !== true || (G.hr && G.hr.help > 0)) && G.tier !== 'blind' && !free,
     hudH = sheetOff ? 0 : PH > 700 ? 128 : 100 /* the sheet-music strip sits below the corner panels */,
     hitY = H,
     topY = sheetOff ? 0 : hudH + staffH + 4,
@@ -579,7 +589,9 @@ function frame(now) {
     }
   } else {
     G.beat += (dt * 112) / 60;
-    if (save.beat) drums(G, G.beat, 4);
+    if (G.perf) heartTick(G);
+    else if (save.beat) drums(G, G.beat, 4);
+    if (game !== G) return;
   }
   try {
     draw(now);
@@ -945,6 +957,7 @@ function draw(now) {
           if (!next[n.pitch]) next[n.pitch] = col;
         }
       }
+      if (G.hr && G.hr.help > 0) continue; /* by heart: the falling notes are hidden */
       const cxk = any ? W / 2 : lay.keyX(n.pitch),
         w = any ? W * 0.84 : isBlack(n.pitch) ? lay.bw : ww * NOTE_W;
       if (hitNow && G.mode !== 'listen' && !n.hold) {
@@ -1050,7 +1063,7 @@ function draw(now) {
     g2.textAlign = 'center';
     g2.fillText('Read the staff. The field is dark.', W / 2, (topY + hitY) / 2);
   }
-  if (free) {
+  if (free && !G.perf) {
     G.trail = G.trail.filter((t) => now - t.t < 2600);
     for (const t of G.trail) {
       const k = (now - t.t) / 2600,
@@ -1078,8 +1091,9 @@ function draw(now) {
     const f = G.flash[m];
     if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || PAL.R;
   }
+  if (G.hr && !heartLit(G)) for (const m in next) delete next[m];
   for (const m in played) delete next[m];
-  if (!nextAt || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
+  if (nextAt == null || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
   for (const m in held) if (!played[m] && !next[m] && m >= G.lo && m <= G.hi) next[m] = '#5d6690';
   kbDraw(lay, G, played, next);
   if (probe) G._probe = { notes: probe, keyX: lay.keyX, ww, bw: lay.bw, hitY, played, next };

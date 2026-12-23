@@ -266,6 +266,8 @@ function mergeSaves(a, b) {
     out.lessons[id] = mergeRec((a.lessons || {})[id], (b.lessons || {})[id]);
   out.warm = mergeWarm(a.warm, b.warm);
   if (!out.warm) delete out.warm;
+  out.heart = mergeHeart(a.heart, b.heart);
+  if (!out.heart) delete out.heart;
   out.shrines = Object.assign({}, b.shrines, a.shrines);
   out.owned = {};
   for (const k in Object.assign({}, a.owned, b.owned)) {

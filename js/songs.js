@@ -534,7 +534,14 @@ const lvDots = (s) => {
     return c[0] ? myKey(c[0]) : '';
   };
 const myTier = (s) => [0, 0, 1, 2, 3][myLevel(s) - 1],
-  tierOpen = (s) => arcStars() >= TIERS[s.mine ? myTier(s) : s.tier].need;
+  songFree = (s) => !!(s.mine && s.slot && freeSlot(s.slot)),
+  tierOpen = (s) => songFree(s) || arcStars() >= TIERS[s.mine ? myTier(s) : s.tier].need,
+  /* where the list shows it: a free song is never folded away inside a tier he has not opened */
+  showTier = (s) => {
+    let t = myTier(s);
+    while (songFree(s) && t > 0 && arcStars() < TIERS[t].need) t--;
+    return t;
+  };
 const myKey = (s) =>
     s.slot ||
     'my:' +
@@ -552,4 +559,5 @@ const myPrice = (s) => {
   return it ? it.price : MYPRICE[myGLevel(s) - 1];
 };
 myLoad();
-const myLocked = (s) => !!(s.mine && !(save.owned || {})[myKey(s)]);
+/* what a lock holds back is the scored rungs only: Learn, Loop and Listen are open on every song (his rule, 23 Dec 2026) */
+const myLocked = (s) => !!(s.mine && !songFree(s) && !(save.owned || {})[myKey(s)]);

@@ -356,16 +356,16 @@ function arcFinish(G) {
 function startArcade(id, d, listen) {
   const s = ARC.find((x) => x.id === id);
   if (!s) return;
+  if (d === 5 && !listen) {
+    learnPick(s);
+    return;
+  }
   if (!listen && myLocked(s)) {
     toast('Earn this song first: unlock it on its card');
     return;
   }
   if (!listen && s.mine && !tierOpen(s)) {
     toast(TIERS[myTier(s)].name + ' is not open yet: earn more stars');
-    return;
-  }
-  if (d === 5 && !listen) {
-    learnPick(s);
     return;
   }
   const lv = arcLv(s, listen && s.mine ? 3 : d);
@@ -451,7 +451,7 @@ function rungRow(s, off) {
     '<div class="lv">' +
     RUNGS.map((d, i) => {
       const r = arcRec(s.id, d),
-        why = d === 5 && off(d) === 'no part' ? '' : off(d),
+        why = d === 5 ? '' : off(d) /* Learn is open on every song */,
         done = !why && (r.stars || 0) > 0,
         lsub = d === 5 && !done && !why ? learnSub(s) : '';
       return (
@@ -499,7 +499,7 @@ function arcCards() {
     TIERS.map((t, ti) => {
       const open = tot >= t.need,
         mine = mineAll
-          .filter((s) => myTier(s) === ti && (f !== 'play' || (open && !myLocked(s))))
+          .filter((s) => showTier(s) === ti && (f !== 'play' || (open && !myLocked(s))))
           .sort(
             (a, b) => myLocked(a) - myLocked(b) || myLevel(a) - myLevel(b) || (a.title < b.title ? -1 : 1),
           ),
@@ -507,7 +507,7 @@ function arcCards() {
       if ((t.extra || f !== 'all') && !mine.length && !built.length) return '';
       shown += mine.length + built.length;
       const n = built.length + mine.length,
-        hd = `<h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot + ` · <b>${n} song${n === 1 ? '' : 's'}, tap to look</b>`}</span><span class="hair" aria-hidden="true"></span>`,
+        hd = `<h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot + ` · <b>${n} song${n === 1 ? '' : 's'}: Learn, Loop and Listen are open now</b>`}</span><span class="hair" aria-hidden="true"></span>`,
         songs =
           built
             .map((s) => {
@@ -516,10 +516,8 @@ function arcCards() {
                 `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
                 rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
                 `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : ''}</div>` +
-                (open
-                  ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
-                  : '<span class="sListen off" aria-hidden="true"></span>') +
-                `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+                `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>` +
+                `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-loopsong="${s.id}">Loop some bars</button></div></div></details></div>`
               );
             })
             .join('') + mine.map((s) => myCard(s, open, t, tot, first)).join('');
@@ -569,7 +567,7 @@ function myCard(s, open, t, tot, first) {
     `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
     (ren
       ? `<div class="renBox">Song name<input id="renT" maxlength="60" value="${hesc(s.name)}">Version<input id="renV" maxlength="30" value="${hesc(s.ver)}">Speed, in beats a minute<input id="renS" type="number" min="30" max="600" inputmode="numeric" value="${s.levels[2].tempo}"></div><div class="rowb" style="margin:8px 0"><button class="mBtn gold" data-rensave="${s.id}">Save</button><button class="mBtn" data-rencancel="1">Cancel</button></div>`
-      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Listening is free.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}${progChart(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-hands="${s.id}">Fix the hands</button><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
+      : `${s.bars} bars · ${s.hands.r} right-hand and ${s.hands.l} left-hand notes${s.sing ? ' · the game plays the tune softly while you play the piano part' : ''}${s.lyr.length ? ' · words on screen' : ''}${(s.levels[2].pedal || []).length ? (s.pedalFrom === 'source' ? ' · pedal marks from your file' : ' · suggested pedalling') + ' on Hard and Expert' : ''}.${lock ? ' Learn, Loop and Listen are open now; unlocking adds the scored rungs.' + (nv > 1 ? ' Unlocking opens all ' + nv + ' versions.' : '') : ''} ${rungLines(s)}${progChart(s)}<div class="rowb" style="margin-top:8px"><button class="mBtn" data-loopsong="${s.id}">Loop some bars</button><button class="mBtn" data-hands="${s.id}">Fix the hands</button><button class="mBtn" data-ren="${s.id}">Rename · speed</button><button class="mBtn" data-del="${s.id}">Remove</button></div>`) +
     '</div></details></div>'
   );
 }
@@ -593,7 +591,8 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     chime(true);
     confetti();
     myDraw();
-  } else if (b.dataset.hands) openHands(b.dataset.hands);
+  } else if (b.dataset.loopsong) loopPick(b.dataset.loopsong);
+  else if (b.dataset.hands) openHands(b.dataset.hands);
   else if (b.dataset.ren) {
     renId = b.dataset.ren;
     myDraw();
@@ -767,7 +766,7 @@ function impOpen(bytes, name) {
     slots
       .map(
         (x) =>
-          `<option value="${x.id}">${hesc(x.name)}${(save.owned || {})[x.id] ? ' (earned ✓)' : ' (' + x.price.toLocaleString() + ' XP to play)'}</option>`,
+          `<option value="${x.id}">${hesc(x.name)}${(save.owned || {})[x.id] ? ' (earned ✓)' : !x.price ? ' (open)' : ' (' + x.price.toLocaleString() + ' XP to play)'}</option>`,
       )
       .join('') + '<option value="">Another song (not on your list)</option>';
   $('impSlot').value = hit ? hit.id : '';
@@ -832,9 +831,11 @@ function impSum() {
       : '') +
     (S.lyr.length ? ` The words show on screen as they are sung (${S.lyr.length} lines).` : '') +
     '';
-  $('impLock').textContent = (save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
-    ? ''
-    : 'Not earned yet. You can save it and listen now; it goes in the Arcade by how hard it is, as a gold row, and you unlock it there with XP.';
+  $('impLock').textContent =
+    freeSlot($('impSlot').value) ||
+    (save.owned || {})[$('impSlot').value || myKey({ name: $('impTitle').value })]
+      ? ''
+      : 'Not earned yet. Once saved you can learn it, loop bars and listen straight away; the scored rungs are unlocked on its gold row in the Arcade with XP.';
   return S;
 }
 $('impParts').onchange = (e) => {
@@ -976,6 +977,7 @@ function learnPick(s) {
       return `<button class="lpStep${(r[k] || 0) > 0 ? ' done' : ''}" data-lstep="${k}" ${open ? '' : 'disabled'}><b>${nm}</b><span>${open ? ((r[k] || 0) > 0 ? starsSvg(r[k]) : 'not played yet') : 'opens after ' + st[i - 1][1].toLowerCase()}</span></button>`;
     })
     .join('');
+  $('lpLoop').style.display = '';
   $('learnPick').dataset.song = s.id;
   $('learnPick').style.display = 'flex';
 }
@@ -983,6 +985,11 @@ $('learnPick').onclick = (e) => {
   const b = e.target.closest('button');
   if (e.target === $('learnPick') || (b && b.id === 'lpClose')) {
     $('learnPick').style.display = 'none';
+    return;
+  }
+  if (b && b.id === 'lpLoop') {
+    $('learnPick').style.display = 'none';
+    loopPick($('learnPick').dataset.song);
     return;
   }
   if (b && b.dataset.lstep && !b.disabled) {
@@ -993,7 +1000,6 @@ $('learnPick').onclick = (e) => {
 function startLearn(id, k) {
   const s = ARC.find((x) => x.id === id);
   if (!s) return;
-  if (myLocked(s) || (s.mine && !tierOpen(s))) return startArcade(id, 0);
   const step = learnSteps(s).find((x) => x[0] === k) || learnSteps(s)[0],
     lv = arcLv(s, 5);
   current = null;
@@ -1105,6 +1111,59 @@ function troubleShow(G, id, d) {
     `</div><button class="mBtn gold" id="arLoop">Loop these bars</button>`;
   $('arLoop').onclick = () => startLoop(id, d, bars, LOOP_F0);
 }
+/* Loop, chosen by hand: which bars, which hand. Open on every song; it keeps no score. */
+let loopSel = null;
+function loopPick(id) {
+  const s = ARC.find((x) => x.id === id);
+  if (!s) return;
+  const N = s.levels[2].notes,
+    bars = Math.ceil(Math.max(...N.map((n) => n.start + n.len)) / s.timeSig[0] - 1e-6),
+    hands = [
+      [1, 'Right hand', N.some((n) => n.hand !== 'L')],
+      [4, 'Left hand', N.some((n) => n.hand === 'L')],
+      [3, 'Both hands', N.some((n) => n.hand === 'L') && N.some((n) => n.hand !== 'L')],
+    ].filter((x) => x[2]);
+  loopSel = { id, n: bars, a: 1, b: Math.min(4, bars), d: hands[hands.length - 1][0], hands };
+  loopDraw();
+  $('loopBox').style.display = 'flex';
+}
+function loopDraw() {
+  const L = loopSel,
+    s = ARC.find((x) => x.id === L.id),
+    st = (k, t, v) =>
+      `<div class="loopR"><span>${t}</span><span class="loopS"><button class="mBtn" data-lp="${k}-" aria-label="${t}, one less">−</button><b>${v}</b><button class="mBtn" data-lp="${k}+" aria-label="${t}, one more">+</button></span></div>`;
+  $('loopTitle').textContent = s.title;
+  $('loopRows').innerHTML =
+    st('a', 'From bar', L.a) +
+    st('b', 'To bar', L.b) +
+    `<div class="loopH" role="group" aria-label="Which hand">${L.hands.map(([d, nm]) => `<button class="mBtn" data-lh="${d}" aria-pressed="${L.d === d}">${nm}</button>`).join('')}</div>`;
+}
+$('loopBox').onclick = (e) => {
+  const b = e.target.closest('button'),
+    L = loopSel;
+  if (e.target === $('loopBox') || (b && b.id === 'loopClose')) {
+    $('loopBox').style.display = 'none';
+    return;
+  }
+  if (!b || !L) return;
+  if (b.id === 'loopGo') {
+    const bars = [];
+    for (let i = L.a; i <= L.b; i++) bars.push(i - 1);
+    const s = ARC.find((x) => x.id === L.id),
+      at = new Set(arcLv(s, L.d).notes.map((n) => Math.floor(n.start / s.timeSig[0] + 1e-6)));
+    if (!bars.some((x) => at.has(x))) return toast('That hand rests in those bars. Pick others.');
+    $('loopBox').style.display = 'none';
+    return startLoop(L.id, L.d, bars, LOOP_F0);
+  }
+  if (b.dataset.lh) L.d = +b.dataset.lh;
+  else if (b.dataset.lp) {
+    const k = b.dataset.lp[0],
+      v = Math.max(1, Math.min(L.n, L[k] + (b.dataset.lp[1] === '+' ? 1 : -1)));
+    L[k] = v;
+    if (L.a > L.b) L[k === 'a' ? 'b' : 'a'] = v;
+  }
+  loopDraw();
+};
 function startLoop(id, d, bars, f) {
   const s = ARC.find((x) => x.id === id);
   if (!s) return;

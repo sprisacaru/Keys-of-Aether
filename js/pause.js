@@ -16,6 +16,7 @@ const practising = (G) => !!(G.mode === 'wait' || G.L.prac || (G.L.arcade && G.L
 const inLead = (G) => G.leadTo != null && G.beat < G.leadTo;
 function pauseGame(why) {
   const G = game;
+  if (G && G.perf) return why === 'gap' || why === 'hand' ? false : heartCut(why);
   if (!G || G.done || G.paused || G.hold || G.mode === 'free' || !$('play').classList.contains('on'))
     return false;
   G.paused = { at: G.last, why };

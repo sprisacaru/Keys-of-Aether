@@ -39,9 +39,10 @@ const SHOP = [
     id: 'song-allofme',
     kind: 'Song slot',
     name: 'All of Me · John Legend',
-    price: 3000,
+    price: 0 /* free since 23 Dec 2026: it is the reason for the whole game, so nothing stands in front of it */,
+    was: 3000,
     slot: true,
-    d: 'A goal song. Spend XP to earn it. Then you get the score yourself (a MusicXML or MIDI file) and bring it in on the Arcade screen, and the game turns it into an Arcade song.',
+    d: 'The goal song, open from the start. You get the score yourself (a MusicXML or MIDI file) and bring it in on the Arcade screen, and the game turns it into an Arcade song.',
   },
   {
     id: 'song-firestone',
@@ -76,6 +77,10 @@ const SHOP = [
     d: 'From Miroirs, 1905: a boat on the open sea, painted in rolling arpeggios across the whole keyboard. Concert-pianist territory and the far end of the encore. It is in the public domain, so it can go into the Arcade as a real score once a clean public-domain engraving is found.',
   },
 ];
+/* a song slot that costs nothing: its songs are open whatever the XP or the stars. The refund needs no saved mark: what
+   was spent is worked out from today's prices, so 3,000 XP counts as unspent once, on every device, after any sync or
+   restore. owned['song-allofme'] is kept as the record that he earned it. */
+const freeSlot = (id) => SHOP.some((x) => x.id === id && x.slot && !x.price);
 const totalXp = () => save.xp + arcSave().xp,
   spent = () =>
     SHOP.reduce((t, it) => t + ((save.owned || {})[it.id] ? it.price : 0), 0) +
@@ -243,12 +248,11 @@ function roadAom() {
     w = save.warm || {},
     stg =
       (w.stage || {})[0] || 0 /* the warm-up's first progression is the four chords of the easy version */,
-    owned = !!(save.owned || {})['song-allofme'],
     mine = ARC.filter((s) => s.mine && (myKey(s) === 'song-allofme' || /all of me/i.test(s.title || ''))),
     best = (d) => Math.max(0, ...mine.map((s) => arcRec(s.id, d).stars || 0)),
     R = [0, 1, 4, 2, 3].map((d) => [DIFF[d], best(d)]),
     rungsDone = R.filter((r) => r[1] >= 1).length,
-    exp = best(3);
+    first = heartLevel('ode').best;
   const steps = [
     {
       t: 'The ground floor',
@@ -263,11 +267,10 @@ function roadAom() {
       b: WSTAGE.length,
     },
     {
-      t: 'The song slot',
-      d: 'Earn the All of Me slot in the Shop with XP.',
-      a: owned ? 1 : 0,
+      t: 'One piece by heart',
+      d: 'Learn how to memorise on something short: Ode to Joy, from the By heart door, played through with nothing on the screen.',
+      a: first >= 2 ? 1 : 0,
       b: 1,
-      note: owned ? '' : wallet().toLocaleString() + ' of 3,000 XP to spend',
     },
     {
       t: 'Your score',
@@ -283,9 +286,9 @@ function roadAom() {
       note: mine.length ? R.map((r) => r[0] + ' ' + r[1] + '★').join(' · ') : '',
     },
     {
-      t: 'Play it and sing it',
-      d: 'Three stars on Expert, then play it at Hard with the sound low and sing the melody over your hands.',
-      a: exp >= 3 ? 1 : 0,
+      t: 'All of Me, without the game',
+      d: 'From memory, with nothing on the screen, and still there a week later. By heart will take your own file in a later update. Singing over it is yours to add or leave.',
+      a: Math.max(0, ...mine.map((s) => heartLevel(s.id).best)) >= 3 ? 1 : 0,
       b: 1,
     },
   ];
@@ -301,11 +304,12 @@ function xpHtml() {
       const s = ARC.find((x) => x.mine && myKey(x) === k);
       rows.push([(s ? s.title : 'One of your files') + ' (your file, unlocked)', own[k]]);
     }
+  const back = SHOP.filter((it) => own[it.id] && it.was);
   return `<div class="card" id="xpCard"><h2 class="disp">Where your XP went</h2><p>${totalXp().toLocaleString()} XP earned, ${spent().toLocaleString()} spent, <b style="color:var(--gold)">${wallet().toLocaleString()} to spend</b>.</p>${
     rows.length
       ? `<div class="small" style="margin-top:6px">${rows.map((r) => `${hesc(r[0])} · ${r[1].toLocaleString()} XP`).join('<br>')}</div>`
       : '<p class="small">Nothing bought yet.</p>'
-  }<p class="small" style="margin-top:8px">Earned XP never goes down; spending only moves it into what you bought. XP earned on two devices before they sync is counted once, from the device with more.</p></div>`;
+  }${back.map((it) => `<p class="small" style="margin-top:8px;color:var(--gold)">${hesc(it.name)}: the ${it.was.toLocaleString()} XP you spent on it is back in your purse. The song is free now, and it stays marked as earned.</p>`).join('')}<p class="small" style="margin-top:8px">Earned XP never goes down; spending only moves it into what you bought. XP earned on two devices before they sync is counted once, from the device with more.</p></div>`;
 }
 function roadHtml() {
   const R = roadAom();
@@ -393,8 +397,8 @@ function hubDraw() {
           it.d,
           it.soon
             ? `<button class="mBtn" disabled>${it.price.toLocaleString()} XP · locked for now</button>`
-            : own && it.slot
-              ? `<span class="ok">Earned</span><span class="hiHint">${mySongs.some((x) => x.slot === it.id) ? 'It is in your Arcade, as a gold card in its tier.' : 'Now bring your file in: the button at the top of the Arcade.'}</span>`
+            : it.slot && (own || !it.price)
+              ? `<span class="ok">${own ? 'Earned' : 'Open'}</span><span class="hiHint">${mySongs.some((x) => x.slot === it.id) ? 'It is in your Arcade, as a gold card in its tier.' : 'Now bring your file in: the button at the top of the Arcade.'}</span>`
               : own
                 ? `<span class="ok">Yours</span><button data-use="${it.id}" class="mBtn${using ? ' gold' : ''}">${using ? 'In use' : 'Use'}</button>`
                 : `<button data-buy="${it.id}" class="mBtn gold" ${wallet() >= it.price ? '' : 'disabled'}>${it.price.toLocaleString()} XP</button>`,

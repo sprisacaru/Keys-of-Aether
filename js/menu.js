@@ -44,6 +44,7 @@ function renderToday() {
         ? 'All ' + ids.length + ' stops cleared'
         : 'Stop ' + (done + 1) + ' of ' + ids.length
       : '';
+    $('doorH').textContent = heartDoor();
     const songs = ARC.length;
     $('doorA').textContent = songs ? songs + ' songs' : '';
   }
@@ -60,7 +61,7 @@ function renderToday() {
           }
           return R.at < R.steps.length
             ? `<button class="chip road" id="tsRoad" title="The road to All of Me">All of Me · step ${R.at + 1} of 6: ${R.steps[R.at].t.toLowerCase()}</button>`
-            : '<span class="chip ok">All of Me: played and sung</span>';
+            : '<span class="chip ok">All of Me: by heart, and kept</span>';
         })()
       : '') +
     `<span class="chip${saveState}" id="tsSave">${st.t}</span>`;
@@ -87,6 +88,7 @@ function finish() {
     Object.keys(G.live || {}).forEach((m) => G.endHold(G.live[m]));
     (G.sus || []).forEach((n) => G.endHold(n));
   }
+  if (G.hr) return heartFinish(G);
   if (G.L.prac) return pracFinish(G);
   if (G.L.warm) {
     warmFinish(G);
