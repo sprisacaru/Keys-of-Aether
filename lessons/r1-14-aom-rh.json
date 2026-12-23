@@ -6,7 +6,7 @@
  "advanced": true,
  "fromSong": {
   "slot": "song-allofme",
-  "bars": 8,
+  "bars": 16,
   "hand": "R"
  },
  "timeSig": [

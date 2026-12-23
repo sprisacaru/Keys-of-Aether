@@ -105,6 +105,22 @@ function openShrine(id) {
   renderShrine();
   requestAnimationFrame(shLoop);
 }
+/* a page's words: a string is a paragraph, {ul} and {ol} are lists, {tb} a table (first row is the head), {key} the
+   line to remember */
+function pageHtml(t) {
+  const li = (a) => a.map((x) => `<li>${x}</li>`).join('');
+  return []
+    .concat(t)
+    .map((b) => {
+      if (typeof b === 'string') return `<p>${b}</p>`;
+      if (b.ul) return `<ul>${li(b.ul)}</ul>`;
+      if (b.ol) return `<ol>${li(b.ol)}</ol>`;
+      if (b.key) return `<p class="key">${b.key}</p>`;
+      const [h, ...rows] = b.tb;
+      return `<table><tr>${h.map((c) => `<th scope="col">${c}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    })
+    .join('');
+}
 function renderShrine() {
   const sh = shrine,
     S = sh.S;
@@ -180,7 +196,7 @@ function renderShrine() {
     const p = S.pages[sh.step];
     $('shDots').textContent = `Page ${sh.step + 1} of ${S.pages.length}`;
     $('shH').textContent = p.h;
-    $('shT').innerHTML = Array.isArray(p.t) ? p.t.join('<br><br>') : p.t;
+    $('shT').innerHTML = pageHtml(p.t);
     sh.doOk = !p.do || !!(sh.doneDo && sh.doneDo[sh.step]);
     sh.doSt = { i: 0, seen: {}, first: null };
     if (p.do)

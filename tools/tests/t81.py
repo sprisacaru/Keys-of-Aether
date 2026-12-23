@@ -32,8 +32,8 @@ async def main():
         st = await pg.evaluate("""() => { const A = lessons['r1-14-aom-rh'], B = lessons['r1-15-final-aom'], bar = A.timeSig[0];
             return { an: A.notes.length, ah: [...new Set(A.notes.map((n) => n.hand))], bh: [...new Set(B.notes.map((n) => n.hand))], end: Math.max(...B.notes.map((n) => n.start + n.len)) / bar, first: Math.min(...B.notes.map((n) => n.start)), intro: A.intro, th: A.theory.map((t) => t.q), key: A.key }; }""")
         ok(st['an'] > 5 and st['ah'] == ['R'] and sorted(st['bh']) == ['L', 'R'], 'right hand stop has only the right hand; the final boss both: %s' % {k: st[k] for k in ['an', 'ah', 'bh']})
-        ok(st['end'] <= 8 and st['first'] < 1, 'eight bars, starting at the first bar with notes (empty bars before it skipped): ends at bar %.2f' % st['end'])
-        ok('Bars 5 to 12' in st['intro'] and st['key'] == 'G', 'the notes say which bars of his file: %s' % st['intro'])
+        ok(st['end'] <= 16 and st['first'] < 1, 'sixteen bars, starting at the first bar with notes (empty bars before it skipped): ends at bar %.2f' % st['end'])
+        ok('Bars 5 to 20' in st['intro'] and st['key'] == 'G', 'the notes say which bars of his file: %s' % st['intro'])
         ok(st['th'][:2] == ['Key of G', 'Where your right hand sits'], 'Learn notes worked out from the file: %s' % st['th'])
         ok(await pg.evaluate("() => !unlocked('r1-14-aom-rh') && !unlocked('r1-15-final-aom')"), 'with the file, still shut until he gets there')
         # clear the core stops (not the optional heroic or Für Elise ones) and the right-hand stop

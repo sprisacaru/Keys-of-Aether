@@ -1,11 +1,12 @@
 // Lesson pictures: what the right-hand side of a Learn page shows when the page has something to picture. Each is an
 // original drawing in the game's own colours, made to show the point the words beside it make. A page names one with
-// pic: 'name'; a picture may have views (buttons under it), and notes that light as they are heard.
+// pic: 'name'; a picture may have views (buttons under it), and notes that light as they are heard. tune: one tune with
+// its own button; tunes: one per view, played by the view's button. The rest of World 1's pictures: pictures-w1.js.
 'use strict';
 const PW = 460,
   PH = 330;
 const pTxt = (x, y, t, o = {}) =>
-  `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 13}" font-weight="${o.w || 500}" fill="${o.c || UI.soft}"${o.i ? ' font-style="italic"' : ''}${o.f ? ` font-family="${o.f.replace(/"/g, "'")}"` : ''}>${t}</text>`;
+  `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 13}" font-weight="${o.w || 500}" fill="${o.c || UI.soft}"${o.i ? ' font-style="italic"' : ''}${o.h ? ` stroke="${UI.panel || '#0b0e1f'}" stroke-width="7" paint-order="stroke" stroke-linejoin="round"` : ''}${o.f ? ` font-family="${o.f.replace(/"/g, "'")}"` : ''}>${t}</text>`;
 const pLine = (x1, y1, x2, y2, c, w = 1.5, d = '') =>
   `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${d ? ` stroke-dasharray="${d}"` : ''}/>`;
 /* a note that lights when the i-th note of the tune is heard */
@@ -239,32 +240,35 @@ function picShow(name, sh, demo, btn) {
     put = () => {
       box.innerHTML = `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Picture for this page">${P.draw(v)}</svg>`;
       vb.forEach((b, i) => b.setAttribute('aria-pressed', i === v));
+    },
+    /* a note may be a chord: a list of pitches that sound, and light, together */
+    play = (T) => {
+      if (sh.snd) sh.snd.stop();
+      sh.snd = playTimed(
+        T.notes.flatMap((n, i) =>
+          [].concat(n).map((m, k) => ({
+            i,
+            k,
+            at: T.at ? T.at[i] : i * T.gap,
+            m,
+            vel: T.vel ? T.vel[i] : 0.55,
+            dur: T.dur ? T.dur[i] : T.gap * 1.3,
+          })),
+        ),
+        (e) => e.k || picLit(e.i, T.dur ? T.dur[e.i] : T.gap),
+      );
     };
   (P.views || []).forEach((label, i) => {
-    const b = btn(label, 'picV', () => {
-      if (sh.snd) sh.snd.stop();
-      v = i;
-      put();
-    });
+    const T = P.tunes && P.tunes[i],
+      b = btn((T ? '▶ ' : '') + label, 'picV', () => {
+        if (sh.snd) sh.snd.stop();
+        v = i;
+        put();
+        if (T) play(T);
+      });
     vb.push(b);
     demo.appendChild(b);
   });
-  if (P.tune)
-    demo.appendChild(
-      btn(P.hear, 'gold', () => {
-        const T = P.tune;
-        if (sh.snd) sh.snd.stop();
-        sh.snd = playTimed(
-          T.notes.map((m, i) => ({
-            i,
-            at: T.at ? T.at[i] : i * T.gap,
-            m,
-            vel: 0.55,
-            dur: T.dur ? T.dur[i] : T.gap * 1.3,
-          })),
-          (e) => picLit(e.i, T.dur ? T.dur[e.i] : T.gap),
-        );
-      }),
-    );
+  if (P.tune) demo.appendChild(btn(P.hear, 'gold', () => play(P.tune)));
   put();
 }

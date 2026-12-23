@@ -22,7 +22,7 @@ async function loadLessons() {
   songStops();
 }
 /* ---- stops made from his own file (the world's final boss) ----
-   The repo holds only the stop's frame; the notes come from his file on this device, eight bars from the first
+   The repo holds only the stop's frame; the notes come from his file on this device, sixteen bars from the first
    bar that has notes, and the notes about the stop are worked out from what is found. Without the file the stop
    stays shut and says how to open it. */
 const POS = [

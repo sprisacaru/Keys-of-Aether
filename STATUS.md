@@ -742,3 +742,14 @@ Stefan: the menu said "3-day streak" after a week away; "Sound is paused: tap he
 - Stefan's 2.0 brief is in `docs/AETHER_2_MASTER_BRIEF.md` (word for word, less one sentence about his work, since this repo is public). Beside it: roadmap, save architecture, QA log, product decisions, player feedback, and a one-page handoff that future sessions read first (`CLAUDE.md` says so).
 - Found and reproduced on made-up data, **live today**: a song brought in while another is still syncing is lost; a save the browser cannot read is overwritten with an empty one; a refused write says nothing; putting the app away mid-run races the song on and fails it. Full lists in `docs/SAVE_ARCHITECTURE.md` and `docs/QA_LOG.md`. Not fixed here: batch 2.
 - Not verified: anything on the iPad; his real save was not read.
+
+## 23 Dec 2026 (later): World 1, longer plays, clearer lessons
+
+At his request, across the whole world and not one stop:
+
+- **Plays are longer and harder.** The core stops go from 8 bars to 24 or 32 (about 1 to 1½ minutes), built in rounds that get harder, most ending in a tune he knows (Hot Cross Buns, Mary Had a Little Lamb, Lightly Row, Jingle Bells, When the Saints Go Marching In). Tempos are up. The Pulse stop is now a 32-bar drum part with gaps, offbeats and a solo. The mini-boss plays the whole Ode twice, the second time with the left hand. The Heroic Ode is 32 bars with a rolling left hand. Für Elise is 30 bars (opening, opening, the brighter strain, opening); its short bridge back is slightly simplified. The two All of Me stops take sixteen bars of his file instead of eight. Lengths and speeds are guesses. Stars already earned are kept.
+- **A soft band** (bass and chords) plays under the one-hand stops: `chords`, `band` and `high` in `tools/make-lessons.mjs` make the `guide` array the engine already played for sing-along files. It is never scored and is silent when the game listens through the microphone.
+- **Lesson text**: paragraphs kept, with bullets, numbered steps, tables and one line to remember where they read more easily. A page's `t` is a list of blocks (string, `ul`, `ol`, `tb`, `key`), drawn by `pageHtml` in `js/journey.js` and checked by `check-learn`.
+- **The right-hand side matches the page**: 39 new drawings in `js/pictures-w1.js`, many with sounds per view (`tunes`). Pages about particular keys keep the keyboard, with those keys marked.
+
+Checked in a headless browser only. Not checked on the iPad, on the Alesis, or by ear: how hard the longer plays feel, and how loud the band is under real playing.

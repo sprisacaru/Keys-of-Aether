@@ -510,7 +510,8 @@ function frame(now) {
         if (G.stakes) stakeMiss(G);
       }
     }
-    if (G.L.guide) {
+    /* the band under a Journey stop stays quiet when the game listens through the microphone: it would hear it */
+    if (G.L.guide && !(G.L.band && mic)) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
       /* scheduled a little ahead on the audio clock, like the listen mode and the beat */

@@ -26,7 +26,15 @@ for (const L of win.KOA_LEARN) {
     const w = `page ${i + 1}`;
     pages++;
     if (!p.h || !p.t) err(L, w + ' needs h and t');
-    const txt = [].concat(p.t).join(' ');
+    const cells = [];
+    [].concat(p.t).forEach((b) => {
+      const one = typeof b === 'string' ? [b] : b.key ? [b.key] : b.ul || b.ol || (b.tb ? b.tb.flat() : null);
+      if (!one) return err(L, w + ' has a block that is not text, ul, ol, tb or key');
+      if (b.tb && !b.tb.every((r) => r.length === b.tb[0].length))
+        err(L, w + ' has a table with uneven rows');
+      cells.push(...one);
+    });
+    const txt = cells.join(' ');
     words += txt.split(/\s+/).length;
     if (/\$\{|—|genuinely|honestly/.test(txt)) err(L, w + ' has a banned character or word');
     if ((txt.match(/<b>/g) || []).length !== (txt.match(/<\/b>/g) || []).length)
