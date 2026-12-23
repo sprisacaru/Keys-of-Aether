@@ -1,18 +1,32 @@
 # Handoff
 
-Keep this under a page. Updated 23 Dec 2026.
+Keep this short. Updated 23 Dec 2026.
 
-- **Phase / batch:** 0, batch 1 (discovery) done. Nothing in the game changed.
-- **Branch:** `claude/modest-turing-ltrpp8`, from `main` at 355f148. Documents only. Live game: `main`. The published preview is older than `main`.
-- **Save protection:** real save never touched. Three ways to lose data confirmed on made-up data and **live today**: S1 (song import during a sync), S2 (damaged save overwritten), S3 (failed write is silent). See `SAVE_ARCHITECTURE.md`.
-- **Tests:** see the baseline in `QA_LOG.md`.
-- **Waiting for his answer:** the proposals in `PRODUCT_DECISIONS.md`. Only All of Me's price and open practice are needed, and only by batch 3.
-- **Specialist package:** not needed for batch 2.
+- **Phase / batch:** batch 2 ("nothing gets lost, no run is unfair") is built and in the preview. **Not merged, not live.** It changes what is stored on the device, so it needs his yes.
+- **Branch:** `claude/modest-turing-ltrpp8`, which contains `main` at 900bffd. Live game: `main`.
+- **Save protection:** his real save and private repo were never touched. S1 to S6 and S9 are fixed on the branch and **still live problems in the game he plays today**. See `SAVE_ARCHITECTURE.md`.
+- **Tests:** baseline in `QA_LOG.md`. Everything was run in a simulated browser. Nothing on the iPad.
+- **Decisions:** his eleven of 23 Dec are in `PRODUCT_DECISIONS.md`. Numbers 1 to 3 (All of Me free, Learn, Loop and Listen open everywhere) are decided but **not built**: they open batch 3.
+- **Specialist package:** one small independent review of `js/store.js`, `js/save.js`, `js/songs.js` and `js/backup.js` before the merge. None for batch 3.
 
-## Next: batch 2, "Nothing gets lost, no run is unfair"
+## His checklist: iPad and piano (preview, about 15 minutes)
 
-Where to look: `songsSync` and `myStore` in `js/songs.js`; the load, `persist`, `syncSnapKeep` in `js/save.js`; Backup and Reset at the end of `js/journey-map.js`; `hfSave` in `js/hands.js`; `frame` in `js/engine.js`; `initMidi` in `js/sound-input.js`; `troubleShow`, `arcFinish` in `js/arcade.js`; `tools/fast/harness.mjs` for quick tests of save rules.
+The preview starts from a copy of his progress and cannot change the real one. It cannot reach the cloud, so syncing is not tested there.
+
+1. Play a song. Press the pause button. Resume: is the run-up long enough, and do sound and notes fit together?
+2. In a song, go to the Home Screen for ten seconds and come back. It should be paused, with nothing missed.
+3. In a song, lock the iPad and unlock it. The same. Is the sound back after Resume?
+4. In a song, unplug the keyboard cable, plug it back in, Resume. Do the keys work?
+5. With AirPods, take one out during a song.
+6. Fail a song on purpose in one place. Does the advice name the right bars? Try all three buttons.
+7. A song with fast repeated notes (Entertainer): does the scoring feel fair?
+8. Settings, Backup, "Save a backup file". **Does a file arrive, and where?** If not: Copy as text, paste into Notes.
+9. In the preview only: paste that text back, "Check what I pasted", and see that the counts are right.
+
+## Next: batch 3, "By heart: first slice"
+
+Where to look: `SHOP`, `spent`, `wallet` and the tier locks in `js/arcade.js` and `js/songs.js`; `startLearn` and the loop in `js/arcade.js`; `pracStart` in `js/practice.js`; `startGame`, `frame`, `draw` in `js/engine.js`; `mergeSaves` for anything new that is stored.
 
 Continuation prompt:
 
-> Continue Keys of Aether with batch 2 from docs/DEVELOPMENT_HANDOFF.md. For each of S1 to S6, S9, G1, G2, G6, G7, G8 and J2: write a test that fails on today's game, then fix it. Build the full backup and restore described in docs/SAVE_ARCHITECTURE.md, without the token, and prove a round trip into an empty browser. Work on a branch, use one agent, run the full test baseline, then publish a preview and stop. Do not merge to main. Update the handoff, roadmap, QA log and STATUS.md.
+> Continue Keys of Aether with batch 3 from docs/DEVELOPMENT_HANDOFF.md, "By heart: first slice". First build decisions 1 to 3 in docs/PRODUCT_DECISIONS.md: All of Me free from the start, with whatever was spent on it given back once and never twice, ownership and records kept; Learn, Loop and Listen open on every song. Then take one built-in piece in sections on one help dial that fades (all help, keys only, first note only, nothing), and a performance with nothing on the screen that is judged only afterwards. The judging must allow for stretched time, a slip and a restart. Show the four states: Learning, Hands together, By heart, Kept. New saved data gets a merge rule, goes into the full backup, and has tests before anything else uses it. One agent, no broad investigations. Work on a branch, run the test baseline, publish a preview, update the documents and stop. Do not merge to main, and do not touch my real save or my private save repo.

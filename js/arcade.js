@@ -336,8 +336,8 @@ function arcFinish(G) {
       : '');
   $('arPctL').textContent = 'NOTES ON TIME';
   $('arBody').insertAdjacentHTML('beforeend', lagOffer(G));
+  arBtns('Play again', () => startArcade(id, d));
   troubleShow(G, id, d);
-  $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
     let nd = RUNGS[RUNGS.indexOf(d) + 1];
@@ -539,7 +539,7 @@ function myDraw() {
     return;
   }
   const mine = ARC.filter((s) => s.mine);
-  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</p>`;
+  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (in Settings, from the menu) and they reach your other devices by themselves.'}</p>`;
 }
 function myCard(s, open, t, tot, first) {
   const lock = myLocked(s),
@@ -609,7 +609,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
       P.ver = $('renV').value.trim();
       if (sp >= 30 && sp <= 600) P.tempo = sp;
       P.m = Date.now();
-      myStore();
+      if (!myStore()) toast('This device did not store the change. It is only on screen for now.');
       myLoad();
     }
     renId = null;
@@ -622,9 +622,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     if (b.dataset.sure) {
       mySongs = mySongs.filter((x) => x.id !== b.dataset.del);
       myGone.push(b.dataset.del);
-      try {
-        localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-      } catch (e) {}
+      goneStore();
       myStore();
       myLoad();
       myDraw();
@@ -678,7 +676,8 @@ async function impMany(files) {
   const added = [],
     fresh = [],
     notes = [],
-    before = mySongs.slice();
+    was0 = {}, // id -> the song as it was, for those refreshed from a file
+    new0 = [];
   for (const f of files) {
     try {
       const R = IMP.parse(await readFile(f), f.name),
@@ -702,10 +701,12 @@ async function impMany(files) {
         N.ver = O.ver;
         N.m = Date.now();
         N.t1 = O.t1;
+        was0[O.id] = O;
         mySongs[was] = N;
         fresh.push(N.title + (N.ver ? ' · ' + N.ver : ''));
       } else {
         mySongs.push(IMP.pack(S));
+        new0.push(S.id);
         added.push(S.title + (S.ver ? ' · ' + S.ver : ''));
       }
       if (R.warn.length) notes.push(f.name + ': ' + R.warn[0]);
@@ -714,7 +715,8 @@ async function impMany(files) {
     }
   }
   if ((added.length || fresh.length) && !myStore()) {
-    mySongs = before;
+    /* take back only what this import did: a sync may have brought other songs in meanwhile */
+    mySongs = mySongs.filter((x) => !new0.includes(x.id)).map((x) => was0[x.id] || x);
     notes.unshift('This device would not store the songs.');
     added.length = 0;
     fresh.length = 0;
@@ -921,7 +923,6 @@ $('arcFilt').onclick = (e) => {
   arcFilter = b.dataset.filt;
   arcCards();
 };
-$('arList').onclick = () => renderArcade();
 $('btnArcade').onclick = () => {
   initAudio();
   initMidi();
@@ -1053,7 +1054,7 @@ function learnFinish(G) {
     (newOpen ? '<b>' + st[idx + 1][1] + ' is open.</b><br>' : '') +
     'Learn is optional: every other rung is open whether you play it or not.';
   $('arTrouble').innerHTML = '';
-  $('arAgain').onclick = () => startLearn(id, step);
+  arBtns('Play again', () => startLearn(id, step));
   const nx = $('arNext');
   nx.style.display = '';
   nx.textContent = nextK ? 'Next: ' + st[idx + 1][1].toLowerCase() : 'Next: Easy';
@@ -1086,7 +1087,14 @@ const barList = (bars) =>
 function troubleShow(G, id, d) {
   const tb = troubleBars(G),
     el = $('arTrouble');
-  if (!tb.length || G.arc.failed) {
+  if (G.arc.failed) {
+    /* the crowd left: say why, and offer the way back in that fits what happened */
+    el.innerHTML = failHtml(G);
+    failWire(el, G, pracArc(id, d), (bars) => startLoop(id, d, bars, LOOP_F0));
+    $('arAgain').classList.toggle('gold', G.failA.pick === 'again');
+    return;
+  }
+  if (!tb.length) {
     el.innerHTML = '';
     return;
   }

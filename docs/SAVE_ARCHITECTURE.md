@@ -1,12 +1,12 @@
 # Save architecture
 
-Written 23 Dec 2026 from the code on `main` (355f148). Update it with any change to what is stored. His real save was not read: everything here comes from the code and made-up saves.
+Written 23 Dec 2026 from the code, and updated the same day for batch 2. Update it with any change to what is stored. His real save was not read: everything here comes from the code and made-up saves.
 
 ## Where things live
 
 Everything is in the browser's `localStorage`. There is no IndexedDB, no session storage, no offline cache. He plays through the MIDIWeb Browser app on the iPad (Safari has no Web MIDI), so on the iPad the storage belongs to **that app**: deleting the app deletes it.
 
-| Key | Holds | In `save.json` (cloud) | In "Backup save" text |
+| Key | Holds | In `save.json` (cloud) | In the live game's "Backup save" text |
 |---|---|---|---|
 | `koa_save_v1` | The save: XP, stats, stops, lessons read, Arcade records with ghost and 60 days of progress, warm-up, streak, setlist, purchases, choices | yes, except `micLag`, `echo`, `beat` | yes |
 | `koa_songs_v1` | His imported songs, with hands and speeds he corrected | no: one file each, `songs/<id>.json`, only if the repo is private | **no** |
@@ -40,25 +40,84 @@ GitHub keeps every past version of `save.json` and of each song, so with cloud s
 
 The save has no overall version number. Give it one with the first change that alters what a field means.
 
-## Ways data can be lost
+## What protects the save (batch 2, on the work branch, not live yet)
 
-Tried = reproduced on made-up data, 23 Dec.
+**Loading** (`saveLoad` in `js/save.js`, helpers in `js/store.js`). A save that cannot be read is never taken for a new player:
 
-| # | What happens | Status | Severity |
+- The unreadable text is copied aside, to the letter, in `koa_damaged_v1` (up to four copies). If there is no room for that copy, the original is not written over at all.
+- The game goes on from `koa_save_good_v1`, the last save that loaded soundly, and says so in a bar at the top. If only some parts are broken, the rest is kept and those parts come from the good copy.
+- A missing save on a device that has a good copy is treated the same way. A save that shrank by itself does not replace the good copy.
+- The song list (`koa_songs_v1`) is copied aside in the same way.
+
+**Writing.** Every write is read back (`stSet`). A refused one shows "Your progress is not being saved on this device", with Try again and Make a backup.
+
+**Status** (`saveStatus()`), used by the menu and Settings:
+
+| Shown as | Means |
+|---|---|
+| Not saved | The device refused the last write |
+| Saved on this device only | No cloud save |
+| Saved here, on its way / waiting | Written here; the cloud does not have it yet. Songs still to send are counted |
+| Backed up, with a time | The cloud has exactly what is here |
+| Backup failed | The last sync did not finish. It tries again after 30 s, 2 min and 10 min (guesses), when the network returns, and when he comes back to the game |
+
+**Syncing.** A damaged save on either side stops the sync before anything is sent. A save restored from the good copy merges with the cloud; it never replaces it. Songs that arrive are joined into the library as it is at that moment, not as it was when the sync began. A song is only noted as synced once it is stored. If the same song was edited on two devices, both versions are kept, the local one marked "edited here". A sync cut off halfway picks up where it stopped.
+
+**Reset** needs its safety copy to be stored first, and never swaps a useful copy for an empty one.
+
+### New keys (device only, never merged, never sent)
+
+`koa_damaged_v1`, `koa_save_good_v1`, `koa_before_restore_v1` (for undoing a restore; removed after 14 days), `koa_backup_at` (when the last backup was made here).
+
+## The full backup (Settings, Backup)
+
+One file, or the same as text. Holds the save, every imported song with the hands and speeds he corrected, the list of removed songs, timing adjustment, sound delay, effects level, and the older copies kept for undo. **Never the token or the name of the save repo**; making the backup fails if the token is found in it. It carries counts and a checksum, and is read back and compared before it is offered.
+
+Not in it: the cloud save connection (paste the token again), recordings (never kept), diagnostics, and his original MusicXML or MIDI files.
+
+Restoring shows what is inside beside what is on the device, and changes nothing until he picks:
+
+- **Add** keeps the better of both, and every song.
+- **Replace** makes the device match the backup.
+
+Either way the state before is kept and "Undo the last restore" brings it back. If the device refuses any part of it, all of it is put back. Cut-short or changed files are refused. The older backup text (progress only) still works and leaves his songs alone.
+
+## What the CURRENT live game's backup protects (main at a777c2f)
+
+| | "Backup save" text | Cloud save on | Cloud save off |
 |---|---|---|---|
-| S1 | A song brought in while a sync is still downloading others is dropped from the device and never uploaded | **Tried: confirmed** | High |
-| S2 | If the stored save cannot be read, the game starts from zero and its next write replaces the damaged text. No copy is kept. Cloud save brings the last synced version back; without it, gone. The song list behaves the same way | **Tried: confirmed** (save); song list by reading | High |
-| S3 | If the device refuses a write (storage full), nothing tells him; progress is lost when the page closes | **Tried: confirmed** | High |
-| S4 | "Restore from text" and "undo reset" replace the current save without keeping a copy first, and accept anything that has `stats` | By reading | Medium |
-| S5 | No backup contains his songs. If cloud save is off, his songs and his hand corrections exist on one device only | By reading | High without cloud, low with it |
-| S6 | Fix the hands left open while a sync replaces that song: Save may write to the old copy | By reading, not tried | Medium |
-| S7 | Safari clears a site's storage after 7 days of browser use without a visit. Whether the MIDIWeb Browser app does the same is unknown. The game does not ask for persistent storage | Needs the iPad | Medium |
-| S8 | The game open twice on one device: the last to save wins | By reading | Low |
-| S9 | Resetting twice keeps only the second copy | By reading | Low |
+| XP, stars, stops, Arcade records, streak, warm-up, purchases, choices | **Yes**, as it was when copied | Yes, with full history in the repo | This device only |
+| His imported songs | **No** | Yes, if the repo is private and the sync finished | **This device only** |
+| Hands and speeds he corrected | **No** | Yes, with the song | **This device only** |
+| Timing adjustment, sound delay, effects | No | No | This device only |
+| GitHub token | No | No | - |
+| Recordings | Never kept | Never kept | Never kept |
 
-## What a safe backup needs (not built)
+And its limits: "Restore from text" there replaces the save at once, with no check beyond a glance and no copy kept, so do not try it out. "Backed up" on its menu speaks for the save only, not the songs.
 
-One file with: format version, date, game version, the save, every imported song, the removed list, device settings, and a count of each for checking. Never the token. Restoring must check the file, show what is in it beside what is on the device, keep a copy of the current state first, then write, read back and compare. A file may not download from inside the MIDIWeb app, so offer three ways out: share or download, copy as text, and a dated copy in his private save repo.
+## Getting things back
+
+1. **The bar says the save could not be read.** Do nothing risky: the game has already gone on from the last good copy. With cloud save on, wait for "Backed up". Then Settings, Backup, "Copy the text that could not be read", and keep it.
+2. **The bar says progress is not being saved.** Do not close the game. Press Make a backup, Copy as text, paste it into Notes. Free some space, press Try again.
+3. **Everything is gone from the device.** Cloud save on: open the game, Settings, Cloud save, connect again; progress and songs come back. Otherwise: Settings, Backup, Choose a backup file, Add.
+4. **A restore or sync made things worse.** Settings, Backup: "Undo the last restore" or "Bring back the save from before the last cloud sync".
+5. **The cloud's own save is damaged.** The game says so and leaves it alone. On GitHub, open `save.json` in his private repo, History, and bring back the version before.
+
+## Ways data could be lost
+
+| # | What happened | Now |
+|---|---|---|
+| S1 | A song brought in during a sync was dropped | Fixed, tested. Live today: 2 of 4 songs survive the test |
+| S2 | A save that could not be read was replaced by an empty one | Fixed, tested |
+| S3 | A refused write said nothing | Fixed, tested |
+| S4 | Restore and undo replaced the save without a copy, and accepted almost anything | Fixed, tested |
+| S5 | No backup held his songs | Fixed, tested: export, empty browser, restore, identical |
+| S6 | Fix the hands could save into an old copy of a song replaced by a sync | Fixed: it writes into the library's own copy, and refuses if the notes differ. By reading; no browser test |
+| S7 | The browser may clear storage that is not used for a while | **Open.** The game now asks for lasting storage; whether the MIDIWeb app grants it is unknown |
+| S8 | The game open twice on one device: the last to save wins | **Open**, low |
+| S9 | Resetting twice kept only the second copy | Fixed |
+
+Other limits: one song file over 1 MB would not come back from GitHub's simple reading route (no song comes near it). Every copy on the device goes if the app is deleted, so a backup must also live somewhere else. There is no dated copy in the private repo, because its history already holds every version.
 
 ## Keeping development away from the real save
 
@@ -71,6 +130,6 @@ One file with: format version, date, game version, the save, every imported song
 ## Before any change to what is stored
 
 1. Rule in `mergeSaves` (and its helpers), added to `t71`'s random saves.
-2. `t69`, `t71`, `t72` clean, and `t73` by hand (live version and new version sharing one repo).
+2. `node tools/fast/test-save.mjs`, `t69`, `t71`, `t72`, `t90` clean, and `t73` by hand (live version and new version sharing one repo).
 3. The new version reads a save from the live version, and the live version survives a save from the new one.
 4. He has made a backup himself, and has said yes to the release.

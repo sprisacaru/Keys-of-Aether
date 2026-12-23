@@ -102,12 +102,22 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
 /* songs the player brought in from files they own: kept on this device only, never in the game's files or the cloud save */
 const IMP = window.KOA_IMPORT,
   MYKEY = 'koa_songs_v1';
-let mySongs = [];
-try {
-  mySongs = JSON.parse(localStorage.getItem(MYKEY) || '[]') || [];
-} catch (e) {
-  mySongs = [];
+/* a stored list: empty if there is none; if it is there and cannot be read, it is copied aside before anything else */
+function listLoad(key) {
+  const R = storeRead(key);
+  if (R.text === null) return [];
+  try {
+    const L = JSON.parse(R.text);
+    if (Array.isArray(L)) return L;
+  } catch (e) {}
+  damageFound(key, R.text, 'it is cut short or garbled');
+  if (key === MYKEY)
+    storeWarn.note +=
+      (storeWarn.note ? '<br>' : '') +
+      '<b>Your list of imported songs could not be read, so a copy of it was put aside.</b> With cloud save on, open the Arcade and they come back. If not, restore your latest backup.';
+  return [];
 }
+let mySongs = listLoad(MYKEY);
 /* one-time tidy-up of files Stefan brought in: clearer names, one wrong speed, and two copies that are better gone. Songs filed before this version have no "m". */
 const TIDY = [
   [/viva-la-vida/i, { title: 'Viva la Vida' }],
@@ -149,9 +159,7 @@ function myTidy() {
   });
   if (ch) {
     mySongs = keep;
-    try {
-      localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-    } catch (e) {}
+    goneStore();
     myStore();
   }
 }
@@ -214,32 +222,74 @@ function myLoad() {
       }
     });
 }
-function myStore() {
-  try {
-    localStorage.setItem(MYKEY, JSON.stringify(mySongs));
-    return true;
-  } catch (e) {
-    window.koaLog('import', 'could not save the song: ' + (e && e.message));
-    return false;
-  }
-}
+const myStore = () => stSet(MYKEY, JSON.stringify(mySongs));
 /* with cloud save on, the songs travel between the player's devices in a second file, songs.json, in the same repo: only while that repo is private */
-let myGone = [],
+let myGone = listLoad('koa_songs_gone'),
   songsBusy = false,
   songsAgain = false,
   songsNote = '';
-try {
-  myGone = JSON.parse(localStorage.getItem('koa_songs_gone') || '[]') || [];
-} catch (e) {
-  myGone = [];
-}
 const SHAKEY = 'koa_songs_sha';
 let songSha = {};
 try {
   songSha = JSON.parse(localStorage.getItem(SHAKEY) || '{}') || {};
+  if (typeof songSha !== 'object' || Array.isArray(songSha)) songSha = {};
 } catch (e) {
   songSha = {};
 } /* id -> { sha, m }: the copy in the repo this device last agreed with */
+/* songs on this device that the save repo does not have yet, or has in an older version */
+const songsPend = () => mySongs.filter((x) => (songSha[x.id] || {}).m !== (x.m || 0)).length;
+const songGood = (x) => {
+  try {
+    return !!(x && x.id && IMP.unpack(x));
+  } catch (e) {
+    return false;
+  }
+};
+const songSame = (a, b) =>
+  a.title === b.title && a.tempo === b.tempo && a.ver === b.ver && saveText(a.n) === saveText(b.n);
+/* Bring downloaded songs and removals into the library as it is NOW. It runs in one go, with nothing awaited, so a
+   song brought in, renamed or corrected while the download was running is never dropped. A song edited here since the
+   last sync, and newer in the cloud, keeps both: the edit stays as a second version. Returns false if this device
+   would not store the result (then nothing changes). */
+function songsJoin(incoming) {
+  const keep = mySongs,
+    gone = new Set(myGone),
+    out = mySongs.filter((x) => !gone.has(x.id));
+  let ch = out.length !== mySongs.length;
+  for (const x of incoming) {
+    if (gone.has(x.id)) continue;
+    const i = out.findIndex((y) => y.id === x.id),
+      mine = out[i],
+      known = songSha[x.id];
+    if (!mine) out.push(x);
+    else if ((x.m || 0) < (mine.m || 0) || JSON.stringify(x) === JSON.stringify(mine)) continue;
+    else {
+      if (known && known.m !== -1 && known.m !== (mine.m || 0) && !songSame(mine, x))
+        out.push(
+          Object.assign(JSON.parse(JSON.stringify(mine)), {
+            id: songId(),
+            ver: ((mine.ver || 'Version') + ' · edited here').slice(0, 30),
+            src: Object.assign({}, mine.src, { file: '' }),
+          }),
+        );
+      out[i] = x;
+    }
+    ch = true;
+  }
+  if (!ch) return true;
+  mySongs = out.sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!myStore()) {
+    mySongs = keep;
+    return false;
+  }
+  myLoad();
+  return true;
+}
+const songId = () => 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const goneStore = () => stSet('koa_songs_gone', JSON.stringify(myGone));
+const shaStore = () => stSet(SHAKEY, JSON.stringify(songSha));
+let songsTimer = 0,
+  songsTries = 0;
 async function songsSync(again) {
   if (!cloud) {
     songsNote = '';
@@ -252,6 +302,7 @@ async function songsSync(again) {
   if (!IMP) return false;
   songsBusy = true;
   songsAgain = false;
+  clearTimeout(songsTimer);
   const H = { Authorization: 'Bearer ' + cloud.token, Accept: 'application/vnd.github+json' },
     base = 'https://api.github.com/repos/' + cloud.repo,
     redraw = () => {
@@ -263,7 +314,7 @@ async function songsSync(again) {
       }
     },
     api = (path, method, body) =>
-      fetch(base + '/contents/' + path + (method ? '' : '?t=' + Date.now()), {
+      ghFetch(base + '/contents/' + path + (method ? '' : '?t=' + Date.now()), {
         method: method || 'GET',
         headers: H,
         body: body ? JSON.stringify(body) : undefined,
@@ -274,7 +325,11 @@ async function songsSync(again) {
       if (!r.ok) throw new Error('GitHub answered ' + r.status);
       const j = await r.json();
       if (!j.content) throw new Error('a song file is too large to sync');
-      return { sha: j.sha, data: JSON.parse(b64d(j.content)) };
+      let data = null;
+      try {
+        data = JSON.parse(b64d(j.content));
+      } catch (e) {} /* a damaged file must not stop the other songs */
+      return { sha: j.sha, data };
     },
     put = async (path, text, sha) => {
       const w = await api(
@@ -289,9 +344,14 @@ async function songsSync(again) {
             : 'GitHub would not save a song (' + w.status + ')',
         );
       return (await w.json()).content.sha;
-    };
+    },
+    addGone = (ids) =>
+      (Array.isArray(ids) ? ids : []).forEach((id) => {
+        if (typeof id === 'string' && !myGone.includes(id)) myGone.push(id);
+      });
+  let bad = 0;
   try {
-    const chk = await fetch(base, { headers: H });
+    const chk = await ghFetch(base, { headers: H });
     if (!chk.ok) throw new Error('GitHub answered ' + chk.status);
     if (!(await chk.json()).private) {
       songsNote = 'not synced: your save repo is public, so your songs stay on this device';
@@ -304,122 +364,118 @@ async function songsSync(again) {
     if (lr.status === 200)
       list = (await lr.json()).filter((f) => f.type === 'file' && /\.json$/.test(f.name));
     else if (lr.status !== 404) throw new Error('GitHub answered ' + lr.status);
-    const remote = {};
+    const remote = {},
+      incoming = [],
+      agreed = {}; /* what this device will have once the downloads are stored */
     list.forEach((f) => {
       remote[f.name.replace(/\.json$/, '')] = f.sha;
     });
-    let pulled = false;
-    const byId = {};
-    mySongs.forEach((x) => {
-      byId[x.id] = x;
-    });
     if (!list.length) {
       const old = await getJson('songs.json');
-      if (old) {
-        (old.data.gone || []).forEach((id) => {
-          if (myGone.indexOf(id) < 0) myGone.push(id);
-        });
+      if (old && old.data) {
+        addGone(old.data.gone);
+        const have = new Set(mySongs.map((x) => x.id));
         (old.data.songs || []).forEach((x) => {
-          if (x && x.id && !byId[x.id] && myGone.indexOf(x.id) < 0) {
-            byId[x.id] = x;
-            pulled = true;
-          }
+          if (!have.has((x || {}).id) && songGood(x)) incoming.push(x);
         });
       }
     } /* the first version kept every song in one file */
-    if (remote._gone && (songSha._gone || {}).sha !== remote._gone) {
+    /* the removed list: also read again if this device has fewer than it once did (its own list was lost) */
+    if (remote._gone && ((songSha._gone || {}).sha !== remote._gone || myGone.length < songSha._gone.n)) {
       const g = await getJson('songs/_gone.json');
-      if (g) {
-        (g.data || []).forEach((id) => {
-          if (myGone.indexOf(id) < 0) myGone.push(id);
-        });
-        songSha._gone = { sha: g.sha, n: (g.data || []).length };
+      if (g && Array.isArray(g.data)) {
+        addGone(g.data);
+        agreed._gone = { sha: g.sha, n: g.data.length };
       }
     }
-    const gone = {};
-    myGone.forEach((id) => {
-      gone[id] = 1;
-    });
-    Object.keys(byId).forEach((id) => {
-      if (gone[id]) {
-        delete byId[id];
-        pulled = true;
-      }
-    });
     for (const id of Object.keys(remote)) {
       if (id === '_gone') continue;
-      if (gone[id]) {
+      if (myGone.includes(id)) {
         await api('songs/' + id + '.json', 'DELETE', { message: 'Keys of Aether songs', sha: remote[id] });
         delete remote[id];
-        delete songSha[id];
         continue;
       }
-      const mine = byId[id],
-        known = songSha[id];
-      if (mine && known && known.sha === remote[id]) continue;
+      const known = songSha[id];
+      if (known && known.sha === remote[id] && mySongs.some((x) => x.id === id)) continue;
       const f = await getJson('songs/' + id + '.json');
-      if (!f || !f.data || !f.data.id) continue;
-      if (!mine || (f.data.m || 0) >= (mine.m || 0)) {
-        byId[id] = f.data;
-        pulled = true;
-        songSha[id] = { sha: f.sha, m: f.data.m || 0 };
-      } else songSha[id] = { sha: f.sha, m: -1 };
-    }
-    const merged = Object.keys(byId)
-      .map((k) => byId[k])
-      .sort((a, b) => (a.at || 0) - (b.at || 0));
-    if (pulled || merged.length !== mySongs.length) {
-      const keep = mySongs;
-      mySongs = merged;
-      if (!myStore()) {
-        mySongs = keep;
-        throw new Error('this device would not store the songs');
+      if (!f) continue;
+      if (!songGood(f.data) || f.data.id !== id) {
+        bad++; /* not a song the game can open: never bring it in. If this device has a good copy, that is sent below */
+        window.koaLog('songs', 'a song in the save repo could not be read');
+        continue;
       }
-      myLoad();
+      incoming.push(f.data);
+      agreed[id] = { sha: f.sha, m: f.data.m || 0 };
     }
+    if (!songsJoin(incoming)) throw new Error('this device would not store the songs');
+    /* only now, with the songs really stored, note what both sides agree on */
+    Object.assign(songSha, agreed);
+    goneStore();
+    shaStore();
     let pushed = 0;
-    for (const x of mySongs) {
-      const known = songSha[x.id];
-      if (remote[x.id] && known && known.sha === remote[x.id] && known.m === (x.m || 0)) continue;
+    for (const x of mySongs.slice()) {
+      const known = songSha[x.id],
+        m = x.m || 0;
+      if (myGone.includes(x.id) || !songGood(x)) continue;
+      if (remote[x.id] && known && known.sha === remote[x.id] && known.m === m) continue;
       songsNote = 'sending ' + ++pushed + '…';
       redraw();
       const sha = await put('songs/' + x.id + '.json', JSON.stringify(x), remote[x.id]);
-      songSha[x.id] = { sha, m: x.m || 0 };
-      try {
-        localStorage.setItem(SHAKEY, JSON.stringify(songSha));
-      } catch (e) {}
+      songSha[x.id] = { sha, m }; /* the version that was sent, not one edited while it was on its way */
+      shaStore();
     }
     if (myGone.length && (songSha._gone || {}).n !== myGone.length) {
-      const sha = await put('songs/_gone.json', JSON.stringify(myGone.slice().sort()), remote._gone);
-      songSha._gone = { sha, n: myGone.length };
+      const L = myGone.slice().sort(),
+        sha = await put('songs/_gone.json', JSON.stringify(L), remote._gone);
+      songSha._gone = { sha, n: L.length };
     }
     Object.keys(songSha).forEach((id) => {
-      if (id !== '_gone' && !byId[id]) delete songSha[id];
+      if (id !== '_gone' && !mySongs.some((x) => x.id === id)) delete songSha[id];
     });
-    try {
-      localStorage.setItem(SHAKEY, JSON.stringify(songSha));
-      localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-    } catch (e) {}
+    shaStore();
+    goneStore();
+    const left = songsPend(),
+      N = mySongs.length - left;
     songsNote =
-      mySongs.length + ' song' + (mySongs.length === 1 ? '' : 's') + ' backed up in your private save repo';
+      N +
+      ' song' +
+      (N === 1 ? '' : 's') +
+      ' backed up in your private save repo' +
+      (left ? ' · ' + left + ' waiting' : '') +
+      (bad ? ' · ' + bad + ' damaged file' + (bad === 1 ? '' : 's') + ' there left alone' : '');
     songsBusy = false;
+    songsTries = 0;
     redraw();
     if (songsAgain) return songsSync();
     return true;
   } catch (e) {
-    try {
-      localStorage.setItem(SHAKEY, JSON.stringify(songSha));
-    } catch (e2) {}
+    shaStore();
     songsBusy = false;
     if (/same moment/.test(e.message) && !again) return songsSync(1);
+    const left = songsPend();
     songsNote =
       'not synced yet (' +
-      (e.message === 'Failed to fetch' ? 'no connection to GitHub' : e.message) +
-      '): still on this device';
+      (/Failed to fetch|Load failed/.test(e.message) ? 'no connection to GitHub' : e.message) +
+      '): ' +
+      (left ? left + ' song' + (left === 1 ? '' : 's') + ' waiting, ' : '') +
+      'still on this device';
     redraw();
+    if (songsAgain || netTrouble(e.message))
+      songsTimer = setTimeout(
+        () => songsSync(),
+        songsAgain ? 1000 : RETRY_S[Math.min(songsTries++, RETRY_S.length - 1)] * 1000,
+      );
     return false;
   }
 }
+/* back online, or back in the game: send whatever is still waiting */
+function songsNudge() {
+  if (cloud && !songsBusy && songsPend()) songsSync();
+}
+window.addEventListener('online', () => {
+  if (cloud) cloudSync();
+  songsNudge();
+});
 const MYPRICE = [600, 1000, 1500, 2200, 3000];
 function myLevel(s) {
   if (s._lv) return s._lv;

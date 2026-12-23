@@ -188,6 +188,72 @@ const g = load(),
   save.streak = keep;
 }
 
+/* ---- a key repeated quickly: a press a little late belongs to the note it was meant for ---- */
+{
+  const noteFor = g.get('noteFor'),
+    GOOD = g.get('GOOD'),
+    nearest = (N, same, b, spb) => {
+      let r = [null, 1e9];
+      for (const x of N) if (!x.state) { const d = Math.abs(b - x.start) * spb * 1000; if (d < r[1]) r = [x, d]; }
+      return r;
+    },
+    /* one key, sixteen notes gap ms apart, every press late by the same amount; skip leaves one out */
+    play = (pick, gap, late, skip) => {
+      const N = Array.from({ length: 16 }, (_, i) => ({ pitch: 60, start: i, state: 0 })),
+        spb = gap / 1000;
+      let extra = 0;
+      const miss = (b) => N.forEach((x) => { if (!x.state && (b - x.start) * gap > GOOD) x.state = 3; });
+      for (let i = 0; i < 16; i++) {
+        if (i === skip) continue;
+        const b = i + late / gap;
+        miss(b);
+        const [x, d] = pick(N, () => true, b, spb);
+        if (x && d <= GOOD) x.state = d <= 90 ? 1 : 2;
+        else extra++;
+      }
+      miss(99);
+      return N.filter((x) => x.state === 3).length + extra;
+    };
+  let old = 0,
+    now = 0,
+    worse = 0;
+  for (const gap of [70, 80, 100, 120, 150, 180, 250])
+    for (let late = -80; late <= 85; late += 5)
+      for (const skip of [-1, 0, 7]) {
+        const p = play(nearest, gap, late, skip),
+          q = play(noteFor, gap, late, skip);
+        old += p;
+        now += q;
+        if (q > p) worse++;
+      }
+  ok(play(nearest, 100, 60, -1) === 2, 'repeats: the old rule lost a note when every press was 60 ms late (this shows the test sees the bug)');
+  ok(play(noteFor, 100, 60, -1) === 0, 'repeats: 60 ms late on every note of a fast repeat loses nothing');
+  ok(play(noteFor, 100, 0, 7) === 1 && play(noteFor, 150, 0, 7) === 1, 'repeats: leaving one out costs that one and no other');
+  ok(worse === 0 && now < old, `repeats: never worse than the old rule, over 714 ways of playing (${old} wrong before, ${now} now)`);
+}
+
+/* ---- the advice after a failed run, from planted mistakes ---- */
+{
+  const adv = g.get('failAdvice'),
+    run = (bars, to, bad, strays) => ({
+      bar: 4,
+      end: bars * 4,
+      beat: to * 4,
+      strays: strays || 0,
+      notes: Array.from({ length: bars * 4 }, (_, i) => ({ start: i, len: 1, state: i < to * 4 ? (bad(i) ? 3 : 1) : 0 })),
+    });
+  let a = adv(run(16, 12, (i) => i >= 24 && i < 31));
+  ok(a.pick === 'loop' && a.bars.join() === '6,7' && /7 of your 7 misses were in bars 7 to 8/.test(a.why), 'advice: misses in one place, practise that place: ' + a.why);
+  a = adv(run(16, 10, (i) => i % 3 === 0));
+  ok(a.pick === 'slow' && /spread out/.test(a.why), 'advice: misses everywhere, go slower');
+  a = adv(run(16, 14, (i) => i % 9 === 0));
+  ok(a.pick === 'again', 'advice: nearly there, try again');
+  a = adv(run(16, 6, (i) => i % 8 === 0, 20));
+  ok(a.pick === 'slow' && /extra keys/.test(a.why), 'advice: mostly extra keys, go slower');
+  a = adv(run(16, 2, () => true));
+  ok(a.pick === 'slow', 'advice: it fell apart at once, go slower rather than loop the first bars');
+}
+
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

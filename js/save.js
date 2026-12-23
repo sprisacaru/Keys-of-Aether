@@ -16,18 +16,97 @@ const blank = () => ({
   daily: null,
 });
 let save = blank();
-try {
-  const s = JSON.parse(localStorage.getItem(KEY));
-  if (s && s.stats) save = Object.assign(blank(), s);
-} catch (e) {}
-const persist = () => {
+/* Read the save. Only "nothing stored, and nothing kept from before" means a new player. Anything else that cannot be
+   read is copied aside first; then the game goes on from what can be used of it and from the last good copy. */
+let saveUnread = false; /* the browser would not even read the storage: try again before writing */
+function saveLoad() {
+  const R = storeRead(KEY),
+    G = storeRead(GOODKEY);
+  let s = null,
+    why = '',
+    good = null;
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    const g = JSON.parse(G.text);
+    if (g && !saveCheck(g)) good = g;
   } catch (e) {}
+  if (R.fail) {
+    saveUnread = true;
+    why = R.fail;
+  } else if (R.text === null) {
+    if (!good) return;
+    why = 'it was missing';
+  } else {
+    try {
+      s = JSON.parse(R.text);
+      why = saveCheck(s);
+    } catch (e) {
+      why = 'it is cut short or garbled';
+    }
+    if (!why) {
+      save = Object.assign(blank(), s);
+      /* never replace the good copy with a save that holds less, unless he reset or restored on purpose */
+      if (!good || (s.resetAt || 0) !== (good.resetAt || 0) || (s.xp || 0) >= (good.xp || 0))
+        if (R.text !== G.text)
+          try {
+            localStorage.setItem(GOODKEY, R.text);
+          } catch (e) {}
+      return;
+    }
+    damageFound(KEY, R.text, why);
+    s = saveMend(s);
+  }
+  if (s && good) save = mergeSaves(s, good);
+  else if (s || good) save = Object.assign(blank(), s || good);
+  storeWarn.note =
+    '<b>Your saved progress could not be read' +
+    (R.text === null ? '' : ', so a copy of it was put aside') +
+    '.</b> ' +
+    (s || good
+      ? 'The game went on from the last good copy: ' + save.xp.toLocaleString() + ' Journey XP.'
+      : 'No earlier copy was found on this device.') +
+    ' If cloud save is on, the next sync brings back anything that is missing. If not, restore your latest backup.';
+}
+let saveRev = 0,
+  cloudRev = 0; /* counts changes, and which of them the cloud has */
+function saveWrite() {
+  if (saveUnread) {
+    /* the storage could not be read at the start: if it can be now, join what was in it before writing */
+    const R = storeRead(KEY);
+    if (R.fail) {
+      storeBad[KEY] = R.fail;
+      storeSay();
+      return false;
+    }
+    saveUnread = false;
+    if (R.text !== null) {
+      let s = null;
+      try {
+        s = JSON.parse(R.text);
+      } catch (e) {}
+      const why = s ? saveCheck(s) : 'it is cut short or garbled';
+      if (why) damageFound(KEY, R.text, why);
+      else save = mergeSaves(save, s);
+    }
+  }
+  const why = saveCheck(JSON.parse(JSON.stringify(save)));
+  if (why) {
+    /* a mistake in the game itself: keep the sound copy on the device rather than write a broken one over it */
+    window.koaLog('storage', 'the game refused to store a broken save: ' + why);
+    storeBad[KEY] = why;
+    storeSay();
+    return false;
+  }
+  return stSet(KEY, JSON.stringify(save));
+}
+const persist = () => {
+  saveRev++;
+  const ok = saveWrite();
+  /* even when this device refuses, the cloud copy may still work */
   if (cloud) {
     clearTimeout(cloudTimer);
     cloudTimer = setTimeout(() => cloudSync(), 2500);
   }
+  return ok;
 };
 // ---------------- Cloud save: a save.json file in the player's own private GitHub repo ----------------
 const CKEY = 'koa_cloud_v1';
@@ -35,6 +114,8 @@ let cloud = null,
   cloudSha = null,
   cloudTimer = 0,
   cloudBusy = false,
+  cloudAgain = false,
+  cloudTries = 0,
   cloudNote = '';
 try {
   const c = JSON.parse(localStorage.getItem(CKEY));
@@ -217,8 +298,23 @@ function mergeSaves(a, b) {
   mergePrefs(out, a, b);
   return out;
 }
-const cloudApi = (method, body) =>
+/* a request that never answers must not block saving for the rest of the visit */
+const ghFetch = (url, opts) =>
   fetch(
+    url,
+    Object.assign(
+      typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(45000) } : {},
+      opts,
+    ),
+  );
+/* worth trying again by itself: no connection, no answer, GitHub in trouble. Not: a bad token or a full device. */
+const netTrouble = (m) =>
+  /Failed to fetch|Load failed|NetworkError|network|abort|timed? ?out|answered (5|429)|same moment/i.test(
+    m || '',
+  );
+const RETRY_S = [30, 120, 600]; /* guesses: seconds before each further try */
+const cloudApi = (method, body) =>
+  ghFetch(
     'https://api.github.com/repos/' +
       cloud.repo +
       '/contents/save.json' +
@@ -245,6 +341,26 @@ const cloudSay = (t) => {
   const b = $('btnCloud');
   if (b) b.textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
 };
+/* Where his progress stands, in one place, so no screen can claim more than is true. k: 'bad' (this device is not
+   keeping it), 'local' (kept here, no cloud save), 'wait' (kept here, on its way), 'fail' (kept here, the backup did
+   not work), 'ok' (kept here and in his private save). */
+function saveStatus() {
+  if (storeBad[KEY])
+    return {
+      k: 'bad',
+      t:
+        cloud && cloudOk === true && cloudRev === saveRev
+          ? 'Not saved on this device · in your cloud save since ' + cloudAt
+          : 'Not saved: this device refused',
+    };
+  if (!cloud) return { k: 'local', t: 'Saved on this device only' };
+  if (cloudOk === false) return { k: 'fail', t: 'Saved on this device · backup failed, will try again' };
+  if (cloudOk === true && cloudRev === saveRev) return { k: 'ok', t: 'Backed up ' + cloudAt };
+  return {
+    k: 'wait',
+    t: cloudOk === null ? 'Cloud save on · checking…' : 'Saved on this device · backing up…',
+  };
+}
 /* A copy of this device's save from just before each cloud merge that changed it (the last three), so a bad
    sync can be undone from "Backup save" without digging through the save repo's history. It stays on the
    device: it is not part of the save, so it is never merged or sent anywhere. */
@@ -285,6 +401,7 @@ function syncUndo() {
     s = JSON.parse(last.save);
   } catch (e) {}
   if (!s || !s.stats) return false;
+  if (saveCheck(s)) return false;
   L.push({ at: Date.now(), why: 'undo', save: JSON.stringify(save) });
   if (!syncSnapStore(L)) return false;
   save = Object.assign(blank(), s, { resetAt: Date.now() });
@@ -379,11 +496,11 @@ async function diagSync() {
     H = { Authorization: 'Bearer ' + cloud.token, Accept: 'application/vnd.github+json' },
     url = base + '/contents/diag/' + diag.id + '.json';
   try {
-    const chk = await fetch(base, { headers: H });
+    const chk = await ghFetch(base, { headers: H });
     if (!chk.ok || !(await chk.json()).private) return false; /* never to a public repo */
-    const g = await fetch(url + '?t=' + Date.now(), { headers: H });
+    const g = await ghFetch(url + '?t=' + Date.now(), { headers: H });
     const sha = g.status === 200 ? (await g.json()).sha : null;
-    const w = await fetch(url, {
+    const w = await ghFetch(url, {
       method: 'PUT',
       headers: H,
       body: JSON.stringify(
@@ -403,17 +520,37 @@ async function diagSync() {
   }
 }
 async function cloudSync(tries) {
-  if (!cloud || cloudBusy) return false;
+  if (!cloud) return false;
+  if (cloudBusy) {
+    cloudAgain = true; /* something changed while a sync was under way: go again when it ends */
+    return false;
+  }
   cloudBusy = true;
+  cloudAgain = false;
+  clearTimeout(cloudTimer);
+  const done = () => {
+    cloudBusy = false;
+    if (cloudAgain) cloudTimer = setTimeout(() => cloudSync(), 300);
+  };
   try {
     const r = await cloudApi('GET');
     let remote = null;
     if (r.status === 200) {
       const j = await r.json();
       cloudSha = j.sha;
-      remote = JSON.parse(b64d(j.content));
+      try {
+        remote = JSON.parse(b64d(j.content));
+      } catch (e) {}
+      /* a cloud copy that cannot be read is not an empty one: leave it exactly as it is */
+      const bad = remote ? saveCheck(remote) : 'it could not be read';
+      if (bad)
+        throw new Error(
+          'the save in your cloud looks damaged (' +
+            bad +
+            ') and was left alone. Its history on GitHub has the earlier versions',
+        );
     } else if (r.status === 404) {
-      const chk = await fetch('https://api.github.com/repos/' + cloud.repo, {
+      const chk = await ghFetch('https://api.github.com/repos/' + cloud.repo, {
         headers: { Authorization: 'Bearer ' + cloud.token },
       });
       if (!chk.ok)
@@ -429,6 +566,7 @@ async function cloudSync(tries) {
             ? 'The token is not allowed to read that repo'
             : 'GitHub answered ' + r.status,
       );
+    if (saveUnread) saveWrite(); /* one more try at reading this device's own save before joining it */
     const before = saveText(shared(save)),
       beforeAll = JSON.stringify(save);
     if (remote && remote.stats) {
@@ -436,7 +574,8 @@ async function cloudSync(tries) {
       /* the theme may have been changed on the other device */
       if (typeof palUse === 'function') palUse(arcSave().theme);
     }
-    const mine = saveText(shared(save)),
+    const rev = saveRev,
+      mine = saveText(shared(save)),
       pulled = mine !== before;
     if (pulled) {
       /* keep a copy only if the merge brought something in: merging a save with itself shows what a merge
@@ -446,9 +585,14 @@ async function cloudSync(tries) {
         tidy = saveText(shared(mergeSaves(JSON.parse(beforeAll), JSON.parse(beforeAll))));
       } catch (e) {}
       if (tidy !== mine) syncSnapKeep(beforeAll, 'sync');
-      try {
-        localStorage.setItem(KEY, JSON.stringify(save));
-      } catch (e) {}
+      saveWrite();
+    }
+    {
+      const why = saveCheck(JSON.parse(mine));
+      if (why)
+        throw new Error(
+          'the save on this device looks damaged (' + why + '), so your cloud copy was left alone',
+        );
     }
     if (!remote || saveText(shared(remote)) !== mine) {
       const w = await cloudApi(
@@ -459,7 +603,7 @@ async function cloudSync(tries) {
         ),
       );
       if ((w.status === 409 || w.status === 422) && !tries) {
-        cloudBusy = false;
+        cloudBusy = false; /* another device wrote in between: read again and merge */
         return cloudSync(1);
       }
       if (!w.ok)
@@ -470,22 +614,32 @@ async function cloudSync(tries) {
         );
       cloudSha = (await w.json()).content.sha;
     }
+    cloudRev = rev;
+    cloudTries = 0;
     cloudSay(
       'Synced at ' +
         new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
         (pulled ? '. Pulled newer progress from your other device.' : '.'),
     );
-    cloudBusy = false;
+    done();
     if (pulled && $('map').classList.contains('on')) renderMap();
     diagSync();
     return true;
   } catch (e) {
     cloudSay(
       'Not synced: ' +
-        (e.message === 'Failed to fetch' ? 'no connection to GitHub' : e.message) +
-        '. Your progress is still saved on this device.',
+        (/Failed to fetch|Load failed/.test(e.message) ? 'no connection to GitHub' : e.message) +
+        '. ' +
+        (storeBad[KEY]
+          ? 'And this device is not keeping your progress either: make a backup now.'
+          : 'Your progress is still saved on this device.'),
     );
-    cloudBusy = false;
+    done();
+    if (cloud && !cloudAgain && netTrouble(e.message)) {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(() => cloudSync(), RETRY_S[Math.min(cloudTries++, RETRY_S.length - 1)] * 1000);
+    }
     return false;
   }
 }
+saveLoad(); /* last, because it uses the merge rules above */

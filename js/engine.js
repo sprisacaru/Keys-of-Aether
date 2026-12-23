@@ -163,6 +163,24 @@ function makeReps(L) {
   }
   return Object.assign({}, L, { notes: out.sort((a, b) => a.start - b.start), reps: true });
 }
+/* Which note a key press belongs to: the nearest one of that pitch still waiting. But on a key repeated quickly, a
+   press a little late is nearer to the NEXT note, and giving it that one left the first to be counted as missed;
+   so a note already due keeps its press for as long as it would still be a Perfect. Returns [note, ms off]. */
+function noteFor(notes, same, beatNow, spb) {
+  let n = null,
+    d = 1e9,
+    due = null;
+  for (const x of notes) {
+    if (x.state || !same(x.pitch)) continue;
+    const late = (beatNow - x.start) * spb * 1000;
+    if (late >= 0 && late <= PERFECT && (!due || x.start < due.start)) due = x;
+    if (Math.abs(late) < d) {
+      d = Math.abs(late);
+      n = x;
+    }
+  }
+  return due ? [due, (beatNow - due.start) * spb * 1000] : [n, d];
+}
 function startGame(mode, tier, L0) {
   feelStop();
   const L = L0 || current,
@@ -195,6 +213,7 @@ function startGame(mode, tier, L0) {
   }
   game = baseGame({
     L,
+    L0 /* what it was started with, for "Start again" */,
     mode,
     tier,
     reps: !!L.reps,
@@ -213,15 +232,22 @@ function startGame(mode, tier, L0) {
     two: notes.some((n) => n.hand === 'L'),
     bossy: !!(L.boss || L.heroic || L.final),
     onPress(m, t, src) {
-      if (this.mode === 'listen' || this.done) return;
+      if (this.mode === 'listen' || this.done || this.paused || this.hold) return;
       const byMic = src === 'mic',
         lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
-        beatNow = this.beat - lag / this.spb,
+        /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
+           drawn. In ordinary play the two are a few ms apart and the last picture is used, as always. */
+        off = t - this.last,
+        beatNow = this.beat + (Math.abs(off) > 50 ? off / 1000 / this.spb : 0) - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
       const stray = () => {
         if (this.L.improv) {
           this.flash[m] = { t: performance.now() };
+          return;
+        }
+        if (inLead(this)) {
+          this.flash[m] = { t: performance.now() }; /* playing along with the run-up costs nothing */
           return;
         }
         this.flash[m] = { t: performance.now(), bad: true };
@@ -253,17 +279,7 @@ function startGame(mode, tier, L0) {
         } else stray();
         return;
       }
-      let bestN = null,
-        bestD = 1e9;
-      for (const n of this.notes) {
-        if (n.state) continue;
-        if (!same(n.pitch)) continue;
-        const d = Math.abs(n.start - beatNow) * this.spb * 1000;
-        if (d < bestD) {
-          bestD = d;
-          bestN = n;
-        }
-      }
+      const [bestN, bestD] = noteFor(this.notes, same, beatNow, this.spb);
       if (bestN && bestD <= win) {
         if (byMic) {
           const raw = (this.beat - bestN.start) * this.spb;
@@ -322,6 +338,12 @@ function startGame(mode, tier, L0) {
   }
   palUse(arcSave().theme); /* the theme's colours, which the hand card and the results use too */
   game.pal = [PAL.R, PAL.L, PAL.R];
+  if (L.from) {
+    /* a practice run that starts part of the way in: one bar of count-in before that place */
+    game.leadTo = L.from * bar;
+    game.leadFrom = game.beat = game.leadTo - Math.max(bar, 3);
+  }
+  pauseShow();
   handCard(game, mode, tier);
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
@@ -338,10 +360,12 @@ $('btnQuit').addEventListener('click', () => {
 $('btnQuit').onclick = () => {
   cancelAnimationFrame(raf);
   const arc = game && game.L && game.L.arcade,
+    pr = game && game.L && game.L.prac,
     wm = game && game.L && game.L.warm,
     back = game && game.mode !== 'free' && current;
   game = null;
-  wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
+  pauseShow();
+  pr ? pr.src.back() : wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
 };
 /* Sizes. The keyboard is 196px tall on an iPad-sized screen, as in the design, and the field is everything
    above it. The stylesheet gets the keyboard's height and the depth of its tilt as settings on #play. */
@@ -464,14 +488,20 @@ function lyrDraw(G) {
 function frame(now) {
   if (!game) return;
   const G = game;
-  if (G.hold) {
+  if (G.hold || G.paused) {
     G.last = now;
     draw(now);
     raf = requestAnimationFrame(frame);
     return;
   }
   const dt = (now - G.last) / 1000;
+  if (dt > GAP_S && G.beat > 0 && pauseGame('gap')) {
+    raf = requestAnimationFrame(frame);
+    return;
+  }
   G.last = now;
+  /* after a stalled picture, keys pressed during it are still on their way here: let them in before calling a miss */
+  if (dt > 0.1) G.graceTo = now + 60;
   if (G.mode !== 'free') {
     let adv = dt / G.spb;
     if (G.mode === 'wait') {
@@ -483,7 +513,10 @@ function frame(now) {
       const n = G.notes.find((x) => x.state === 0);
       if (n && G.beat + adv > n.start) adv = Math.max(0, n.start - G.beat);
     }
+    if (dt > GAP_S) adv = 0; /* a stall in the count-in: wait, do not start in the middle */
     G.beat += adv;
+    const lead = inLead(G);
+    if (lead) leadSing(G);
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
@@ -500,6 +533,7 @@ function frame(now) {
         G.hit(n, n.pitch === 'any' ? 72 : n.pitch, 'perfect');
       } else if (
         G.mode === 'perform' &&
+        !(now < G.graceTo) &&
         (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD + Math.max(0, keyLag.ms))
       ) {
         n.state = 3;
@@ -529,10 +563,13 @@ function frame(now) {
           G.ex.pedN++;
         }
     const count = G.beat < 0 ? Math.ceil(-G.beat) : 0;
-    $('hudMid').textContent = count ? 'Ready… ' + count : G.arc ? arcFrame(G, adv, now) : journeyHud(G);
-    if (G._cnt !== !!count) {
-      G._cnt = !!count;
-      $('hudMid').className = count ? 'mid count' : 'mid';
+    /* the run-up after a pause does not use up overdrive */
+    const mid = G.arc ? (count ? '' : arcFrame(G, lead ? 0 : adv, now)) : count ? '' : journeyHud(G),
+      ready = lead ? leadCount(G) : count;
+    $('hudMid').textContent = ready ? 'Ready… ' + ready : mid;
+    if (G._cnt !== !!ready) {
+      G._cnt = !!ready;
+      $('hudMid').className = ready ? 'mid count' : 'mid';
     }
     if (!G.done && G.notes.every((n) => n.state) && G.beat > G.end + (G.mode === 'wait' ? 0 : 0.5)) {
       G.done = true;

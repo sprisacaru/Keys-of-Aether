@@ -11,6 +11,7 @@ function initAudio() {
   if (ctx && ctx.state !== 'closed') return void ctx.resume().catch(() => {});
   try {
     ctx = new AudioContext();
+    ctx.onstatechange = audioState;
     const comp = ctx.createDynamicsCompressor();
     master = ctx.createGain();
     master.gain.value = 0.5;
@@ -20,6 +21,16 @@ function initAudio() {
     if (mic) micWire();
     setTimeout(loadSamples, 100); /* unpack the piano now, not on the first note */
   } catch (e) {}
+}
+/* a call, an alarm or another app stops the engine while a piece is running: stop the piece too */
+let audRan = false;
+function audioState() {
+  if (this !== ctx) return;
+  if (ctx.state === 'running') audRan = true;
+  else if (audRan) {
+    audRan = false;
+    pauseGame('sound');
+  }
 }
 /* throw the engine away and start a new one; must be called from a tap, or the iPad keeps it silent */
 function audioRebuild() {
@@ -402,13 +413,17 @@ function setPedal(on) {
   }
   if (game && game.onPedal) game.onPedal(on);
 }
-function press(m, vel, src) {
+/* at: when the key really went down, if the keyboard said so (only believed if it is within the last second) */
+function press(m, vel, src, at) {
+  const now = performance.now(),
+    t = at > 0 && at <= now && now - at < 1000 ? at : now;
   if (echoOn(src)) tone(m, vel);
   held[m] = true;
-  if (game && game.rec) game.rec.push({ m, vel: vel || 0.6, t: performance.now(), off: 0 });
+  if (game && game.rec && !game.paused && !(inLead(game) && game.leadTo - game.beat > 0.3))
+    game.rec.push({ m, vel: vel || 0.6, t: performance.now(), off: 0 });
   if (game) {
     game.cur = { src, vel };
-    game.onPress(m, performance.now(), src);
+    game.onPress(m, t, src);
   }
   shrine && shrine.onPress(m);
 }
@@ -432,17 +447,20 @@ async function initMidi() {
     const hook = () => {
       const names = [];
       acc.inputs.forEach((inp) => {
+        if (inp.state === 'disconnected') return;
         names.push(inp.name || 'keyboard');
         inp.onmidimessage = (ev) => {
           const [st, d1, d2] = ev.data,
             c = st & 0xf0;
-          if (c === 0x90 && d2 > 0) press(d1, d2 / 127, 'midi');
+          if (c === 0x90 && d2 > 0) press(d1, d2 / 127, 'midi', ev.timeStamp);
           else if (c === 0x80 || (c === 0x90 && d2 === 0)) release(d1);
           else if (c === 0xb0 && d1 === 64) setPedal(d2 >= 64);
         };
       });
+      const had = midiName;
       midiName = names.join(', ');
       chipIn();
+      if (had && !midiName && game && game.cur && game.cur.src === 'midi') pauseGame('keys');
     };
     acc.onstatechange = hook;
     hook();

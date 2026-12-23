@@ -443,10 +443,9 @@ function renderMap() {
         h += `<div class="tBadge" style="left:${px(x - 60)};top:${px(y + 12)}"><span class="tOpen" style="${pill}">${i + 1}</span></div>`;
     }
     if (isCur) {
-      const flip = x + 70 + 240 > MAP_W - 28,
-        top = Math.max(150, y - th - 145);
-      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${stopTag(l)}</span></div>`;
-      h += `<div aria-hidden="true" class="tHair${fade}left:${px(flip ? x - 22 : x + 22)};top:${px(top + 100)};transform:rotate(${flip ? -138 : -42}deg);"></div>`;
+      /* beside the tip of its own town's light, so it cannot be read as another town's label */
+      const flip = x + 160 > MAP_W - 28;
+      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 14)}` : `left:${px(x + 14)}`};top:${px(Math.max(8, y - th - 46))}"><span class="rLab">Stop ${i + 1}${stopTag(l)}</span></div>`;
     }
   }
   $('sceneWrap').innerHTML = `<div id="mapStage"${moment ? ' class="moment"' : ''}>${h}</div>`;
@@ -509,11 +508,17 @@ function renderSettings() {
   $('btnCloud').textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
   $('setCloudS').textContent = !cloud
     ? 'Saved on this device only. Cloud save keeps your progress and your songs in your own private save.'
-    : (cloudOk === true
-        ? 'Backed up ' + cloudAt + ' to your private save.'
-        : cloudOk === false
-          ? 'Not backed up yet: saved on this device.'
-          : 'Cloud save is on.') + (songsNote ? ' ' + songsNote + '.' : '');
+    : saveStatus().t.replace(/([^…])$/, '$1.') +
+      ' ' +
+      (songsPend()
+        ? songsPend() + ' of your own songs waiting to be backed up.'
+        : mySongs.length
+          ? 'Your ' +
+            mySongs.length +
+            ' own song' +
+            (mySongs.length === 1 ? ' is' : 's are') +
+            ' in your private save too.'
+          : '');
   $('btnTest').style.display = window.KOA_BUNDLE ? 'none' : '';
   $('setLagS').textContent = keyLag.ms
     ? 'Adjusted by ' +
@@ -641,15 +646,24 @@ $('btnCloudOn').onclick = async () => {
     token = $('cloudTok').value.trim() || (cloud && cloud.token) || '';
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return cloudSay('Type the repo as yourname/reponame.');
   if (!token) return cloudSay('Paste the access token.');
+  if (!cloud || cloud.repo !== repo) {
+    songSha = {}; /* another repo: nothing has been agreed with it yet */
+    shaStore();
+  }
   cloud = { repo, token };
   cloudSha = null;
   cloudSay('Connecting…');
   if (await cloudSync()) {
-    try {
-      localStorage.setItem(CKEY, JSON.stringify(cloud));
-    } catch (e) {}
+    const kept = stSet(CKEY, JSON.stringify(cloud));
     $('cloudTok').value = '';
-    cloudSay(cloudNote + ' This device is connected.');
+    cloudSay(
+      cloudNote +
+        (kept
+          ? ' This device is connected.'
+          : ' But this device did not store the connection, so it will be off again when the game is closed.'),
+    );
+    renderSettings();
+    songsSync().then(() => renderSettings());
   } else {
     const why = cloudNote;
     cloud = null;
@@ -671,67 +685,6 @@ $('btnCloudOff').onclick = () => {
     localStorage.removeItem(CKEY);
   } catch (e) {}
   cloudSay('Disconnected. Progress on this device is kept.');
-};
-$('btnBackup').onclick = () => {
-  const b = $('backupBox');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
-  $('saveText').value = JSON.stringify(save);
-  let old = null;
-  try {
-    old = localStorage.getItem('koa_save_before_reset');
-  } catch (e) {}
-  $('btnUndoReset').style.display = old ? '' : 'none';
-  const snap = syncSnaps().pop(),
-    us = $('btnUndoSync');
-  us.style.display = snap ? '' : 'none';
-  if (snap) {
-    const when = new Date(snap.at).toLocaleString([], {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-    us.textContent =
-      snap.why === 'undo'
-        ? 'Put back the save I just replaced (' + when + ')'
-        : 'Bring back the save from before the last cloud sync that changed it (' + when + ')';
-  }
-};
-$('btnUndoSync').onclick = () => {
-  if (!syncUndo()) return;
-  $('backupBox').style.display = 'none';
-  renderSettings();
-};
-$('btnUndoReset').onclick = () => {
-  try {
-    const s = JSON.parse(localStorage.getItem('koa_save_before_reset'));
-    if (!s || !s.stats) return;
-    save = Object.assign(blank(), s, { resetAt: Date.now() });
-    persist();
-    if (cloud) cloudSync();
-    $('backupBox').style.display = 'none';
-    renderSettings();
-  } catch (e) {}
-};
-$('btnCopy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($('saveText').value);
-    $('btnCopy').textContent = 'Copied';
-  } catch (e) {
-    $('saveText').select();
-  }
-};
-$('btnRestore').onclick = () => {
-  try {
-    const s = JSON.parse($('saveText').value);
-    if (!s.stats) throw 0;
-    save = Object.assign(blank(), s);
-    persist();
-    renderSettings();
-    $('btnRestore').textContent = 'Restored';
-  } catch (e) {
-    $('btnRestore').textContent = 'Not a valid save';
-  }
 };
 $('btnTest').onclick = () => {
   location.href = 'test.html';
@@ -756,9 +709,23 @@ $('btnTest').onclick = () => {
       return;
     }
     armed = 0;
+    /* Keep the save first; without that there is no reset. A second reset must not push out a copy that holds
+       something: an empty save never replaces it, and one with progress goes to the other kept copies. */
+    let had = null;
     try {
-      localStorage.setItem('koa_save_before_reset', JSON.stringify(save));
+      had = JSON.parse(localStorage.getItem('koa_save_before_reset'));
     } catch (e) {}
+    const bare = (s) => !s || (!s.xp && !Object.keys(s.lessons || {}).length && !((s.arcade || {}).xp > 0)),
+      kept =
+        (bare(save) && !bare(had)) ||
+        ((bare(had) || syncSnapKeep(JSON.stringify(had), 'reset')) &&
+          stSet('koa_save_before_reset', JSON.stringify(save)));
+    if (!kept) {
+      delete storeBad.koa_save_before_reset;
+      $('micNote').textContent =
+        'Not reset: this device has no room to keep a copy of your progress first. Make a backup, then try again.';
+      return;
+    }
     const keep = { micLag: save.micLag, echo: save.echo, beat: save.beat };
     save = Object.assign(blank(), keep, { resetAt: now });
     persist();
@@ -769,7 +736,7 @@ $('btnTest').onclick = () => {
     $('micNote').textContent =
       'Progress reset to zero' +
       (cloud ? ', on this device and in your cloud save' : '') +
-      '. The old save is kept in Backup save in case you want it back.';
+      '. The old save is kept under Backup in case you want it back.';
     renderSettings();
   };
 }

@@ -753,3 +753,18 @@ At his request, across the whole world and not one stop:
 - **The right-hand side matches the page**: 39 new drawings in `js/pictures-w1.js`, many with sounds per view (`tunes`). Pages about particular keys keep the keyboard, with those keys marked.
 
 Checked in a headless browser only. Not checked on the iPad, on the Alesis, or by ear: how hard the longer plays feel, and how loud the band is under real playing.
+
+## 23 Dec 2026, latest: Aether 2.0, batch 2 (nothing gets lost, no run is unfair). On the branch and in the preview, not live
+
+- **Songs lost during a sync** (live today): fixed. Arriving songs are joined into the library as it is at that moment; the same song edited on two devices keeps both versions; a sync cut off halfway carries on where it stopped and tries again by itself.
+- **Damaged saves**: never taken for a new player, never written over. The text is kept aside, the game goes on from the last good copy and says so. A damaged save, here or in the cloud, is never sent or replaced.
+- **Refused saves** show a warning that stays until it works. The menu and Settings tell apart: not saved, this device only, on its way, backed up, backup failed.
+- **Full backup** (Settings, Backup): one file or text with progress, songs with corrected hands and speeds, and device settings; never the token. Restoring shows what is inside first, can add or replace, keeps the state before, and can be undone. Old backups still work.
+- **Pause**: a button; by itself when the app is put away, the sound is cut, the keyboard is unplugged or the picture stalls. Resuming has a short run-up where nothing counts.
+- **After a failed run**: practise the hard bars, slower, or carry on from there without a score, with one of them suggested from what went wrong. Practice never changes stars, scores or XP.
+- **Lost notes on fast repeats** (live today): a slightly late press counted for the next note. Fixed. Stalls no longer cost notes. See `docs/QA_LOG.md`.
+- **"Trouble spots" was invisible** on the Arcade results (live today), hidden behind the sky. Fixed.
+- The "Stop" card on the map sits beside its own town. The Arcade's directions to cloud save are right.
+- Removed: the empty star row on a run without stars; "Restore from text" as a single unguarded step.
+- Tests: new `t90`, `t91`, `t92` and `tools/fast/test-save.mjs`; `t90` and `t91` fail on today's live game, as they should. `t66`'s outdated check repaired.
+- **Not verified**: anything on the iPad (pausing in the MIDIWeb app, whether a backup file downloads there, sound returning after sleep), the real GitHub, his real save. Guesses: run-up length, 75% practice speed, retry times, when each suggestion is made.

@@ -13,16 +13,31 @@ Only decisions that shape later work. Day-to-day history is in `STATUS.md`.
 | Code cannot paint scenery; pictures come from him | 1 Dec | Decides how the Journey art and venues can be made |
 | Lessons in a witty professor's voice | 24 Nov | Already matches section 8 of the brief |
 
-## Proposed on 23 Dec, waiting for his answer
+## Decided by Stefan on 23 Dec 2026
 
-1. **Repertoire comes before the Journey and Arcade makeovers.** It is the only part that serves his first goal and the game has none of it.
-2. **All of Me is free.** Its slot costs 3,000 XP today, so the song he most wants is behind the highest price. Alternative: keep the price as a trophy.
-3. **Learn, Loop and Listen are open on every song; only the scored rungs stay gated.** Alternative: keep tiers as they are.
-4. **Chords move up to World 2**, before rhythm drills and well before the brief's World 5. All of Me is built on four chords, and the Warm-up already teaches them.
-5. **Repertoire has four states, not eight stages** (Learning, Hands together, By heart, Kept) and **one help dial, not nine switches** (All help, Keys only, First note only, Nothing).
-6. **Singing is part of the plan.** His own goal is to play *and sing* All of Me; the brief leaves it out.
+| # | Decision | What it means for the work | Built? |
+|---|---|---|---|
+| 1 | **All of Me is free and open from the start** | Set its price to 0. XP to spend is worked out from what he owns times today's prices, so whatever he paid comes back by itself, once, on every device. Keep ownership, records and a note that it was bought and refunded | Batch 3 |
+| 2 | **Learn, Loop and Listen are open on every song**, also in locked tiers | Only the scored rungs stay gated | Batch 3 |
+| 3 | **Practice and learning are never locked behind XP** | Competition, achievements, looks and special challenges may be | Batch 3 on |
+| 4 | **Playing on his own comes before the Journey and Arcade makeovers** | The makeovers keep their full ambition in the roadmap | Order changed |
+| 5 | **Chords in World 2**, and perhaps a first informal meeting in World 1 | | Batches 6 and 9 |
+| 6 | **Four states he sees**, not eight: Learning, Hands together, By heart, Kept | Finer results and recall dates are kept underneath where useful | Batches 3, 4 |
+| 7 | **One help dial**, with finer switches only if needed | Help fades as he gets better | Batch 3 |
+| 8 | **Fingering suggestions for imported songs** | From neighbouring notes, hand movement, repeated patterns and context. He can correct them. Always called a suggestion, never the right answer | Batch 5b |
+| 9 | **Singing is optional, for later** | The first aim is playing on his own and understanding theory. This replaces "play and sing" as the headline | - |
+| 10 | **Review the scoring** | Keep apart: learning, right notes, timing, musical playing, competition. Personal bests and achievements stay. Sums in `QA_LOG.md`; nothing changed yet | Batch 5 |
+| 11 | **Keep the real theory** | Spread explanations around things to try, with optional deeper pages. Do not cut it to make it short | Batch 6 |
 
-## Made while doing this batch
+## Made in batch 2 (his to change)
+
+- Coming back from a pause has a run-up of three beats, at least two seconds. Nothing in it counts. In practice the game plays it softly; in a scored run it is silent. (Guess.)
+- After a failed run the game marks one suggestion: the hard bars if 60% of the misses sit in four bars or fewer; once more if he was nearly there; otherwise slower, at 75%. (Guesses.)
+- Practice runs give no stars, XP or records.
+- A repeated key played up to 90 ms late counts for the note it was meant for, not the next one.
+- The full backup is a file he keeps; no extra dated copies are written to his private repo.
+
+## Made in batch 1
 
 - Documents sit in `docs/`. `design/DESIGN.md` stays the design system instead of a second file that would drift from it.
 - One sentence about his work was left out of the committed brief because the repository is public.

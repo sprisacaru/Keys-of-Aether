@@ -184,8 +184,12 @@
 .lpStep.done{border-color:rgba(var(--accent-rgb),.5)}
 .lpStep:disabled{opacity:.5;cursor:default}
 #lpClose{align-self:flex-end}
-.arTrouble{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:4px auto 0;max-width:640px;font-size:14px;color:#e9e6ff}
-.arTrouble:empty{display:none}
+.arTrouble{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:4px auto 0;max-width:640px;font-size:14px;color:#e9e6ff}
+.arTrouble:empty{display:none} #arcRes.noStars .resStars{display:none} #arcRes.noStars .resCells{margin-top:30px}
+.failBox{margin:10px auto 0;max-width:640px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;color:#e9e6ff;font-size:15px;line-height:1.5} .failBox p{margin:0} .failB{display:flex;flex-wrap:wrap;gap:10px;justify-content:center} .failBox .mBtn,.resBtns .mBtn.gold{min-height:44px}
+.pzBox{text-align:center;align-items:center;max-width:460px} .pzT{font-family:var(--font-disp);font-size:26px;letter-spacing:.03em;line-height:1.2;font-weight:500;color:#fff;margin:0} .pzWhy{margin:0;font-size:15px;line-height:1.5;color:#e9e6ff} .pzWhy:empty{display:none} .pzB{display:flex;gap:10px;justify-content:center;flex-wrap:wrap} .pzBox .mBtn{min-height:44px} .pzBox #pzGo{justify-content:center;min-width:200px;min-height:52px;font-size:17px}
+#saveWarn{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;margin:0 auto;max-width:860px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,184,107,.6);background:rgba(20,12,8,.96);color:#ffe9cf;font-size:14px;line-height:1.5;align-items:center;gap:16px;flex-wrap:wrap} #saveWarn>span{flex:1 1 320px} #saveWarn .swB{display:flex;gap:8px;flex-wrap:wrap} #play.on~#saveWarn{display:none!important}
+#bkFound:empty,#bkMsg:empty{display:none} .bkT{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} .bkT th,.bkT td{padding:6px 8px;text-align:left;border-top:1px solid rgba(160,170,230,.14);color:#c9cdf0} .bkT th{color:#aab2d6;font-weight:600} #backupBox h3{font-size:15px;margin:16px 0 4px;color:#fff;font-weight:600} #backupBox .rowb{flex-wrap:wrap} #backupBox .bkGood{color:#3ddc97} #backupBox .bkBad{color:#ffb86b}
 .arTrouble .trTxt{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
   .srow .lv .nd{width:22px;height:22px;border-radius:11px;border:2px solid #c9cdf0;background:transparent} .srow .lv button.done .nd{border-color:var(--accent);background:rgba(var(--accent-rgb),.25);box-shadow:0 0 12px rgba(var(--accent-rgb),.6)} .srow .lv button:disabled .nd{border-color:rgba(160,170,230,.3)}
   .srow .lv .ln{position:absolute;left:calc(50% + 15px);top:10px;width:calc(100% - 22px);height:2px;background:rgba(160,170,230,.2)} .srow .lv button.done .ln{background:linear-gradient(90deg,var(--accent),rgba(160,170,230,.25))}
@@ -243,7 +247,7 @@
   .mTown{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;min-width:0;letter-spacing:0;opacity:1} .mTown:disabled{cursor:default;opacity:1} .mTown::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100%,var(--tap,44px));height:max(100%,var(--tap,44px))}
   .mTown .tOld{position:absolute;left:0;top:0;width:100%;height:100%;animation:mapOut 1s both} .tSh{border-radius:50%;background:radial-gradient(closest-side,rgba(2,3,10,.7) 0%,transparent 100%)} .tPool{border-radius:50%} .tRing{box-sizing:border-box;border-radius:50%;border:1px solid} .tBeam{background:linear-gradient(0deg,rgba(var(--accent2-rgb),.8) 0%,transparent 100%);filter:blur(3px)} .tSh,.tPool,.tHalo,.tRing,.tBeam,.tBadge,.tCard,.tHair,.mapMist,#scene{pointer-events:none}
   .tBadge{width:120px;display:flex;align-items:center;justify-content:center;gap:5px} .tBadge>span:first-child{border-radius:20px;color:#04101c;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-sizing:content-box} .tBadge>span.tOpen{background:rgba(14,10,34,.8);border:1px solid var(--accent2-soft);color:#e6dcff} .tStars{display:inline-flex;gap:2px}
-  .tCard{padding:10px 14px;border-radius:12px;border:1px solid rgba(183,155,255,.6);background:rgba(14,10,34,.8);box-shadow:0 0 30px rgba(var(--accent2-rgb),.35);display:flex;flex-direction:column;gap:3px;white-space:nowrap} .tCard .rLab{color:var(--accent2-soft)} .tCardT{font-family:var(--font-disp);font-size:24px;color:#fff} .tHair{width:62px;height:1px;background:linear-gradient(90deg,transparent,var(--accent2-soft));transform-origin:0 0}
+  .tCard{padding:10px 14px;border-radius:12px;border:1px solid rgba(183,155,255,.6);background:rgba(14,10,34,.8);box-shadow:0 0 30px rgba(var(--accent2-rgb),.35);display:flex;flex-direction:column;gap:3px;white-space:nowrap} .tCard .rLab{color:var(--accent2-soft)} .tCardT{font-family:var(--font-disp);font-size:24px;color:#fff}
   @keyframes mapIn{from{opacity:0}} @keyframes mapOut{to{opacity:0}} @keyframes mapGlow{from{filter:none}} .mTown.mapNew{animation:mapGlow 1s both} @keyframes mapDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}} .mapIn{animation:mapIn 1s both} #mapStage.moment .tw{animation:mapIn .35s both} #scene .rdNew path{stroke-dasharray:1;animation:mapDraw .9s 1.1s both}
   #map .scrTop{position:absolute;left:28px;right:28px;top:22px;margin:0}
   #mapHead{position:absolute;left:28px;top:92px;display:flex;flex-direction:column;gap:4px} #mapRegLab{color:var(--accent-soft)} #mapRegion{font-family:var(--font-disp);font-size:30px;letter-spacing:.06em;color:#f3f1ff;text-shadow:0 0 18px rgba(var(--accent-rgb),.35)}
@@ -384,12 +388,17 @@
     <div class="setRow"><div class="setT"><b>Timing</b><span id="setLagS"></span></div><button class="mBtn" id="btnLag">Reset</button></div>
     <div class="setRow"><div class="setT"><b>Sound delay</b><span id="setSndS"></span></div><div class="setBtns" id="setSnd" role="group" aria-label="Sound delay"><i class="sndDot" id="sndDot" aria-hidden="true"></i><button class="mBtn" data-snd="test">Test</button><button class="mBtn" data-snd="-10" aria-label="10 milliseconds less">&minus;</button><button class="mBtn" data-snd="10" aria-label="10 milliseconds more">+</button></div></div>
     <div class="setRow"><div class="setT"><b>The game's piano on your keys</b><span>Whether the game sounds the notes you play. Auto: only when the keyboard is silent.</span></div><button class="mBtn" id="btnSound">Game piano on my keys: auto</button></div>
-    <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup save</button></div></div>
+    <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup</button></div></div>
     <div id="cloudBox" class="setBox" style="display:none"><p class="small">Keeps your progress in your own private GitHub repo so phone and iPad share it. The token is stored only on this device.</p>
       <input id="cloudRepo" placeholder="yourname/keys-of-aether-save" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="cloudTok" type="password" placeholder="Access token (starts with github_pat_)" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="rowb" style="margin-top:8px"><button id="btnCloudOn">Connect</button><button class="ghost" id="btnCloudNow">Sync now</button><button class="ghost" id="btnCloudOff">Disconnect</button></div><p class="small" id="cloudNote" style="margin-top:8px"></p></div>
-    <div id="backupBox" class="setBox" style="display:none"><textarea id="saveText"></textarea><div class="rowb" style="margin-top:8px"><button class="ghost" id="btnCopy">Copy</button><button class="ghost" id="btnRestore">Restore from text</button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
-    <div class="setRow"><div class="setT"><b>Start again</b><span>Erases progress on this device and in your cloud save. The old save is kept in Backup save.</span></div><div class="setBtns"><button class="mBtn" id="btnTest">Connection test</button><button class="mBtn" id="btnReset">Reset progress</button></div></div>
+    <div id="backupBox" class="setBox" style="display:none"><h3>Make a backup</h3><p class="small">One file with all of it: progress, records, your own songs with the hands and speeds you corrected, and your choices. Your GitHub token is never in it.</p><p class="small" id="bkHas"></p>
+      <div class="rowb" style="margin-top:8px"><button class="mBtn prim" id="btnFile">Save a backup file</button><button class="mBtn" id="btnCopy">Copy as text</button></div><p class="small" id="bkMsg" role="status"></p>
+      <h3>Restore a backup</h3><p class="small">You see what is in it before anything changes. Older backups work too.</p>
+      <div class="rowb" style="margin:8px 0"><button class="mBtn" id="btnPick">Choose a backup file</button><input type="file" id="bkFileIn" accept=".json,.txt,application/json,text/plain" style="display:none"></div>
+      <textarea id="saveText" placeholder="Or paste a backup here" aria-label="Paste a backup here"></textarea><div class="rowb" style="margin-top:8px"><button class="mBtn" id="btnRestore">Check what I pasted</button></div><div id="bkFound"></div>
+      <div class="rowb" style="margin-top:12px"><button class="ghost" id="btnUndoRestore" style="display:none">Undo the last restore</button><button class="ghost" id="btnDamaged" style="display:none"></button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
+    <div class="setRow"><div class="setT"><b>Start again</b><span>Erases progress on this device and in your cloud save. The old save is kept under Backup.</span></div><div class="setBtns"><button class="mBtn" id="btnTest">Connection test</button><button class="mBtn" id="btnReset">Reset progress</button></div></div>
   </div>
 </div>
 
@@ -443,12 +452,15 @@
   <div id="hitWord"><svg id="hitTicks" aria-hidden="true" width="120" height="34" viewBox="0 0 120 34"><line x1="-10" y1="17.0" x2="-10" y2="24.0"/><line x1="-3" y1="15.2" x2="-3" y2="26.2"/><line x1="4" y1="13.5" x2="4" y2="20.5"/><line x1="11" y1="12.0" x2="11" y2="19.0"/><line x1="18" y1="10.6" x2="18" y2="21.6"/><line x1="25" y1="9.4" x2="25" y2="16.4"/><line x1="32" y1="8.3" x2="32" y2="15.3"/><line x1="39" y1="7.4" x2="39" y2="18.4"/><line x1="46" y1="6.7" x2="46" y2="13.7"/><line x1="53" y1="6.2" x2="53" y2="13.2"/><line x1="60" y1="6.0" x2="60" y2="17.0"/><line x1="67" y1="6.2" x2="67" y2="13.2"/><line x1="74" y1="6.7" x2="74" y2="13.7"/><line x1="81" y1="7.4" x2="81" y2="18.4"/><line x1="88" y1="8.3" x2="88" y2="15.3"/><line x1="95" y1="9.4" x2="95" y2="16.4"/><line x1="102" y1="10.6" x2="102" y2="21.6"/><line x1="109" y1="12.0" x2="109" y2="19.0"/><line x1="116" y1="13.5" x2="116" y2="20.5"/><line x1="123" y1="15.2" x2="123" y2="26.2"/><line x1="130" y1="17.0" x2="130" y2="24.0"/></svg><b></b><span></span></div>
   <div id="lyr"><div class="now" id="lyrNow"></div><div class="nxt" id="lyrNxt"></div></div>
   <div id="playTop">
-    <div class="ptL"><div class="ptBtns"><button class="pBtn" id="btnQuit" aria-label="Leave the song"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><button class="pBtn" id="btnSheet" aria-label="Sheet music"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M1 2h16M1 5h16M1 8h16M1 11h16M1 14h16"/><ellipse cx="6" cy="9.5" rx="2" ry="1.5" fill="currentColor" stroke="none"/><path d="M8 9.5V3"/></svg></button></div>
+    <div class="ptL"><div class="ptBtns"><button class="pBtn" id="btnQuit" aria-label="Leave the song"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><button class="pBtn" id="btnPause" aria-label="Pause"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg></button><button class="pBtn" id="btnSheet" aria-label="Sheet music"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M1 2h16M1 5h16M1 8h16M1 11h16M1 14h16"/><ellipse cx="6" cy="9.5" rx="2" ry="1.5" fill="currentColor" stroke="none"/><path d="M8 9.5V3"/></svg></button></div>
       <div class="pPanel" id="arcHud" style="display:none"><div class="pLab" id="arcCap0">SCORE</div><div class="pBig"><b id="arcScore">0</b><span id="arcMult">×1</span></div><div id="arcGhost"></div><div class="pRow"><span class="pLab" id="arcNdlCap">CROWD</span><div class="pBar"><i id="arcCrowd"></i></div></div><div class="pRow" id="arcOdRow"><span class="pLab" id="arcMidCap">OVERDRIVE</span><div class="pBar"><i id="arcPower"></i></div></div></div></div>
     <div class="ptMid"><div id="playMark">KEYS OF AETHER</div><div class="mid" id="hudMid"></div></div>
     <div class="ptR"><div class="pPanel" id="hudSong"><div class="pHead"><span class="ttl" id="hudTitle"></span><span class="pLab" id="hudTag"></span></div><div class="pInfo"><span id="arcInfo"></span><span id="hudBar"></span><span><span id="arcStreakN">0</span> streak</span></div><div class="pBar"><i id="hudProg"></i></div></div></div>
   </div>
 </div>
+
+<div class="lpWrap" id="pauseBox" style="display:none" role="dialog" aria-label="Paused"><div class="gPanel lpBox pzBox"><div class="resLab">PAUSED</div><div class="pzT" id="pzWhere"></div><p class="pzWhy" id="pzWhy"></p><button class="mBtn prim" id="pzGo">Resume</button><p class="lpNote" id="pzNote"></p><div class="pzB"><button class="mBtn" id="pzAgain">Start again</button><button class="mBtn" id="pzQuit">Leave the song</button></div></div></div>
+<div id="saveWarn" role="alert" style="display:none"></div>
 
 <div class="lpWrap" id="learnPick" style="display:none" role="dialog" aria-label="Learn"><div class="gPanel lpBox"><div class="resLab">LEARN · <span id="lpTitle"></span></div><p class="lpNote">Wait mode: each note waits at the line until you play it. Stars count the keys right on the first press, not timing. Optional: every other rung is open anyway.</p><div id="lpSteps"></div><button class="mBtn" id="lpClose">Close</button></div></div>
 
@@ -551,8 +563,10 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="import/koa-import.js"></script>
 <script src="vendor/vexflow.min.js"></script>
 <script src="js/core.js"></script>
+<script src="js/store.js"></script>
 <script src="js/save.js"></script>
 <script src="js/sound-input.js"></script>
+<script src="js/pause.js"></script>
 <script src="js/journey-map.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/pictures-w1.js"></script>
@@ -562,8 +576,10 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/journey-results.js"></script>
 <script src="js/songs.js"></script>
 <script src="js/arcade.js"></script>
+<script src="js/practice.js"></script>
 <script src="js/warmup.js"></script>
 <script src="js/hands.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/backstage.js"></script>
 <script src="js/hooks.js"></script>

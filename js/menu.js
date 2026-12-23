@@ -26,7 +26,8 @@ function renderToday() {
     D = save.daily && save.daily.d === today() ? save.daily : {},
     dot = (on) => `<span class="dot${on ? ' on' : ''}" aria-hidden="true"></span>`,
     n = streakNow(),
-    saveState = !cloud ? '' : cloudOk === true ? ' ok' : cloudOk === false ? ' warnc' : '';
+    st = saveStatus(),
+    saveState = st.k === 'ok' ? ' ok' : st.k === 'bad' || st.k === 'fail' ? ' warnc' : '';
   /* the glow says what to do next: the Warm-up until today's three drills are done, then Journey and Arcade */
   const warmDone = (had & 7) === 7;
   $('btnWarm').classList.toggle('first', !warmDone);
@@ -62,7 +63,7 @@ function renderToday() {
             : '<span class="chip ok">All of Me: played and sung</span>';
         })()
       : '') +
-    `<span class="chip${saveState}" id="tsSave">${!cloud ? 'Saved on this device only' : cloudOk === true ? 'Backed up ' + cloudAt : cloudOk === false ? 'Not backed up yet · saved on this device' : 'Cloud save on · checking…'}</span>`;
+    `<span class="chip${saveState}" id="tsSave">${st.t}</span>`;
 }
 $('todayStrip').onclick = (e) => {
   if (e.target.closest('#tsRoad')) openHub('title', 'card');
@@ -86,6 +87,7 @@ function finish() {
     Object.keys(G.live || {}).forEach((m) => G.endHold(G.live[m]));
     (G.sus || []).forEach((n) => G.endHold(n));
   }
+  if (G.L.prac) return pracFinish(G);
   if (G.L.warm) {
     warmFinish(G);
     return;
@@ -142,6 +144,13 @@ function finishTake(G) {
     (exLine(G) ? '<br>' + exLine(G) : '');
   show('results');
 }
+/* help under a Journey run that did not clear the stop */
+function resFail(G) {
+  const el = $('resBody'),
+    src = pracStop(G.L);
+  el.insertAdjacentHTML('beforeend', failHtml(G));
+  failWire(el, G, src, (bars) => pracStart(src, { bars, f: LOOP_F0 }));
+}
 /* the boss run, lost on lives */
 function finishSilence(G, c) {
   const { total, perfect, good } = c;
@@ -151,7 +160,8 @@ function finishSilence(G, c) {
   $('resStars').textContent = '☆☆☆';
   $('resHead').textContent = 'The Silence holds';
   $('resBody').innerHTML =
-    `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The slow run has no stakes: use it to learn the notes, then come back.`;
+    `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The practice runs below have no lives to lose.`;
+  resFail(G);
   show('results');
 }
 /* the reading trial: a new piece each time, scored on its own marks */
@@ -291,6 +301,7 @@ function finishStop(G, c, acc, stars) {
   if (exLine(G)) $('resBody').innerHTML += '<br>' + exLine(G);
   resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });
   coachAfter(G, G.mode !== 'wait');
+  if (!stars && !G.tier) resFail(G);
   show('results');
 }
 $('btnAgain').onclick = () => {
@@ -335,7 +346,10 @@ document.addEventListener('pointerup', audioTap, true);
 document.addEventListener('click', audioTap, true);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && ctx) ctx.resume().catch(() => {});
-  if (!document.hidden && cloud && index) cloudSync();
+  if (!document.hidden && cloud) {
+    if (index || cloudRev !== saveRev) cloudSync();
+    songsNudge();
+  }
 });
 /* the game can sit open on the iPad for days: bring the menu's day (streak, drills, setlist) up to date on return */
 document.addEventListener('visibilitychange', () => {
@@ -347,8 +361,12 @@ setTimeout(() => {
   try {
     renderToday();
   } catch (e) {}
-  if (cloud) cloudSync();
+  if (cloud) cloudSync().then(songsNudge);
 }, 50);
+/* ask the browser not to clear the game's storage when space runs low; it may say no */
+try {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+} catch (e) {}
 $('btnStart').onclick = async () => {
   initAudio();
   initMidi();

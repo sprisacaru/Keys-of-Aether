@@ -30,11 +30,19 @@ function stub() {
   const store = {};
   return p;
 }
-export function load() {
-  const mem = new Map();
+/* seed: what the storage already holds. opts.full: refuse writes of more than this many characters in all.
+   opts.fetch: a simulated network. opts.refuse(key): refuse to write that key. */
+export function load(seed = {}, opts = {}) {
+  const mem = new Map(Object.entries(seed));
   const localStorage = {
     getItem: (k) => (mem.has(k) ? mem.get(k) : null),
-    setItem: (k, v) => mem.set(k, String(v)),
+    setItem: (k, v) => {
+      if (opts.refuse && opts.refuse(k)) throw new Error('QuotaExceededError');
+      let n = String(v).length;
+      for (const [q, t] of mem) if (q !== k) n += t.length;
+      if (opts.full && n > opts.full) throw new Error('QuotaExceededError');
+      mem.set(k, String(v));
+    },
     removeItem: (k) => mem.delete(k),
     clear: () => mem.clear(),
     key: (i) => [...mem.keys()][i] ?? null,
@@ -80,7 +88,7 @@ export function load() {
     clearInterval() {},
     requestAnimationFrame: () => 0,
     cancelAnimationFrame() {},
-    fetch: () => new Promise(() => {}),
+    fetch: opts.fetch || (() => new Promise(() => {})),
     Image: function () {
       return stub();
     },
@@ -96,6 +104,7 @@ export function load() {
       return { observe() {}, disconnect() {} };
     },
     queueMicrotask,
+    koaLog() {},
   };
   sb.window = sb;
   sb.self = sb;
