@@ -61,3 +61,17 @@ All nine were reproduced twice: by a reviewer, and again by `node tools/fast/rev
 ## Not covered
 
 The iPad and MIDIWeb: how much they store, whether a write survives the app being killed, the share sheet, lasting storage. GitHub's real behaviour. How big his real library is, and so how close he is to 4.
+
+## His checklist: iPad and piano (preview, about 15 minutes)
+
+The preview starts from a copy of his progress and cannot change the real one. It cannot reach the cloud, so syncing is not tested there.
+
+1. Play a song. Press the pause button. Resume: is the run-up long enough, and do sound and notes fit together?
+2. In a song, go to the Home Screen for ten seconds and come back. It should be paused, with nothing missed.
+3. In a song, lock the iPad and unlock it. The same. Is the sound back after Resume?
+4. In a song, unplug the keyboard cable, plug it back in, Resume. Do the keys work?
+5. With AirPods, take one out during a song.
+6. Fail a song on purpose in one place. Does the advice name the right bars? Try all three buttons.
+7. A song with fast repeated notes (Entertainer): does the scoring feel fair?
+8. Settings, Backup, "Save a backup file". **Does a file arrive, and where?** If not: Copy as text, paste into Notes.
+9. In the preview only: paste that text back, "Check what I pasted", and see that the counts are right.

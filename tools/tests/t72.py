@@ -38,6 +38,8 @@ async def main():
         now = await pg.evaluate("""() => { const k = window.__koa, s = k.save, A = s.arcade; return { wallet: k.wallet(), xp: s.xp, arcadeXp: A.xp, theme: A.theme, sound: s.sound,
             journeyStops: Object.keys(s.lessons).filter(id => s.lessons[id].stars >= 1).length, arcadeStars: Object.values(A.songs).reduce((a, x) => a + Object.values(x).reduce((b, r) => b + (r.stars || 0), 0), 0),
             mySongs: k.mySongs.map(x => x.id), unlocked: k.arcade.filter(x => x.mine).map(x => !k.myLocked(x)) }; }""")
+        # All of Me became free on 23 Dec 2026: the 3,000 XP this save paid for it is unspent again, once
+        if json.loads(FIX['storage']['koa_save_v1']).get('owned', {}).get('song-allofme'): SEEN['wallet'] += 3000; print('All of Me was bought in this save: 3,000 XP comes back')
         for key in SEEN: ok(now[key] == SEEN[key], 'after loading, %s is %r (the live game had %r)' % (key, now[key], SEEN[key]))
         # the screens show it
         await pg.click('#btnStart'); await pg.wait_for_selector('#map.on'); await pg.wait_for_timeout(600)

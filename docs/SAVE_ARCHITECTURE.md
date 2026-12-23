@@ -69,6 +69,26 @@ The save has no overall version number. Give it one with the first change that a
 
 `koa_damaged_v1`, `koa_save_good_v1`, `koa_before_restore_v1` (for undoing a restore; removed after 14 days), `koa_backup_at` (when the last backup was made here).
 
+## The By heart record (batch 3, branch only): `save.heart[songId]`
+
+Rules in `js/heart.js`, loaded before `js/save.js` because repairing a damaged save merges while the page is still loading. `mergeHeart` joins two of them; the result does not depend on order or on how often they meet.
+
+| Field | Holds | When two devices meet |
+|---|---|---|
+| `p[phrase]` `{ lv, t, b }` | The step he is on, when it last changed, the least help he has played both hands with (1 to 4) | `lv` from the newer `t`, because it may go down on purpose; `b` the larger |
+| `x[key]` | When an idea was read or an exercise passed: `seen:a1:0`, `join:a1-a2`, `start`, `dist`, `lost` | The later |
+| `days[date]` | The first moment that day he heard or played the piece. Newest 90 | The earlier: it decides whether a performance was the first thing that day |
+| `runs[moment]` `{ ok, pc }` | Performances from memory. Newest 40 | Both sets |
+| `best` `{ h, k, kl }` | First time By heart, first time Kept, latest time Kept | Earliest, earliest, latest |
+
+- The four states are **worked out** from this (`heartLevel`), not stored. Moving on or back never erases `best`.
+- An older save has no `heart`: it means nothing was started. No migration.
+- A damaged record is caught by `saveCheck` and mended part by part from the good copy.
+- It is part of the save, so the full backup, restore, sync and reset cover it already (`test-save.mjs`, `t71`, `test-heart.mjs`).
+- **Limit:** a device on an older version carries the field along without understanding it, so one side's copy may win whole in the cloud. A device on this version joins its own back in at its next sync. Two devices both on this version lose nothing.
+
+**All of Me's refund** stores nothing. Spending is worked out from today's prices, and its price is now 0, so 3,000 XP is unspent again, once, whatever is merged or restored. `owned['song-allofme']` stays as the record. A device still on the live version goes on showing the 3,000 as spent until it is updated; nothing is taken.
+
 ## The full backup (Settings, Backup)
 
 One file, or the same as text. Holds the save, every imported song with the hands and speeds he corrected, the list of removed songs, timing adjustment, sound delay, effects level, and the older copies kept for undo. **Never the token or the name of the save repo**; making the backup fails if the token is found in it. It carries counts and a checksum, and is read back and compared before it is offered.
@@ -125,6 +145,7 @@ Other limits: one song file over 1 MB would not come back from GitHub's simple r
 
 - `localStorage` belongs to the whole address `sprisacaru.github.io`, not to a folder. The preview at `/preview/` would see the real save if not for the wall in `tools/preview-prelude.js`: writes go to `koa_pv:` keys, cloud settings are never read, requests to GitHub are refused, and the page will not start if a trial write leaks. `t68` proves it before every publish.
 - The same address rule means any other site he hosts on that account shares this storage.
+- **Two previews can stand side by side.** `KOA_PREVIEW=b3` builds one at `/preview-b3/` with its own keys (`koa_pv_b3:`). `t68`, run for each, checks that neither changes the other or the real save. In both, the spare copies of a preview save stay in memory, to leave the live game its room.
 - Pushing a branch runs the checks and deploys nothing. **`main` is the live game.** Publishing a preview adds a commit to `main` that changes only `preview/index.html`.
 - Tests use fresh browser profiles, made-up saves, a simulated GitHub, and public-domain songs.
 - Going back to an older version of the code does **not** bring back older data. An older game may also drop records it does not know.

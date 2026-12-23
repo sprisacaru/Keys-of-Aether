@@ -2,32 +2,39 @@
 
 Keep this short. Updated 23 Dec 2026.
 
-- **Phase / batch:** batch 2 ("nothing gets lost, no run is unfair") is built and in the preview. **Not merged, not live.** It changes what is stored on the device, so it needs his yes.
-- **Branch:** `claude/modest-turing-ltrpp8`, which contains `main` at 900bffd. Live game: `main`.
-- **Save protection:** his real save and private repo were never touched. S1 to S6 and S9 are fixed on the branch and **still live problems in the game he plays today**. See `SAVE_ARCHITECTURE.md`.
-- **Tests:** baseline in `QA_LOG.md`. Everything was run in a simulated browser. Nothing on the iPad.
-- **Decisions:** his eleven of 23 Dec are in `PRODUCT_DECISIONS.md`. Numbers 1 to 3 (All of Me free, Learn, Loop and Listen open everywhere) are decided but **not built**: they open batch 3.
-- **Independent save review:** done, `SAVE_REVIEW_BATCH2.md`. **Safe after specific fixes: do not merge before the nine P1 are fixed** or he decides otherwise. Reproduce with `node tools/fast/review-batch2.mjs`. The fixes are one small batch in `js/store.js`, `js/save.js`, `js/songs.js`, `js/backup.js` and `impMany`.
-- **Batch 3** is on its own branch, `claude/batch3-by-heart`, built on this one.
+- **Live:** `main`. Nothing from batch 2 or 3 is live.
+- **Batch 2** ("nothing gets lost, no run is unfair"): branch `claude/modest-turing-ltrpp8`, preview at `/preview/`. Independent save review done: **safe after specific fixes** (`SAVE_REVIEW_BATCH2.md`, nine P1). Do not merge before they are fixed or he decides otherwise.
+- **Batch 3** ("By heart: first slice"): branch `claude/batch3-by-heart`, built on batch 2, its own preview at `/preview-b3/`. Not merged. It carries the same nine open findings, because it shares that code.
+- **His real save and private repo were never touched.**
+- **Tests:** baseline in `QA_LOG.md`. Everything ran in a simulated browser. Nothing on the iPad, nothing with the Alesis.
+- **Guesses to set from his playing:** `HJ`, `HEART_GAPS` and `HEART_KEEP` in `js/heart.js`.
 
-## His checklist: iPad and piano (preview, about 15 minutes)
+## How By heart is put together
 
-The preview starts from a copy of his progress and cannot change the real one. It cannot reach the cloud, so syncing is not tested there.
+- `js/heart.js`: the rules, no screens. A study (phrases and notes), the steps with less and less help, the record and its merge, the four states, the next step, the judging of a performance.
+- `js/heart-play.js`: the screens, the playing, the report.
+- `learn/heart-ode.js`: everything written about Ode to Joy: phrases, ideas, joins, question. **Another piece needs only a file like this**; the notes come from the Arcade song, so his own file can be used without a note of it in the repo.
 
-1. Play a song. Press the pause button. Resume: is the run-up long enough, and do sound and notes fit together?
-2. In a song, go to the Home Screen for ten seconds and come back. It should be paused, with nothing missed.
-3. In a song, lock the iPad and unlock it. The same. Is the sound back after Resume?
-4. In a song, unplug the keyboard cable, plug it back in, Resume. Do the keys work?
-5. With AirPods, take one out during a song.
-6. Fail a song on purpose in one place. Does the advice name the right bars? Try all three buttons.
-7. A song with fast repeated notes (Entertainer): does the scoring feel fair?
-8. Settings, Backup, "Save a backup file". **Does a file arrive, and where?** If not: Copy as text, paste into Notes.
-9. In the preview only: paste that text back, "Check what I pasted", and see that the counts are right.
+## His checklist: By heart at the piano (batch 3 preview, about 15 minutes)
 
-## Next: batch 3, "By heart: first slice"
+1. Open By heart, press Show me, and follow the marked button for ten minutes. Is it always clear what to do next?
+2. "Hear it, then play it back": does your turn start at a comfortable moment?
+3. Move the help from Full to None in the middle of a phrase. Is None a fair test, or too sudden?
+4. Play two wrong keys on purpose with no help. One key should light, once.
+5. Perform the piece at your own speed, with one wrong note and one breath. It should pass.
+6. Perform it again and stop for ten seconds in the middle. It should say where, and not pass.
+7. Read the report. Is anything in it wrong or unfair? **That is what sets the thresholds.**
+8. Come back tomorrow and perform it before anything else.
+9. Then play it on any piano, without the iPad.
 
-Where to look: `SHOP`, `spent`, `wallet` and the tier locks in `js/arcade.js` and `js/songs.js`; `startLearn` and the loop in `js/arcade.js`; `pracStart` in `js/practice.js`; `startGame`, `frame`, `draw` in `js/engine.js`; `mergeSaves` for anything new that is stored.
+Batch 2's own checklist (pause, AirPods, backup file) is in `SAVE_REVIEW_BATCH2.md`, at the end.
 
-Continuation prompt:
+## Next: first the nine save fixes, then batch 4, "By heart: All of Me"
 
-> Continue Keys of Aether with batch 3 from docs/DEVELOPMENT_HANDOFF.md, "By heart: first slice". First build decisions 1 to 3 in docs/PRODUCT_DECISIONS.md: All of Me free from the start, with whatever was spent on it given back once and never twice, ownership and records kept; Learn, Loop and Listen open on every song. Then take one built-in piece in sections on one help dial that fades (all help, keys only, first note only, nothing), and a performance with nothing on the screen that is judged only afterwards. The judging must allow for stretched time, a slip and a restart. Show the four states: Learning, Hands together, By heart, Kept. New saved data gets a merge rule, goes into the full backup, and has tests before anything else uses it. One agent, no broad investigations. Work on a branch, run the test baseline, publish a preview, update the documents and stop. Do not merge to main, and do not touch my real save or my private save repo.
+Continuation prompt for the fixes:
+
+> Fix the nine P1 findings in docs/SAVE_REVIEW_BATCH2.md on claude/modest-turing-ltrpp8. Each fix turns its line in tools/fast/review-batch2.mjs from OPEN to fixed and moves that case into test-save.mjs. No redesign. Run the test baseline, publish the preview, merge the result into claude/batch3-by-heart, update the documents and stop. Do not merge to main.
+
+Continuation prompt for batch 4:
+
+> Continue Keys of Aether with batch 4 from docs/AETHER_2_ROADMAP.md, "By heart: All of Me", on a branch from claude/batch3-by-heart. First read docs/PLAYER_FEEDBACK.md and set the By heart thresholds from what he reported. Then let By heart take his own imported file: the game proposes phrases and repeats from the notes, he can correct them, and the ideas come from the song's own chords, left-hand patterns and form. No note or word of his file in the repo. Run the test baseline, publish the preview, update the documents and stop. Do not merge to main.

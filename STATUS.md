@@ -768,3 +768,19 @@ Checked in a headless browser only. Not checked on the iPad, on the Alesis, or b
 - Removed: the empty star row on a run without stars; "Restore from text" as a single unguarded step.
 - Tests: new `t90`, `t91`, `t92` and `tools/fast/test-save.mjs`; `t90` and `t91` fail on today's live game, as they should. `t66`'s outdated check repaired.
 - **Not verified**: anything on the iPad (pausing in the MIDIWeb app, whether a backup file downloads there, sound returning after sleep), the real GitHub, his real save. Guesses: run-up length, 75% practice speed, retry times, when each suggestion is made.
+
+## 23 Dec 2026, evening: independent save review of batch 2, and batch 3 (By heart: first slice). On branches and in previews, not live
+
+**Save review** (`docs/SAVE_REVIEW_BATCH2.md`): two independent reviewers, made-up data only. No finding makes a normal day lose progress; nine significant ones, three of them new in batch 2. Safe after specific fixes. Nothing in the game was changed for it.
+
+**Batch 3**, on `claude/batch3-by-heart`, preview at `preview-b3/`:
+
+- **By heart**, a fourth door: Ode to Joy, learned in four phrases. For each, an idea about how it is made, a question, then playing it with less and less help: Full, Keys, First note, None. Some steps play the phrase first and he answers. Phrases that repeat take fewer steps.
+- **Exercises for memory**: joining two phrases, starting anywhere, a short distraction before playing, and being pushed off to another place on purpose.
+- **Performance**: a dark screen with no prompts. Afterwards a report: which phrases held, where he hesitated or stopped, his speed. A wrong note costs only itself; one restart is forgiven; pieces stitched together do not pass. It says what it cannot judge (touch, tone, pedal, feeling).
+- **Kept** only after a week away and a cold pass. After that the piece is asked for again at growing distances. A miss sends him to the weak phrase, and nothing on record is taken away.
+- **All of Me is free from the start**; the 3,000 XP is back once. **Learn, Loop and Listen are open on every song.** Loop can now be started on any bars, not only after a run.
+- The road to All of Me ends with playing it from memory, without the game.
+- Fixed on the way: the first key of a piece was never lit in Learn (live today).
+- Tests: new `test-heart.mjs`, `t93`, `t94`; `t60`, `t64`, `t68`, `t71`, `t79` and `test-save.mjs` extended.
+- **Not verified**: anything on the iPad or with the Alesis; every threshold is a guess; a performance needs the cable, not the microphone. **Not built**: By heart for his own All of Me file.

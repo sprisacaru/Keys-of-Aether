@@ -90,6 +90,19 @@ Proposal for batch 5, not built: leave score, streaks and personal bests exactly
 | 14 Duration and timing | **Partly.** Timing windows are fixed (90 and 190 ms) at every tempo; length never counts (G4) |
 | 15 Rewarding poor habits | **Risk.** Three stars are possible with every note late or cut short, and nothing rewards playing without looking |
 
+## Found and fixed while building batch 3
+
+| What | How it showed |
+|---|---|
+| The first key at the very start of a piece was never lit in Learn (**live today**) | By heart's "keys only" step |
+| "Get lost on purpose" pushed him back again and again and could not be finished | `t93` hung |
+| `t91`'s stall check froze the page 43 to 60 ms before a note, and the rule it tests starts at 50 ms, so the frame's timing decided the result. Test corrected; the game's rule is unchanged (see G5) | Failed on one of two identical builds |
+| A damaged save being repaired at start-up would have stopped the game opening, because the By heart merge was not loaded yet | `test-save.mjs`; the Node harness now loads the files one by one, as the page does |
+
+## Test baseline, batch 3, 23 Dec 2026
+
+BASELINE_B3
+
 ## Test baseline, batch 2, 23 Dec 2026
 
 Headless Chromium in the cloud sandbox, three tests at a time. Build: the branch, with `main` at 900bffd merged in.
