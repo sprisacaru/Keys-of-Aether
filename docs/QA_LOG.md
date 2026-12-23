@@ -2,6 +2,10 @@
 
 Bugs and test results. "Tried" means reproduced in a simulated browser or in Node on 23 Dec 2026, on `main` at 355f148. Save and sync problems (S1 to S9) are in `SAVE_ARCHITECTURE.md` and not repeated here.
 
+## Independent save review of batch 2
+
+Done 23 Dec 2026: `SAVE_REVIEW_BATCH2.md`. No P0 with cloud save on, nine P1, fifteen P2. **Safe after specific fixes.** All nine P1 are open and reproduced by `node tools/fast/review-batch2.mjs` (not an automatic check while they are open).
+
 ## Open
 
 | # | Problem | Evidence | Severity | Fix in batch |
