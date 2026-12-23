@@ -322,7 +322,11 @@
   /* ---- Screens that were not drawn, built from the same parts: the Learn lesson page. ---- */
   #shrine{background:linear-gradient(180deg,rgba(4,5,12,.72),#04050c 60%),url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat fixed}
   #shTitle{margin:0;font-family:var(--font-disp);font-weight:400;font-size:30px;line-height:1.15;letter-spacing:.06em;color:#f3f1ff;text-shadow:0 0 20px rgba(var(--accent2-rgb),.45);text-transform:none}
-  #shrine .card p{color:#c9cdf0} #shrine .card .t{color:#fff}
+  #shT{color:#c9cdf0;font-size:16px;line-height:1.5} #shT>*{margin:0 0 13px} #shT>:last-child{margin-bottom:2px}
+  #shT ul,#shT ol{padding-left:21px} #shT li{margin:0 0 7px;padding-left:3px} #shT li::marker{color:var(--accent);font-weight:700}
+  #shT table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4;border-radius:10px;overflow:hidden;background:rgba(var(--panel-rgb),.55)} #shT th{text-align:left;font-size:12px;letter-spacing:.04em;color:var(--accent);padding:8px 10px;background:rgba(var(--accent-rgb),.1);font-weight:700} #shT td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;color:#dfe2ff} #shT td b{color:var(--gold)}
+  #shT .key{border-left:3px solid var(--gold);padding:9px 13px;background:rgba(255,210,77,.08);border-radius:0 9px 9px 0;color:#fff;font-size:17px}
+  #shrine .card p{color:#c9cdf0} #shrine .card #shT .key{color:#fff} #shrine .card .t{color:#fff}
   .glow{color:#f3f1ff}
   #audChip{position:fixed;height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,184,107,.5);background:rgba(10,12,28,.85);color:#ffb86b;font-size:12px;align-items:center}
 
@@ -420,7 +424,7 @@
 <div class="screen" id="shrine">
   <div class="top"><button class="mBtn" id="shBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>Back</button><span class="chipX" id="shDots"></span></div>
   <h1 id="shTitle"></h1>
-  <div class="card"><div class="t" id="shH" style="font-size:17px"></div><p id="shT"></p></div>
+  <div class="card"><div class="t" id="shH" style="font-size:17px"></div><div id="shT"></div></div>
   <div id="shPic" style="display:none"></div>
   <div id="shStaff"></div>
   <canvas id="sv"></canvas>
@@ -551,6 +555,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/sound-input.js"></script>
 <script src="js/journey-map.js"></script>
 <script src="js/pictures.js"></script>
+<script src="js/pictures-w1.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/fx.js"></script>
