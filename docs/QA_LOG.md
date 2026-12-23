@@ -42,7 +42,13 @@ Bugs and test results. "Tried" means reproduced in a simulated browser or in Nod
 
 ## Test baseline, 23 Dec 2026
 
-BASELINE_HERE
+`main` at 355f148, headless Chromium in the cloud sandbox, three tests at a time.
+
+- Checkers, name check, fast tests, formatting, bundle and syntax: all pass. GitHub's own checks on this commit: green.
+- Browser tests: 47 runs clean, including the preview wall (`t68`), merge (`t71`), old save (`t72`) and `t60` at four sizes. `t73` ran with the same build on both sides, so it says nothing about mixed versions this time.
+- `t66`: **outdated check.** It expects rung names under each circle; they moved to a header on 3 Dec. Every song still starts and plays on every rung. Update it in batch 2.
+- `t32`: clean, but it plays 22 songs three times and takes over 15 minutes in one piece. Split into four it passes: 63 of 66 runs a full combo, the other three one note short (the bot, with four browsers running at once).
+- No missing dependencies. No page errors.
 
 ## Never tested here
 
