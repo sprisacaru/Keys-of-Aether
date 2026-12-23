@@ -26,14 +26,17 @@ function sizeCv(c) {
 }
 /* start the pulse on a Learn page: n beats to the bar, count clicks in all (then it stops) */
 function pulseStart(sh, n, count) {
-  if (!ctx) initAudio();
+  if (sh.snd) sh.snd.stop();
   sh.pulseN = n;
-  sh.pulseT0 = performance.now() + 60; /* a moment's lead, so the first click can be scheduled on time */
-  sh.pulseCtx = ctx
-    ? ctx.currentTime + 0.06
-    : 0; /* the same moment on the audio clock: clicks are counted from it */
   sh.pulseEnd = count;
   sh.pulseSched = 0;
+  sh.pulseT0 = Infinity; /* until the audio engine is awake */
+  audioReady(() => {
+    /* a moment's lead, so the first click can be scheduled on time; and the same moment on the audio clock */
+    const lead = 0.06 + outLag();
+    sh.pulseT0 = performance.now() + lead * 1000;
+    sh.pulseCtx = ctx ? ctx.currentTime + lead : 0;
+  });
 }
 function playSound(snd) {
   if (snd.pulse) {
@@ -42,34 +45,24 @@ function playSound(snd) {
     $('sv').style.display = 'block'; /* in the check the circles are hidden until a pulse is played */
     return;
   }
-  if (snd.chords) {
-    snd.chords.forEach((ch, i) =>
-      setTimeout(
-        () => {
-          if (!shrine) return;
-          ch.forEach((m) => {
-            tone(m, 0.5, 1.3);
-            shrine.flash[m] = performance.now();
-          });
-        },
-        i * (snd.gap || 700),
-      ),
-    );
-    return;
-  }
-  if (snd.viz) shrine.viz = snd.viz;
-  else if (shrine.viz && snd.notes.length <= 2 && !shrine.quiz) shrine.viz = snd.notes;
-  snd.notes.forEach((m, i) =>
-    setTimeout(
-      () => {
-        if (!shrine) return;
-        tone(m, 0.6, snd.mode === 'together' ? 1.6 : 0.7);
-        shrine.flash[m] = performance.now();
-        if (snd.keep) shrine.hl = Object.assign({}, shrine.hl, { [m]: NAMES[m % 12] });
-      },
-      snd.mode === 'together' ? 0 : i * (snd.gap || 300),
-    ),
-  );
+  /* each key and wave lights as its note is heard (they used to light as it was sent, ahead of the sound) */
+  const sh = shrine,
+    evs = snd.chords
+      ? snd.chords.map((ch, i) => ({ at: (i * (snd.gap || 700)) / 1000, m: ch, vel: 0.5, dur: 1.3 }))
+      : snd.mode === 'together'
+        ? [{ at: 0, m: snd.notes, vel: 0.6, dur: 1.6 }]
+        : snd.notes.map((m, i) => ({ at: (i * (snd.gap || 300)) / 1000, m, vel: 0.6, dur: 0.7 })),
+    viz = snd.chords ? null : snd.viz || (sh.viz && snd.notes.length <= 2 && !sh.quiz ? snd.notes : null);
+  if (sh.snd) sh.snd.stop();
+  sh.pulseEnd = 0;
+  sh.snd = playTimed(evs, (e) => {
+    if (shrine !== sh) return;
+    if (viz) sh.viz = viz;
+    [].concat(e.m).forEach((m) => {
+      sh.flash[m] = performance.now();
+      if (snd.keep) sh.hl = Object.assign({}, sh.hl, { [m]: NAMES[m % 12] });
+    });
+  });
 }
 function openShrine(id) {
   const S = SHRINES.find((x) => x.id === id);
@@ -111,6 +104,7 @@ function renderShrine() {
   $('shTitle').textContent = S.title;
   $('shFb').textContent = '';
   sh.lock = false;
+  if (sh.snd) sh.snd.stop();
   sh.pulseN = 0;
   sh.pulseEnd = 0;
   sh.tsig = false;
@@ -438,7 +432,11 @@ function shLoop(now) {
     const period = 60000 / 84;
     /* each click is scheduled on the audio clock a little ahead, so it is heard as its circle lights up
      (the browser's reported output delay taken off); it used to sound a frame late plus that delay */
-    while (sh.pulseN && sh.pulseSched < sh.pulseEnd && sh.pulseT0 + sh.pulseSched * period <= now + 120) {
+    while (
+      sh.pulseN &&
+      sh.pulseSched < sh.pulseEnd &&
+      sh.pulseT0 + sh.pulseSched * period <= now + 120 + outLag() * 1000
+    ) {
       const j = sh.pulseSched++;
       if (ctx)
         click(
@@ -890,7 +888,7 @@ function feelRun(evs, btn) {
   });
   if (was) return;
   if (!ctx) initAudio();
-  if (ctx && ctx.state === 'suspended') ctx.resume();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
   btn.dataset.lbl = btn.dataset.lbl || btn.textContent;
   btn.dataset.on = '1';
   btn.textContent = '■ Stop';

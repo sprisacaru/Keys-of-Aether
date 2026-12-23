@@ -241,6 +241,7 @@ $('hfGuess').onclick = () => {
 let hfPlay = null;
 function hfStop() {
   if (!hfPlay) return;
+  hfPlay.P.stop();
   hfPlay.timers.forEach(clearTimeout);
   cancelAnimationFrame(hfPlay.raf);
   hfPlay = null;
@@ -249,31 +250,25 @@ function hfStop() {
 }
 $('hfHear').onclick = () => {
   if (hfPlay) return hfStop();
-  initAudio();
   const g = hfGeom(),
     spb = 60 / (hf.P.tempo || 90),
-    t0 = performance.now(),
     timers = [],
-    on = new Set();
-  g.idx.forEach((i) => {
-    const a = hf.P.n[i];
-    if (a[1] < g.t0 - 1e-6) return;
-    timers.push(
-      setTimeout(
-        () => {
-          tone(a[0], hf.hand[i] === 'R' ? 0.6 : 0.45, a[2] * spb);
-          on.add(i);
-          timers.push(setTimeout(() => on.delete(i), a[2] * spb * 1000));
-        },
-        (a[1] - g.t0) * spb * 1000,
-      ),
-    );
-  });
-  const end = (g.t1 - g.t0) * spb * 1000;
-  hfPlay = { timers, raf: 0 };
+    on = new Set(),
+    evs = g.idx
+      .filter((i) => hf.P.n[i][1] >= g.t0 - 1e-6)
+      .map((i) => {
+        const a = hf.P.n[i];
+        return { i, at: (a[1] - g.t0) * spb, m: a[0], vel: hf.hand[i] === 'R' ? 0.6 : 0.45, dur: a[2] * spb };
+      }),
+    P = playTimed(evs, (e) => {
+      on.add(e.i);
+      timers.push(setTimeout(() => on.delete(e.i), e.dur * 1000));
+    }),
+    end = (g.t1 - g.t0) * spb * 1000;
+  hfPlay = { timers, raf: 0, P };
   $('hfHear').textContent = 'Stop';
   const step = () => {
-    const ms = performance.now() - t0;
+    const ms = Math.max(0, performance.now() - P.t0);
     if (ms > end) return hfStop();
     hfDraw({ t: g.t0 + ms / 1000 / spb, on });
     hfPlay.raf = requestAnimationFrame(step);

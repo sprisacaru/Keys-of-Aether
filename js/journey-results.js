@@ -268,19 +268,29 @@ function journeyHud(G) {
   $('arcStreakN').textContent = G.combo;
   return G.call && performance.now() - G.call.t < 1500 ? G.call.s : '';
 }
+/* the calendar day n days before a YYYY-MM-DD day (counted on the calendar, so a clock change cannot skip one) */
+function dayBefore(day, n) {
+  const d = new Date(day + 'T12:00:00');
+  d.setDate(d.getDate() - n);
+  return d.toLocaleDateString('en-CA');
+}
+/* the streak as it stands on a day: the stored count belongs to the last day he played, so it only still holds if
+   that was today or yesterday, or the day before that with the week's one free miss unused. Otherwise it is 0.
+   Every screen shows this, never the stored count, which is only put right at the next finished run. */
+function streakNow(day) {
+  const s = save.streak || {},
+    d = day || new Date().toLocaleDateString('en-CA');
+  if (!s.last || !s.count) return 0;
+  if (s.last >= dayBefore(d, 1)) return s.count;
+  return s.last === dayBefore(d, 2) && (!s.grace || s.grace <= dayBefore(d, 7)) ? s.count : 0;
+}
 function touchStreak() {
-  const today = new Date().toLocaleDateString('en-CA'),
-    y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA');
-  const y2 = new Date(Date.now() - 2 * 864e5).toLocaleDateString('en-CA'),
-    g = save.streak.grace,
-    graceOk = !g || (Date.now() - new Date(g).getTime()) / 864e5 >= 7;
-  if (save.streak.last !== today) {
-    if (save.streak.last === y) save.streak.count++;
-    else if (save.streak.last === y2 && graceOk) {
-      save.streak.count++;
-      save.streak.grace = today;
-    } else save.streak.count = 1;
-    save.streak.last = today;
-  }
+  const d = new Date().toLocaleDateString('en-CA');
+  if (save.streak.last === d) return;
+  const n = streakNow(d);
+  /* two days ago and still alive: the free miss is what kept it */
+  if (n && save.streak.last === dayBefore(d, 2)) save.streak.grace = d;
+  save.streak.count = n + 1;
+  save.streak.last = d;
 }
 let lastReps = 'wait';

@@ -523,6 +523,9 @@ function renderSettings() {
       ' by the same amount: that is usually the screen and the cable.'
     : 'Not adjusted. After a few runs, if every note lands early or late by the same amount, the game offers to correct for this device.';
   $('btnLag').style.display = keyLag.ms ? '' : 'none';
+  $('setSndS').textContent =
+    (sndLag ? (sndLag > 0 ? '+' : '−') + Math.abs(sndLag) + ' ms. ' : '') +
+    'If lights come before the sound, press Test and then + until the dot and the tick land together.';
 }
 function openSettings(from) {
   setFrom = from || 'title';
@@ -535,6 +538,32 @@ $('setBack').onclick = () => {
   else show('title');
 };
 $('btnMenuSet').onclick = () => openSettings('title');
+/* the sound delay: a dot and a tick, sixteen times, to line up by ear and eye while it runs */
+let sndT = 0;
+$('setSnd').onclick = (e) => {
+  const b = e.target.closest('[data-snd]');
+  if (!b) return;
+  if (b.dataset.snd !== 'test') {
+    sndLagSet(sndLag + +b.dataset.snd);
+    renderSettings();
+    return;
+  }
+  clearInterval(sndT);
+  audioReady(() => {
+    let i = 0,
+      next = performance.now() + 500;
+    sndT = setInterval(() => {
+      const now = performance.now();
+      if (!ctx || i >= 16 || !$('settings').classList.contains('on')) return clearInterval(sndT);
+      if (next - now > 100 + outLag() * 1000) return;
+      click(i % 4 === 0, false, (next - now) / 1000 - outLag());
+      setTimeout(() => $('sndDot').classList.add('on'), next - now);
+      setTimeout(() => $('sndDot').classList.remove('on'), next - now + 110);
+      i++;
+      next += 600;
+    }, 15);
+  });
+};
 $('btnLag').onclick = () => {
   keyLag.ms = 0;
   keyLag.runs = [];

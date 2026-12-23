@@ -162,6 +162,32 @@ const g = load(),
   console.log(`hands: ${((100 * m) / t).toFixed(1)}% right, middle-C split ${((100 * f) / t).toFixed(1)}%`);
 }
 
+/* ---- the day streak runs out by itself ---- */
+{
+  const save = g.get('save'),
+    now = g.get('streakNow'),
+    keep = save.streak,
+    at = (last, grace) => {
+      save.streak = { last, count: 3, grace };
+      return now('2026-12-23');
+    };
+  ok(at('2026-12-23') === 3 && at('2026-12-22') === 3, 'streak: played today or yesterday, it holds');
+  ok(at('2026-12-21') === 3, 'streak: one missed day is forgiven');
+  ok(at('2026-12-21', '2026-12-18') === 0, 'streak: a second miss within a week is not');
+  ok(at('2026-12-21', '2026-12-16') === 3, 'streak: the free miss comes back after a week');
+  ok(at('2026-12-20') === 0 && at('2026-12-16') === 0, 'streak: two or more missed days, it is over');
+  ok(at('') === 0, 'streak: a new player has none');
+  const real = new Date().toLocaleDateString('en-CA');
+  save.streak = { last: g.get('dayBefore')(real, 7), count: 3 };
+  g.get('touchStreak')();
+  ok(save.streak.count === 1 && save.streak.last === real, 'streak: playing again after a week starts at 1');
+  save.streak = { last: g.get('dayBefore')(real, 2), count: 3 };
+  g.get('touchStreak')();
+  ok(save.streak.count === 4 && save.streak.grace === real, 'streak: playing after one missed day carries on and uses the free miss');
+  ok(g.get('dayBefore')('2026-03-09', 1) === '2026-03-08' && g.get('dayBefore')('2027-01-01', 1) === '2026-12-31', 'streak: days are counted on the calendar');
+  save.streak = keep;
+}
+
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

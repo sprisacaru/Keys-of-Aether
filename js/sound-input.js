@@ -4,7 +4,11 @@
 let ctx = null,
   master = null;
 const voices = {};
+/* One audio engine for the whole visit. Every door on the menu used to build a new one, and an iPad allows only a
+   few: after that, or after the iPad paused one (the screen locked, a call, another app), there was no sound and
+   "tap here" only poked at the dead engine. */
 function initAudio() {
+  if (ctx && ctx.state !== 'closed') return void ctx.resume().catch(() => {});
   try {
     ctx = new AudioContext();
     const comp = ctx.createDynamicsCompressor();
@@ -12,8 +16,92 @@ function initAudio() {
     master.gain.value = 0.5;
     master.connect(comp);
     comp.connect(ctx.destination);
-    ctx.resume();
+    ctx.resume().catch(() => {});
+    if (mic) micWire();
+    setTimeout(loadSamples, 100); /* unpack the piano now, not on the first note */
   } catch (e) {}
+}
+/* throw the engine away and start a new one; must be called from a tap, or the iPad keeps it silent */
+function audioRebuild() {
+  const old = ctx;
+  ctx = null;
+  try {
+    if (old) old.close().catch(() => {});
+  } catch (e) {}
+  Object.keys(voices).forEach((m) => delete voices[m]);
+  if (!Object.keys(SMP).length) smpAsked = false;
+  clockOff = null;
+  if (game) game.aud = null;
+  if (shrine) shrine.pulseEnd = 0;
+  initAudio();
+  window.koaLog('sound', 'the audio engine was stuck (' + (old ? old.state : 'none') + ') and was restarted');
+}
+/* is it stuck: not running, or "running" with a clock that stands still (looked at from a timer) */
+const audWatch = { t: -1, frozen: false, tried: 0 };
+function audioCheck() {
+  if (!ctx || document.hidden) {
+    audWatch.t = -1;
+    return false;
+  }
+  audWatch.frozen = ctx.state === 'running' && ctx.currentTime === audWatch.t;
+  audWatch.t = ctx.currentTime;
+  return ctx.state !== 'running' || audWatch.frozen;
+}
+/* on any tap: wake a paused engine; if an earlier tap already tried and it is still dead, replace it */
+function audioTap() {
+  if (!ctx || (ctx.state === 'running' && !audWatch.frozen)) {
+    audWatch.tried = 0;
+    return;
+  }
+  const now = performance.now();
+  if (audWatch.tried && now - audWatch.tried > 400) {
+    audWatch.tried = 0;
+    audWatch.frozen = false;
+    return audioRebuild();
+  }
+  if (!audWatch.tried) audWatch.tried = now;
+  ctx.resume().catch(() => {});
+}
+/* run fn once the engine is running (at once if it is; half a second at most if it is waking up) */
+function audioReady(fn) {
+  if (!ctx) initAudio();
+  if (!ctx || ctx.state === 'running') return fn();
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    fn();
+  };
+  ctx.resume().then(go, go);
+  setTimeout(go, 500);
+}
+/* Play notes so that heard(e) runs at the moment each one is heard, not when it is sent: the notes go to the audio
+   clock a little ahead, and what is drawn waits out the time the sound takes to reach the speaker.
+   evs: [{ at (seconds), m (a note or several), vel, dur }]. Returns { stop, t0 }: t0 is when at = 0 is heard. */
+function playTimed(evs, heard) {
+  const P = { off: false, iv: 0, t0: Infinity };
+  P.stop = () => {
+    P.off = true;
+    clearInterval(P.iv);
+  };
+  audioReady(() => {
+    if (P.off) return;
+    const c0 = (ctx ? ctx.currentTime : 0) + 0.06,
+      todo = evs.slice().sort((a, b) => a.at - b.at);
+    P.t0 = performance.now() + (0.06 + outLag()) * 1000;
+    let i = 0;
+    const pump = () => {
+      while (!P.off && ctx && i < todo.length && c0 + todo[i].at <= ctx.currentTime + 0.15) {
+        const e = todo[i++];
+        [].concat(e.m).forEach((m) => tone(m, e.vel, e.dur, false, c0 + e.at - ctx.currentTime));
+        setTimeout(() => P.off || heard(e), Math.max(0, P.t0 + e.at * 1000 - performance.now()));
+      }
+      if (i >= todo.length) clearInterval(P.iv);
+    };
+    P.iv = setInterval(pump, 30);
+    pump();
+  });
+  return P;
 }
 const SND = {
   grand: {
@@ -151,8 +239,22 @@ function stopTone(m, hard, at) {
     vc.oscs.forEach((o) => o.stop(now + rel + 0.02));
   } catch (e) {}
 }
-/* how long sound takes from the game to the speaker, in seconds, as the browser reports it */
-const outLag = () => (ctx ? ctx.outputLatency || ctx.baseLatency || 0 : 0);
+/* How long sound takes from the game to the speaker, in seconds. Chrome reports it. An iPad often reports only its
+   own share, so 25 ms (a guess) is added there. Neither knows about every Bluetooth speaker, so Settings has a
+   "Sound delay" he can set by ear and eye; it belongs to the device and is not in the save. */
+const SNDKEY = 'koa_sndlag_v1';
+let sndLag = 0; /* ms on top of what is reported */
+try {
+  sndLag = Math.max(-100, Math.min(400, +localStorage.getItem(SNDKEY) || 0));
+} catch (e) {}
+const outLag = () =>
+  ctx ? Math.max(0, (ctx.outputLatency || (ctx.baseLatency || 0) + 0.025) + sndLag / 1000) : 0;
+function sndLagSet(ms) {
+  sndLag = Math.max(-100, Math.min(400, ms));
+  try {
+    localStorage.setItem(SNDKEY, String(sndLag));
+  } catch (e) {}
+}
 /* click, noise, kick, hat and snare take at: start that many seconds from now, on the audio clock */
 function click(strong, soft, at) {
   if (!ctx) return;
@@ -236,7 +338,8 @@ function audAt(G, b) {
 function drums(G, beat, bar) {
   const spb = G.spb || 60 / 112,
     when = (b) => audAt(G, b),
-    upTo = Math.floor(beat + BEAT_AHEAD / spb + 1e-6),
+    ahead = BEAT_AHEAD + outLag(),
+    upTo = Math.floor(beat + ahead / spb + 1e-6),
     /* from the beat after the last one scheduled; at the start (or after a jump) from the current beat */
     from = (last, b0) => (last == null || last < Math.floor(b0) - 1 ? Math.ceil(b0 - 1e-6) : last + 1),
     quiet = (at) => {
@@ -267,7 +370,7 @@ function drums(G, beat, bar) {
   }
   G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
   if (save.beat && beat >= 0) {
-    const hUp = Math.floor((beat + BEAT_AHEAD / spb) * 2 + 1e-6);
+    const hUp = Math.floor((beat + ahead / spb) * 2 + 1e-6);
     for (let hb = from(G.lastHat, beat * 2); hb <= hUp; hb++)
       if (((hb % 2) + 2) % 2 === 1) hat(0.1, when(hb / 2));
     G.lastHat = Math.max(G.lastHat == null ? -1e9 : G.lastHat, hUp);
@@ -454,6 +557,14 @@ function yin(b, sr) {
     sh = den ? (a - c) / (2 * den) : 0;
   return sr / (best + (Math.abs(sh) < 1 ? sh : 0));
 }
+/* connect the microphone to the audio engine (again, when the engine is replaced) */
+function micWire() {
+  const an = ctx.createAnalyser();
+  an.fftSize = 2048;
+  mic.src = ctx.createMediaStreamSource(mic.stream);
+  mic.src.connect(an);
+  mic.an = an;
+}
 async function startMic() {
   if (mic) return true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'unsupported';
@@ -463,13 +574,9 @@ async function startMic() {
     });
     if (!ctx) initAudio();
     await ctx.resume();
-    const src = ctx.createMediaStreamSource(stream),
-      an = ctx.createAnalyser();
-    an.fftSize = 2048;
-    src.connect(an);
     mic = {
       stream,
-      an,
+      an: null,
       buf: new Float32Array(2048),
       last: -1,
       stable: 0,
@@ -481,6 +588,7 @@ async function startMic() {
       note: -1,
       noteT: 0,
     };
+    micWire();
     requestAnimationFrame(micLoop);
     return true;
   } catch (e) {

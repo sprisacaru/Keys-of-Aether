@@ -487,7 +487,7 @@ function frame(now) {
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
-      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= 0.12) {
+      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= 0.12 + outLag()) {
         /* the listen mode plays each note on the audio clock, a little ahead, timed so the sound reaches the
            speaker as the note reaches the line (the browser's reported output delay is taken off); it used to
            start the sound only once the note had arrived, one frame late plus that delay */
@@ -514,7 +514,7 @@ function frame(now) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
       /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
-      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12) {
+      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12 + outLag()) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
           tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));

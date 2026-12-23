@@ -25,7 +25,7 @@ function renderToday() {
     had = (w.days || {})[today()] || 0,
     D = save.daily && save.daily.d === today() ? save.daily : {},
     dot = (on) => `<span class="dot${on ? ' on' : ''}" aria-hidden="true"></span>`,
-    n = (save.streak || {}).count || 0,
+    n = streakNow(),
     saveState = !cloud ? '' : cloudOk === true ? ' ok' : cloudOk === false ? ' warnc' : '';
   /* the glow says what to do next: the Warm-up until today's three drills are done, then Journey and Arcade */
   const warmDone = (had & 7) === 7;
@@ -69,10 +69,12 @@ $('todayStrip').onclick = (e) => {
 };
 setInterval(() => {
   const c = $('audChip');
-  if (c) c.style.display = ctx && ctx.state !== 'running' ? 'block' : 'none';
+  if (c) c.style.display = audioCheck() ? 'block' : 'none';
 }, 1500);
+/* the notice only shows once waking the engine has failed, so a tap on it starts a new one */
 $('audChip').onclick = () => {
-  if (ctx) ctx.resume();
+  if (audioCheck() || !ctx) audioRebuild();
+  $('audChip').style.display = 'none';
 };
 
 function finish() {
@@ -328,16 +330,16 @@ window.addEventListener('orientationchange', () =>
     if (game) resize();
   }, 250),
 );
-document.addEventListener(
-  'pointerdown',
-  () => {
-    if (ctx && ctx.state !== 'running') ctx.resume();
-  },
-  true,
-);
+/* an iPad only lets sound start from the end of a tap, so that is where the engine is woken */
+document.addEventListener('pointerup', audioTap, true);
+document.addEventListener('click', audioTap, true);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume();
+  if (!document.hidden && ctx) ctx.resume().catch(() => {});
   if (!document.hidden && cloud && index) cloudSync();
+});
+/* the game can sit open on the iPad for days: bring the menu's day (streak, drills, setlist) up to date on return */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renderToday();
 });
 // ---------------- Boot ----------------
 palUse(arcSave().theme);

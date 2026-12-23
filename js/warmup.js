@@ -296,7 +296,7 @@ function renderWarm() {
     P = PROGS[w.prog],
     cnt = (wkI, b) => Object.keys(w.days).filter((x) => wWeek(x) === wkI && w.days[x] & b).length,
     nToday = [1, 2, 4].filter((b) => had & b).length,
-    streak = (save.streak || {}).count || 0,
+    streak = streakNow(),
     rk = arcRank(),
     /* which hands of the five-finger drill are done today (a day counted before hands were marked counts as both) */
     hDone = { R: !!(had & 8) || !!(had & 1), L: !!(had & 16) || !!(had & 1) },
