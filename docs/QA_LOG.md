@@ -102,8 +102,8 @@ Proposal for batch 5, not built: leave score, streaks and personal bests exactly
 ## Test baseline, batch 3, 23 Dec 2026
 
 - Checkers, formatting, names, bundle, syntax: clean. `test-fast` 40, `test-save` 65, `test-heart` 62 checks: clean.
-- **Browser tests: clean**, on the automatic GitHub run and by hand here, including both previews' walls (`t68`), the merge (`t71`), a save from the live game (`t72`), this version and the 2 Dec live version sharing one simulated repo (`t73`), By heart start to finish (`t93`), open access and the refund (`t94`), and every screen at four sizes (`t60`).
-- `t89` (every World 1 stop with its band, 18 minutes) was not run again: its code did not change.
+- **Browser tests: clean**, on the automatic GitHub run and by hand here, including both previews' walls (`t68`), the merge (`t71`), a save from the live game (`t72`), this version and the live version sharing one simulated repo (`t73`), By heart start to finish (`t93`), open access and the refund (`t94`), and every screen at four sizes (`t60`).
+- `t89` (every World 1 stop with its band, 18 minutes) was not run again for batch 3. Two lines of the play loop it uses did change; `t19` and `t81` play Journey stops and are clean.
 - Everything in headless Chromium with a bot. Nothing on the iPad or with the Alesis.
 
 ## Test baseline, batch 2, 23 Dec 2026
