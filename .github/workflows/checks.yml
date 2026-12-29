@@ -38,6 +38,8 @@ jobs:
         run: node tools/fast/test-save.mjs
       - name: By heart rules (fast)
         run: node tools/fast/test-heart.mjs
+      - name: The save review's findings stay fixed
+        run: node tools/fast/review-batch2.mjs
       - name: Formatting (the code must already be formatted, so diffs stay small)
         run: npx --yes prettier@3.10.1 --check .
       - name: Bundle and syntax check
@@ -79,6 +81,9 @@ jobs:
       - name: Journey (t19)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t19
+      - name: Suggested fingers and notes on time (t95)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t95
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33

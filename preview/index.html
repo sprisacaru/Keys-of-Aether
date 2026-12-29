@@ -184,8 +184,12 @@
 .lpStep.done{border-color:rgba(var(--accent-rgb),.5)}
 .lpStep:disabled{opacity:.5;cursor:default}
 #lpClose{align-self:flex-end}
-.arTrouble{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:4px auto 0;max-width:640px;font-size:14px;color:#e9e6ff}
-.arTrouble:empty{display:none}
+.arTrouble{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:4px auto 0;max-width:640px;font-size:14px;color:#e9e6ff}
+.arTrouble:empty{display:none} #arcRes.noStars .resStars{display:none} #arcRes.noStars .resCells{margin-top:30px}
+.failBox{margin:10px auto 0;max-width:640px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;color:#e9e6ff;font-size:15px;line-height:1.5} .failBox p{margin:0} .failB{display:flex;flex-wrap:wrap;gap:10px;justify-content:center} .failBox .mBtn,.resBtns .mBtn.gold{min-height:44px}
+.pzBox{text-align:center;align-items:center;max-width:460px} .pzT{font-family:var(--font-disp);font-size:26px;letter-spacing:.03em;line-height:1.2;font-weight:500;color:#fff;margin:0} .pzWhy{margin:0;font-size:15px;line-height:1.5;color:#e9e6ff} .pzWhy:empty{display:none} .pzB{display:flex;gap:10px;justify-content:center;flex-wrap:wrap} .pzBox .mBtn{min-height:44px} .pzBox #pzGo{justify-content:center;min-width:200px;min-height:52px;font-size:17px}
+#saveWarn{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;margin:0 auto;max-width:860px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,184,107,.6);background:rgba(20,12,8,.96);color:#ffe9cf;font-size:14px;line-height:1.5;align-items:center;gap:16px;flex-wrap:wrap} #saveWarn>span{flex:1 1 320px} #saveWarn .swB{display:flex;gap:8px;flex-wrap:wrap} #play.on~#saveWarn{display:none!important}
+#bkFound:empty,#bkMsg:empty{display:none} .bkT{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} .bkT th,.bkT td{padding:6px 8px;text-align:left;border-top:1px solid rgba(160,170,230,.14);color:#c9cdf0} .bkT th{color:#aab2d6;font-weight:600} #backupBox h3{font-size:15px;margin:16px 0 4px;color:#fff;font-weight:600} #backupBox .rowb{flex-wrap:wrap} #backupBox .bkGood{color:#3ddc97} #backupBox .bkBad{color:#ffb86b}
 .arTrouble .trTxt{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center} .srow .lv button{position:relative;flex:1;min-width:0;min-height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e9e6ff;font-family:var(--font-text);font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;align-items:center;gap:5px}
   .srow .lv .nd{width:22px;height:22px;border-radius:11px;border:2px solid #c9cdf0;background:transparent} .srow .lv button.done .nd{border-color:var(--accent);background:rgba(var(--accent-rgb),.25);box-shadow:0 0 12px rgba(var(--accent-rgb),.6)} .srow .lv button:disabled .nd{border-color:rgba(160,170,230,.3)}
   .srow .lv .ln{position:absolute;left:calc(50% + 15px);top:10px;width:calc(100% - 22px);height:2px;background:rgba(160,170,230,.2)} .srow .lv button.done .ln{background:linear-gradient(90deg,var(--accent),rgba(160,170,230,.25))}
@@ -243,7 +247,7 @@
   .mTown{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;min-width:0;letter-spacing:0;opacity:1} .mTown:disabled{cursor:default;opacity:1} .mTown::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100%,var(--tap,44px));height:max(100%,var(--tap,44px))}
   .mTown .tOld{position:absolute;left:0;top:0;width:100%;height:100%;animation:mapOut 1s both} .tSh{border-radius:50%;background:radial-gradient(closest-side,rgba(2,3,10,.7) 0%,transparent 100%)} .tPool{border-radius:50%} .tRing{box-sizing:border-box;border-radius:50%;border:1px solid} .tBeam{background:linear-gradient(0deg,rgba(var(--accent2-rgb),.8) 0%,transparent 100%);filter:blur(3px)} .tSh,.tPool,.tHalo,.tRing,.tBeam,.tBadge,.tCard,.tHair,.mapMist,#scene{pointer-events:none}
   .tBadge{width:120px;display:flex;align-items:center;justify-content:center;gap:5px} .tBadge>span:first-child{border-radius:20px;color:#04101c;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-sizing:content-box} .tBadge>span.tOpen{background:rgba(14,10,34,.8);border:1px solid var(--accent2-soft);color:#e6dcff} .tStars{display:inline-flex;gap:2px}
-  .tCard{padding:10px 14px;border-radius:12px;border:1px solid rgba(183,155,255,.6);background:rgba(14,10,34,.8);box-shadow:0 0 30px rgba(var(--accent2-rgb),.35);display:flex;flex-direction:column;gap:3px;white-space:nowrap} .tCard .rLab{color:var(--accent2-soft)} .tCardT{font-family:var(--font-disp);font-size:24px;color:#fff} .tHair{width:62px;height:1px;background:linear-gradient(90deg,transparent,var(--accent2-soft));transform-origin:0 0}
+  .tCard{padding:10px 14px;border-radius:12px;border:1px solid rgba(183,155,255,.6);background:rgba(14,10,34,.8);box-shadow:0 0 30px rgba(var(--accent2-rgb),.35);display:flex;flex-direction:column;gap:3px;white-space:nowrap} .tCard .rLab{color:var(--accent2-soft)} .tCardT{font-family:var(--font-disp);font-size:24px;color:#fff}
   @keyframes mapIn{from{opacity:0}} @keyframes mapOut{to{opacity:0}} @keyframes mapGlow{from{filter:none}} .mTown.mapNew{animation:mapGlow 1s both} @keyframes mapDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}} .mapIn{animation:mapIn 1s both} #mapStage.moment .tw{animation:mapIn .35s both} #scene .rdNew path{stroke-dasharray:1;animation:mapDraw .9s 1.1s both}
   #map .scrTop{position:absolute;left:28px;right:28px;top:22px;margin:0}
   #mapHead{position:absolute;left:28px;top:92px;display:flex;flex-direction:column;gap:4px} #mapRegLab{color:var(--accent-soft)} #mapRegion{font-family:var(--font-disp);font-size:30px;letter-spacing:.06em;color:#f3f1ff;text-shadow:0 0 18px rgba(var(--accent-rgb),.35)}
@@ -384,12 +388,17 @@
     <div class="setRow"><div class="setT"><b>Timing</b><span id="setLagS"></span></div><button class="mBtn" id="btnLag">Reset</button></div>
     <div class="setRow"><div class="setT"><b>Sound delay</b><span id="setSndS"></span></div><div class="setBtns" id="setSnd" role="group" aria-label="Sound delay"><i class="sndDot" id="sndDot" aria-hidden="true"></i><button class="mBtn" data-snd="test">Test</button><button class="mBtn" data-snd="-10" aria-label="10 milliseconds less">&minus;</button><button class="mBtn" data-snd="10" aria-label="10 milliseconds more">+</button></div></div>
     <div class="setRow"><div class="setT"><b>The game's piano on your keys</b><span>Whether the game sounds the notes you play. Auto: only when the keyboard is silent.</span></div><button class="mBtn" id="btnSound">Game piano on my keys: auto</button></div>
-    <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup save</button></div></div>
+    <div class="setRow"><div class="setT"><b>Cloud save</b><span id="setCloudS"></span></div><div class="setBtns"><button class="mBtn" id="btnCloud">Cloud save: off</button><button class="mBtn" id="btnBackup">Backup</button></div></div>
     <div id="cloudBox" class="setBox" style="display:none"><p class="small">Keeps your progress in your own private GitHub repo so phone and iPad share it. The token is stored only on this device.</p>
       <input id="cloudRepo" placeholder="yourname/keys-of-aether-save" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="cloudTok" type="password" placeholder="Access token (starts with github_pat_)" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="rowb" style="margin-top:8px"><button id="btnCloudOn">Connect</button><button class="ghost" id="btnCloudNow">Sync now</button><button class="ghost" id="btnCloudOff">Disconnect</button></div><p class="small" id="cloudNote" style="margin-top:8px"></p></div>
-    <div id="backupBox" class="setBox" style="display:none"><textarea id="saveText"></textarea><div class="rowb" style="margin-top:8px"><button class="ghost" id="btnCopy">Copy</button><button class="ghost" id="btnRestore">Restore from text</button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
-    <div class="setRow"><div class="setT"><b>Start again</b><span>Erases progress on this device and in your cloud save. The old save is kept in Backup save.</span></div><div class="setBtns"><button class="mBtn" id="btnTest">Connection test</button><button class="mBtn" id="btnReset">Reset progress</button></div></div>
+    <div id="backupBox" class="setBox" style="display:none"><h3>Make a backup</h3><p class="small">One file with all of it: progress, records, your own songs with the hands and speeds you corrected, and your choices. Your GitHub token is never in it.</p><p class="small" id="bkHas"></p>
+      <div class="rowb" style="margin-top:8px"><button class="mBtn prim" id="btnFile">Save a backup file</button><button class="mBtn" id="btnCopy">Copy as text</button></div><p class="small" id="bkMsg" role="status"></p>
+      <h3>Restore a backup</h3><p class="small">You see what is in it before anything changes. Older backups work too.</p>
+      <div class="rowb" style="margin:8px 0"><button class="mBtn" id="btnPick">Choose a backup file</button><input type="file" id="bkFileIn" accept=".json,.txt,application/json,text/plain" style="display:none"></div>
+      <textarea id="saveText" placeholder="Or paste a backup here" aria-label="Paste a backup here"></textarea><div class="rowb" style="margin-top:8px"><button class="mBtn" id="btnRestore">Check what I pasted</button></div><div id="bkFound"></div>
+      <div class="rowb" style="margin-top:12px"><button class="ghost" id="btnUndoRestore" style="display:none">Undo the last restore</button><button class="ghost" id="btnDamaged" style="display:none"></button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
+    <div class="setRow"><div class="setT"><b>Start again</b><span>Erases progress on this device and in your cloud save. The old save is kept under Backup.</span></div><div class="setBtns"><button class="mBtn" id="btnTest">Connection test</button><button class="mBtn" id="btnReset">Reset progress</button></div></div>
   </div>
 </div>
 
@@ -443,12 +452,15 @@
   <div id="hitWord"><svg id="hitTicks" aria-hidden="true" width="120" height="34" viewBox="0 0 120 34"><line x1="-10" y1="17.0" x2="-10" y2="24.0"/><line x1="-3" y1="15.2" x2="-3" y2="26.2"/><line x1="4" y1="13.5" x2="4" y2="20.5"/><line x1="11" y1="12.0" x2="11" y2="19.0"/><line x1="18" y1="10.6" x2="18" y2="21.6"/><line x1="25" y1="9.4" x2="25" y2="16.4"/><line x1="32" y1="8.3" x2="32" y2="15.3"/><line x1="39" y1="7.4" x2="39" y2="18.4"/><line x1="46" y1="6.7" x2="46" y2="13.7"/><line x1="53" y1="6.2" x2="53" y2="13.2"/><line x1="60" y1="6.0" x2="60" y2="17.0"/><line x1="67" y1="6.2" x2="67" y2="13.2"/><line x1="74" y1="6.7" x2="74" y2="13.7"/><line x1="81" y1="7.4" x2="81" y2="18.4"/><line x1="88" y1="8.3" x2="88" y2="15.3"/><line x1="95" y1="9.4" x2="95" y2="16.4"/><line x1="102" y1="10.6" x2="102" y2="21.6"/><line x1="109" y1="12.0" x2="109" y2="19.0"/><line x1="116" y1="13.5" x2="116" y2="20.5"/><line x1="123" y1="15.2" x2="123" y2="26.2"/><line x1="130" y1="17.0" x2="130" y2="24.0"/></svg><b></b><span></span></div>
   <div id="lyr"><div class="now" id="lyrNow"></div><div class="nxt" id="lyrNxt"></div></div>
   <div id="playTop">
-    <div class="ptL"><div class="ptBtns"><button class="pBtn" id="btnQuit" aria-label="Leave the song"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><button class="pBtn" id="btnSheet" aria-label="Sheet music"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M1 2h16M1 5h16M1 8h16M1 11h16M1 14h16"/><ellipse cx="6" cy="9.5" rx="2" ry="1.5" fill="currentColor" stroke="none"/><path d="M8 9.5V3"/></svg></button></div>
+    <div class="ptL"><div class="ptBtns"><button class="pBtn" id="btnQuit" aria-label="Leave the song"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><button class="pBtn" id="btnPause" aria-label="Pause"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg></button><button class="pBtn" id="btnSheet" aria-label="Sheet music"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M1 2h16M1 5h16M1 8h16M1 11h16M1 14h16"/><ellipse cx="6" cy="9.5" rx="2" ry="1.5" fill="currentColor" stroke="none"/><path d="M8 9.5V3"/></svg></button></div>
       <div class="pPanel" id="arcHud" style="display:none"><div class="pLab" id="arcCap0">SCORE</div><div class="pBig"><b id="arcScore">0</b><span id="arcMult">×1</span></div><div id="arcGhost"></div><div class="pRow"><span class="pLab" id="arcNdlCap">CROWD</span><div class="pBar"><i id="arcCrowd"></i></div></div><div class="pRow" id="arcOdRow"><span class="pLab" id="arcMidCap">OVERDRIVE</span><div class="pBar"><i id="arcPower"></i></div></div></div></div>
     <div class="ptMid"><div id="playMark">KEYS OF AETHER</div><div class="mid" id="hudMid"></div></div>
     <div class="ptR"><div class="pPanel" id="hudSong"><div class="pHead"><span class="ttl" id="hudTitle"></span><span class="pLab" id="hudTag"></span></div><div class="pInfo"><span id="arcInfo"></span><span id="hudBar"></span><span><span id="arcStreakN">0</span> streak</span></div><div class="pBar"><i id="hudProg"></i></div></div></div>
   </div>
 </div>
+
+<div class="lpWrap" id="pauseBox" style="display:none" role="dialog" aria-label="Paused"><div class="gPanel lpBox pzBox"><div class="resLab">PAUSED</div><div class="pzT" id="pzWhere"></div><p class="pzWhy" id="pzWhy"></p><button class="mBtn prim" id="pzGo">Resume</button><p class="lpNote" id="pzNote"></p><div class="pzB"><button class="mBtn" id="pzAgain">Start again</button><button class="mBtn" id="pzQuit">Leave the song</button></div></div></div>
+<div id="saveWarn" role="alert" style="display:none"></div>
 
 <div class="lpWrap" id="learnPick" style="display:none" role="dialog" aria-label="Learn"><div class="gPanel lpBox"><div class="resLab">LEARN · <span id="lpTitle"></span></div><p class="lpNote">Wait mode: each note waits at the line until you play it. Stars count the keys right on the first press, not timing. Optional: every other rung is open anyway.</p><div id="lpSteps"></div><button class="mBtn" id="lpClose">Close</button></div></div>
 
@@ -548,8 +560,8 @@
 // The game code itself is unchanged. tools/tests/t68.py checks all of this.
 (function () {
   'use strict';
-  var BUILD = 'a777c2f-20261223165421',
-    LABEL = 'main, 23 Dec 16:54 UTC';
+  var BUILD = '582b8bc-20261223191058',
+    LABEL = 'batch 2: safe saves, pause, practice after a fail';
   var P = 'koa_pv:',
     TOMB = '\u0000koa_pv_removed',
     BIG = 300000;
@@ -6790,6 +6802,124 @@ const rng = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 </script>
+<script>// Storage on this device: every write of his progress and songs goes through here, so a refused write is noticed and
+// something that could not be read is never written over without a copy.
+'use strict';
+const DMGKEY =
+    'koa_damaged_v1' /* [{ at, key, why, text }]: stored text the game could not read, kept as it was */,
+  GOODKEY = 'koa_save_good_v1'; /* the last save that loaded properly, in case the next one does not */
+const storeBad = {}, // key -> why its last write failed
+  storeHeld = {}; // key -> { text, why }: unreadable and not copied yet, so it must not be written over
+const storeWarn = { note: '' }; // what to tell him about a save that had to be recovered
+function storeRead(key) {
+  try {
+    return { text: localStorage.getItem(key) };
+  } catch (e) {
+    return { text: null, fail: (e && e.message) || 'the browser would not read it' };
+  }
+}
+const damaged = () => {
+  try {
+    const L = JSON.parse(localStorage.getItem(DMGKEY) || '[]');
+    return Array.isArray(L) ? L.filter((x) => x && typeof x.text === 'string') : [];
+  } catch (e) {
+    return [];
+  }
+};
+/* keep unreadable text exactly as it was found; true once a copy is really stored */
+function damageKeep(key, text, why) {
+  const L = damaged();
+  if (L.some((x) => x.key === key && x.text === text)) return true;
+  L.push({ at: Date.now(), key, why, text });
+  const out = JSON.stringify(L.slice(-4));
+  try {
+    localStorage.setItem(DMGKEY, out);
+    return localStorage.getItem(DMGKEY) === out;
+  } catch (e) {
+    return false;
+  }
+}
+/* the stored text under key cannot be used: copy it aside, or, if there is no room for a copy, refuse to write over it */
+function damageFound(key, text, why) {
+  window.koaLog('storage', key + ' could not be read: ' + why);
+  if (!damageKeep(key, text, why)) storeHeld[key] = { text, why };
+}
+/* write, then read it back. False, with a notice on screen, if the device did not keep it. */
+function stSet(key, text) {
+  const H = storeHeld[key];
+  let why = '';
+  if (H) {
+    if (damageKeep(key, H.text, H.why)) delete storeHeld[key];
+    else why = 'the old copy could not be read and there is no room to keep it';
+  }
+  if (!why)
+    try {
+      localStorage.setItem(key, text);
+      if (localStorage.getItem(key) !== text) why = 'the device did not keep what was written';
+    } catch (e) {
+      why = (e && e.message) || 'the device refused';
+    }
+  if (why) {
+    if (storeBad[key] !== why) window.koaLog('storage', key + ' was not stored: ' + why);
+    storeBad[key] = why;
+  } else delete storeBad[key];
+  storeSay();
+  return !why;
+}
+/* the notice: shown on every screen but the play screen until the write works or he closes the recovery note */
+function storeSay() {
+  const el = $('saveWarn');
+  if (!el) return;
+  const prog = storeBad[KEY],
+    song = storeBad.koa_songs_v1,
+    t =
+      prog || song
+        ? `<b>${prog && song ? 'Your progress and songs are' : prog ? 'Your progress is' : 'Your songs are'} not being saved on this device.</b> Its storage may be full or switched off. Keep the game open, make a backup now, then try again.`
+        : storeWarn.note;
+  el.innerHTML = t
+    ? `<span>${t}</span><div class="swB">${prog || song ? '<button class="mBtn" data-sw="again">Try again</button>' : ''}<button class="mBtn gold" data-sw="backup">Backup</button>${prog || song ? '' : '<button class="mBtn" data-sw="ok">Close</button>'}</div>`
+    : '';
+  el.style.display = t ? 'flex' : 'none';
+}
+/* what is wrong with a save, or '' if it can be used. Missing fields are fine (older versions); wrong kinds are not. */
+function saveCheck(s) {
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x),
+    num = (x) => x === undefined || (typeof x === 'number' && isFinite(x) && x >= 0);
+  if (!obj(s)) return 'it is not a save';
+  if (!obj(s.stats)) return 'its skill points are missing';
+  if (!num(s.xp) || !num(s.reps)) return 'its XP is not a number';
+  if (!num(s.resetAt) || (s.resetAt || 0) > Date.now() + 864e5) return 'its reset date is wrong';
+  for (const k of ['lessons', 'shrines', 'owned', 'streak'])
+    if (s[k] !== undefined && !obj(s[k])) return 'the part called ' + k + ' is damaged';
+  for (const k in s.lessons || {}) if (!obj(s.lessons[k])) return 'a Journey stop is damaged';
+  if (s.arcade != null) {
+    if (!obj(s.arcade) || !num(s.arcade.xp) || (s.arcade.songs !== undefined && !obj(s.arcade.songs)))
+      return 'the Arcade records are damaged';
+    for (const k in s.arcade.songs || {}) if (!obj(s.arcade.songs[k])) return 'an Arcade record is damaged';
+  }
+  if (s.warm != null && !obj(s.warm)) return 'the warm-up record is damaged';
+  return '';
+}
+/* keep what can still be used of a damaged save: the broken parts are left out, one by one, until the rest is sound */
+function saveMend(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  const o = JSON.parse(JSON.stringify(s)),
+    obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x),
+    dropBad = (m) => {
+      for (const k in m) if (!obj(m[k])) delete m[k];
+    };
+  if (!obj(o.stats)) o.stats = {};
+  for (const k of ['xp', 'reps', 'resetAt', 'lessons', 'shrines', 'owned', 'streak', 'arcade', 'warm']) {
+    if (saveCheck({ stats: {}, [k]: o[k] }) === '') continue;
+    if (k === 'lessons' && obj(o.lessons)) dropBad(o.lessons);
+    else if (k === 'arcade' && obj(o.arcade) && obj(o.arcade.songs)) {
+      dropBad(o.arcade.songs);
+      if (saveCheck({ stats: {}, arcade: o.arcade })) o.arcade.xp = 0;
+    } else delete o[k];
+  }
+  return saveCheck(o) ? null : o;
+}
+</script>
 <script>// Saving: the save on this device, merging two saves, cloud save.
 'use strict';
 // ---------------- Save ----------------
@@ -6808,18 +6938,97 @@ const blank = () => ({
   daily: null,
 });
 let save = blank();
-try {
-  const s = JSON.parse(localStorage.getItem(KEY));
-  if (s && s.stats) save = Object.assign(blank(), s);
-} catch (e) {}
-const persist = () => {
+/* Read the save. Only "nothing stored, and nothing kept from before" means a new player. Anything else that cannot be
+   read is copied aside first; then the game goes on from what can be used of it and from the last good copy. */
+let saveUnread = false; /* the browser would not even read the storage: try again before writing */
+function saveLoad() {
+  const R = storeRead(KEY),
+    G = storeRead(GOODKEY);
+  let s = null,
+    why = '',
+    good = null;
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    const g = JSON.parse(G.text);
+    if (g && !saveCheck(g)) good = g;
   } catch (e) {}
+  if (R.fail) {
+    saveUnread = true;
+    why = R.fail;
+  } else if (R.text === null) {
+    if (!good) return;
+    why = 'it was missing';
+  } else {
+    try {
+      s = JSON.parse(R.text);
+      why = saveCheck(s);
+    } catch (e) {
+      why = 'it is cut short or garbled';
+    }
+    if (!why) {
+      save = Object.assign(blank(), s);
+      /* never replace the good copy with a save that holds less, unless he reset or restored on purpose */
+      if (!good || (s.resetAt || 0) !== (good.resetAt || 0) || (s.xp || 0) >= (good.xp || 0))
+        if (R.text !== G.text)
+          try {
+            localStorage.setItem(GOODKEY, R.text);
+          } catch (e) {}
+      return;
+    }
+    damageFound(KEY, R.text, why);
+    s = saveMend(s);
+  }
+  if (s && good) save = mergeSaves(s, good);
+  else if (s || good) save = Object.assign(blank(), s || good);
+  storeWarn.note =
+    '<b>Your saved progress could not be read' +
+    (R.text === null ? '' : ', so a copy of it was put aside') +
+    '.</b> ' +
+    (s || good
+      ? 'The game went on from the last good copy: ' + save.xp.toLocaleString() + ' Journey XP.'
+      : 'No earlier copy was found on this device.') +
+    ' If cloud save is on, the next sync brings back anything that is missing. If not, restore your latest backup.';
+}
+let saveRev = 0,
+  cloudRev = 0; /* counts changes, and which of them the cloud has */
+function saveWrite() {
+  if (saveUnread) {
+    /* the storage could not be read at the start: if it can be now, join what was in it before writing */
+    const R = storeRead(KEY);
+    if (R.fail) {
+      storeBad[KEY] = R.fail;
+      storeSay();
+      return false;
+    }
+    saveUnread = false;
+    if (R.text !== null) {
+      let s = null;
+      try {
+        s = JSON.parse(R.text);
+      } catch (e) {}
+      const why = s ? saveCheck(s) : 'it is cut short or garbled';
+      if (why) damageFound(KEY, R.text, why);
+      else save = mergeSaves(save, s);
+    }
+  }
+  const why = saveCheck(JSON.parse(JSON.stringify(save)));
+  if (why) {
+    /* a mistake in the game itself: keep the sound copy on the device rather than write a broken one over it */
+    window.koaLog('storage', 'the game refused to store a broken save: ' + why);
+    storeBad[KEY] = why;
+    storeSay();
+    return false;
+  }
+  return stSet(KEY, JSON.stringify(save));
+}
+const persist = () => {
+  saveRev++;
+  const ok = saveWrite();
+  /* even when this device refuses, the cloud copy may still work */
   if (cloud) {
     clearTimeout(cloudTimer);
     cloudTimer = setTimeout(() => cloudSync(), 2500);
   }
+  return ok;
 };
 // ---------------- Cloud save: a save.json file in the player's own private GitHub repo ----------------
 const CKEY = 'koa_cloud_v1';
@@ -6827,6 +7036,8 @@ let cloud = null,
   cloudSha = null,
   cloudTimer = 0,
   cloudBusy = false,
+  cloudAgain = false,
+  cloudTries = 0,
   cloudNote = '';
 try {
   const c = JSON.parse(localStorage.getItem(CKEY));
@@ -7009,8 +7220,23 @@ function mergeSaves(a, b) {
   mergePrefs(out, a, b);
   return out;
 }
-const cloudApi = (method, body) =>
+/* a request that never answers must not block saving for the rest of the visit */
+const ghFetch = (url, opts) =>
   fetch(
+    url,
+    Object.assign(
+      typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(45000) } : {},
+      opts,
+    ),
+  );
+/* worth trying again by itself: no connection, no answer, GitHub in trouble. Not: a bad token or a full device. */
+const netTrouble = (m) =>
+  /Failed to fetch|Load failed|NetworkError|network|abort|timed? ?out|answered (5|429)|same moment/i.test(
+    m || '',
+  );
+const RETRY_S = [30, 120, 600]; /* guesses: seconds before each further try */
+const cloudApi = (method, body) =>
+  ghFetch(
     'https://api.github.com/repos/' +
       cloud.repo +
       '/contents/save.json' +
@@ -7037,6 +7263,26 @@ const cloudSay = (t) => {
   const b = $('btnCloud');
   if (b) b.textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
 };
+/* Where his progress stands, in one place, so no screen can claim more than is true. k: 'bad' (this device is not
+   keeping it), 'local' (kept here, no cloud save), 'wait' (kept here, on its way), 'fail' (kept here, the backup did
+   not work), 'ok' (kept here and in his private save). */
+function saveStatus() {
+  if (storeBad[KEY])
+    return {
+      k: 'bad',
+      t:
+        cloud && cloudOk === true && cloudRev === saveRev
+          ? 'Not saved on this device · in your cloud save since ' + cloudAt
+          : 'Not saved: this device refused',
+    };
+  if (!cloud) return { k: 'local', t: 'Saved on this device only' };
+  if (cloudOk === false) return { k: 'fail', t: 'Saved on this device · backup failed, will try again' };
+  if (cloudOk === true && cloudRev === saveRev) return { k: 'ok', t: 'Backed up ' + cloudAt };
+  return {
+    k: 'wait',
+    t: cloudOk === null ? 'Cloud save on · checking…' : 'Saved on this device · backing up…',
+  };
+}
 /* A copy of this device's save from just before each cloud merge that changed it (the last three), so a bad
    sync can be undone from "Backup save" without digging through the save repo's history. It stays on the
    device: it is not part of the save, so it is never merged or sent anywhere. */
@@ -7077,6 +7323,7 @@ function syncUndo() {
     s = JSON.parse(last.save);
   } catch (e) {}
   if (!s || !s.stats) return false;
+  if (saveCheck(s)) return false;
   L.push({ at: Date.now(), why: 'undo', save: JSON.stringify(save) });
   if (!syncSnapStore(L)) return false;
   save = Object.assign(blank(), s, { resetAt: Date.now() });
@@ -7171,11 +7418,11 @@ async function diagSync() {
     H = { Authorization: 'Bearer ' + cloud.token, Accept: 'application/vnd.github+json' },
     url = base + '/contents/diag/' + diag.id + '.json';
   try {
-    const chk = await fetch(base, { headers: H });
+    const chk = await ghFetch(base, { headers: H });
     if (!chk.ok || !(await chk.json()).private) return false; /* never to a public repo */
-    const g = await fetch(url + '?t=' + Date.now(), { headers: H });
+    const g = await ghFetch(url + '?t=' + Date.now(), { headers: H });
     const sha = g.status === 200 ? (await g.json()).sha : null;
-    const w = await fetch(url, {
+    const w = await ghFetch(url, {
       method: 'PUT',
       headers: H,
       body: JSON.stringify(
@@ -7195,17 +7442,37 @@ async function diagSync() {
   }
 }
 async function cloudSync(tries) {
-  if (!cloud || cloudBusy) return false;
+  if (!cloud) return false;
+  if (cloudBusy) {
+    cloudAgain = true; /* something changed while a sync was under way: go again when it ends */
+    return false;
+  }
   cloudBusy = true;
+  cloudAgain = false;
+  clearTimeout(cloudTimer);
+  const done = () => {
+    cloudBusy = false;
+    if (cloudAgain) cloudTimer = setTimeout(() => cloudSync(), 300);
+  };
   try {
     const r = await cloudApi('GET');
     let remote = null;
     if (r.status === 200) {
       const j = await r.json();
       cloudSha = j.sha;
-      remote = JSON.parse(b64d(j.content));
+      try {
+        remote = JSON.parse(b64d(j.content));
+      } catch (e) {}
+      /* a cloud copy that cannot be read is not an empty one: leave it exactly as it is */
+      const bad = remote ? saveCheck(remote) : 'it could not be read';
+      if (bad)
+        throw new Error(
+          'the save in your cloud looks damaged (' +
+            bad +
+            ') and was left alone. Its history on GitHub has the earlier versions',
+        );
     } else if (r.status === 404) {
-      const chk = await fetch('https://api.github.com/repos/' + cloud.repo, {
+      const chk = await ghFetch('https://api.github.com/repos/' + cloud.repo, {
         headers: { Authorization: 'Bearer ' + cloud.token },
       });
       if (!chk.ok)
@@ -7221,6 +7488,7 @@ async function cloudSync(tries) {
             ? 'The token is not allowed to read that repo'
             : 'GitHub answered ' + r.status,
       );
+    if (saveUnread) saveWrite(); /* one more try at reading this device's own save before joining it */
     const before = saveText(shared(save)),
       beforeAll = JSON.stringify(save);
     if (remote && remote.stats) {
@@ -7228,7 +7496,8 @@ async function cloudSync(tries) {
       /* the theme may have been changed on the other device */
       if (typeof palUse === 'function') palUse(arcSave().theme);
     }
-    const mine = saveText(shared(save)),
+    const rev = saveRev,
+      mine = saveText(shared(save)),
       pulled = mine !== before;
     if (pulled) {
       /* keep a copy only if the merge brought something in: merging a save with itself shows what a merge
@@ -7238,9 +7507,14 @@ async function cloudSync(tries) {
         tidy = saveText(shared(mergeSaves(JSON.parse(beforeAll), JSON.parse(beforeAll))));
       } catch (e) {}
       if (tidy !== mine) syncSnapKeep(beforeAll, 'sync');
-      try {
-        localStorage.setItem(KEY, JSON.stringify(save));
-      } catch (e) {}
+      saveWrite();
+    }
+    {
+      const why = saveCheck(JSON.parse(mine));
+      if (why)
+        throw new Error(
+          'the save on this device looks damaged (' + why + '), so your cloud copy was left alone',
+        );
     }
     if (!remote || saveText(shared(remote)) !== mine) {
       const w = await cloudApi(
@@ -7251,7 +7525,7 @@ async function cloudSync(tries) {
         ),
       );
       if ((w.status === 409 || w.status === 422) && !tries) {
-        cloudBusy = false;
+        cloudBusy = false; /* another device wrote in between: read again and merge */
         return cloudSync(1);
       }
       if (!w.ok)
@@ -7262,25 +7536,35 @@ async function cloudSync(tries) {
         );
       cloudSha = (await w.json()).content.sha;
     }
+    cloudRev = rev;
+    cloudTries = 0;
     cloudSay(
       'Synced at ' +
         new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
         (pulled ? '. Pulled newer progress from your other device.' : '.'),
     );
-    cloudBusy = false;
+    done();
     if (pulled && $('map').classList.contains('on')) renderMap();
     diagSync();
     return true;
   } catch (e) {
     cloudSay(
       'Not synced: ' +
-        (e.message === 'Failed to fetch' ? 'no connection to GitHub' : e.message) +
-        '. Your progress is still saved on this device.',
+        (/Failed to fetch|Load failed/.test(e.message) ? 'no connection to GitHub' : e.message) +
+        '. ' +
+        (storeBad[KEY]
+          ? 'And this device is not keeping your progress either: make a backup now.'
+          : 'Your progress is still saved on this device.'),
     );
-    cloudBusy = false;
+    done();
+    if (cloud && !cloudAgain && netTrouble(e.message)) {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(() => cloudSync(), RETRY_S[Math.min(cloudTries++, RETRY_S.length - 1)] * 1000);
+    }
     return false;
   }
 }
+saveLoad(); /* last, because it uses the merge rules above */
 </script>
 <script>// Sound and input: the piano sound, MIDI, the sustain pedal, the microphone.
 'use strict';
@@ -7295,6 +7579,7 @@ function initAudio() {
   if (ctx && ctx.state !== 'closed') return void ctx.resume().catch(() => {});
   try {
     ctx = new AudioContext();
+    ctx.onstatechange = audioState;
     const comp = ctx.createDynamicsCompressor();
     master = ctx.createGain();
     master.gain.value = 0.5;
@@ -7304,6 +7589,16 @@ function initAudio() {
     if (mic) micWire();
     setTimeout(loadSamples, 100); /* unpack the piano now, not on the first note */
   } catch (e) {}
+}
+/* a call, an alarm or another app stops the engine while a piece is running: stop the piece too */
+let audRan = false;
+function audioState() {
+  if (this !== ctx) return;
+  if (ctx.state === 'running') audRan = true;
+  else if (audRan) {
+    audRan = false;
+    pauseGame('sound');
+  }
 }
 /* throw the engine away and start a new one; must be called from a tap, or the iPad keeps it silent */
 function audioRebuild() {
@@ -7686,13 +7981,17 @@ function setPedal(on) {
   }
   if (game && game.onPedal) game.onPedal(on);
 }
-function press(m, vel, src) {
+/* at: when the key really went down, if the keyboard said so (only believed if it is within the last second) */
+function press(m, vel, src, at) {
+  const now = performance.now(),
+    t = at > 0 && at <= now && now - at < 1000 ? at : now;
   if (echoOn(src)) tone(m, vel);
   held[m] = true;
-  if (game && game.rec) game.rec.push({ m, vel: vel || 0.6, t: performance.now(), off: 0 });
+  if (game && game.rec && !game.paused && !(inLead(game) && game.leadTo - game.beat > 0.3))
+    game.rec.push({ m, vel: vel || 0.6, t: performance.now(), off: 0 });
   if (game) {
     game.cur = { src, vel };
-    game.onPress(m, performance.now(), src);
+    game.onPress(m, t, src);
   }
   shrine && shrine.onPress(m);
 }
@@ -7716,17 +8015,20 @@ async function initMidi() {
     const hook = () => {
       const names = [];
       acc.inputs.forEach((inp) => {
+        if (inp.state === 'disconnected') return;
         names.push(inp.name || 'keyboard');
         inp.onmidimessage = (ev) => {
           const [st, d1, d2] = ev.data,
             c = st & 0xf0;
-          if (c === 0x90 && d2 > 0) press(d1, d2 / 127, 'midi');
+          if (c === 0x90 && d2 > 0) press(d1, d2 / 127, 'midi', ev.timeStamp);
           else if (c === 0x80 || (c === 0x90 && d2 === 0)) release(d1);
           else if (c === 0xb0 && d1 === 64) setPedal(d2 >= 64);
         };
       });
+      const had = midiName;
       midiName = names.join(', ');
       chipIn();
+      if (had && !midiName && game && game.cur && game.cur.src === 'midi') pauseGame('keys');
     };
     acc.onstatechange = hook;
     hook();
@@ -7949,6 +8251,140 @@ function micLoop1() {
   if (r < 0.006) k.cur = -1;
   requestAnimationFrame(micLoop);
 }
+</script>
+<script>// Pause: by hand, or by itself when the game is put away, the sound is cut, the keyboard is unplugged or the device
+// stalls. Coming back starts a short run-up before the place he stopped, so the notes arrive in motion and nothing
+// that happened meanwhile counts.
+'use strict';
+const LEAD_S = 2 /* seconds of run-up, a guess */,
+  GAP_S = 1; /* a frame this late means the device stopped: pause instead of letting the song race on */
+const PAUSE_WHY = {
+  hand: '',
+  away: 'You left the game, so it stopped here.',
+  sound: 'The sound was cut off: a call, an alarm or another app. Resume brings it back.',
+  keys: 'The keyboard was disconnected. Plug it back in, then resume.',
+  gap: 'The device stopped for a moment, so the game waited.',
+};
+const practising = (G) => !!(G.mode === 'wait' || G.L.prac || (G.L.arcade && G.L.arcade.loop));
+/* true while the run-up after a pause is passing */
+const inLead = (G) => G.leadTo != null && G.beat < G.leadTo;
+function pauseGame(why) {
+  const G = game;
+  if (!G || G.done || G.paused || G.hold || G.mode === 'free' || !$('play').classList.contains('on'))
+    return false;
+  G.paused = { at: G.last, why };
+  /* a long note held down when the game stops: count it if it was held long enough already, otherwise leave it out */
+  Object.values(G.live || {})
+    .concat(G.sus || [])
+    .forEach((n) => {
+      if (!n.holdDone && (G.beat - n.start) / n.len >= 0.7) G.endHold(n);
+      n.holdDone = true;
+    });
+  G.live = {};
+  G.sus = [];
+  /* a key or the pedal let go while the game is away may never be reported */
+  Object.keys(voices).forEach((m) => stopTone(+m));
+  Object.keys(held).forEach((m) => delete held[m]);
+  pedalHeld.length = 0;
+  pedalDown = false;
+  pauseShow();
+  return true;
+}
+function pauseShow() {
+  const G = game,
+    P = G && G.paused;
+  $('pauseBox').style.display = P ? 'flex' : 'none';
+  $('btnPause').style.visibility = P ? 'hidden' : '';
+  if (!P) return;
+  const bar = Math.max(1, Math.floor(Math.max(0, G.beat) / G.bar) + 1),
+    bars = Math.max(1, Math.ceil(G.end / G.bar - 1e-6));
+  $('pzWhere').textContent = $('hudTitle').textContent + ' · bar ' + Math.min(bar, bars) + ' of ' + bars;
+  $('pzWhy').textContent = PAUSE_WHY[P.why] || '';
+  $('pzNote').textContent =
+    G.mode === 'listen'
+      ? 'It picks up a moment before this place.'
+      : practising(G)
+        ? 'The game plays you the last few beats first, then it is your turn.'
+        : 'A short run-up comes first. Nothing in it counts, and your run goes on.';
+  $('pzGo').disabled = false;
+}
+function resumeGame() {
+  const G = game,
+    P = G && G.paused;
+  if (!P || P.going) return;
+  P.going = true;
+  $('pzGo').disabled = true;
+  /* the sound first (it needs this tap), then the music, so the two start together */
+  audioReady(() => {
+    if (game !== G || G.paused !== P) return;
+    const target = inLead(G) ? G.leadTo : G.beat,
+      lead = Math.max(3, Math.ceil(LEAD_S / G.spb)),
+      from = Math.max(-G.bar - 0.001, Math.floor(target) - lead),
+      now = performance.now();
+    if (G.mode === 'listen')
+      G.notes.forEach((n) => {
+        if (n.start >= from) {
+          n.state = 0;
+          n._snd = 0;
+          n.fxDone = false;
+        }
+      });
+    /* a recorded take: close the gap, so what is played after the pause follows on from what came before */
+    const gap = now - P.at + (target - from) * G.spb * 1000;
+    (G.rec || []).forEach((e) => {
+      e.off = (e.off || P.at) + gap;
+      e.t += gap;
+    });
+    G.leadTo = G.mode === 'listen' ? null : target;
+    G.leadFrom = from;
+    G.leadN = (G.leadN || 0) + 1;
+    G.beat = from;
+    G.glide = 0;
+    if (G.L.guide) {
+      const i = G.L.guide.findIndex((x) => x[1] >= from - 1e-6);
+      G.gi = i < 0 ? G.L.guide.length : i;
+    }
+    G.lastClick = G.lastHat = null;
+    G.aud = null;
+    clockOff = null;
+    G.last = now;
+    G.paused = null;
+    pauseShow();
+  });
+}
+/* the count shown during a run-up: 3, 2, 1, however fast the music is */
+const leadCount = (G) =>
+  Math.max(1, Math.min(3, Math.ceil((3 * (G.leadTo - G.beat)) / (G.leadTo - G.leadFrom))));
+/* in practice, the game plays the notes of the run-up he has already played, softly */
+function leadSing(G) {
+  if (!practising(G) || mic) return;
+  for (const n of G.notes)
+    if (
+      n.state &&
+      n._lead !== G.leadN &&
+      n.pitch !== 'any' &&
+      n.start >= G.leadFrom &&
+      n.start < G.leadTo - 1e-6 &&
+      (n.start - G.beat) * G.spb <= 0.12 + outLag()
+    ) {
+      n._lead = G.leadN;
+      tone(n.pitch, 0.35, n.len * G.spb, true, audAt(G, n.start));
+    }
+}
+$('btnPause').onclick = () => pauseGame('hand');
+$('pzGo').onclick = resumeGame;
+$('pzAgain').onclick = () => {
+  const G = game;
+  if (!G) return;
+  const w = G.L.warm;
+  if (w) startWarm(w.kind, w.kind === 'five' ? w.hand : w.st);
+  else startGame(G.mode, G.tier, G.L0);
+};
+$('pzQuit').onclick = () => $('btnQuit').click();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseGame('away');
+});
+window.addEventListener('pagehide', () => pauseGame('away'));
 </script>
 <script>// Journey: loading the pieces, the map (a glowing path over the valley picture), and Settings.
 'use strict';
@@ -8395,10 +8831,9 @@ function renderMap() {
         h += `<div class="tBadge" style="left:${px(x - 60)};top:${px(y + 12)}"><span class="tOpen" style="${pill}">${i + 1}</span></div>`;
     }
     if (isCur) {
-      const flip = x + 70 + 240 > MAP_W - 28,
-        top = Math.max(150, y - th - 145);
-      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 70)}` : `left:${px(x + 70)}`};top:${px(top)}"><span class="rLab">Stop ${i + 1}${stopTag(l)}</span></div>`;
-      h += `<div aria-hidden="true" class="tHair${fade}left:${px(flip ? x - 22 : x + 22)};top:${px(top + 100)};transform:rotate(${flip ? -138 : -42}deg);"></div>`;
+      /* beside the tip of its own town's light, so it cannot be read as another town's label */
+      const flip = x + 160 > MAP_W - 28;
+      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 14)}` : `left:${px(x + 14)}`};top:${px(Math.max(8, y - th - 46))}"><span class="rLab">Stop ${i + 1}${stopTag(l)}</span></div>`;
     }
   }
   $('sceneWrap').innerHTML = `<div id="mapStage"${moment ? ' class="moment"' : ''}>${h}</div>`;
@@ -8461,11 +8896,17 @@ function renderSettings() {
   $('btnCloud').textContent = 'Cloud save: ' + (cloud ? 'on' : 'off');
   $('setCloudS').textContent = !cloud
     ? 'Saved on this device only. Cloud save keeps your progress and your songs in your own private save.'
-    : (cloudOk === true
-        ? 'Backed up ' + cloudAt + ' to your private save.'
-        : cloudOk === false
-          ? 'Not backed up yet: saved on this device.'
-          : 'Cloud save is on.') + (songsNote ? ' ' + songsNote + '.' : '');
+    : saveStatus().t.replace(/([^…])$/, '$1.') +
+      ' ' +
+      (songsPend()
+        ? songsPend() + ' of your own songs waiting to be backed up.'
+        : mySongs.length
+          ? 'Your ' +
+            mySongs.length +
+            ' own song' +
+            (mySongs.length === 1 ? ' is' : 's are') +
+            ' in your private save too.'
+          : '');
   $('btnTest').style.display = window.KOA_BUNDLE ? 'none' : '';
   $('setLagS').textContent = keyLag.ms
     ? 'Adjusted by ' +
@@ -8593,15 +9034,24 @@ $('btnCloudOn').onclick = async () => {
     token = $('cloudTok').value.trim() || (cloud && cloud.token) || '';
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return cloudSay('Type the repo as yourname/reponame.');
   if (!token) return cloudSay('Paste the access token.');
+  if (!cloud || cloud.repo !== repo) {
+    songSha = {}; /* another repo: nothing has been agreed with it yet */
+    shaStore();
+  }
   cloud = { repo, token };
   cloudSha = null;
   cloudSay('Connecting…');
   if (await cloudSync()) {
-    try {
-      localStorage.setItem(CKEY, JSON.stringify(cloud));
-    } catch (e) {}
+    const kept = stSet(CKEY, JSON.stringify(cloud));
     $('cloudTok').value = '';
-    cloudSay(cloudNote + ' This device is connected.');
+    cloudSay(
+      cloudNote +
+        (kept
+          ? ' This device is connected.'
+          : ' But this device did not store the connection, so it will be off again when the game is closed.'),
+    );
+    renderSettings();
+    songsSync().then(() => renderSettings());
   } else {
     const why = cloudNote;
     cloud = null;
@@ -8623,67 +9073,6 @@ $('btnCloudOff').onclick = () => {
     localStorage.removeItem(CKEY);
   } catch (e) {}
   cloudSay('Disconnected. Progress on this device is kept.');
-};
-$('btnBackup').onclick = () => {
-  const b = $('backupBox');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
-  $('saveText').value = JSON.stringify(save);
-  let old = null;
-  try {
-    old = localStorage.getItem('koa_save_before_reset');
-  } catch (e) {}
-  $('btnUndoReset').style.display = old ? '' : 'none';
-  const snap = syncSnaps().pop(),
-    us = $('btnUndoSync');
-  us.style.display = snap ? '' : 'none';
-  if (snap) {
-    const when = new Date(snap.at).toLocaleString([], {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-    us.textContent =
-      snap.why === 'undo'
-        ? 'Put back the save I just replaced (' + when + ')'
-        : 'Bring back the save from before the last cloud sync that changed it (' + when + ')';
-  }
-};
-$('btnUndoSync').onclick = () => {
-  if (!syncUndo()) return;
-  $('backupBox').style.display = 'none';
-  renderSettings();
-};
-$('btnUndoReset').onclick = () => {
-  try {
-    const s = JSON.parse(localStorage.getItem('koa_save_before_reset'));
-    if (!s || !s.stats) return;
-    save = Object.assign(blank(), s, { resetAt: Date.now() });
-    persist();
-    if (cloud) cloudSync();
-    $('backupBox').style.display = 'none';
-    renderSettings();
-  } catch (e) {}
-};
-$('btnCopy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($('saveText').value);
-    $('btnCopy').textContent = 'Copied';
-  } catch (e) {
-    $('saveText').select();
-  }
-};
-$('btnRestore').onclick = () => {
-  try {
-    const s = JSON.parse($('saveText').value);
-    if (!s.stats) throw 0;
-    save = Object.assign(blank(), s);
-    persist();
-    renderSettings();
-    $('btnRestore').textContent = 'Restored';
-  } catch (e) {
-    $('btnRestore').textContent = 'Not a valid save';
-  }
 };
 $('btnTest').onclick = () => {
   location.href = 'test.html';
@@ -8708,9 +9097,23 @@ $('btnTest').onclick = () => {
       return;
     }
     armed = 0;
+    /* Keep the save first; without that there is no reset. A second reset must not push out a copy that holds
+       something: an empty save never replaces it, and one with progress goes to the other kept copies. */
+    let had = null;
     try {
-      localStorage.setItem('koa_save_before_reset', JSON.stringify(save));
+      had = JSON.parse(localStorage.getItem('koa_save_before_reset'));
     } catch (e) {}
+    const bare = (s) => !s || (!s.xp && !Object.keys(s.lessons || {}).length && !((s.arcade || {}).xp > 0)),
+      kept =
+        (bare(save) && !bare(had)) ||
+        ((bare(had) || syncSnapKeep(JSON.stringify(had), 'reset')) &&
+          stSet('koa_save_before_reset', JSON.stringify(save)));
+    if (!kept) {
+      delete storeBad.koa_save_before_reset;
+      $('micNote').textContent =
+        'Not reset: this device has no room to keep a copy of your progress first. Make a backup, then try again.';
+      return;
+    }
     const keep = { micLag: save.micLag, echo: save.echo, beat: save.beat };
     save = Object.assign(blank(), keep, { resetAt: now });
     persist();
@@ -8721,7 +9124,7 @@ $('btnTest').onclick = () => {
     $('micNote').textContent =
       'Progress reset to zero' +
       (cloud ? ', on this device and in your cloud save' : '') +
-      '. The old save is kept in Backup save in case you want it back.';
+      '. The old save is kept under Backup in case you want it back.';
     renderSettings();
   };
 }
@@ -11638,6 +12041,24 @@ function makeReps(L) {
   }
   return Object.assign({}, L, { notes: out.sort((a, b) => a.start - b.start), reps: true });
 }
+/* Which note a key press belongs to: the nearest one of that pitch still waiting. But on a key repeated quickly, a
+   press a little late is nearer to the NEXT note, and giving it that one left the first to be counted as missed;
+   so a note already due keeps its press for as long as it would still be a Perfect. Returns [note, ms off]. */
+function noteFor(notes, same, beatNow, spb) {
+  let n = null,
+    d = 1e9,
+    due = null;
+  for (const x of notes) {
+    if (x.state || !same(x.pitch)) continue;
+    const late = (beatNow - x.start) * spb * 1000;
+    if (late >= 0 && late <= PERFECT && (!due || x.start < due.start)) due = x;
+    if (Math.abs(late) < d) {
+      d = Math.abs(late);
+      n = x;
+    }
+  }
+  return due ? [due, (beatNow - due.start) * spb * 1000] : [n, d];
+}
 function startGame(mode, tier, L0) {
   feelStop();
   const L = L0 || current,
@@ -11670,6 +12091,7 @@ function startGame(mode, tier, L0) {
   }
   game = baseGame({
     L,
+    L0 /* what it was started with, for "Start again" */,
     mode,
     tier,
     reps: !!L.reps,
@@ -11688,15 +12110,22 @@ function startGame(mode, tier, L0) {
     two: notes.some((n) => n.hand === 'L'),
     bossy: !!(L.boss || L.heroic || L.final),
     onPress(m, t, src) {
-      if (this.mode === 'listen' || this.done) return;
+      if (this.mode === 'listen' || this.done || this.paused || this.hold) return;
       const byMic = src === 'mic',
         lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
-        beatNow = this.beat - lag / this.spb,
+        /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
+           drawn. In ordinary play the two are a few ms apart and the last picture is used, as always. */
+        off = t - this.last,
+        beatNow = this.beat + (Math.abs(off) > 50 ? off / 1000 / this.spb : 0) - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
       const stray = () => {
         if (this.L.improv) {
           this.flash[m] = { t: performance.now() };
+          return;
+        }
+        if (inLead(this)) {
+          this.flash[m] = { t: performance.now() }; /* playing along with the run-up costs nothing */
           return;
         }
         this.flash[m] = { t: performance.now(), bad: true };
@@ -11728,17 +12157,7 @@ function startGame(mode, tier, L0) {
         } else stray();
         return;
       }
-      let bestN = null,
-        bestD = 1e9;
-      for (const n of this.notes) {
-        if (n.state) continue;
-        if (!same(n.pitch)) continue;
-        const d = Math.abs(n.start - beatNow) * this.spb * 1000;
-        if (d < bestD) {
-          bestD = d;
-          bestN = n;
-        }
-      }
+      const [bestN, bestD] = noteFor(this.notes, same, beatNow, this.spb);
       if (bestN && bestD <= win) {
         if (byMic) {
           const raw = (this.beat - bestN.start) * this.spb;
@@ -11797,6 +12216,12 @@ function startGame(mode, tier, L0) {
   }
   palUse(arcSave().theme); /* the theme's colours, which the hand card and the results use too */
   game.pal = [PAL.R, PAL.L, PAL.R];
+  if (L.from) {
+    /* a practice run that starts part of the way in: one bar of count-in before that place */
+    game.leadTo = L.from * bar;
+    game.leadFrom = game.beat = game.leadTo - Math.max(bar, 3);
+  }
+  pauseShow();
   handCard(game, mode, tier);
   if (mode === 'perform' && !L.arcade) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
@@ -11813,10 +12238,12 @@ $('btnQuit').addEventListener('click', () => {
 $('btnQuit').onclick = () => {
   cancelAnimationFrame(raf);
   const arc = game && game.L && game.L.arcade,
+    pr = game && game.L && game.L.prac,
     wm = game && game.L && game.L.warm,
     back = game && game.mode !== 'free' && current;
   game = null;
-  wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
+  pauseShow();
+  pr ? pr.src.back() : wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
 };
 /* Sizes. The keyboard is 196px tall on an iPad-sized screen, as in the design, and the field is everything
    above it. The stylesheet gets the keyboard's height and the depth of its tilt as settings on #play. */
@@ -11939,14 +12366,20 @@ function lyrDraw(G) {
 function frame(now) {
   if (!game) return;
   const G = game;
-  if (G.hold) {
+  if (G.hold || G.paused) {
     G.last = now;
     draw(now);
     raf = requestAnimationFrame(frame);
     return;
   }
   const dt = (now - G.last) / 1000;
+  if (dt > GAP_S && G.beat > 0 && pauseGame('gap')) {
+    raf = requestAnimationFrame(frame);
+    return;
+  }
   G.last = now;
+  /* after a stalled picture, keys pressed during it are still on their way here: let them in before calling a miss */
+  if (dt > 0.1) G.graceTo = now + 60;
   if (G.mode !== 'free') {
     let adv = dt / G.spb;
     if (G.mode === 'wait') {
@@ -11958,7 +12391,10 @@ function frame(now) {
       const n = G.notes.find((x) => x.state === 0);
       if (n && G.beat + adv > n.start) adv = Math.max(0, n.start - G.beat);
     }
+    if (dt > GAP_S) adv = 0; /* a stall in the count-in: wait, do not start in the middle */
     G.beat += adv;
+    const lead = inLead(G);
+    if (lead) leadSing(G);
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
@@ -11975,6 +12411,7 @@ function frame(now) {
         G.hit(n, n.pitch === 'any' ? 72 : n.pitch, 'perfect');
       } else if (
         G.mode === 'perform' &&
+        !(now < G.graceTo) &&
         (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD + Math.max(0, keyLag.ms))
       ) {
         n.state = 3;
@@ -12004,10 +12441,13 @@ function frame(now) {
           G.ex.pedN++;
         }
     const count = G.beat < 0 ? Math.ceil(-G.beat) : 0;
-    $('hudMid').textContent = count ? 'Ready… ' + count : G.arc ? arcFrame(G, adv, now) : journeyHud(G);
-    if (G._cnt !== !!count) {
-      G._cnt = !!count;
-      $('hudMid').className = count ? 'mid count' : 'mid';
+    /* the run-up after a pause does not use up overdrive */
+    const mid = G.arc ? (count ? '' : arcFrame(G, lead ? 0 : adv, now)) : count ? '' : journeyHud(G),
+      ready = lead ? leadCount(G) : count;
+    $('hudMid').textContent = ready ? 'Ready… ' + ready : mid;
+    if (G._cnt !== !!ready) {
+      G._cnt = !!ready;
+      $('hudMid').className = ready ? 'mid count' : 'mid';
     }
     if (!G.done && G.notes.every((n) => n.state) && G.beat > G.end + (G.mode === 'wait' ? 0 : 0.5)) {
       G.done = true;
@@ -13944,12 +14384,22 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
 /* songs the player brought in from files they own: kept on this device only, never in the game's files or the cloud save */
 const IMP = window.KOA_IMPORT,
   MYKEY = 'koa_songs_v1';
-let mySongs = [];
-try {
-  mySongs = JSON.parse(localStorage.getItem(MYKEY) || '[]') || [];
-} catch (e) {
-  mySongs = [];
+/* a stored list: empty if there is none; if it is there and cannot be read, it is copied aside before anything else */
+function listLoad(key) {
+  const R = storeRead(key);
+  if (R.text === null) return [];
+  try {
+    const L = JSON.parse(R.text);
+    if (Array.isArray(L)) return L;
+  } catch (e) {}
+  damageFound(key, R.text, 'it is cut short or garbled');
+  if (key === MYKEY)
+    storeWarn.note +=
+      (storeWarn.note ? '<br>' : '') +
+      '<b>Your list of imported songs could not be read, so a copy of it was put aside.</b> With cloud save on, open the Arcade and they come back. If not, restore your latest backup.';
+  return [];
 }
+let mySongs = listLoad(MYKEY);
 /* one-time tidy-up of files Stefan brought in: clearer names, one wrong speed, and two copies that are better gone. Songs filed before this version have no "m". */
 const TIDY = [
   [/viva-la-vida/i, { title: 'Viva la Vida' }],
@@ -13991,9 +14441,7 @@ function myTidy() {
   });
   if (ch) {
     mySongs = keep;
-    try {
-      localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-    } catch (e) {}
+    goneStore();
     myStore();
   }
 }
@@ -14056,32 +14504,74 @@ function myLoad() {
       }
     });
 }
-function myStore() {
-  try {
-    localStorage.setItem(MYKEY, JSON.stringify(mySongs));
-    return true;
-  } catch (e) {
-    window.koaLog('import', 'could not save the song: ' + (e && e.message));
-    return false;
-  }
-}
+const myStore = () => stSet(MYKEY, JSON.stringify(mySongs));
 /* with cloud save on, the songs travel between the player's devices in a second file, songs.json, in the same repo: only while that repo is private */
-let myGone = [],
+let myGone = listLoad('koa_songs_gone'),
   songsBusy = false,
   songsAgain = false,
   songsNote = '';
-try {
-  myGone = JSON.parse(localStorage.getItem('koa_songs_gone') || '[]') || [];
-} catch (e) {
-  myGone = [];
-}
 const SHAKEY = 'koa_songs_sha';
 let songSha = {};
 try {
   songSha = JSON.parse(localStorage.getItem(SHAKEY) || '{}') || {};
+  if (typeof songSha !== 'object' || Array.isArray(songSha)) songSha = {};
 } catch (e) {
   songSha = {};
 } /* id -> { sha, m }: the copy in the repo this device last agreed with */
+/* songs on this device that the save repo does not have yet, or has in an older version */
+const songsPend = () => mySongs.filter((x) => (songSha[x.id] || {}).m !== (x.m || 0)).length;
+const songGood = (x) => {
+  try {
+    return !!(x && x.id && IMP.unpack(x));
+  } catch (e) {
+    return false;
+  }
+};
+const songSame = (a, b) =>
+  a.title === b.title && a.tempo === b.tempo && a.ver === b.ver && saveText(a.n) === saveText(b.n);
+/* Bring downloaded songs and removals into the library as it is NOW. It runs in one go, with nothing awaited, so a
+   song brought in, renamed or corrected while the download was running is never dropped. A song edited here since the
+   last sync, and newer in the cloud, keeps both: the edit stays as a second version. Returns false if this device
+   would not store the result (then nothing changes). */
+function songsJoin(incoming) {
+  const keep = mySongs,
+    gone = new Set(myGone),
+    out = mySongs.filter((x) => !gone.has(x.id));
+  let ch = out.length !== mySongs.length;
+  for (const x of incoming) {
+    if (gone.has(x.id)) continue;
+    const i = out.findIndex((y) => y.id === x.id),
+      mine = out[i],
+      known = songSha[x.id];
+    if (!mine) out.push(x);
+    else if ((x.m || 0) < (mine.m || 0) || JSON.stringify(x) === JSON.stringify(mine)) continue;
+    else {
+      if (known && known.m !== -1 && known.m !== (mine.m || 0) && !songSame(mine, x))
+        out.push(
+          Object.assign(JSON.parse(JSON.stringify(mine)), {
+            id: songId(),
+            ver: ((mine.ver || 'Version') + ' · edited here').slice(0, 30),
+            src: Object.assign({}, mine.src, { file: '' }),
+          }),
+        );
+      out[i] = x;
+    }
+    ch = true;
+  }
+  if (!ch) return true;
+  mySongs = out.sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!myStore()) {
+    mySongs = keep;
+    return false;
+  }
+  myLoad();
+  return true;
+}
+const songId = () => 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const goneStore = () => stSet('koa_songs_gone', JSON.stringify(myGone));
+const shaStore = () => stSet(SHAKEY, JSON.stringify(songSha));
+let songsTimer = 0,
+  songsTries = 0;
 async function songsSync(again) {
   if (!cloud) {
     songsNote = '';
@@ -14094,6 +14584,7 @@ async function songsSync(again) {
   if (!IMP) return false;
   songsBusy = true;
   songsAgain = false;
+  clearTimeout(songsTimer);
   const H = { Authorization: 'Bearer ' + cloud.token, Accept: 'application/vnd.github+json' },
     base = 'https://api.github.com/repos/' + cloud.repo,
     redraw = () => {
@@ -14105,7 +14596,7 @@ async function songsSync(again) {
       }
     },
     api = (path, method, body) =>
-      fetch(base + '/contents/' + path + (method ? '' : '?t=' + Date.now()), {
+      ghFetch(base + '/contents/' + path + (method ? '' : '?t=' + Date.now()), {
         method: method || 'GET',
         headers: H,
         body: body ? JSON.stringify(body) : undefined,
@@ -14116,7 +14607,11 @@ async function songsSync(again) {
       if (!r.ok) throw new Error('GitHub answered ' + r.status);
       const j = await r.json();
       if (!j.content) throw new Error('a song file is too large to sync');
-      return { sha: j.sha, data: JSON.parse(b64d(j.content)) };
+      let data = null;
+      try {
+        data = JSON.parse(b64d(j.content));
+      } catch (e) {} /* a damaged file must not stop the other songs */
+      return { sha: j.sha, data };
     },
     put = async (path, text, sha) => {
       const w = await api(
@@ -14131,9 +14626,14 @@ async function songsSync(again) {
             : 'GitHub would not save a song (' + w.status + ')',
         );
       return (await w.json()).content.sha;
-    };
+    },
+    addGone = (ids) =>
+      (Array.isArray(ids) ? ids : []).forEach((id) => {
+        if (typeof id === 'string' && !myGone.includes(id)) myGone.push(id);
+      });
+  let bad = 0;
   try {
-    const chk = await fetch(base, { headers: H });
+    const chk = await ghFetch(base, { headers: H });
     if (!chk.ok) throw new Error('GitHub answered ' + chk.status);
     if (!(await chk.json()).private) {
       songsNote = 'not synced: your save repo is public, so your songs stay on this device';
@@ -14146,122 +14646,118 @@ async function songsSync(again) {
     if (lr.status === 200)
       list = (await lr.json()).filter((f) => f.type === 'file' && /\.json$/.test(f.name));
     else if (lr.status !== 404) throw new Error('GitHub answered ' + lr.status);
-    const remote = {};
+    const remote = {},
+      incoming = [],
+      agreed = {}; /* what this device will have once the downloads are stored */
     list.forEach((f) => {
       remote[f.name.replace(/\.json$/, '')] = f.sha;
     });
-    let pulled = false;
-    const byId = {};
-    mySongs.forEach((x) => {
-      byId[x.id] = x;
-    });
     if (!list.length) {
       const old = await getJson('songs.json');
-      if (old) {
-        (old.data.gone || []).forEach((id) => {
-          if (myGone.indexOf(id) < 0) myGone.push(id);
-        });
+      if (old && old.data) {
+        addGone(old.data.gone);
+        const have = new Set(mySongs.map((x) => x.id));
         (old.data.songs || []).forEach((x) => {
-          if (x && x.id && !byId[x.id] && myGone.indexOf(x.id) < 0) {
-            byId[x.id] = x;
-            pulled = true;
-          }
+          if (!have.has((x || {}).id) && songGood(x)) incoming.push(x);
         });
       }
     } /* the first version kept every song in one file */
-    if (remote._gone && (songSha._gone || {}).sha !== remote._gone) {
+    /* the removed list: also read again if this device has fewer than it once did (its own list was lost) */
+    if (remote._gone && ((songSha._gone || {}).sha !== remote._gone || myGone.length < songSha._gone.n)) {
       const g = await getJson('songs/_gone.json');
-      if (g) {
-        (g.data || []).forEach((id) => {
-          if (myGone.indexOf(id) < 0) myGone.push(id);
-        });
-        songSha._gone = { sha: g.sha, n: (g.data || []).length };
+      if (g && Array.isArray(g.data)) {
+        addGone(g.data);
+        agreed._gone = { sha: g.sha, n: g.data.length };
       }
     }
-    const gone = {};
-    myGone.forEach((id) => {
-      gone[id] = 1;
-    });
-    Object.keys(byId).forEach((id) => {
-      if (gone[id]) {
-        delete byId[id];
-        pulled = true;
-      }
-    });
     for (const id of Object.keys(remote)) {
       if (id === '_gone') continue;
-      if (gone[id]) {
+      if (myGone.includes(id)) {
         await api('songs/' + id + '.json', 'DELETE', { message: 'Keys of Aether songs', sha: remote[id] });
         delete remote[id];
-        delete songSha[id];
         continue;
       }
-      const mine = byId[id],
-        known = songSha[id];
-      if (mine && known && known.sha === remote[id]) continue;
+      const known = songSha[id];
+      if (known && known.sha === remote[id] && mySongs.some((x) => x.id === id)) continue;
       const f = await getJson('songs/' + id + '.json');
-      if (!f || !f.data || !f.data.id) continue;
-      if (!mine || (f.data.m || 0) >= (mine.m || 0)) {
-        byId[id] = f.data;
-        pulled = true;
-        songSha[id] = { sha: f.sha, m: f.data.m || 0 };
-      } else songSha[id] = { sha: f.sha, m: -1 };
-    }
-    const merged = Object.keys(byId)
-      .map((k) => byId[k])
-      .sort((a, b) => (a.at || 0) - (b.at || 0));
-    if (pulled || merged.length !== mySongs.length) {
-      const keep = mySongs;
-      mySongs = merged;
-      if (!myStore()) {
-        mySongs = keep;
-        throw new Error('this device would not store the songs');
+      if (!f) continue;
+      if (!songGood(f.data) || f.data.id !== id) {
+        bad++; /* not a song the game can open: never bring it in. If this device has a good copy, that is sent below */
+        window.koaLog('songs', 'a song in the save repo could not be read');
+        continue;
       }
-      myLoad();
+      incoming.push(f.data);
+      agreed[id] = { sha: f.sha, m: f.data.m || 0 };
     }
+    if (!songsJoin(incoming)) throw new Error('this device would not store the songs');
+    /* only now, with the songs really stored, note what both sides agree on */
+    Object.assign(songSha, agreed);
+    goneStore();
+    shaStore();
     let pushed = 0;
-    for (const x of mySongs) {
-      const known = songSha[x.id];
-      if (remote[x.id] && known && known.sha === remote[x.id] && known.m === (x.m || 0)) continue;
+    for (const x of mySongs.slice()) {
+      const known = songSha[x.id],
+        m = x.m || 0;
+      if (myGone.includes(x.id) || !songGood(x)) continue;
+      if (remote[x.id] && known && known.sha === remote[x.id] && known.m === m) continue;
       songsNote = 'sending ' + ++pushed + '…';
       redraw();
       const sha = await put('songs/' + x.id + '.json', JSON.stringify(x), remote[x.id]);
-      songSha[x.id] = { sha, m: x.m || 0 };
-      try {
-        localStorage.setItem(SHAKEY, JSON.stringify(songSha));
-      } catch (e) {}
+      songSha[x.id] = { sha, m }; /* the version that was sent, not one edited while it was on its way */
+      shaStore();
     }
     if (myGone.length && (songSha._gone || {}).n !== myGone.length) {
-      const sha = await put('songs/_gone.json', JSON.stringify(myGone.slice().sort()), remote._gone);
-      songSha._gone = { sha, n: myGone.length };
+      const L = myGone.slice().sort(),
+        sha = await put('songs/_gone.json', JSON.stringify(L), remote._gone);
+      songSha._gone = { sha, n: L.length };
     }
     Object.keys(songSha).forEach((id) => {
-      if (id !== '_gone' && !byId[id]) delete songSha[id];
+      if (id !== '_gone' && !mySongs.some((x) => x.id === id)) delete songSha[id];
     });
-    try {
-      localStorage.setItem(SHAKEY, JSON.stringify(songSha));
-      localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-    } catch (e) {}
+    shaStore();
+    goneStore();
+    const left = songsPend(),
+      N = mySongs.length - left;
     songsNote =
-      mySongs.length + ' song' + (mySongs.length === 1 ? '' : 's') + ' backed up in your private save repo';
+      N +
+      ' song' +
+      (N === 1 ? '' : 's') +
+      ' backed up in your private save repo' +
+      (left ? ' · ' + left + ' waiting' : '') +
+      (bad ? ' · ' + bad + ' damaged file' + (bad === 1 ? '' : 's') + ' there left alone' : '');
     songsBusy = false;
+    songsTries = 0;
     redraw();
     if (songsAgain) return songsSync();
     return true;
   } catch (e) {
-    try {
-      localStorage.setItem(SHAKEY, JSON.stringify(songSha));
-    } catch (e2) {}
+    shaStore();
     songsBusy = false;
     if (/same moment/.test(e.message) && !again) return songsSync(1);
+    const left = songsPend();
     songsNote =
       'not synced yet (' +
-      (e.message === 'Failed to fetch' ? 'no connection to GitHub' : e.message) +
-      '): still on this device';
+      (/Failed to fetch|Load failed/.test(e.message) ? 'no connection to GitHub' : e.message) +
+      '): ' +
+      (left ? left + ' song' + (left === 1 ? '' : 's') + ' waiting, ' : '') +
+      'still on this device';
     redraw();
+    if (songsAgain || netTrouble(e.message))
+      songsTimer = setTimeout(
+        () => songsSync(),
+        songsAgain ? 1000 : RETRY_S[Math.min(songsTries++, RETRY_S.length - 1)] * 1000,
+      );
     return false;
   }
 }
+/* back online, or back in the game: send whatever is still waiting */
+function songsNudge() {
+  if (cloud && !songsBusy && songsPend()) songsSync();
+}
+window.addEventListener('online', () => {
+  if (cloud) cloudSync();
+  songsNudge();
+});
 const MYPRICE = [600, 1000, 1500, 2200, 3000];
 function myLevel(s) {
   if (s._lv) return s._lv;
@@ -14678,8 +15174,8 @@ function arcFinish(G) {
       : '');
   $('arPctL').textContent = 'NOTES ON TIME';
   $('arBody').insertAdjacentHTML('beforeend', lagOffer(G));
+  arBtns('Play again', () => startArcade(id, d));
   troubleShow(G, id, d);
-  $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
     let nd = RUNGS[RUNGS.indexOf(d) + 1];
@@ -14881,7 +15377,7 @@ function myDraw() {
     return;
   }
   const mine = ARC.filter((s) => s.mine);
-  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</p>`;
+  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (in Settings, from the menu) and they reach your other devices by themselves.'}</p>`;
 }
 function myCard(s, open, t, tot, first) {
   const lock = myLocked(s),
@@ -14951,7 +15447,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
       P.ver = $('renV').value.trim();
       if (sp >= 30 && sp <= 600) P.tempo = sp;
       P.m = Date.now();
-      myStore();
+      if (!myStore()) toast('This device did not store the change. It is only on screen for now.');
       myLoad();
     }
     renId = null;
@@ -14964,9 +15460,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     if (b.dataset.sure) {
       mySongs = mySongs.filter((x) => x.id !== b.dataset.del);
       myGone.push(b.dataset.del);
-      try {
-        localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-      } catch (e) {}
+      goneStore();
       myStore();
       myLoad();
       myDraw();
@@ -15020,7 +15514,8 @@ async function impMany(files) {
   const added = [],
     fresh = [],
     notes = [],
-    before = mySongs.slice();
+    was0 = {}, // id -> the song as it was, for those refreshed from a file
+    new0 = [];
   for (const f of files) {
     try {
       const R = IMP.parse(await readFile(f), f.name),
@@ -15044,10 +15539,12 @@ async function impMany(files) {
         N.ver = O.ver;
         N.m = Date.now();
         N.t1 = O.t1;
+        was0[O.id] = O;
         mySongs[was] = N;
         fresh.push(N.title + (N.ver ? ' · ' + N.ver : ''));
       } else {
         mySongs.push(IMP.pack(S));
+        new0.push(S.id);
         added.push(S.title + (S.ver ? ' · ' + S.ver : ''));
       }
       if (R.warn.length) notes.push(f.name + ': ' + R.warn[0]);
@@ -15056,7 +15553,8 @@ async function impMany(files) {
     }
   }
   if ((added.length || fresh.length) && !myStore()) {
-    mySongs = before;
+    /* take back only what this import did: a sync may have brought other songs in meanwhile */
+    mySongs = mySongs.filter((x) => !new0.includes(x.id)).map((x) => was0[x.id] || x);
     notes.unshift('This device would not store the songs.');
     added.length = 0;
     fresh.length = 0;
@@ -15263,7 +15761,6 @@ $('arcFilt').onclick = (e) => {
   arcFilter = b.dataset.filt;
   arcCards();
 };
-$('arList').onclick = () => renderArcade();
 $('btnArcade').onclick = () => {
   initAudio();
   initMidi();
@@ -15395,7 +15892,7 @@ function learnFinish(G) {
     (newOpen ? '<b>' + st[idx + 1][1] + ' is open.</b><br>' : '') +
     'Learn is optional: every other rung is open whether you play it or not.';
   $('arTrouble').innerHTML = '';
-  $('arAgain').onclick = () => startLearn(id, step);
+  arBtns('Play again', () => startLearn(id, step));
   const nx = $('arNext');
   nx.style.display = '';
   nx.textContent = nextK ? 'Next: ' + st[idx + 1][1].toLowerCase() : 'Next: Easy';
@@ -15428,7 +15925,14 @@ const barList = (bars) =>
 function troubleShow(G, id, d) {
   const tb = troubleBars(G),
     el = $('arTrouble');
-  if (!tb.length || G.arc.failed) {
+  if (G.arc.failed) {
+    /* the crowd left: say why, and offer the way back in that fits what happened */
+    el.innerHTML = failHtml(G);
+    failWire(el, G, pracArc(id, d), (bars) => startLoop(id, d, bars, LOOP_F0));
+    $('arAgain').classList.toggle('gold', G.failA.pick === 'again');
+    return;
+  }
+  if (!tb.length) {
     el.innerHTML = '';
     return;
   }
@@ -15546,6 +16050,235 @@ function progChart(s) {
     `<text x="${L0}" y="${H - 2}">${DAYS_KEEP} days ago</text><text x="${W - 6}" y="${H - 2}" text-anchor="end">today</text></svg>` +
     `<div class="progK">${lines.map((l) => `<span><i style="background:${col[l.d]}"></i>${DIFF[l.d]}</span>`).join('')}</div></div>`
   );
+}
+</script>
+<script>// Help after a run that failed: what to do next, from what actually happened in it, and runs that keep no score
+// (slower, from the place it broke, or just the bars that went wrong), for the Arcade and the Journey alike.
+'use strict';
+/* the stretch of up to four bars that holds most of the misses: { bars: [first..last], n }, or null */
+function worstBars(G) {
+  const per = {};
+  G.notes.forEach((n) => {
+    if (n.state !== 3) return;
+    const b = Math.floor(n.start / G.bar + 1e-6);
+    per[b] = (per[b] || 0) + 1;
+  });
+  const bs = Object.keys(per)
+    .map(Number)
+    .sort((a, b) => a - b);
+  let best = null;
+  bs.forEach((a) => {
+    const inW = bs.filter((b) => b >= a && b < a + 4),
+      n = inW.reduce((t, b) => t + per[b], 0),
+      last = inW[inW.length - 1];
+    /* the most misses; if equal, the shorter stretch */
+    if (!best || n > best.n || (n === best.n && last - a < best.last - best.a)) best = { a, last, n };
+  });
+  if (!best) return null;
+  const bars = [];
+  for (let b = best.a; b <= best.last; b++) bars.push(b);
+  return { bars, n: best.n };
+}
+const barsWord = (b) =>
+  b.length === 1 ? 'bar ' + (b[0] + 1) : 'bars ' + (b[0] + 1) + ' to ' + (b[b.length - 1] + 1);
+/* What to try after a failed run. pick: 'loop' (the misses sit in one place), 'again' (nearly there), or 'slow'
+   (they are everywhere). The thresholds are guesses. */
+function failAdvice(G) {
+  const W = worstBars(G),
+    judged = G.notes.filter((n) => n.state),
+    miss = judged.filter((n) => n.state === 3).length,
+    done = Math.max(0, Math.min(1, G.beat / G.end)),
+    seen = new Set(judged.map((n) => Math.floor(n.start / G.bar + 1e-6))).size,
+    rate = miss / (judged.length || 1),
+    o = { bars: W ? W.bars : [], miss, done, pick: 'slow', why: '' };
+  const share = W ? W.n / miss : 0,
+    here = W ? W.bars.length / (seen || 1) : 1; /* how much of what he played those bars are */
+  if ((G.strays || 0) > miss * 2)
+    o.why = 'Most of the trouble was extra keys, not missed notes. Slower gives your hands time to land.';
+  else if (miss >= 3 && share >= 0.6 && share > here * 1.5) {
+    o.pick = 'loop';
+    o.why = `${W.n} of your ${miss} misses were in ${barsWord(W.bars)}. That is the place to work on.`;
+  } else if (done >= 0.8 && rate < 0.25) {
+    o.pick = 'again';
+    o.why = `You got ${Math.round(done * 100)}% of the way with ${miss} missed. One more go may be all it takes.`;
+  } else
+    o.why = `The misses were spread out, not in one place: ${miss} of ${judged.length} notes. That usually means it is simply too fast for now.`;
+  return o;
+}
+const PRAC_F = 0.75; /* a guess: the slower run goes at three quarters of the speed */
+/* a run that keeps no score. src: { L, name, back, backT, again, againT }. o: { f: speed, from: first bar, bars: only these } */
+function pracStart(src, o) {
+  const B = src.L,
+    bar = B.timeSig[0],
+    f = o.f || 1,
+    from = o.from || 0;
+  let notes = B.notes,
+    pedal = B.pedal || [],
+    guide = B.guide || null;
+  if (o.bars) {
+    const at = {};
+    o.bars.forEach((b, k) => (at[b] = (k - b) * bar));
+    notes = notes
+      .filter((n) => Math.floor(n.start / bar + 1e-6) in at)
+      .map((n) => Object.assign({}, n, { start: n.start + at[Math.floor(n.start / bar + 1e-6)] }));
+    pedal = [];
+    guide = null;
+  } else if (from) {
+    notes = notes.filter((n) => n.start >= from * bar - 1e-6);
+    pedal = pedal.filter((p) => p[0] >= from * bar - 1e-6);
+  }
+  if (!notes.length) return;
+  startGame(
+    'perform',
+    null,
+    Object.assign({}, B, {
+      title:
+        src.name +
+        ' · practice' +
+        (o.bars ? ', ' + barsWord(o.bars) : from ? ', from bar ' + (from + 1) : '') +
+        (f < 1 ? ' at ' + Math.round(f * 100) + '%' : ''),
+      tempo: Math.max(30, Math.round(B.tempo * f)),
+      notes,
+      pedal,
+      guide,
+      lyr: o.bars ? null : B.lyr,
+      dyn: false,
+      boss: false,
+      heroic: false,
+      final: false,
+      reps: false,
+      trial: false,
+      arcade: null,
+      from,
+      prac: { src, f, from, bars: o.bars || null },
+    }),
+  );
+}
+const pracArc = (id, d) => {
+  const s = ARC.find((x) => x.id === id),
+    lv = arcLv(s, d);
+  return {
+    name: s.title,
+    L: {
+      id: 'arc-' + id,
+      title: s.title,
+      tempo: lv.tempo,
+      timeSig: s.timeSig,
+      key: lv.key || s.key,
+      notes: lv.notes,
+      pedal: lv.pedal || [],
+      skills: [],
+      guide: s.guide && s.guide.length ? s.guide : null,
+      lyr: s.lyr && s.lyr.length ? s.lyr : null,
+    },
+    back: renderArcade,
+    backT: 'Back to Arcade',
+    again: () => startArcade(id, d),
+    againT: DIFF[d] + ', for a score',
+  };
+};
+const pracStop = (L) => ({
+  name: stopName(L),
+  L,
+  back: () => openIntro(L.id),
+  backT: 'Back to the stop',
+  again: () => {
+    current = lessons[L.id];
+    startGame('perform');
+  },
+  againT: L.boss || L.final ? 'Face the boss again' : 'Play it for stars',
+});
+/* the panel after a failed run: one line on why, the choices, and the one worth trying first marked */
+function failHtml(G) {
+  const A = failAdvice(G),
+    from = Math.max(0, Math.floor(G.beat / G.bar) - 1),
+    b = (k, t) => `<button class="mBtn${A.pick === k ? ' gold' : ''}" data-fail="${k}">${t}</button>`;
+  G.failA = A;
+  return `<div class="failBox"><span class="resLab">WHAT NOW</span><p>${A.why}</p><div class="failB">${
+    A.bars.length ? b('loop', 'Practise ' + barsWord(A.bars)) : ''
+  }${b('slow', 'Slower, no score')}${from > 0 ? b('on', 'Carry on from bar ' + (from + 1) + ', no score') : ''}</div></div>`;
+}
+function failWire(el, G, src, loop) {
+  el.querySelectorAll('[data-fail]').forEach((b) => {
+    b.onclick = () => {
+      const k = b.dataset.fail;
+      if (k === 'loop') loop(G.failA.bars);
+      else if (k === 'slow') pracStart(src, { f: PRAC_F });
+      else pracStart(src, { from: Math.max(0, Math.floor(G.beat / G.bar) - 1) });
+    };
+  });
+}
+/* the end of a run that keeps no score */
+function pracFinish(G) {
+  const P = G.L.prac,
+    total = G.notes.length,
+    hit = G.notes.filter((n) => n.state === 1 || n.state === 2).length,
+    pct = hit / (total || 1),
+    src = P.src;
+  if (P.bars) {
+    /* the hard bars, round and round: a clean pass speeds them up */
+    const clean = hit === total;
+    if (clean && P.f >= 1 - 1e-6) {
+      toast('Clean at full speed. Those bars are yours.');
+      return src.back();
+    }
+    const f = clean ? Math.min(1, Math.round((P.f + LOOP_STEP) * 100) / 100) : P.f;
+    toast(
+      clean
+        ? 'Clean pass: now ' + Math.round(f * 100) + '% speed'
+        : 'Not clean yet: again at ' + Math.round(f * 100) + '%',
+    );
+    return pracStart(src, { bars: P.bars, f });
+  }
+  touchStreak();
+  persist();
+  const W = worstBars(G),
+    up = pct >= 0.9; /* a guess: nine notes in ten, then on to the next step */
+  $('arStars').innerHTML = '';
+  $('arHead').textContent = up ? 'That holds together' : 'Good practice';
+  $('arTitle').textContent = src.name;
+  $('arSub').textContent =
+    'Practice, no score · ' +
+    (P.f < 1 ? Math.round(P.f * 100) + '% speed' : 'full speed') +
+    (P.from ? ' · from bar ' + (P.from + 1) : '');
+  $('arPct').textContent = Math.round(100 * pct) + '%';
+  $('arPctL').textContent = 'NOTES ON TIME';
+  $('arCells').innerHTML = cellsHtml([
+    ['Notes', hit + ' of ' + total, 'landed', 0],
+    timingCell(G),
+    ['Extra keys', String(G.strays || 0), 'pressed without a note', 0],
+  ]);
+  $('arBody').innerHTML = 'Practice runs do not change your stars or best scores.' + lagOffer(G);
+  $('arTrouble').innerHTML =
+    W && W.n > 1
+      ? `<div class="failBox"><div class="failB"><button class="mBtn" data-fail="loop">Practise ${barsWord(W.bars)}</button></div></div>`
+      : '';
+  const lb = $('arTrouble').querySelector('[data-fail]');
+  if (lb) lb.onclick = () => pracStart(src, { bars: W.bars, f: LOOP_F0 });
+  arBtns('Same again', () => pracStart(src, { f: P.f, from: P.from }), src.backT, src.back);
+  const nx = $('arNext'),
+    f = Math.min(1, P.f + 0.15);
+  nx.style.display = '';
+  if (up && P.f < 1) {
+    nx.textContent = f < 1 ? 'A little faster: ' + Math.round(f * 100) + '%' : 'Full speed, no score';
+    nx.onclick = () => pracStart(src, { f });
+  } else {
+    nx.textContent = src.againT;
+    nx.onclick = src.again;
+  }
+  show('arcRes');
+  window.scrollTo(0, 0);
+}
+/* the two plain buttons of the results screen: what they say and do */
+function arBtns(again, onAgain, back, onBack) {
+  /* a run with no stars shows none: the ways on then fit on the screen without scrolling */
+  const st = $('arStars').firstChild; /* the earned stars come first, as plain text */
+  $('arcRes').classList.toggle('noStars', !(st && st.nodeType === 3 && st.nodeValue));
+  $('arAgain').textContent = again || 'Play again';
+  if (onAgain) $('arAgain').onclick = onAgain;
+  $('arAgain').classList.remove('gold');
+  $('arList').textContent = back || 'Back to Arcade';
+  $('arList').onclick = onBack || (() => renderArcade());
 }
 </script>
 <script>// Warm-up: the three daily drills and the goal sheet.
@@ -16214,18 +16947,33 @@ $('hfUndo').onclick = () => {
   hfDraw();
 };
 function hfSave() {
-  const P = hf.P;
+  /* a sync may have replaced this song while the screen was open: write into the song as it is in the library now,
+     and only if it still has the same notes */
+  const P = mySongs.find((x) => x.id === hf.id),
+    same =
+      P &&
+      P.n.length === hf.P.n.length &&
+      P.n.every((a, i) => a[0] === hf.P.n[i][0] && a[1] === hf.P.n[i][1]);
+  if (!same) return false;
+  hf.P = P;
   P.n.forEach((a, i) => (a[3] = hf.hand[i] === 'R' ? 1 : 0));
   P.m = Date.now();
-  myStore();
+  const kept = myStore();
   myLoad();
   songsSync();
+  return kept;
 }
 $('hfSave').onclick = () => {
-  const n = hfChanged();
-  hfSave();
+  const n = hfChanged(),
+    kept = hfSave();
   hfStop();
-  toast(`Saved: ${n} note${n === 1 ? '' : 's'} moved to the other hand.`);
+  toast(
+    kept
+      ? `Saved: ${n} note${n === 1 ? '' : 's'} moved to the other hand.`
+      : hfChanged()
+        ? 'Not saved: this song was changed or removed on another device while it was open. Go back and open it again.'
+        : 'This device did not store the change. It is only on screen for now.',
+  );
   hfDraw();
 };
 $('hfBack').onclick = () => {
@@ -16242,6 +16990,458 @@ $('hfBack').onclick = () => {
 addEventListener('resize', () => {
   if (hf && $('handScr').classList.contains('on')) hfDraw();
 });
+</script>
+<script>// The full backup: one text with everything that is his (progress, imported songs with his corrections, choices),
+// checked when it is made and again before it is restored. The cloud-save token is never in it.
+'use strict';
+const BK_V = 1,
+  BK_BEFORE = 'koa_before_restore_v1' /* everything as it was just before the last restore */,
+  BK_AT = 'koa_backup_at',
+  /* small settings that belong to this device, kept as the text they are stored as */
+  BK_DEVICE = ['koa_keylag_v1', 'koa_sndlag_v1', FXKEY, HF_KEY],
+  /* older copies the game keeps; restored only where this device has none of its own */
+  BK_COPIES = ['koa_save_before_reset', SNAPKEY, DMGKEY];
+/* a short fingerprint of the contents, to notice a text that was cut off or changed on the way */
+function bkSum(str) {
+  let a = 0xdeadbeef,
+    b = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+const bkCopy = (x) => JSON.parse(JSON.stringify(x));
+function bkCounts(s, songs) {
+  const A = (s.arcade || {}).songs || {};
+  return {
+    xp: (s.xp || 0) + ((s.arcade || {}).xp || 0),
+    stops: Object.values(s.lessons || {}).filter((r) => r.stars > 0).length,
+    lessons: Object.keys(s.shrines || {}).length,
+    records: Object.values(A).reduce((t, r) => t + Object.keys(r).length, 0),
+    songs: songs.length,
+    notes: songs.reduce((t, x) => t + (x.n || []).length, 0),
+  };
+}
+/* { text, counts } of a backup of everything on this device now; throws if it would not be complete */
+function bkMake() {
+  const data = { save: bkCopy(save), songs: bkCopy(mySongs), gone: myGone.slice(), device: {}, copies: {} };
+  BK_DEVICE.forEach((k) => {
+    const t = storeRead(k).text;
+    if (t !== null) data.device[k] = t;
+  });
+  BK_COPIES.forEach((k) => {
+    const t = storeRead(k).text;
+    if (t !== null) data.copies[k] = t;
+  });
+  const counts = bkCounts(data.save, data.songs),
+    text = JSON.stringify({
+      app: 'keys-of-aether',
+      kind: 'full-backup',
+      v: BK_V,
+      at: new Date().toISOString(),
+      counts,
+      sum: bkSum(saveText(data)),
+      data,
+    });
+  if (cloud && cloud.token && text.includes(cloud.token))
+    throw new Error('it would have contained your GitHub token');
+  const B = bkRead(text);
+  if (B.err || saveText(B.data) !== saveText(data)) throw new Error(B.err || 'it did not read back the same');
+  return { text, counts };
+}
+/* What a pasted or chosen text holds: { kind: 'full' | 'save', data, at, counts } or { err }. Also reads the older
+   "Backup save" text, which is the save alone. Changes nothing. */
+function bkRead(text) {
+  let o;
+  try {
+    o = JSON.parse(
+      String(text)
+        .replace(/^\uFEFF/, '')
+        .trim(),
+    );
+  } catch (e) {
+    return {
+      err: String(text).trim()
+        ? 'This is not a complete backup: the text is cut short or changed.'
+        : 'Choose a file or paste a backup first.',
+    };
+  }
+  if (o && o.stats && !o.kind) {
+    const why = saveCheck(o);
+    return why
+      ? { err: 'This save is damaged: ' + why + '.' }
+      : {
+          kind: 'save',
+          at: '',
+          data: { save: o, songs: [], gone: [], device: {}, copies: {} },
+          counts: bkCounts(o, []),
+        };
+  }
+  if (!o || o.app !== 'keys-of-aether' || o.kind !== 'full-backup' || !o.data)
+    return { err: 'This is not a Keys of Aether backup.' };
+  if (o.v > BK_V)
+    return { err: 'This backup was made by a newer version of the game. Update the game first.' };
+  const D = o.data;
+  if (bkSum(saveText(D)) !== o.sum)
+    return { err: 'This backup was changed or damaged on the way: its contents do not match its own check.' };
+  const why = saveCheck(D.save);
+  if (why) return { err: 'The save in this backup is damaged: ' + why + '.' };
+  if (!Array.isArray(D.songs) || !Array.isArray(D.gone))
+    return { err: 'The song list in this backup is damaged.' };
+  const counts = bkCounts(D.save, D.songs);
+  if (saveText(counts) !== saveText(o.counts))
+    return { err: 'This backup does not hold what it says it holds.' };
+  return { kind: 'full', at: o.at, data: D, counts };
+}
+/* nothing here worth keeping: a device that has never been played on */
+const bkEmpty = () =>
+  !mySongs.length &&
+  !bkCounts(save, []).xp &&
+  !Object.keys(save.lessons).length &&
+  !Object.keys(save.shrines).length;
+/* Restore. mode 'add': the best of what is here and what is in the backup, nothing lowered, no song removed.
+   mode 'replace': exactly the backup. Everything as it was is kept first; every write is read back; if one fails,
+   it is all put back. Returns '' or what went wrong. */
+function bkApply(B, mode) {
+  const was = {
+      [KEY]: JSON.stringify(save),
+      [MYKEY]: JSON.stringify(mySongs),
+      koa_songs_gone: JSON.stringify(myGone),
+    },
+    empty = bkEmpty(),
+    gone = new Set(myGone),
+    full = B.kind === 'full',
+    s = bkCopy(B.data.save);
+  if (!empty && !stSet(BK_BEFORE, JSON.stringify({ at: Date.now(), was }))) {
+    delete storeBad[BK_BEFORE];
+    storeSay();
+    return 'There is no room on this device to keep a copy of what is here now, so nothing was changed. Save a backup file first, then free some space.';
+  }
+  /* the songs. One he removed on this device since the backup is brought back under a new number, or the next sync
+     would remove it again; its scores come along. */
+  const songs = mode === 'add' || !full ? mySongs.slice() : [];
+  bkCopy(B.data.songs).forEach((x) => {
+    if (gone.has(x.id)) {
+      if (songs.some((y) => songSame(x, y))) return;
+      const id = songId(),
+        A = (s.arcade || {}).songs || {};
+      if (A[x.id]) A[id] = bkCopy(A[x.id]);
+      x.id = id;
+    }
+    const i = songs.findIndex((y) => y.id === x.id);
+    if (i < 0) songs.push(x);
+    else if ((x.m || 0) > (songs[i].m || 0)) songs[i] = x;
+  });
+  /* an older reset must not undo the restore at the next sync */
+  const resetAt = Math.max(save.resetAt || 0, s.resetAt || 0),
+    mine = bkCopy(save);
+  if (resetAt) s.resetAt = mine.resetAt = resetAt;
+  const next = mode === 'add' && !empty ? mergeSaves(mine, s) : Object.assign(blank(), s),
+    goneNext = [...new Set(myGone.concat(B.data.gone))].filter((id) => !songs.some((x) => x.id === id)),
+    want = {
+      [MYKEY]: JSON.stringify(songs),
+      koa_songs_gone: JSON.stringify(goneNext),
+      [KEY]: JSON.stringify(next),
+    };
+  const wrote = [];
+  for (const k in want)
+    if (stSet(k, want[k])) wrote.push(k);
+    else {
+      wrote.forEach((j) => stSet(j, was[j]));
+      return 'This device would not store the restored data, so everything was put back as it was.';
+    }
+  bkTake(want);
+  if (full && (empty || mode === 'replace')) bkDevice(B.data.device);
+  if (full)
+    BK_COPIES.forEach((k) => {
+      if (storeRead(k).text === null && typeof B.data.copies[k] === 'string')
+        try {
+          localStorage.setItem(k, B.data.copies[k]);
+        } catch (e) {}
+    });
+  return '';
+}
+/* what was just stored becomes the game's own state, and goes to the cloud if that is on */
+function bkTake(t) {
+  save = JSON.parse(t[KEY]);
+  mySongs = JSON.parse(t[MYKEY]);
+  myGone = JSON.parse(t.koa_songs_gone);
+  storeWarn.note = '';
+  storeSay();
+  myLoad();
+  palUse(arcSave().theme);
+  persist();
+  if (cloud) songsSync();
+}
+function bkDevice(D) {
+  if (D[FXKEY]) fxSet(D[FXKEY]);
+  if (D.koa_sndlag_v1 != null) sndLagSet(+D.koa_sndlag_v1 || 0);
+  try {
+    const k = JSON.parse(D.koa_keylag_v1 || 'null');
+    if (k && typeof k.ms === 'number' && Array.isArray(k.runs)) {
+      Object.assign(keyLag, k);
+      keyLagSave();
+    }
+    if (D[HF_KEY]) localStorage.setItem(HF_KEY, D[HF_KEY]);
+  } catch (e) {}
+}
+/* undo the last restore: what is here now is kept in its place, so this can be undone too */
+function bkUndo() {
+  let o = null;
+  try {
+    o = JSON.parse(storeRead(BK_BEFORE).text);
+  } catch (e) {}
+  if (!o || !o.was || !o.was[KEY]) return false;
+  const now = {
+      [KEY]: JSON.stringify(save),
+      [MYKEY]: JSON.stringify(mySongs),
+      koa_songs_gone: JSON.stringify(myGone),
+    },
+    s = JSON.parse(o.was[KEY]);
+  if (saveCheck(s)) return false;
+  s.resetAt = Date.now(); /* he chose this: it wins over what the cloud picked up from the restore */
+  const want = Object.assign({}, o.was, { [KEY]: JSON.stringify(s) });
+  if (!stSet(BK_BEFORE, JSON.stringify({ at: Date.now(), was: now }))) return false;
+  for (const k in want)
+    if (!stSet(k, want[k])) {
+      for (const j in now) stSet(j, now[j]);
+      return false;
+    }
+  bkTake(want);
+  return true;
+}
+
+// ---------------- The Backup part of Settings ----------------
+let bkIn = null; /* the backup that has been checked and is waiting for his answer */
+const bkWhen = (t) =>
+    new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
+  bkLine = (c) =>
+    `${c.xp.toLocaleString()} XP · ${c.stops} stop${c.stops === 1 ? '' : 's'} cleared · ${c.lessons} lesson part${c.lessons === 1 ? '' : 's'} · ${c.records} Arcade record${c.records === 1 ? '' : 's'} · ${c.songs} of your own songs (${c.notes.toLocaleString()} notes)`,
+  bkSay = (t, good) => {
+    $('bkMsg').textContent = t;
+    $('bkMsg').className = 'small ' + (good ? 'bkGood' : 'bkBad');
+  };
+function bkRender() {
+  let at = 0;
+  try {
+    at = +localStorage.getItem(BK_AT) || 0;
+  } catch (e) {}
+  $('bkHas').textContent =
+    'On this device now: ' +
+    bkLine(bkCounts(save, mySongs)) +
+    '. ' +
+    (at ? 'Last backup made here: ' + bkWhen(at) + '.' : 'No backup has been made here yet.');
+  let old = null;
+  try {
+    old = localStorage.getItem('koa_save_before_reset');
+  } catch (e) {}
+  $('btnUndoReset').style.display = old ? '' : 'none';
+  const snap = syncSnaps().pop(),
+    us = $('btnUndoSync');
+  us.style.display = snap ? '' : 'none';
+  if (snap)
+    us.textContent =
+      snap.why === 'undo'
+        ? 'Put back the save I just replaced (' + bkWhen(snap.at) + ')'
+        : snap.why === 'reset'
+          ? 'Bring back the save from before a reset (' + bkWhen(snap.at) + ')'
+          : 'Bring back the save from before the last cloud sync that changed it (' + bkWhen(snap.at) + ')';
+  $('btnUndoRestore').style.display = storeRead(BK_BEFORE).text ? '' : 'none';
+  const D = damaged();
+  $('btnDamaged').style.display = D.length ? '' : 'none';
+  $('btnDamaged').textContent = 'Copy the unreadable data that was put aside (' + D.length + ')';
+}
+function bkOpen() {
+  $('backupBox').style.display = 'block';
+  bkIn = null;
+  $('bkFound').innerHTML = '';
+  $('bkMsg').textContent = '';
+  $('saveText').value = '';
+  bkRender();
+}
+$('btnBackup').onclick = () => {
+  if ($('backupBox').style.display === 'none') bkOpen();
+  else $('backupBox').style.display = 'none';
+};
+$('saveWarn').onclick = (e) => {
+  const b = e.target.closest('[data-sw]');
+  if (!b) return;
+  if (b.dataset.sw === 'again') {
+    if (storeBad[MYKEY]) myStore();
+    persist();
+    if (!Object.keys(storeBad).length) toast('Saved on this device again.');
+  } else if (b.dataset.sw === 'backup') {
+    openSettings('title');
+    bkOpen();
+    $('backupBox').scrollIntoView({ block: 'center' });
+  } else {
+    storeWarn.note = '';
+    storeSay();
+  }
+};
+function bkTry(use) {
+  let B;
+  try {
+    B = bkMake();
+  } catch (e) {
+    return bkSay('The backup was not made: ' + e.message + '.');
+  }
+  use(B);
+}
+const bkMade = () => {
+  try {
+    localStorage.setItem(BK_AT, String(Date.now()));
+  } catch (e) {}
+  bkRender();
+};
+async function copyText(t) {
+  try {
+    await navigator.clipboard.writeText(t);
+    return true;
+  } catch (e) {
+    $('saveText').value = t;
+    $('saveText').focus();
+    $('saveText').select();
+    return false;
+  }
+}
+$('btnFile').onclick = () =>
+  bkTry(async (B) => {
+    const name = 'keys-of-aether-backup-' + new Date().toLocaleDateString('en-CA') + '.json',
+      f = new File([B.text], name, { type: 'application/json' }),
+      said = 'Checked and complete: ' + bkLine(B.counts) + '. ';
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [f] }) && navigator.maxTouchPoints > 0) {
+        await navigator.share({ files: [f], title: name });
+        bkMade();
+        return bkSay(said + 'Make sure you can see the file where you put it.', true);
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return bkSay('Not saved: you closed the share window.');
+    }
+    const a = document.createElement('a'),
+      u = URL.createObjectURL(f);
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    bkMade();
+    bkSay(said + 'If no file called ' + name + ' appears, use Copy as text and paste it into a note.', true);
+  });
+$('btnCopy').onclick = () =>
+  bkTry(async (B) => {
+    const ok = await copyText(B.text);
+    if (ok) bkMade();
+    bkSay(
+      'Checked and complete: ' +
+        bkLine(B.counts) +
+        (ok
+          ? '. Copied: now paste it into a note and check that it is there.'
+          : '. This device would not copy it by itself: the text below is selected, so choose Copy.'),
+      true,
+    );
+  });
+$('btnPick').onclick = () => {
+  $('bkFileIn').value = '';
+  $('bkFileIn').click();
+};
+$('bkFileIn').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    bkLook(new TextDecoder().decode(await readFile(f)));
+  } catch (x) {
+    bkSay('That file could not be opened.');
+  }
+};
+$('btnRestore').onclick = () => bkLook($('saveText').value);
+/* show what is in the backup beside what is here, and only then offer to restore it */
+function bkLook(text) {
+  const B = bkRead(text),
+    el = $('bkFound');
+  bkIn = null;
+  el.innerHTML = '';
+  if (B.err) return bkSay(B.err + ' Nothing was changed.');
+  bkIn = B;
+  bkSay('');
+  const a = bkCounts(save, mySongs),
+    b = B.counts,
+    row = (t, k) =>
+      `<tr><td>${t}</td><td>${a[k].toLocaleString()}</td><td>${b[k].toLocaleString()}</td></tr>`,
+    empty = bkEmpty();
+  el.innerHTML =
+    `<table class="bkT"><tr><th></th><th>Here now</th><th>In the backup${B.at ? ' (' + hesc(bkWhen(B.at)) + ')' : ''}</th></tr>` +
+    row('XP earned', 'xp') +
+    row('Stops cleared', 'stops') +
+    row('Lesson parts', 'lessons') +
+    row('Arcade records', 'records') +
+    (B.kind === 'full' ? row('Your own songs', 'songs') + row('Notes in them', 'notes') : '') +
+    '</table>' +
+    (B.kind === 'save'
+      ? '<p class="small">This is an older backup: progress only. Your own songs were never in it, and the ones on this device stay.</p>'
+      : '') +
+    `<div class="rowb"><button class="mBtn prim" data-bk="add">${empty ? 'Restore it' : 'Add it to what is here'}</button>${empty ? '' : '<button class="mBtn" data-bk="replace">Replace what is here</button>'}</div>` +
+    (empty
+      ? ''
+      : '<p class="small">Add keeps the better of the two for every record and removes nothing. Replace makes this device exactly like the backup; with cloud save on, the next sync still brings back anything better from your cloud. Either way, what is here now is kept, and you can undo it below.</p>');
+}
+$('bkFound').onclick = (e) => {
+  const b = e.target.closest('[data-bk]');
+  if (!b || !bkIn) return;
+  const err = bkApply(bkIn, b.dataset.bk);
+  bkIn = null;
+  $('bkFound').innerHTML = '';
+  $('saveText').value = '';
+  renderSettings();
+  bkRender();
+  bkSay(err || 'Restored. This device now has ' + bkLine(bkCounts(save, mySongs)) + '.', !err);
+};
+$('btnUndoRestore').onclick = () => {
+  const ok = bkUndo();
+  renderSettings();
+  bkRender();
+  bkSay(ok ? 'Put back as it was before.' : 'That did not work, and nothing was changed.', ok);
+};
+$('btnUndoSync').onclick = () => {
+  if (!syncUndo()) return;
+  $('backupBox').style.display = 'none';
+  renderSettings();
+};
+$('btnUndoReset').onclick = () => {
+  let s = null;
+  try {
+    s = JSON.parse(localStorage.getItem('koa_save_before_reset'));
+  } catch (e) {}
+  if (!s || saveCheck(s)) return bkSay('That copy could not be read. Nothing was changed.');
+  if (!syncSnapKeep(JSON.stringify(save), 'undo'))
+    return bkSay('No room to keep a copy of what is here now. Nothing was changed.');
+  save = Object.assign(blank(), s, { resetAt: Date.now() });
+  persist();
+  if (cloud) cloudSync();
+  $('backupBox').style.display = 'none';
+  renderSettings();
+};
+$('btnDamaged').onclick = async () => {
+  const ok = await copyText(JSON.stringify(damaged()));
+  bkSay(
+    ok
+      ? 'Copied. Paste it into a note: parts of it may still be saved by hand.'
+      : 'The text below is selected: choose Copy.',
+    true,
+  );
+};
+storeSay();
+/* the copy kept for "Undo the last restore" is as big as his library: let it go after two weeks */
+try {
+  const o = JSON.parse(localStorage.getItem(BK_BEFORE) || 'null');
+  if (o && Date.now() - o.at > 14 * 864e5) localStorage.removeItem(BK_BEFORE);
+} catch (e) {}
 </script>
 <script>// Menu: the today strip, the sound notice, and the start of the game.
 'use strict';
@@ -16271,7 +17471,8 @@ function renderToday() {
     D = save.daily && save.daily.d === today() ? save.daily : {},
     dot = (on) => `<span class="dot${on ? ' on' : ''}" aria-hidden="true"></span>`,
     n = streakNow(),
-    saveState = !cloud ? '' : cloudOk === true ? ' ok' : cloudOk === false ? ' warnc' : '';
+    st = saveStatus(),
+    saveState = st.k === 'ok' ? ' ok' : st.k === 'bad' || st.k === 'fail' ? ' warnc' : '';
   /* the glow says what to do next: the Warm-up until today's three drills are done, then Journey and Arcade */
   const warmDone = (had & 7) === 7;
   $('btnWarm').classList.toggle('first', !warmDone);
@@ -16307,7 +17508,7 @@ function renderToday() {
             : '<span class="chip ok">All of Me: played and sung</span>';
         })()
       : '') +
-    `<span class="chip${saveState}" id="tsSave">${!cloud ? 'Saved on this device only' : cloudOk === true ? 'Backed up ' + cloudAt : cloudOk === false ? 'Not backed up yet · saved on this device' : 'Cloud save on · checking…'}</span>`;
+    `<span class="chip${saveState}" id="tsSave">${st.t}</span>`;
 }
 $('todayStrip').onclick = (e) => {
   if (e.target.closest('#tsRoad')) openHub('title', 'card');
@@ -16331,6 +17532,7 @@ function finish() {
     Object.keys(G.live || {}).forEach((m) => G.endHold(G.live[m]));
     (G.sus || []).forEach((n) => G.endHold(n));
   }
+  if (G.L.prac) return pracFinish(G);
   if (G.L.warm) {
     warmFinish(G);
     return;
@@ -16387,6 +17589,13 @@ function finishTake(G) {
     (exLine(G) ? '<br>' + exLine(G) : '');
   show('results');
 }
+/* help under a Journey run that did not clear the stop */
+function resFail(G) {
+  const el = $('resBody'),
+    src = pracStop(G.L);
+  el.insertAdjacentHTML('beforeend', failHtml(G));
+  failWire(el, G, src, (bars) => pracStart(src, { bars, f: LOOP_F0 }));
+}
 /* the boss run, lost on lives */
 function finishSilence(G, c) {
   const { total, perfect, good } = c;
@@ -16396,7 +17605,8 @@ function finishSilence(G, c) {
   $('resStars').textContent = '☆☆☆';
   $('resHead').textContent = 'The Silence holds';
   $('resBody').innerHTML =
-    `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The slow run has no stakes: use it to learn the notes, then come back.`;
+    `You ran out of lives ${Math.round(Math.max(0, Math.min(1, G.beat / G.end)) * 100)}% of the way through, with ${perfect + good} of ${total} notes landed.<br>Three lives. Misses drain the meter, hits refill it, and an empty meter costs a life. The practice runs below have no lives to lose.`;
+  resFail(G);
   show('results');
 }
 /* the reading trial: a new piece each time, scored on its own marks */
@@ -16536,6 +17746,7 @@ function finishStop(G, c, acc, stars) {
   if (exLine(G)) $('resBody').innerHTML += '<br>' + exLine(G);
   resExtra(G, { pct: G.mode === 'wait' ? null : acc, notes: [perfect + good, total], gain });
   coachAfter(G, G.mode !== 'wait');
+  if (!stars && !G.tier) resFail(G);
   show('results');
 }
 $('btnAgain').onclick = () => {
@@ -16580,7 +17791,10 @@ document.addEventListener('pointerup', audioTap, true);
 document.addEventListener('click', audioTap, true);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && ctx) ctx.resume().catch(() => {});
-  if (!document.hidden && cloud && index) cloudSync();
+  if (!document.hidden && cloud) {
+    if (index || cloudRev !== saveRev) cloudSync();
+    songsNudge();
+  }
 });
 /* the game can sit open on the iPad for days: bring the menu's day (streak, drills, setlist) up to date on return */
 document.addEventListener('visibilitychange', () => {
@@ -16592,8 +17806,12 @@ setTimeout(() => {
   try {
     renderToday();
   } catch (e) {}
-  if (cloud) cloudSync();
+  if (cloud) cloudSync().then(songsNudge);
 }, 50);
+/* ask the browser not to clear the game's storage when space runs low; it may say no */
+try {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+} catch (e) {}
 $('btnStart').onclick = async () => {
   initAudio();
   initMidi();
@@ -17274,6 +18492,13 @@ window.__koa = {
   layout,
   kbScreen,
   syncSnaps,
+  saveStatus,
+  songsPend,
+  pauseGame,
+  resumeGame,
+  failAdvice,
+  bkMake,
+  bkRead,
   syncUndo,
   ctxNow: () => ctx,
   startWarm,

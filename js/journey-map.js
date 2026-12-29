@@ -709,17 +709,19 @@ $('btnTest').onclick = () => {
       return;
     }
     armed = 0;
-    /* Keep the save first; without that there is no reset. A second reset must not push out a copy that holds
-       something: an empty save never replaces it, and one with progress goes to the other kept copies. */
+    /* Keep the save first; without that there is no reset. The copy with the most in it keeps this place, where a
+       button leads to it; a smaller one goes to the other kept copies, and an empty one is not kept. */
     let had = null;
     try {
       had = JSON.parse(localStorage.getItem('koa_save_before_reset'));
     } catch (e) {}
     const bare = (s) => !s || (!s.xp && !Object.keys(s.lessons || {}).length && !((s.arcade || {}).xp > 0)),
+      worth = (s) => (bare(s) ? 0 : (s.xp || 0) + ((s.arcade || {}).xp || 0)),
       kept =
-        (bare(save) && !bare(had)) ||
-        ((bare(had) || syncSnapKeep(JSON.stringify(had), 'reset')) &&
-          stSet('koa_save_before_reset', JSON.stringify(save)));
+        worth(had) > worth(save)
+          ? bare(save) || syncSnapKeep(JSON.stringify(save), 'reset')
+          : (bare(had) || syncSnapKeep(JSON.stringify(had), 'reset')) &&
+            stSet('koa_save_before_reset', JSON.stringify(save));
     if (!kept) {
       delete storeBad.koa_save_before_reset;
       $('micNote').textContent =

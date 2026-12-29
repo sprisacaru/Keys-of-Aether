@@ -61,3 +61,9 @@ The finding that 95% of the notes can earn anything from one star to four (`QA_L
 - Documents sit in `docs/`. `design/DESIGN.md` stays the design system instead of a second file that would drift from it.
 - One sentence about his work was left out of the committed brief because the repository is public.
 - Bugs found in this batch were recorded and reproduced, not fixed: the brief limits this batch to discovery.
+
+## 29 Dec 2026
+
+- **The piece he practises and will play by heart is Nuvole Bianche** by Ludovico Einaudi, from his own file, not All of Me.
+- **Hold bigger changes.** Small fixes may go live if he can go back; batches 2 and 3 wait for his word.
+- Finger numbers belong on every Arcade song, as suggestions.

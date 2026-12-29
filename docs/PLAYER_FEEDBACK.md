@@ -4,6 +4,9 @@ What Stefan reports from real playing. Newest first. Older reports, all resolved
 
 | Date | What he saw | Where | Status |
 |---|---|---|---|
+| 29 Dec | Blinding Lights was hard: no finger numbers in the Arcade | Arcade, his own file | Suggested fingers on every song. Not yet confirmed |
+| 29 Dec | A delay in some notes when he plays a song | Arcade; device and sound output not said | Three causes fixed (see `STATUS.md`). **Whether it was one of these is not known: ask** |
+| 29 Dec | Likes the game as it looks now; visual touches welcome; no big changes; must be able to go back | - | Bigger batches held; dated copy of the live game before each change |
 | 23 Dec | About 95% right giving about two stars is too harsh for a beginner | Arcade | Worked through in `QA_LOG.md`; change planned for batch 5 |
 | 23 Dec | Streak still shown after a week away | iPad, menu | Fixed, live. Not yet confirmed by him |
 | 23 Dec | "Sound is paused: tap here" did nothing until a refresh (AirPods connecting) | iPad | Fixed, live. **Can only be confirmed on the iPad** |

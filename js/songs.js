@@ -106,6 +106,7 @@ const IMP = window.KOA_IMPORT,
 function listLoad(key) {
   const R = storeRead(key);
   if (R.text === null) return [];
+  storeLast[key] = R.text;
   try {
     const L = JSON.parse(R.text);
     if (Array.isArray(L)) return L;
@@ -222,7 +223,24 @@ function myLoad() {
       }
     });
 }
-const myStore = () => stSet(MYKEY, JSON.stringify(mySongs));
+/* when a song was last changed: always later than the version it replaces, whatever this device's clock says */
+const songStamp = (P) => Math.max(Date.now(), (P.m || 0) + 1, ((songSha[P.id] || {}).m || 0) + 1);
+function myStore() {
+  /* the game is open twice: songs the other page brought in or changed since are joined, not written over */
+  const other = storeForeign(MYKEY);
+  if (other !== null)
+    try {
+      const gone = new Set(myGone.concat(JSON.parse(storeRead('koa_songs_gone').text || '[]')));
+      myGone = [...gone]; /* a song removed there is removed here too */
+      mySongs = mySongs.filter((x) => !gone.has(x.id));
+      JSON.parse(other).forEach((x) => {
+        const i = mySongs.findIndex((y) => y.id === x.id);
+        if (i < 0 && !gone.has(x.id)) mySongs.push(x);
+        else if (i >= 0 && (x.m || 0) > (mySongs[i].m || 0)) mySongs[i] = x;
+      });
+    } catch (e) {}
+  return stSet(MYKEY, JSON.stringify(mySongs));
+}
 /* with cloud save on, the songs travel between the player's devices in a second file, songs.json, in the same repo: only while that repo is private */
 let myGone = listLoad('koa_songs_gone'),
   songsBusy = false,
@@ -249,7 +267,7 @@ const songSame = (a, b) =>
   a.title === b.title && a.tempo === b.tempo && a.ver === b.ver && saveText(a.n) === saveText(b.n);
 /* Bring downloaded songs and removals into the library as it is NOW. It runs in one go, with nothing awaited, so a
    song brought in, renamed or corrected while the download was running is never dropped. A song edited here since the
-   last sync, and newer in the cloud, keeps both: the edit stays as a second version. Returns false if this device
+   last sync, and changed in the cloud too, keeps both, whichever is newer: the other one stays as a second version. Returns false if this device
    would not store the result (then nothing changes). */
 function songsJoin(incoming) {
   const keep = mySongs,
@@ -260,18 +278,31 @@ function songsJoin(incoming) {
     if (gone.has(x.id)) continue;
     const i = out.findIndex((y) => y.id === x.id),
       mine = out[i],
-      known = songSha[x.id];
-    if (!mine) out.push(x);
-    else if ((x.m || 0) < (mine.m || 0) || JSON.stringify(x) === JSON.stringify(mine)) continue;
-    else {
-      if (known && known.m !== -1 && known.m !== (mine.m || 0) && !songSame(mine, x))
+      known = songSha[x.id],
+      /* both sides changed it since they last agreed. (Older here than the agreed one is not a change: this device
+         refused to store it) */
+      both =
+        mine &&
+        known &&
+        known.m !== -1 &&
+        (mine.m || 0) > known.m &&
+        (x.m || 0) !== known.m &&
+        !songSame(mine, x),
+      second = (y, tag) =>
         out.push(
-          Object.assign(JSON.parse(JSON.stringify(mine)), {
+          Object.assign(JSON.parse(JSON.stringify(y)), {
             id: songId(),
-            ver: ((mine.ver || 'Version') + ' · edited here').slice(0, 30),
-            src: Object.assign({}, mine.src, { file: '' }),
+            ver: ((y.ver || 'Version') + tag).slice(0, 30),
+            src: Object.assign({}, y.src, { file: '' }),
           }),
         );
+    if (!mine) out.push(x);
+    else if (JSON.stringify(x) === JSON.stringify(mine)) continue;
+    else if ((x.m || 0) < (mine.m || 0)) {
+      if (!both) continue;
+      second(x, ' · other device');
+    } else {
+      if (both) second(mine, ' · edited here');
       out[i] = x;
     }
     ch = true;
@@ -396,7 +427,14 @@ async function songsSync(again) {
         continue;
       }
       const known = songSha[id];
-      if (known && known.sha === remote[id] && mySongs.some((x) => x.id === id)) continue;
+      /* the same copy as last time, and this device has it: nothing to fetch. An older one here than the one agreed
+         on means the device refused to store the newer: fetch that, never send the old one back over it */
+      if (
+        known &&
+        known.sha === remote[id] &&
+        mySongs.some((x) => x.id === id && (x.m || 0) >= (known.m || 0))
+      )
+        continue;
       const f = await getJson('songs/' + id + '.json');
       if (!f) continue;
       if (!songGood(f.data) || f.data.id !== id) {

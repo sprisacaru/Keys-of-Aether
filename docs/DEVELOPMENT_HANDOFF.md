@@ -1,10 +1,12 @@
 # Handoff
 
-Keep this short. Updated 23 Dec 2026.
+Keep this short. Updated 29 Dec 2026.
 
-- **Live:** `main`. Nothing from batch 2 or 3 is live.
-- **Batch 2** ("nothing gets lost, no run is unfair"): branch `claude/modest-turing-ltrpp8`, preview at `/preview/`. Independent save review done: **safe after specific fixes** (`SAVE_REVIEW_BATCH2.md`, nine P1). Do not merge before they are fixed or he decides otherwise.
-- **Batch 3** ("By heart: first slice"): branch `claude/batch3-by-heart`, built on batch 2, its own preview at `/preview-b3/`. Not merged. It carries the same nine open findings, because it shares that code.
+- **Live:** `main`, with suggested fingers in the Arcade and the late-note fixes (29 Dec). Nothing from batch 2 or 3 is live. **He likes the game as it is and asked to hold bigger changes: nothing more goes live until he says so.**
+- **The piece he practises is Nuvole Bianche** (Ludovico Einaudi, his own file), no longer All of Me. Not built yet: the road, the free slot and the boss pieces still say All of Me.
+- **What could break, and in what order to fix it:** `TECH_DEBT.md`.
+- **Batch 2** ("nothing gets lost, no run is unfair"): branch `claude/modest-turing-ltrpp8`, preview at `/preview/`. Independent save review done; its nine P1 are fixed and checked on every push (`review-batch2.mjs`).
+- **Batch 3** ("By heart: first slice"): branch `claude/batch3-by-heart`, built on batch 2, its own preview at `/preview-b3/`. Not merged.
 - **His real save and private repo were never touched.**
 - **Tests:** baseline in `QA_LOG.md`. Everything ran in a simulated browser. Nothing on the iPad, nothing with the Alesis.
 - **Guesses to set from his playing:** `HJ`, `HEART_GAPS` and `HEART_KEEP` in `js/heart.js`.
@@ -29,12 +31,8 @@ Keep this short. Updated 23 Dec 2026.
 
 Batch 2's own checklist (pause, AirPods, backup file) is in `SAVE_REVIEW_BATCH2.md`, at the end.
 
-## Next: first the nine save fixes, then batch 4, "By heart: All of Me"
+## Next: his iPad test of batch 2, then batch 4, "By heart: Nuvole Bianche"
 
-Continuation prompt for the fixes:
+Batch 4 starts only after batch 2 is live, or he says otherwise.
 
-> Fix the nine P1 findings in docs/SAVE_REVIEW_BATCH2.md on claude/modest-turing-ltrpp8. Each fix turns its line in tools/fast/review-batch2.mjs from OPEN to fixed and moves that case into test-save.mjs. No redesign. Run the test baseline, publish the preview, merge the result into claude/batch3-by-heart, update the documents and stop. Do not merge to main.
-
-Continuation prompt for batch 4:
-
-> Continue Keys of Aether with batch 4 from docs/AETHER_2_ROADMAP.md, "By heart: All of Me", on a branch from claude/batch3-by-heart. First read docs/PLAYER_FEEDBACK.md and set the By heart thresholds from what he reported. Then let By heart take his own imported file: the game proposes phrases and repeats from the notes, he can correct them, and the ideas come from the song's own chords, left-hand patterns and form. No note or word of his file in the repo. Run the test baseline, publish the preview, update the documents and stop. Do not merge to main.
+> Continue Keys of Aether with batch 4 from docs/AETHER_2_ROADMAP.md, "By heart: Nuvole Bianche", on a branch from claude/batch3-by-heart. First read docs/PLAYER_FEEDBACK.md and set the By heart thresholds from what he reported. Then let By heart take his own imported file: the game proposes phrases and repeats from the notes, he can correct them, and the ideas come from the piece's own chords, left-hand patterns and form. Make Nuvole Bianche the free piece and the end of the road, and keep whatever he has earned on All of Me. No note of his file in the repo. Run the test baseline, publish the preview, update the documents and stop. Do not merge to main.

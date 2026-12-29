@@ -181,10 +181,14 @@ function noteFor(notes, same, beatNow, spb) {
   }
   return due ? [due, (beatNow - due.start) * spb * 1000] : [n, d];
 }
+/* how far ahead the game's own notes are handed to the audio clock, in seconds. A picture that stutters for less
+   than this no longer makes a note late (it was 0.12, and 200 ms stutters were heard) */
+const NOTE_AHEAD = 0.25;
 function startGame(mode, tier, L0) {
   feelStop();
-  const L = L0 || current,
-    tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
+  const L = L0 || current;
+  if (L.fromSong) fingerNotes(L.notes, L.tempo); /* a piece of his own file has no fingers of its own */
+  const tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
     spb = 60 / tempo,
     bar = L.timeSig[0];
   const notes = L.notes.map((n) => ({ ...n, state: 0 })),
@@ -530,7 +534,7 @@ function frame(now) {
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
-      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= 0.12 + outLag()) {
+      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
         /* the listen mode plays each note on the audio clock, a little ahead, timed so the sound reaches the
            speaker as the note reaches the line (the browser's reported output delay is taken off); it used to
            start the sound only once the note had arrived, one frame late plus that delay */
@@ -559,7 +563,7 @@ function frame(now) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
       /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
-      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12 + outLag()) {
+      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
           tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));
@@ -781,8 +785,16 @@ function kbLayers(lay, G) {
 }
 /* Redrawn only when a light changes. A key being played takes the note's colour at its top and glows; the
    next key to be played is tinted at its top only. */
-function kbDraw(lay, G, played, next) {
-  const sig = [lay.W, lay.KH, G.lo, G.hi, JSON.stringify(played), JSON.stringify(next)].join('|');
+function kbDraw(lay, G, played, next, nextF) {
+  const sig = [
+    lay.W,
+    lay.KH,
+    G.lo,
+    G.hi,
+    JSON.stringify(played),
+    JSON.stringify(next),
+    JSON.stringify(nextF),
+  ].join('|');
   if (kb._sig === sig) return;
   kb._sig = sig;
   const { W, KH, ww, bw } = lay,
@@ -860,6 +872,16 @@ function kbDraw(lay, G, played, next) {
     k2.fillStyle = gr;
     if (p) glow(p, shape);
     shape();
+  }
+  /* the finger for the next key, on the key itself: dark on white keys, light on black ones */
+  for (const m in nextF) {
+    const b = isBlack(+m),
+      w = b ? bw : ww;
+    if (w < 9) continue;
+    k2.font = fontT(700, Math.min(b ? 14 : 17, w * 0.8));
+    k2.textAlign = 'center';
+    k2.fillStyle = b ? '#eef2ff' : '#0b1024';
+    k2.fillText(nextF[m], lay.keyX(+m), b ? bh * 0.78 : (bh + lay.seenY) / 2 + 2);
   }
 }
 
@@ -940,6 +962,7 @@ function draw(now) {
   /* the notes, and from them which keys are sounding and which come next */
   const played = {},
     next = {},
+    nextF = {} /* the finger for each key that comes next */,
     probe = window.__koaProbe ? [] : null;
   let nextAt = null;
   if (!blind)
@@ -954,7 +977,10 @@ function draw(now) {
         if (hitNow && a1 > 0) played[n.pitch] = noteCol(n);
         else if (!n.state && (nextAt == null || n.start <= nextAt + 1e-6)) {
           nextAt = n.start;
-          if (!next[n.pitch]) next[n.pitch] = col;
+          if (!next[n.pitch]) {
+            next[n.pitch] = col;
+            if (n.finger) nextF[n.pitch] = n.finger;
+          }
         }
       }
       if (G.hr && G.hr.help > 0) continue; /* by heart: the falling notes are hidden */
@@ -1050,11 +1076,12 @@ function draw(now) {
         g2.globalAlpha = 1;
         g2.globalCompositeOperation = 'source-over';
       }
-      if (!n.state && !any && n.finger && h >= 22) {
+      if (!n.state && !any && n.finger && h >= 13.9) {
+        /* on a very short note the number sits in its middle */
         g2.fillStyle = '#06101c';
         g2.font = fontT(700, 12);
         g2.textAlign = 'center';
-        g2.fillText(n.finger, cxk, yb - 7);
+        g2.fillText(n.finger, cxk, h >= 22 ? yb - 7 : yb - h / 2 + 4.3);
       }
     }
   if (blind) {
@@ -1094,8 +1121,9 @@ function draw(now) {
   if (G.hr && !heartLit(G)) for (const m in next) delete next[m];
   for (const m in played) delete next[m];
   if (nextAt == null || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
+  for (const m in nextF) if (!next[m]) delete nextF[m]; /* no finger where By heart hides the key */
   for (const m in held) if (!played[m] && !next[m] && m >= G.lo && m <= G.hi) next[m] = '#5d6690';
-  kbDraw(lay, G, played, next);
+  kbDraw(lay, G, played, next, nextF);
   if (probe) G._probe = { notes: probe, keyX: lay.keyX, ww, bw: lay.bw, hitY, played, next };
   /* the burst where a sounding note meets the line, stronger for a moment on the hit */
   for (const m in played) {

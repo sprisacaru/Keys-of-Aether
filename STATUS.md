@@ -784,3 +784,24 @@ Checked in a headless browser only. Not checked on the iPad, on the Alesis, or b
 - Fixed on the way: the first key of a piece was never lit in Learn (live today).
 - Tests: new `test-heart.mjs`, `t93`, `t94`; `t60`, `t64`, `t68`, `t71`, `t79` and `test-save.mjs` extended.
 - **Not verified**: anything on the iPad or with the Alesis; every threshold is a guess; a performance needs the cable, not the microphone. **Not built**: By heart for his own All of Me file.
+
+## 29 Dec 2026: the nine save findings fixed (batch 2 branch, held, not live)
+
+- A second restore keeps the fullest earlier state as well as the last one, each with its own button. A second reset never hides the bigger save; the button says how much XP it brings back.
+- Bringing in the same file again keeps corrected hands and speed. A different piece under the same file name becomes a new song.
+- When the device is full, copies the game can make again give way before his progress does.
+- A backup file is noted only once he says it arrived. The menu says when a song is still waiting to be backed up.
+- A correction this device could not store is fetched back from the cloud, not overwritten there. The same song corrected on two devices keeps both.
+- The game open twice joins what the other page stored, songs and removals included.
+- New: `docs/TECH_DEBT.md`. Simulated browser and made-up data only.
+
+## 29 Dec 2026: fingers on every Arcade song, and notes that sounded late
+
+Stefan: Blinding Lights was hard because the Arcade did not say which finger goes where; some notes sounded late; keep the rest as it is. Built on `main` alone: nothing of batch 2 or 3 is in it, and nothing in his save changes.
+
+- **Suggested fingers** (`js/fingers.js`) on every note of every Arcade song, built-in and his own files, on every rung, in Learn, and in the bars of a trouble-spot loop; also on the World 1 stops made from his own file. Worked out when a song is first played, never stored. Each hand is taken over the whole song: comfortable spans, passing the thumb, the thumb on black keys, one finger on two keys running. An easier rung with fewer notes gets its own fingers. Fingers a score already has are kept.
+- **Where he sees them**: on the falling notes (very short ones too), on the next key to play (new, in the Journey as well), on the hand card before a song, which says they are a suggestion, and on the sheet music.
+- **How good they are**: all 13,827 notes of the 22 built-in songs have one, chords never cross fingers. Against the fingers written by hand in the World 1 lessons it agrees on 88%, but its few free numbers were also set with those lessons, so that is not an independent test. G and F major scales come out as taught; C major differs in where the thumb passes. The span table is from published research (Parncutt and others, 1997). No printed fingering of a real piece was compared, and no pianist has looked.
+- **Late notes, three causes found and fixed.** (1) The recordings of the low strings start with soft hammer noise, so bass notes spoke 10 to 18 ms after they were due and high ones 3 to 6; all now speak at 3. (2) When the picture stuttered for more than 120 ms, the game's own notes (Listen, and the sung line or band under a song) were sent too late: 23 of 166, up to 83 ms, on a processor slowed six times; now 250 ms ahead, 0 of 166. (3) A key repeated quickly and pressed a little late was counted for the next note, and a press during a stutter was judged by the old picture; both fixed (the same rules as in batch 2). Also: a repeated note could start with a small jump in loudness.
+- The next key was not lit in Learn when a piece starts on its very first beat. Fixed.
+- Checks: `t95` new, 14 new fast checks. Headless browser only. **Not heard on the iPad or through AirPods, whose own delay the game can only correct with Settings, Sound delay.** Which delay he noticed is not known.

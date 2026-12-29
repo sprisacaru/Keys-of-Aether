@@ -2,7 +2,8 @@
 // checked when it is made and again before it is restored. The cloud-save token is never in it.
 'use strict';
 const BK_V = 1,
-  BK_BEFORE = 'koa_before_restore_v1' /* everything as it was just before the last restore */,
+  BK_BEFORE =
+    'koa_before_restore_v1' /* [{ at, was }]: everything as it was just before a restore, two at most */,
   BK_AT = 'koa_backup_at',
   /* small settings that belong to this device, kept as the text they are stored as */
   BK_DEVICE = ['koa_keylag_v1', 'koa_sndlag_v1', FXKEY, HF_KEY],
@@ -104,6 +105,26 @@ function bkRead(text) {
     return { err: 'This backup does not hold what it says it holds.' };
   return { kind: 'full', at: o.at, data: D, counts };
 }
+const BK_KEEP = 14 * 864e5; /* the copies are as big as his library: they go after two weeks */
+/* the copies kept before a restore, oldest first (it was a single one before 29 Dec 2026) */
+function bkBefores() {
+  let L = null;
+  try {
+    L = JSON.parse(storeRead(BK_BEFORE).text);
+  } catch (e) {}
+  return (Array.isArray(L) ? L : [L]).filter((o) => o && o.was && o.was[KEY] && Date.now() - o.at < BK_KEEP);
+}
+/* keep `was` beside the fullest of the copies already there, so restoring twice never writes over the real state */
+function bkBeforeKeep(was, L) {
+  const size = (o) => Object.values(o.was).join('').length,
+    best = L.slice().sort((a, b) => size(b) - size(a))[0],
+    ok = stSet(BK_BEFORE, JSON.stringify((best ? [best] : []).concat({ at: Date.now(), was })));
+  if (!ok) {
+    delete storeBad[BK_BEFORE];
+    storeSay();
+  }
+  return ok;
+}
 /* nothing here worth keeping: a device that has never been played on */
 const bkEmpty = () =>
   !mySongs.length &&
@@ -123,9 +144,7 @@ function bkApply(B, mode) {
     gone = new Set(myGone),
     full = B.kind === 'full',
     s = bkCopy(B.data.save);
-  if (!empty && !stSet(BK_BEFORE, JSON.stringify({ at: Date.now(), was }))) {
-    delete storeBad[BK_BEFORE];
-    storeSay();
+  if (!empty && !bkBeforeKeep(was, bkBefores())) {
     return 'There is no room on this device to keep a copy of what is here now, so nothing was changed. Save a backup file first, then free some space.';
   }
   /* the songs. One he removed on this device since the backup is brought back under a new number, or the next sync
@@ -196,13 +215,12 @@ function bkDevice(D) {
     if (D[HF_KEY]) localStorage.setItem(HF_KEY, D[HF_KEY]);
   } catch (e) {}
 }
-/* undo the last restore: what is here now is kept in its place, so this can be undone too */
-function bkUndo() {
-  let o = null;
-  try {
-    o = JSON.parse(storeRead(BK_BEFORE).text);
-  } catch (e) {}
-  if (!o || !o.was || !o.was[KEY]) return false;
+/* undo a restore (the last one, or the one whose copy was made at `at`): what is here now is kept in its place, so
+   this can be undone too */
+function bkUndo(at) {
+  const L = bkBefores(),
+    o = at ? L.find((x) => x.at === at) : L[L.length - 1];
+  if (!o) return false;
   const now = {
       [KEY]: JSON.stringify(save),
       [MYKEY]: JSON.stringify(mySongs),
@@ -212,7 +230,13 @@ function bkUndo() {
   if (saveCheck(s)) return false;
   s.resetAt = Date.now(); /* he chose this: it wins over what the cloud picked up from the restore */
   const want = Object.assign({}, o.was, { [KEY]: JSON.stringify(s) });
-  if (!stSet(BK_BEFORE, JSON.stringify({ at: Date.now(), was: now }))) return false;
+  if (
+    !bkBeforeKeep(
+      now,
+      L.filter((x) => x !== o),
+    )
+  )
+    return false;
   for (const k in want)
     if (!stSet(k, want[k])) {
       for (const j in now) stSet(j, now[j]);
@@ -247,6 +271,13 @@ function bkRender() {
     old = localStorage.getItem('koa_save_before_reset');
   } catch (e) {}
   $('btnUndoReset').style.display = old ? '' : 'none';
+  try {
+    const s = JSON.parse(old);
+    $('btnUndoReset').textContent =
+      'Bring back the save from before a reset (' +
+      ((s.xp || 0) + ((s.arcade || {}).xp || 0)).toLocaleString() +
+      ' XP)';
+  } catch (e) {}
   const snap = syncSnaps().pop(),
     us = $('btnUndoSync');
   us.style.display = snap ? '' : 'none';
@@ -257,7 +288,19 @@ function bkRender() {
         : snap.why === 'reset'
           ? 'Bring back the save from before a reset (' + bkWhen(snap.at) + ')'
           : 'Bring back the save from before the last cloud sync that changed it (' + bkWhen(snap.at) + ')';
-  $('btnUndoRestore').style.display = storeRead(BK_BEFORE).text ? '' : 'none';
+  const B = bkBefores(),
+    bkName = (o) => {
+      let n = '';
+      try {
+        n = bkCounts(JSON.parse(o.was[KEY]), JSON.parse(o.was[MYKEY]));
+        n = ': ' + n.xp.toLocaleString() + ' XP, ' + n.songs + ' song' + (n.songs === 1 ? '' : 's');
+      } catch (e) {}
+      return ' (' + bkWhen(o.at) + n + ')';
+    };
+  $('btnUndoRestore').style.display = B.length ? '' : 'none';
+  if (B.length) $('btnUndoRestore').textContent = 'Undo the last restore' + bkName(B[B.length - 1]);
+  $('btnUndoRestore2').style.display = B.length > 1 ? '' : 'none';
+  if (B.length > 1) $('btnUndoRestore2').textContent = 'Go back to before an earlier restore' + bkName(B[0]);
   const D = damaged();
   $('btnDamaged').style.display = D.length ? '' : 'none';
   $('btnDamaged').textContent = 'Copy the unreadable data that was put aside (' + D.length + ')';
@@ -338,7 +381,10 @@ $('btnFile').onclick = () =>
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 60000);
-    bkMade();
+    /* nothing tells the page whether a download arrived, so he does */
+    bkIn = null;
+    $('bkFound').innerHTML =
+      '<p class="small">Can you see the file where your downloads go? It is only noted as a backup once you say so.</p><div class="rowb"><button class="mBtn prim" data-bk="here">Yes, it is there</button></div>';
     bkSay(said + 'If no file called ' + name + ' appears, use Copy as text and paste it into a note.', true);
   });
 $('btnCopy').onclick = () =>
@@ -400,6 +446,11 @@ function bkLook(text) {
 }
 $('bkFound').onclick = (e) => {
   const b = e.target.closest('[data-bk]');
+  if (b && b.dataset.bk === 'here') {
+    bkMade();
+    $('bkFound').innerHTML = '';
+    return bkSay('Noted as your last backup.', true);
+  }
   if (!b || !bkIn) return;
   const err = bkApply(bkIn, b.dataset.bk);
   bkIn = null;
@@ -409,12 +460,14 @@ $('bkFound').onclick = (e) => {
   bkRender();
   bkSay(err || 'Restored. This device now has ' + bkLine(bkCounts(save, mySongs)) + '.', !err);
 };
-$('btnUndoRestore').onclick = () => {
-  const ok = bkUndo();
+function bkUndoTap(at) {
+  const ok = bkUndo(at);
   renderSettings();
   bkRender();
   bkSay(ok ? 'Put back as it was before.' : 'That did not work, and nothing was changed.', ok);
-};
+}
+$('btnUndoRestore').onclick = () => bkUndoTap();
+$('btnUndoRestore2').onclick = () => bkUndoTap((bkBefores()[0] || {}).at);
 $('btnUndoSync').onclick = () => {
   if (!syncUndo()) return;
   $('backupBox').style.display = 'none';
@@ -444,8 +497,12 @@ $('btnDamaged').onclick = async () => {
   );
 };
 storeSay();
-/* the copy kept for "Undo the last restore" is as big as his library: let it go after two weeks */
+/* let copies older than two weeks go */
 try {
-  const o = JSON.parse(localStorage.getItem(BK_BEFORE) || 'null');
-  if (o && Date.now() - o.at > 14 * 864e5) localStorage.removeItem(BK_BEFORE);
+  if (localStorage.getItem(BK_BEFORE) !== null) {
+    const L = bkBefores();
+    if (!L.length) localStorage.removeItem(BK_BEFORE);
+    else if (JSON.stringify(L) !== localStorage.getItem(BK_BEFORE))
+      localStorage.setItem(BK_BEFORE, JSON.stringify(L));
+  }
 } catch (e) {}
