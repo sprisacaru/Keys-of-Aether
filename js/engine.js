@@ -232,7 +232,8 @@ function startGame(mode, tier, L0) {
     sus: [],
     ped: (L.pedal || []).map((s) => ({ a: s[0], b: s[1], j: 0 })),
     ex: { holdN: 0, holdOk: 0, touchN: 0, touchOk: 0, pedN: 0, pedOk: 0 },
-    beat: -bar - 0.001,
+    /* a moment before the count-in, long enough for its first click to reach the speaker on time */
+    beat: -bar - (0.08 + outLag()) / spb,
     two: notes.some((n) => n.hand === 'L'),
     bossy: !!(L.boss || L.heroic || L.final),
     onPress(m, t, src) {
@@ -492,6 +493,8 @@ function lyrDraw(G) {
 function frame(now) {
   if (!game) return;
   const G = game;
+  /* the first picture after a busy tap can carry a time from before the run began */
+  now = Math.max(now, G.last || 0);
   if (G.hold || G.paused) {
     G.last = now;
     draw(now);
@@ -566,7 +569,7 @@ function frame(now) {
           s.j = 2;
           G.ex.pedN++;
         }
-    const count = G.beat < 0 ? Math.ceil(-G.beat) : 0;
+    const count = G.beat < 0 ? Math.min(G.bar, Math.ceil(-G.beat)) : 0;
     /* the run-up after a pause does not use up overdrive */
     const mid = G.arc ? (count ? '' : arcFrame(G, lead ? 0 : adv, now)) : count ? '' : journeyHud(G),
       ready = lead ? leadCount(G) : count;
