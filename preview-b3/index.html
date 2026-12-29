@@ -424,7 +424,7 @@
       <h3>Restore a backup</h3><p class="small">You see what is in it before anything changes. Older backups work too.</p>
       <div class="rowb" style="margin:8px 0"><button class="mBtn" id="btnPick">Choose a backup file</button><input type="file" id="bkFileIn" accept=".json,.txt,application/json,text/plain" style="display:none"></div>
       <textarea id="saveText" placeholder="Or paste a backup here" aria-label="Paste a backup here"></textarea><div class="rowb" style="margin-top:8px"><button class="mBtn" id="btnRestore">Check what I pasted</button></div><div id="bkFound"></div>
-      <div class="rowb" style="margin-top:12px"><button class="ghost" id="btnUndoRestore" style="display:none">Undo the last restore</button><button class="ghost" id="btnDamaged" style="display:none"></button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
+      <div class="rowb" style="margin-top:12px"><button class="ghost" id="btnUndoRestore" style="display:none">Undo the last restore</button><button class="ghost" id="btnUndoRestore2" style="display:none"></button><button class="ghost" id="btnDamaged" style="display:none"></button><button class="ghost" id="btnUndoReset" style="display:none">Bring back the save from before the last reset</button><button class="ghost" id="btnUndoSync" style="display:none">Bring back the save from before the last cloud sync</button></div></div>
     <div class="setRow"><div class="setT"><b>Start again</b><span>Erases progress on this device and in your cloud save. The old save is kept under Backup.</span></div><div class="setBtns"><button class="mBtn" id="btnTest">Connection test</button><button class="mBtn" id="btnReset">Reset progress</button></div></div>
   </div>
 </div>
@@ -598,8 +598,8 @@
 // The game code itself is unchanged. tools/tests/t68.py checks all of this.
 (function () {
   'use strict';
-  var BUILD = 'e206a3c-20261223221233',
-    LABEL = 'Batch 3, By heart, 23 Dec';
+  var BUILD = 'c28deab-20261229234418',
+    LABEL = 'claude/batch3-by-heart, 29 Dec 23:44 UTC';
   var P = 'koa_pv_b3:',
     TOMB = '\u0000koa_pv_removed',
     BIG = 300000;
@@ -7516,6 +7516,7 @@ const DMGKEY =
   GOODKEY = 'koa_save_good_v1'; /* the last save that loaded properly, in case the next one does not */
 const storeBad = {}, // key -> why its last write failed
   storeHeld = {}; // key -> { text, why }: unreadable and not copied yet, so it must not be written over
+const storeLast = {}; // key -> the text this page last read or wrote there: anything else was written by another page
 const storeWarn = { note: '' }; // what to tell him about a save that had to be recovered
 function storeRead(key) {
   try {
@@ -7550,6 +7551,29 @@ function damageFound(key, text, why) {
   window.koaLog('storage', key + ' could not be read: ' + why);
   if (!damageKeep(key, text, why)) storeHeld[key] = { text, why };
 }
+/* what another page of the game has stored under key since this one last looked, or null */
+function storeForeign(key) {
+  const t = storeRead(key).text;
+  return t === null || storeLast[key] === undefined || t === storeLast[key] ? null : t;
+}
+/* No room: give up spare copies, one at a time, before refusing his progress. Only copies that can be made again or
+   that a sync made by itself: never one kept for a reset, a restore or an undo. True if something was let go. */
+function storeRoom() {
+  try {
+    if (localStorage.getItem(GOODKEY) !== null) {
+      localStorage.removeItem(GOODKEY);
+      return true;
+    }
+    const L = JSON.parse(localStorage.getItem('koa_save_before_sync') || '[]'),
+      i = L.findIndex((x) => x && x.why === 'sync');
+    if (i < 0) return false;
+    L.splice(i, 1);
+    localStorage.setItem('koa_save_before_sync', JSON.stringify(L));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 /* write, then read it back. False, with a notice on screen, if the device did not keep it. */
 function stSet(key, text) {
   const H = storeHeld[key];
@@ -7559,16 +7583,22 @@ function stSet(key, text) {
     else why = 'the old copy could not be read and there is no room to keep it';
   }
   if (!why)
-    try {
-      localStorage.setItem(key, text);
-      if (localStorage.getItem(key) !== text) why = 'the device did not keep what was written';
-    } catch (e) {
-      why = (e && e.message) || 'the device refused';
-    }
+    do {
+      why = '';
+      try {
+        localStorage.setItem(key, text);
+        if (localStorage.getItem(key) !== text) why = 'the device did not keep what was written';
+      } catch (e) {
+        why = (e && e.message) || 'the device refused';
+      }
+    } while (why && (key === KEY || key === 'koa_songs_v1') && storeRoom());
   if (why) {
     if (storeBad[key] !== why) window.koaLog('storage', key + ' was not stored: ' + why);
     storeBad[key] = why;
-  } else delete storeBad[key];
+  } else {
+    delete storeBad[key];
+    storeLast[key] = text;
+  }
   storeSay();
   return !why;
 }
@@ -7680,6 +7710,7 @@ function saveLoad() {
     const g = JSON.parse(G.text);
     if (g && !saveCheck(g)) good = g;
   } catch (e) {}
+  if (R.text !== null && R.text !== undefined) storeLast[KEY] = R.text;
   if (R.fail) {
     saveUnread = true;
     why = R.fail;
@@ -7739,6 +7770,13 @@ function saveWrite() {
       else save = mergeSaves(save, s);
     }
   }
+  /* the game is open twice (two tabs, two windows): join what the other one stored, never write over it */
+  const other = storeForeign(KEY);
+  if (other !== null)
+    try {
+      const s = JSON.parse(other);
+      if (!saveCheck(s)) save = mergeSaves(save, s);
+    } catch (e) {}
   const why = saveCheck(JSON.parse(JSON.stringify(save)));
   if (why) {
     /* a mistake in the game itself: keep the sound copy on the device rather than write a broken one over it */
@@ -8008,7 +8046,15 @@ function saveStatus() {
     };
   if (!cloud) return { k: 'local', t: 'Saved on this device only' };
   if (cloudOk === false) return { k: 'fail', t: 'Saved on this device · backup failed, will try again' };
-  if (cloudOk === true && cloudRev === saveRev) return { k: 'ok', t: 'Backed up ' + cloudAt };
+  if (cloudOk === true && cloudRev === saveRev) {
+    const n = songsPend();
+    return n
+      ? {
+          k: 'wait',
+          t: 'Progress backed up ' + cloudAt + ' · ' + n + ' song' + (n === 1 ? '' : 's') + ' waiting',
+        }
+      : { k: 'ok', t: 'Backed up ' + cloudAt };
+  }
   return {
     k: 'wait',
     t: cloudOk === null ? 'Cloud save on · checking…' : 'Saved on this device · backing up…',
@@ -8450,6 +8496,19 @@ const SND = {
 };
 const SMP = {};
 let smpAsked = false;
+/* Where a recording's note really begins, in seconds. The low strings start with 10 to 18 ms of soft hammer noise
+   before the note speaks, the high ones with 3 to 6, so bass notes used to sound late against the tune. All are now
+   started from the same point: just before the sound reaches a tenth of its peak. */
+function smpOnset(d, rate) {
+  let first = 0,
+    pk = 0;
+  while (first < d.length && Math.abs(d[first]) < 0.004) first++;
+  const end = Math.min(d.length, first + Math.round(rate * 0.5));
+  for (let i = first; i < end; i++) pk = Math.max(pk, Math.abs(d[i]));
+  let i = first;
+  while (i < end && Math.abs(d[i]) < pk * 0.1) i++;
+  return Math.max(0, i / rate - 0.003);
+}
 function loadSamples() {
   const S = window.KOA_SAMPLES;
   if (smpAsked || !S || !ctx) return;
@@ -8463,9 +8522,7 @@ function loadSamples() {
         u.buffer,
         (buf) => {
           const d = buf.getChannelData(0);
-          let i = 0;
-          while (i < d.length && Math.abs(d[i]) < 0.004) i++;
-          SMP[k] = { buf, off: Math.max(0, i / buf.sampleRate - 0.003) };
+          SMP[k] = { buf, off: smpOnset(d, buf.sampleRate) };
         },
         () => {},
       );
@@ -8498,12 +8555,13 @@ function tone(m, vel, dur, exact, at) {
       src.connect(lp);
       lp.connect(g);
       g.connect(master);
-      g.gain.setValueAtTime(v, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(v, now + 0.002); /* no click from starting inside the recording */
       g.gain.setValueAtTime(v, now + fadeAt);
       g.gain.exponentialRampToValueAtTime(0.0008, now + hold);
       src.start(now, S.off);
       src.stop(now + hold + 0.05);
-      voices[m] = { g, oscs: [src] };
+      voices[m] = { g, oscs: [src], t: now, v };
       return;
     }
   }
@@ -8534,7 +8592,7 @@ function tone(m, vel, dur, exact, at) {
   g.gain.exponentialRampToValueAtTime(v * 0.35, now + Math.min(0.25, decay * 0.5));
   g.gain.exponentialRampToValueAtTime(0.0008, now + decay);
   oscs.forEach((o) => o.stop(now + decay + 0.05));
-  voices[m] = { g, oscs };
+  voices[m] = { g, oscs, t: now, v };
 }
 function stopTone(m, hard, at) {
   const vc = voices[m];
@@ -8544,7 +8602,8 @@ function stopTone(m, hard, at) {
     rel = hard ? 0.03 : 0.2;
   try {
     vc.g.gain.cancelScheduledValues(now);
-    vc.g.gain.setValueAtTime(Math.max(vc.g.gain.value, 0.0008), now);
+    /* a note still waiting on the audio clock has no level of its own yet: use the one it will have */
+    vc.g.gain.setValueAtTime(vc.t > ctx.currentTime ? vc.v : Math.max(vc.g.gain.value, 0.0008), now);
     vc.g.gain.exponentialRampToValueAtTime(0.0005, now + rel);
     vc.oscs.forEach((o) => o.stop(now + rel + 0.02));
   } catch (e) {}
@@ -9829,17 +9888,19 @@ $('btnTest').onclick = () => {
       return;
     }
     armed = 0;
-    /* Keep the save first; without that there is no reset. A second reset must not push out a copy that holds
-       something: an empty save never replaces it, and one with progress goes to the other kept copies. */
+    /* Keep the save first; without that there is no reset. The copy with the most in it keeps this place, where a
+       button leads to it; a smaller one goes to the other kept copies, and an empty one is not kept. */
     let had = null;
     try {
       had = JSON.parse(localStorage.getItem('koa_save_before_reset'));
     } catch (e) {}
     const bare = (s) => !s || (!s.xp && !Object.keys(s.lessons || {}).length && !((s.arcade || {}).xp > 0)),
+      worth = (s) => (bare(s) ? 0 : (s.xp || 0) + ((s.arcade || {}).xp || 0)),
       kept =
-        (bare(save) && !bare(had)) ||
-        ((bare(had) || syncSnapKeep(JSON.stringify(had), 'reset')) &&
-          stSet('koa_save_before_reset', JSON.stringify(save)));
+        worth(had) > worth(save)
+          ? bare(save) || syncSnapKeep(JSON.stringify(save), 'reset')
+          : (bare(had) || syncSnapKeep(JSON.stringify(had), 'reset')) &&
+            stSet('koa_save_before_reset', JSON.stringify(save));
     if (!kept) {
       delete storeBad.koa_save_before_reset;
       $('micNote').textContent =
@@ -12791,10 +12852,14 @@ function noteFor(notes, same, beatNow, spb) {
   }
   return due ? [due, (beatNow - due.start) * spb * 1000] : [n, d];
 }
+/* how far ahead the game's own notes are handed to the audio clock, in seconds. A picture that stutters for less
+   than this no longer makes a note late (it was 0.12, and 200 ms stutters were heard) */
+const NOTE_AHEAD = 0.25;
 function startGame(mode, tier, L0) {
   feelStop();
-  const L = L0 || current,
-    tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
+  const L = L0 || current;
+  if (L.fromSong) fingerNotes(L.notes, L.tempo); /* a piece of his own file has no fingers of its own */
+  const tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
     spb = 60 / tempo,
     bar = L.timeSig[0];
   const notes = L.notes.map((n) => ({ ...n, state: 0 })),
@@ -12838,7 +12903,8 @@ function startGame(mode, tier, L0) {
     sus: [],
     ped: (L.pedal || []).map((s) => ({ a: s[0], b: s[1], j: 0 })),
     ex: { holdN: 0, holdOk: 0, touchN: 0, touchOk: 0, pedN: 0, pedOk: 0 },
-    beat: -bar - 0.001,
+    /* a moment before the count-in, long enough for its first click to reach the speaker on time */
+    beat: -bar - (0.08 + outLag()) / spb,
     two: notes.some((n) => n.hand === 'L'),
     bossy: !!(L.boss || L.heroic || L.final),
     onPress(m, t, src) {
@@ -13108,6 +13174,8 @@ function lyrDraw(G) {
 function frame(now) {
   if (!game) return;
   const G = game;
+  /* the first picture after a busy tap can carry a time from before the run began */
+  now = Math.max(now, G.last || 0);
   if (G.hold || G.paused) {
     G.last = now;
     draw(now);
@@ -13140,7 +13208,7 @@ function frame(now) {
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
-      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= 0.12 + outLag()) {
+      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
         /* the listen mode plays each note on the audio clock, a little ahead, timed so the sound reaches the
            speaker as the note reaches the line (the browser's reported output delay is taken off); it used to
            start the sound only once the note had arrived, one frame late plus that delay */
@@ -13169,7 +13237,7 @@ function frame(now) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
       /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
-      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12 + outLag()) {
+      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
           tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));
@@ -13182,7 +13250,7 @@ function frame(now) {
           s.j = 2;
           G.ex.pedN++;
         }
-    const count = G.beat < 0 ? Math.ceil(-G.beat) : 0;
+    const count = G.beat < 0 ? Math.min(G.bar, Math.ceil(-G.beat)) : 0;
     /* the run-up after a pause does not use up overdrive */
     const mid = G.arc ? (count ? '' : arcFrame(G, lead ? 0 : adv, now)) : count ? '' : journeyHud(G),
       ready = lead ? leadCount(G) : count;
@@ -13391,8 +13459,16 @@ function kbLayers(lay, G) {
 }
 /* Redrawn only when a light changes. A key being played takes the note's colour at its top and glows; the
    next key to be played is tinted at its top only. */
-function kbDraw(lay, G, played, next) {
-  const sig = [lay.W, lay.KH, G.lo, G.hi, JSON.stringify(played), JSON.stringify(next)].join('|');
+function kbDraw(lay, G, played, next, nextF) {
+  const sig = [
+    lay.W,
+    lay.KH,
+    G.lo,
+    G.hi,
+    JSON.stringify(played),
+    JSON.stringify(next),
+    JSON.stringify(nextF),
+  ].join('|');
   if (kb._sig === sig) return;
   kb._sig = sig;
   const { W, KH, ww, bw } = lay,
@@ -13470,6 +13546,16 @@ function kbDraw(lay, G, played, next) {
     k2.fillStyle = gr;
     if (p) glow(p, shape);
     shape();
+  }
+  /* the finger for the next key, on the key itself: dark on white keys, light on black ones */
+  for (const m in nextF) {
+    const b = isBlack(+m),
+      w = b ? bw : ww;
+    if (w < 9) continue;
+    k2.font = fontT(700, Math.min(b ? 14 : 17, w * 0.8));
+    k2.textAlign = 'center';
+    k2.fillStyle = b ? '#eef2ff' : '#0b1024';
+    k2.fillText(nextF[m], lay.keyX(+m), b ? bh * 0.78 : (bh + lay.seenY) / 2 + 2);
   }
 }
 
@@ -13550,6 +13636,7 @@ function draw(now) {
   /* the notes, and from them which keys are sounding and which come next */
   const played = {},
     next = {},
+    nextF = {} /* the finger for each key that comes next */,
     probe = window.__koaProbe ? [] : null;
   let nextAt = null;
   if (!blind)
@@ -13564,7 +13651,10 @@ function draw(now) {
         if (hitNow && a1 > 0) played[n.pitch] = noteCol(n);
         else if (!n.state && (nextAt == null || n.start <= nextAt + 1e-6)) {
           nextAt = n.start;
-          if (!next[n.pitch]) next[n.pitch] = col;
+          if (!next[n.pitch]) {
+            next[n.pitch] = col;
+            if (n.finger) nextF[n.pitch] = n.finger;
+          }
         }
       }
       if (G.hr && G.hr.help > 0) continue; /* by heart: the falling notes are hidden */
@@ -13660,11 +13750,12 @@ function draw(now) {
         g2.globalAlpha = 1;
         g2.globalCompositeOperation = 'source-over';
       }
-      if (!n.state && !any && n.finger && h >= 22) {
+      if (!n.state && !any && n.finger && h >= 13.9) {
+        /* on a very short note the number sits in its middle */
         g2.fillStyle = '#06101c';
         g2.font = fontT(700, 12);
         g2.textAlign = 'center';
-        g2.fillText(n.finger, cxk, yb - 7);
+        g2.fillText(n.finger, cxk, h >= 22 ? yb - 7 : yb - h / 2 + 4.3);
       }
     }
   if (blind) {
@@ -13704,8 +13795,9 @@ function draw(now) {
   if (G.hr && !heartLit(G)) for (const m in next) delete next[m];
   for (const m in played) delete next[m];
   if (nextAt == null || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
+  for (const m in nextF) if (!next[m]) delete nextF[m]; /* no finger where By heart hides the key */
   for (const m in held) if (!played[m] && !next[m] && m >= G.lo && m <= G.hi) next[m] = '#5d6690';
-  kbDraw(lay, G, played, next);
+  kbDraw(lay, G, played, next, nextF);
   if (probe) G._probe = { notes: probe, keyX: lay.keyX, ww, bw: lay.bw, hitY, played, next };
   /* the burst where a sounding note meets the line, stronger for a moment on the hit */
   for (const m in played) {
@@ -14790,14 +14882,19 @@ function handCard(G, mode, tier) {
         ps = hn.map((n) => n.pitch),
         lo = Math.min(...ps),
         hi = Math.max(...ps),
-        th = hn.find((n) => n.finger === 1);
-      return `<b>${nm}:</b> starts on ${noteName(f.pitch)}${f.finger ? ' with ' + (f.finger === 1 ? 'the thumb' : FING[f.finger]) : ''}. Plays from ${noteName(lo)} up to ${noteName(hi)}${th ? ', thumb on ' + noteName(th.pitch) : ''}.`;
+        ths = [...new Set(hn.filter((n) => n.finger === 1).map((n) => n.pitch))],
+        th = ths.length === 1; /* a hand that moves has its thumb in many places */
+      return `<b>${nm}:</b> starts on ${noteName(f.pitch)}${f.finger ? ' with ' + (f.finger === 1 ? 'the thumb' : FING[f.finger]) : ''}. Plays from ${noteName(lo)} up to ${noteName(hi)}${th ? ', thumb on ' + noteName(ths[0]) : ''}.`;
     });
   $('hcKick').textContent =
     'BEFORE YOU START · ' +
     (G.L.title || '').toUpperCase() +
     (d >= 0 ? ' (' + DIFFSUB[d].replace('both hands · slow', 'both hands · slow speed') + ')' : '');
-  $('hcText').innerHTML = lines.join('<br>');
+  $('hcText').innerHTML =
+    lines.join('<br>') +
+    (d >= 0 && ns.some((n) => n.finger)
+      ? '<br><span style="color:var(--quiet)">The numbers on the notes are fingers, 1 for the thumb to 5 for the little finger. They are a suggestion: if another finger feels better, use it.</span>'
+      : '');
   const blacks = [...new Set(ns.filter((n) => isBlack(n.pitch)).map((n) => n.pitch % 12))].map((pc) =>
     noteName(pc + 12).replace(/\d+$/, ''),
   );
@@ -14829,7 +14926,9 @@ function handCard(G, mode, tier) {
   }
   const first = {};
   hands.forEach(([h]) => {
-    first[ns.find((n) => n.hand === h).pitch] = 1;
+    const f = ns.find((n) => n.hand === h);
+    first[f.pitch] = 1;
+    use[f.pitch].f = f.finger || 0; /* where the hand starts is always numbered */
   });
   const colOf = (u) => (u.h === 'L' ? G.pal[1] : G.pal[0]);
   wk.forEach((m, i) => {
@@ -15026,6 +15125,240 @@ function touchStreak() {
 }
 let lastReps = 'wait';
 </script>
+<script>// Suggested fingers for songs whose score has none: his own files, and most of the built-in Arcade songs.
+// A suggestion, never "the right fingering": hands differ, and a teacher or a printed score wins.
+//
+// How: each hand is worked out by itself, over the whole song at once. For every note or chord all sensible fingers
+// are tried, and the cheapest way through the song is kept. What costs: spans between two fingers that are tighter or
+// wider than a hand likes (the table is from Parncutt and others, 1997, "An ergonomic model of keyboard fingering"),
+// passing the thumb, the thumb or little finger on a black key, the weak fingers, the same finger on two different
+// keys in a row, and changing finger on a repeated key. A finger that is still holding a key is not free.
+// The left hand is the same thing in a mirror.
+'use strict';
+/* semitones from the lower-numbered finger to the higher: possible, comfortable, relaxed; relaxed, comfortable, possible */
+const SPAN = {
+  12: [-5, -3, 1, 5, 8, 10],
+  13: [-4, -2, 3, 7, 10, 12],
+  14: [-3, -1, 5, 9, 12, 14],
+  15: [-1, 1, 7, 10, 13, 15],
+  23: [1, 1, 1, 2, 3, 5],
+  24: [1, 1, 3, 4, 5, 7],
+  25: [2, 2, 5, 6, 8, 10],
+  34: [1, 1, 1, 2, 2, 4],
+  35: [1, 1, 3, 4, 5, 7],
+  45: [1, 1, 1, 2, 3, 5],
+};
+const fgBlack = (p) => [1, 3, 6, 8, 10].includes(((p % 12) + 12) % 12);
+/* how far finger a on key p and finger b on key q are from comfortable. dir 1: right hand, -1: left */
+function fgSpan(a, p, b, q, dir) {
+  if (a > b) return fgSpan(b, q, a, p, dir);
+  const d = (q - p) * dir,
+    T = SPAN[a * 10 + b],
+    k = a === 1 ? 1 : 2;
+  let c = 0;
+  if (d > T[3]) c += (d - T[3]) * k;
+  if (d > T[4]) c += (d - T[4]) * 2;
+  if (d > T[5]) c += 10;
+  if (d < T[2]) c += (T[2] - d) * k;
+  if (d < T[1]) c += (T[1] - d) * 2;
+  if (d < T[0]) c += 10;
+  return c;
+}
+/* every rising choice of k fingers out of five */
+const fgPick = [[], [], [], [], [], []];
+for (let m = 1; m < 32; m++) {
+  const f = [1, 2, 3, 4, 5].filter((x) => m & (1 << (x - 1)));
+  fgPick[f.length].push(f);
+}
+/* one hand. ns: its notes (pitch, start, len, finger if known). spb: seconds a beat. Returns the fingers in the same order */
+function fingerHand(ns, dir, spb) {
+  const out = ns.map((n) => n.finger || 0),
+    idx = ns.map((n, i) => i).sort((a, b) => ns[a].start - ns[b].start || (ns[a].pitch - ns[b].pitch) * dir),
+    ev = [];
+  let on = []; /* notes still held down */
+  for (let i = 0; i < idx.length;) {
+    const at = ns[idx[i]].start,
+      now = [];
+    while (i < idx.length && ns[idx[i]].start - at < 0.02) now.push(idx[i++]);
+    const lo = Math.min(...now.map((j) => ns[j].pitch)),
+      hi = Math.max(...now.map((j) => ns[j].pitch));
+    /* a note counts as held only if one hand could really hold it: longer notes in files are often the pedal */
+    on = on.filter((j) => {
+      const n = ns[j],
+        left = n.start + n.len - at;
+      return (
+        left > 0.12 &&
+        left > n.len * 0.2 &&
+        Math.max(hi, n.pitch) - Math.min(lo, n.pitch) <= 12 &&
+        !now.some((k) => ns[k].pitch === n.pitch)
+      );
+    });
+    let all = now.concat(on);
+    if (now.length > 5) all = now.slice(0, 0);
+    while (all.length > 5) all.splice(now.length, 1); /* more than a hand: let the oldest go */
+    all.sort((a, b) => (ns[a].pitch - ns[b].pitch) * dir);
+    if (all.length) ev.push({ at, all, now: new Set(now) });
+    on = now.length > 5 ? [] : all.slice();
+  }
+  if (!ev.length) return out;
+  /* the cost of each choice by itself */
+  ev.forEach((e) => {
+    const P = (e.p = e.all.map((j) => ns[j].pitch));
+    e.st = fgPick[P.length];
+    e.own = e.st.map((F) => {
+      let c = 0;
+      F.forEach((f, i) => {
+        const n = ns[e.all[i]];
+        if (n.finger && n.finger !== f) c += 60; /* the score says otherwise */
+        if (!e.now.has(e.all[i])) return;
+        const b = fgBlack(P[i]);
+        c += f === 4 ? 0.3 : f === 5 ? 0.1 : f === 1 ? 0.2 : 0;
+        if (b && f === 1) c += P.length > 1 ? 1 : 2;
+        if (b && f === 5) c += 0.6;
+        for (let k = 0; k < i; k++) {
+          const x = fgSpan(F[k], P[k], f, P[i], dir);
+          c += x * (k === i - 1 ? 1.2 : 0.7);
+        }
+      });
+      return c;
+    });
+  });
+  /* the cost of going from one to the next */
+  const step = (A, F, B, H, ease) => {
+    let c = 0,
+      sum = 0,
+      n = 0;
+    for (let i = 0; i < F.length; i++)
+      for (let k = 0; k < H.length; k++) {
+        const same = A.all[i] === B.all[k],
+          p = A.p[i],
+          q = B.p[k];
+        if (same) {
+          if (F[i] !== H[k]) c += 40; /* a held key keeps its finger */
+          continue;
+        }
+        if (!B.now.has(B.all[k])) continue;
+        const w =
+          F.length > 1 && H.length > 1 && i !== k
+            ? 0.1
+            : 1; /* chord to chord: each finger's own move matters most */
+        n += w;
+        let x;
+        if (p === q) x = F[i] === H[k] ? 0 : 3;
+        else if (F[i] === H[k])
+          x =
+            F.length > 1 && H.length > 1
+              ? 1 + Math.abs(p - q) * 0.25
+              : 8 + Math.min(4, Math.abs(p - q) * 0.4);
+        else {
+          const up = (q - p) * dir > 0,
+            o = Math.max(F[i], H[k]);
+          if (F[i] === 1 ? !up : H[k] === 1 && up) {
+            /* the thumb goes under, or a finger over it: easiest with the third or fourth finger, by a step */
+            x = [0, 0, 6, 4, 5, 12][o] + Math.max(0, Math.abs(p - q) - 2) * 0.8;
+            if (fgBlack(F[i] === 1 ? p : q)) x += 3;
+          } else x = fgSpan(F[i], p, H[k], q, dir);
+          if ((F[i] === 3 && H[k] === 4) || (F[i] === 4 && H[k] === 3)) x += 0.4;
+        }
+        sum += Math.min(14, x) * ease * w;
+      }
+    return c + (n ? (sum / n) * (n > 1 ? 1.5 : 1) : 0);
+  };
+  /* best way to be in state (previous choice, this choice) */
+  const back = [];
+  let S = ev[0].own.map((c) => [c]); /* S[now][before] */
+  for (let i = 1; i < ev.length; i++) {
+    const A = ev[i - 1],
+      B = ev[i],
+      Z = i > 1 ? ev[i - 2] : null,
+      end = Math.max(...A.all.map((j) => ns[j].start + ns[j].len)),
+      rest = Math.max(0, B.at - end) * spb,
+      ease = 1 / (1 + 3 * rest),
+      quick = Z && (B.at - Z.at) * spb < 1.2 && Z.p.length === 1 && A.p.length === 1 && B.p.length === 1,
+      T = B.st.map((H, h) => {
+        const row = [];
+        A.st.forEach((F, f) => {
+          const s = step(A, F, B, H, ease);
+          let best = 1e9,
+            from = 0;
+          S[f].forEach((v, z) => {
+            let c = v;
+            if (quick) {
+              const x = Z.st[z][0],
+                p = Z.p[0],
+                q = B.p[0];
+              if (p === q) c += x === H[0] ? 0 : 2;
+              else if (x === H[0]) c += x === 1 ? 3 : 1.5;
+              else c += Math.min(4, fgSpan(x, p, H[0], q, dir) * 0.3);
+            }
+            if (c < best) {
+              best = c;
+              from = z;
+            }
+          });
+          row.push([best + s + B.own[h], from]);
+        });
+        return row;
+      });
+    back.push(T.map((r) => r.map((x) => x[1])));
+    S = T.map((r) => r.map((x) => x[0]));
+  }
+  let b = [0, 0],
+    v = 1e12;
+  S.forEach((r, h) =>
+    r.forEach((c, f) => {
+      if (c < v) {
+        v = c;
+        b = [h, f];
+      }
+    }),
+  );
+  for (let i = ev.length - 1; i >= 0; i--) {
+    ev[i].st[b[0]].forEach((f, k) => {
+      if (ev[i].now.has(ev[i].all[k])) out[ev[i].all[k]] = f;
+    });
+    if (i > 0) b = [b[1], i > 1 ? back[i - 1][b[0]][b[1]] : 0];
+  }
+  return out;
+}
+/* give every note of a list its finger, in place. Fingers already in the score are kept */
+function fingerNotes(notes, tempo) {
+  for (const h of ['R', 'L']) {
+    const ns = notes.filter((n) => (n.hand === 'L') === (h === 'L') && typeof n.pitch === 'number');
+    if (!ns.length || ns.every((n) => n.finger)) continue;
+    fingerHand(ns, h === 'L' ? -1 : 1, 60 / (tempo || 90)).forEach((f, i) => (ns[i].finger = f));
+  }
+  return notes;
+}
+/* An Arcade song, worked out once per visit, when it is first played, and never stored. An easier rung with the same
+   notes takes the same fingers. One that leaves notes out is worked out for itself: the top line of a run of octaves
+   would otherwise be all little finger. */
+function fingerSong(s) {
+  if (s._fg) return s;
+  s._fg = true;
+  try {
+    const full = s.levels[2],
+      key = (n) => n.hand + n.pitch + '@' + n.start;
+    fingerNotes(full.notes, full.tempo);
+    const at = new Map(full.notes.map((n) => [key(n), n.finger]));
+    s.levels.forEach((L) => {
+      if (!L || L === full) return;
+      for (const h of ['R', 'L']) {
+        const ns = L.notes.filter((n) => n.hand === h);
+        if (ns.length === full.notes.filter((n) => n.hand === h).length && ns.every((n) => at.has(key(n))))
+          ns.forEach((n) => (n.finger = at.get(key(n))));
+      }
+      /* notes shared with the full score are copied first, so a rung never changes the full score's own numbers */
+      const own = L.notes.map((n) => Object.assign({}, n));
+      fingerNotes(own, L.tempo);
+      L.notes = own;
+    });
+  } catch (e) {
+    window.koaLog('fingers', e && e.message);
+  }
+  return s;
+}
+</script>
 <script>// Songs: the built-in list and the five rungs, the player's own files (kept on the device), song sync, difficulty and prices.
 'use strict';
 /* ================= ARCADE: songs, score, stars. No lessons here. ================= */
@@ -15134,6 +15467,7 @@ const IMP = window.KOA_IMPORT,
 function listLoad(key) {
   const R = storeRead(key);
   if (R.text === null) return [];
+  storeLast[key] = R.text;
   try {
     const L = JSON.parse(R.text);
     if (Array.isArray(L)) return L;
@@ -15250,7 +15584,24 @@ function myLoad() {
       }
     });
 }
-const myStore = () => stSet(MYKEY, JSON.stringify(mySongs));
+/* when a song was last changed: always later than the version it replaces, whatever this device's clock says */
+const songStamp = (P) => Math.max(Date.now(), (P.m || 0) + 1, ((songSha[P.id] || {}).m || 0) + 1);
+function myStore() {
+  /* the game is open twice: songs the other page brought in or changed since are joined, not written over */
+  const other = storeForeign(MYKEY);
+  if (other !== null)
+    try {
+      const gone = new Set(myGone.concat(JSON.parse(storeRead('koa_songs_gone').text || '[]')));
+      myGone = [...gone]; /* a song removed there is removed here too */
+      mySongs = mySongs.filter((x) => !gone.has(x.id));
+      JSON.parse(other).forEach((x) => {
+        const i = mySongs.findIndex((y) => y.id === x.id);
+        if (i < 0 && !gone.has(x.id)) mySongs.push(x);
+        else if (i >= 0 && (x.m || 0) > (mySongs[i].m || 0)) mySongs[i] = x;
+      });
+    } catch (e) {}
+  return stSet(MYKEY, JSON.stringify(mySongs));
+}
 /* with cloud save on, the songs travel between the player's devices in a second file, songs.json, in the same repo: only while that repo is private */
 let myGone = listLoad('koa_songs_gone'),
   songsBusy = false,
@@ -15277,7 +15628,7 @@ const songSame = (a, b) =>
   a.title === b.title && a.tempo === b.tempo && a.ver === b.ver && saveText(a.n) === saveText(b.n);
 /* Bring downloaded songs and removals into the library as it is NOW. It runs in one go, with nothing awaited, so a
    song brought in, renamed or corrected while the download was running is never dropped. A song edited here since the
-   last sync, and newer in the cloud, keeps both: the edit stays as a second version. Returns false if this device
+   last sync, and changed in the cloud too, keeps both, whichever is newer: the other one stays as a second version. Returns false if this device
    would not store the result (then nothing changes). */
 function songsJoin(incoming) {
   const keep = mySongs,
@@ -15288,18 +15639,31 @@ function songsJoin(incoming) {
     if (gone.has(x.id)) continue;
     const i = out.findIndex((y) => y.id === x.id),
       mine = out[i],
-      known = songSha[x.id];
-    if (!mine) out.push(x);
-    else if ((x.m || 0) < (mine.m || 0) || JSON.stringify(x) === JSON.stringify(mine)) continue;
-    else {
-      if (known && known.m !== -1 && known.m !== (mine.m || 0) && !songSame(mine, x))
+      known = songSha[x.id],
+      /* both sides changed it since they last agreed. (Older here than the agreed one is not a change: this device
+         refused to store it) */
+      both =
+        mine &&
+        known &&
+        known.m !== -1 &&
+        (mine.m || 0) > known.m &&
+        (x.m || 0) !== known.m &&
+        !songSame(mine, x),
+      second = (y, tag) =>
         out.push(
-          Object.assign(JSON.parse(JSON.stringify(mine)), {
+          Object.assign(JSON.parse(JSON.stringify(y)), {
             id: songId(),
-            ver: ((mine.ver || 'Version') + ' · edited here').slice(0, 30),
-            src: Object.assign({}, mine.src, { file: '' }),
+            ver: ((y.ver || 'Version') + tag).slice(0, 30),
+            src: Object.assign({}, y.src, { file: '' }),
           }),
         );
+    if (!mine) out.push(x);
+    else if (JSON.stringify(x) === JSON.stringify(mine)) continue;
+    else if ((x.m || 0) < (mine.m || 0)) {
+      if (!both) continue;
+      second(x, ' · other device');
+    } else {
+      if (both) second(mine, ' · edited here');
       out[i] = x;
     }
     ch = true;
@@ -15424,7 +15788,14 @@ async function songsSync(again) {
         continue;
       }
       const known = songSha[id];
-      if (known && known.sha === remote[id] && mySongs.some((x) => x.id === id)) continue;
+      /* the same copy as last time, and this device has it: nothing to fetch. An older one here than the one agreed
+         on means the device refused to store the newer: fetch that, never send the old one back over it */
+      if (
+        known &&
+        known.sha === remote[id] &&
+        mySongs.some((x) => x.id === id && (x.m || 0) >= (known.m || 0))
+      )
+        continue;
       const f = await getJson('songs/' + id + '.json');
       if (!f) continue;
       if (!songGood(f.data) || f.data.id !== id) {
@@ -15960,7 +16331,7 @@ function startArcade(id, d, listen) {
     toast(TIERS[myTier(s)].name + ' is not open yet: earn more stars');
     return;
   }
-  const lv = arcLv(s, listen && s.mine ? 3 : d);
+  const lv = arcLv(fingerSong(s), listen && s.mine ? 3 : d);
   current = null;
   startGame(listen ? 'listen' : 'perform', null, {
     id: 'arc-' + id,
@@ -16199,7 +16570,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
       if (t) P.title = t;
       P.ver = $('renV').value.trim();
       if (sp >= 30 && sp <= 600) P.tempo = sp;
-      P.m = Date.now();
+      P.m = songStamp(P);
       if (!myStore()) toast('This device did not store the change. It is only on screen for now.');
       myLoad();
     }
@@ -16262,6 +16633,15 @@ const readFile = (f) =>
     rd.onerror = () => rej(new Error('could not be opened'));
     rd.readAsArrayBuffer(f);
   });
+/* the same notes at the same moments, whoever plays them */
+const impSame = (a, b) => {
+  const k = (x) =>
+    x.n
+      .map((n) => n[0] + '@' + n[1])
+      .sort()
+      .join();
+  return k(a) === k(b);
+};
 async function impMany(files) {
   /* several files at once: each is filed with the game's own guess, no check screen */
   const added = [],
@@ -16281,22 +16661,29 @@ async function impMany(files) {
           at: Date.now() + added.length,
           id: 'my-' + (Date.now() + added.length).toString(36) + Math.random().toString(36).slice(2, 5),
         });
-      const was = mySongs.findIndex((x) => x.src && x.src.file === f.name);
+      /* The same file again: the song is refreshed, and his own corrections (hands, speed, names) stay. A different
+         piece in a file of the same name is a new song. */
+      const N = IMP.pack(S),
+        was = mySongs.findIndex((x) => x.src && x.src.file === f.name && impSame(x, N));
       if (was >= 0) {
         const O = mySongs[was],
-          N = IMP.pack(S);
+          hand = new Map(O.n.map((a) => [a[0] + '@' + a[1], a[3]]));
+        N.n.forEach((a) => (a[3] = hand.get(a[0] + '@' + a[1])));
+        N.tempo = O.tempo;
         N.id = O.id;
         N.at = O.at;
         N.slot = O.slot || N.slot;
         N.title = O.title;
         N.ver = O.ver;
-        N.m = Date.now();
+        N.m = songStamp(O);
         N.t1 = O.t1;
         was0[O.id] = O;
         mySongs[was] = N;
         fresh.push(N.title + (N.ver ? ' · ' + N.ver : ''));
       } else {
-        mySongs.push(IMP.pack(S));
+        if (mySongs.some((x) => x.title === N.title && x.ver === N.ver))
+          S.ver = N.ver = ((N.ver || 'Version') + ' · another file').slice(0, 30);
+        mySongs.push(N);
         new0.push(S.id);
         added.push(S.title + (S.ver ? ' · ' + S.ver : ''));
       }
@@ -16329,7 +16716,7 @@ async function impMany(files) {
     (fresh.length
       ? '<span style="color:' +
         UI.good +
-        '">Already here, refreshed from the file (scores kept): ' +
+        '">Already here, refreshed from the file (scores and your corrections kept): ' +
         fresh.map(hesc).join(', ') +
         '.</span> '
       : '') +
@@ -16593,7 +16980,7 @@ function startLearn(id, k) {
   const s = ARC.find((x) => x.id === id);
   if (!s) return;
   const step = learnSteps(s).find((x) => x[0] === k) || learnSteps(s)[0],
-    lv = arcLv(s, 5);
+    lv = arcLv(fingerSong(s), 5);
   current = null;
   startGame('wait', null, {
     id: 'arc-' + id,
@@ -16759,7 +17146,7 @@ $('loopBox').onclick = (e) => {
 function startLoop(id, d, bars, f) {
   const s = ARC.find((x) => x.id === id);
   if (!s) return;
-  const lv = arcLv(s, d),
+  const lv = arcLv(fingerSong(s), d),
     bar = s.timeSig[0],
     notes = [];
   bars.forEach((b, k) =>
@@ -17770,7 +18157,7 @@ function hfSave() {
   if (!same) return false;
   hf.P = P;
   P.n.forEach((a, i) => (a[3] = hf.hand[i] === 'R' ? 1 : 0));
-  P.m = Date.now();
+  P.m = songStamp(P);
   const kept = myStore();
   myLoad();
   songsSync();
@@ -17808,7 +18195,8 @@ addEventListener('resize', () => {
 // checked when it is made and again before it is restored. The cloud-save token is never in it.
 'use strict';
 const BK_V = 1,
-  BK_BEFORE = 'koa_before_restore_v1' /* everything as it was just before the last restore */,
+  BK_BEFORE =
+    'koa_before_restore_v1' /* [{ at, was }]: everything as it was just before a restore, two at most */,
   BK_AT = 'koa_backup_at',
   /* small settings that belong to this device, kept as the text they are stored as */
   BK_DEVICE = ['koa_keylag_v1', 'koa_sndlag_v1', FXKEY, HF_KEY],
@@ -17910,6 +18298,26 @@ function bkRead(text) {
     return { err: 'This backup does not hold what it says it holds.' };
   return { kind: 'full', at: o.at, data: D, counts };
 }
+const BK_KEEP = 14 * 864e5; /* the copies are as big as his library: they go after two weeks */
+/* the copies kept before a restore, oldest first (it was a single one before 29 Dec 2026) */
+function bkBefores() {
+  let L = null;
+  try {
+    L = JSON.parse(storeRead(BK_BEFORE).text);
+  } catch (e) {}
+  return (Array.isArray(L) ? L : [L]).filter((o) => o && o.was && o.was[KEY] && Date.now() - o.at < BK_KEEP);
+}
+/* keep `was` beside the fullest of the copies already there, so restoring twice never writes over the real state */
+function bkBeforeKeep(was, L) {
+  const size = (o) => Object.values(o.was).join('').length,
+    best = L.slice().sort((a, b) => size(b) - size(a))[0],
+    ok = stSet(BK_BEFORE, JSON.stringify((best ? [best] : []).concat({ at: Date.now(), was })));
+  if (!ok) {
+    delete storeBad[BK_BEFORE];
+    storeSay();
+  }
+  return ok;
+}
 /* nothing here worth keeping: a device that has never been played on */
 const bkEmpty = () =>
   !mySongs.length &&
@@ -17929,9 +18337,7 @@ function bkApply(B, mode) {
     gone = new Set(myGone),
     full = B.kind === 'full',
     s = bkCopy(B.data.save);
-  if (!empty && !stSet(BK_BEFORE, JSON.stringify({ at: Date.now(), was }))) {
-    delete storeBad[BK_BEFORE];
-    storeSay();
+  if (!empty && !bkBeforeKeep(was, bkBefores())) {
     return 'There is no room on this device to keep a copy of what is here now, so nothing was changed. Save a backup file first, then free some space.';
   }
   /* the songs. One he removed on this device since the backup is brought back under a new number, or the next sync
@@ -18002,13 +18408,12 @@ function bkDevice(D) {
     if (D[HF_KEY]) localStorage.setItem(HF_KEY, D[HF_KEY]);
   } catch (e) {}
 }
-/* undo the last restore: what is here now is kept in its place, so this can be undone too */
-function bkUndo() {
-  let o = null;
-  try {
-    o = JSON.parse(storeRead(BK_BEFORE).text);
-  } catch (e) {}
-  if (!o || !o.was || !o.was[KEY]) return false;
+/* undo a restore (the last one, or the one whose copy was made at `at`): what is here now is kept in its place, so
+   this can be undone too */
+function bkUndo(at) {
+  const L = bkBefores(),
+    o = at ? L.find((x) => x.at === at) : L[L.length - 1];
+  if (!o) return false;
   const now = {
       [KEY]: JSON.stringify(save),
       [MYKEY]: JSON.stringify(mySongs),
@@ -18018,7 +18423,13 @@ function bkUndo() {
   if (saveCheck(s)) return false;
   s.resetAt = Date.now(); /* he chose this: it wins over what the cloud picked up from the restore */
   const want = Object.assign({}, o.was, { [KEY]: JSON.stringify(s) });
-  if (!stSet(BK_BEFORE, JSON.stringify({ at: Date.now(), was: now }))) return false;
+  if (
+    !bkBeforeKeep(
+      now,
+      L.filter((x) => x !== o),
+    )
+  )
+    return false;
   for (const k in want)
     if (!stSet(k, want[k])) {
       for (const j in now) stSet(j, now[j]);
@@ -18053,6 +18464,13 @@ function bkRender() {
     old = localStorage.getItem('koa_save_before_reset');
   } catch (e) {}
   $('btnUndoReset').style.display = old ? '' : 'none';
+  try {
+    const s = JSON.parse(old);
+    $('btnUndoReset').textContent =
+      'Bring back the save from before a reset (' +
+      ((s.xp || 0) + ((s.arcade || {}).xp || 0)).toLocaleString() +
+      ' XP)';
+  } catch (e) {}
   const snap = syncSnaps().pop(),
     us = $('btnUndoSync');
   us.style.display = snap ? '' : 'none';
@@ -18063,7 +18481,19 @@ function bkRender() {
         : snap.why === 'reset'
           ? 'Bring back the save from before a reset (' + bkWhen(snap.at) + ')'
           : 'Bring back the save from before the last cloud sync that changed it (' + bkWhen(snap.at) + ')';
-  $('btnUndoRestore').style.display = storeRead(BK_BEFORE).text ? '' : 'none';
+  const B = bkBefores(),
+    bkName = (o) => {
+      let n = '';
+      try {
+        n = bkCounts(JSON.parse(o.was[KEY]), JSON.parse(o.was[MYKEY]));
+        n = ': ' + n.xp.toLocaleString() + ' XP, ' + n.songs + ' song' + (n.songs === 1 ? '' : 's');
+      } catch (e) {}
+      return ' (' + bkWhen(o.at) + n + ')';
+    };
+  $('btnUndoRestore').style.display = B.length ? '' : 'none';
+  if (B.length) $('btnUndoRestore').textContent = 'Undo the last restore' + bkName(B[B.length - 1]);
+  $('btnUndoRestore2').style.display = B.length > 1 ? '' : 'none';
+  if (B.length > 1) $('btnUndoRestore2').textContent = 'Go back to before an earlier restore' + bkName(B[0]);
   const D = damaged();
   $('btnDamaged').style.display = D.length ? '' : 'none';
   $('btnDamaged').textContent = 'Copy the unreadable data that was put aside (' + D.length + ')';
@@ -18144,7 +18574,10 @@ $('btnFile').onclick = () =>
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 60000);
-    bkMade();
+    /* nothing tells the page whether a download arrived, so he does */
+    bkIn = null;
+    $('bkFound').innerHTML =
+      '<p class="small">Can you see the file where your downloads go? It is only noted as a backup once you say so.</p><div class="rowb"><button class="mBtn prim" data-bk="here">Yes, it is there</button></div>';
     bkSay(said + 'If no file called ' + name + ' appears, use Copy as text and paste it into a note.', true);
   });
 $('btnCopy').onclick = () =>
@@ -18206,6 +18639,11 @@ function bkLook(text) {
 }
 $('bkFound').onclick = (e) => {
   const b = e.target.closest('[data-bk]');
+  if (b && b.dataset.bk === 'here') {
+    bkMade();
+    $('bkFound').innerHTML = '';
+    return bkSay('Noted as your last backup.', true);
+  }
   if (!b || !bkIn) return;
   const err = bkApply(bkIn, b.dataset.bk);
   bkIn = null;
@@ -18215,12 +18653,14 @@ $('bkFound').onclick = (e) => {
   bkRender();
   bkSay(err || 'Restored. This device now has ' + bkLine(bkCounts(save, mySongs)) + '.', !err);
 };
-$('btnUndoRestore').onclick = () => {
-  const ok = bkUndo();
+function bkUndoTap(at) {
+  const ok = bkUndo(at);
   renderSettings();
   bkRender();
   bkSay(ok ? 'Put back as it was before.' : 'That did not work, and nothing was changed.', ok);
-};
+}
+$('btnUndoRestore').onclick = () => bkUndoTap();
+$('btnUndoRestore2').onclick = () => bkUndoTap((bkBefores()[0] || {}).at);
 $('btnUndoSync').onclick = () => {
   if (!syncUndo()) return;
   $('backupBox').style.display = 'none';
@@ -18250,10 +18690,14 @@ $('btnDamaged').onclick = async () => {
   );
 };
 storeSay();
-/* the copy kept for "Undo the last restore" is as big as his library: let it go after two weeks */
+/* let copies older than two weeks go */
 try {
-  const o = JSON.parse(localStorage.getItem(BK_BEFORE) || 'null');
-  if (o && Date.now() - o.at > 14 * 864e5) localStorage.removeItem(BK_BEFORE);
+  if (localStorage.getItem(BK_BEFORE) !== null) {
+    const L = bkBefores();
+    if (!L.length) localStorage.removeItem(BK_BEFORE);
+    else if (JSON.stringify(L) !== localStorage.getItem(BK_BEFORE))
+      localStorage.setItem(BK_BEFORE, JSON.stringify(L));
+  }
 } catch (e) {}
 </script>
 <script>// By heart: the screen, the practice runs with less and less help, and the performance with nothing on the screen.
