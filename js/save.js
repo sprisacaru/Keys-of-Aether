@@ -29,6 +29,7 @@ function saveLoad() {
     const g = JSON.parse(G.text);
     if (g && !saveCheck(g)) good = g;
   } catch (e) {}
+  if (R.text !== null && R.text !== undefined) storeLast[KEY] = R.text;
   if (R.fail) {
     saveUnread = true;
     why = R.fail;
@@ -88,6 +89,13 @@ function saveWrite() {
       else save = mergeSaves(save, s);
     }
   }
+  /* the game is open twice (two tabs, two windows): join what the other one stored, never write over it */
+  const other = storeForeign(KEY);
+  if (other !== null)
+    try {
+      const s = JSON.parse(other);
+      if (!saveCheck(s)) save = mergeSaves(save, s);
+    } catch (e) {}
   const why = saveCheck(JSON.parse(JSON.stringify(save)));
   if (why) {
     /* a mistake in the game itself: keep the sound copy on the device rather than write a broken one over it */
@@ -355,7 +363,15 @@ function saveStatus() {
     };
   if (!cloud) return { k: 'local', t: 'Saved on this device only' };
   if (cloudOk === false) return { k: 'fail', t: 'Saved on this device · backup failed, will try again' };
-  if (cloudOk === true && cloudRev === saveRev) return { k: 'ok', t: 'Backed up ' + cloudAt };
+  if (cloudOk === true && cloudRev === saveRev) {
+    const n = songsPend();
+    return n
+      ? {
+          k: 'wait',
+          t: 'Progress backed up ' + cloudAt + ' · ' + n + ' song' + (n === 1 ? '' : 's') + ' waiting',
+        }
+      : { k: 'ok', t: 'Backed up ' + cloudAt };
+  }
   return {
     k: 'wait',
     t: cloudOk === null ? 'Cloud save on · checking…' : 'Saved on this device · backing up…',

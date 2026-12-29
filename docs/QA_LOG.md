@@ -4,7 +4,7 @@ Bugs and test results. "Tried" means reproduced in a simulated browser or in Nod
 
 ## Independent save review of batch 2
 
-Done 23 Dec 2026: `SAVE_REVIEW_BATCH2.md`. No P0 with cloud save on, nine P1, fifteen P2. **Safe after specific fixes.** All nine P1 are open and reproduced by `node tools/fast/review-batch2.mjs` (not an automatic check while they are open).
+Done 23 Dec 2026: `SAVE_REVIEW_BATCH2.md`. No P0 with cloud save on, nine P1, fifteen P2. **Safe after specific fixes.** All nine P1 were fixed on 29 Dec; `node tools/fast/review-batch2.mjs` checks them on every push. See also `TECH_DEBT.md`.
 
 ## Open
 

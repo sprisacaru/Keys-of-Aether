@@ -292,7 +292,7 @@ function hfSave() {
   if (!same) return false;
   hf.P = P;
   P.n.forEach((a, i) => (a[3] = hf.hand[i] === 'R' ? 1 : 0));
-  P.m = Date.now();
+  P.m = songStamp(P);
   const kept = myStore();
   myLoad();
   songsSync();

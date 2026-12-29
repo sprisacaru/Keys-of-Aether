@@ -1,6 +1,6 @@
 // The nine P1 findings of the independent save review of batch 2 (docs/SAVE_REVIEW_BATCH2.md), each as a small
-// reproduction on made-up data and a simulated GitHub. It prints OPEN or fixed for each. It is not one of the
-// automatic checks, because the findings are open: when one is fixed, its case moves into test-save.mjs.
+// reproduction on made-up data and a simulated GitHub, and one more found while fixing them. All were fixed on
+// 29 Dec 2026; this now runs in the automatic checks and fails if one comes back.
 // Run: node tools/fast/review-batch2.mjs
 import fs from 'fs';
 import { load } from './harness.mjs';
@@ -179,4 +179,15 @@ const say = (good, m, d) => {
   const xp = JSON.parse(old.mem.get('koa_save_v1')).xp;
   say(xp === 600, '9  the game open twice: the older page does not wipe the newer progress', `stored XP: ${xp} of 600`);
 }
+{
+  const g = load(lib(song('my-a', 10, 'A'), song('my-b', 10, 'B'))),
+    old = load(Object.fromEntries(g.mem));
+  /* the other window removes one song and brings in another */
+  old.mem.set('koa_songs_gone', J(['my-a']));
+  old.mem.set('koa_songs_v1', J([song('my-b', 10, 'B'), song('my-c', 11, 'C')]));
+  fix(old, 'my-b', '0000');
+  const L = JSON.parse(old.mem.get('koa_songs_v1'));
+  say(L.map((x) => x.id).join() === 'my-b,my-c' && hands(L[0]) === '0000', '10 the game open twice: songs brought in or removed in the other window', `stored: ${L.map((x) => x.id)}`);
+}
 console.log(`${n} findings, ${open} open`);
+process.exit(open ? 1 : 0);

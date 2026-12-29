@@ -6,6 +6,7 @@ const DMGKEY =
   GOODKEY = 'koa_save_good_v1'; /* the last save that loaded properly, in case the next one does not */
 const storeBad = {}, // key -> why its last write failed
   storeHeld = {}; // key -> { text, why }: unreadable and not copied yet, so it must not be written over
+const storeLast = {}; // key -> the text this page last read or wrote there: anything else was written by another page
 const storeWarn = { note: '' }; // what to tell him about a save that had to be recovered
 function storeRead(key) {
   try {
@@ -40,6 +41,29 @@ function damageFound(key, text, why) {
   window.koaLog('storage', key + ' could not be read: ' + why);
   if (!damageKeep(key, text, why)) storeHeld[key] = { text, why };
 }
+/* what another page of the game has stored under key since this one last looked, or null */
+function storeForeign(key) {
+  const t = storeRead(key).text;
+  return t === null || storeLast[key] === undefined || t === storeLast[key] ? null : t;
+}
+/* No room: give up spare copies, one at a time, before refusing his progress. Only copies that can be made again or
+   that a sync made by itself: never one kept for a reset, a restore or an undo. True if something was let go. */
+function storeRoom() {
+  try {
+    if (localStorage.getItem(GOODKEY) !== null) {
+      localStorage.removeItem(GOODKEY);
+      return true;
+    }
+    const L = JSON.parse(localStorage.getItem('koa_save_before_sync') || '[]'),
+      i = L.findIndex((x) => x && x.why === 'sync');
+    if (i < 0) return false;
+    L.splice(i, 1);
+    localStorage.setItem('koa_save_before_sync', JSON.stringify(L));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 /* write, then read it back. False, with a notice on screen, if the device did not keep it. */
 function stSet(key, text) {
   const H = storeHeld[key];
@@ -49,16 +73,22 @@ function stSet(key, text) {
     else why = 'the old copy could not be read and there is no room to keep it';
   }
   if (!why)
-    try {
-      localStorage.setItem(key, text);
-      if (localStorage.getItem(key) !== text) why = 'the device did not keep what was written';
-    } catch (e) {
-      why = (e && e.message) || 'the device refused';
-    }
+    do {
+      why = '';
+      try {
+        localStorage.setItem(key, text);
+        if (localStorage.getItem(key) !== text) why = 'the device did not keep what was written';
+      } catch (e) {
+        why = (e && e.message) || 'the device refused';
+      }
+    } while (why && (key === KEY || key === 'koa_songs_v1') && storeRoom());
   if (why) {
     if (storeBad[key] !== why) window.koaLog('storage', key + ' was not stored: ' + why);
     storeBad[key] = why;
-  } else delete storeBad[key];
+  } else {
+    delete storeBad[key];
+    storeLast[key] = text;
+  }
   storeSay();
   return !why;
 }

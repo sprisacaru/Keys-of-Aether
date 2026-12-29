@@ -36,6 +36,8 @@ jobs:
         run: node tools/fast/test-fast.mjs
       - name: Save protection (damaged saves, refused writes, backup and restore, song sync; in Node)
         run: node tools/fast/test-save.mjs
+      - name: The save review's findings stay fixed
+        run: node tools/fast/review-batch2.mjs
       - name: Formatting (the code must already be formatted, so diffs stay small)
         run: npx --yes prettier@3.10.1 --check .
       - name: Bundle and syntax check

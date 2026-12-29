@@ -768,3 +768,13 @@ Checked in a headless browser only. Not checked on the iPad, on the Alesis, or b
 - Removed: the empty star row on a run without stars; "Restore from text" as a single unguarded step.
 - Tests: new `t90`, `t91`, `t92` and `tools/fast/test-save.mjs`; `t90` and `t91` fail on today's live game, as they should. `t66`'s outdated check repaired.
 - **Not verified**: anything on the iPad (pausing in the MIDIWeb app, whether a backup file downloads there, sound returning after sleep), the real GitHub, his real save. Guesses: run-up length, 75% practice speed, retry times, when each suggestion is made.
+
+## 29 Dec 2026: the nine save findings fixed (batch 2 branch, held, not live)
+
+- A second restore keeps the fullest earlier state as well as the last one, each with its own button. A second reset never hides the bigger save; the button says how much XP it brings back.
+- Bringing in the same file again keeps corrected hands and speed. A different piece under the same file name becomes a new song.
+- When the device is full, copies the game can make again give way before his progress does.
+- A backup file is noted only once he says it arrived. The menu says when a song is still waiting to be backed up.
+- A correction this device could not store is fetched back from the cloud, not overwritten there. The same song corrected on two devices keeps both.
+- The game open twice joins what the other page stored, songs and removals included.
+- New: `docs/TECH_DEBT.md`. Simulated browser and made-up data only.

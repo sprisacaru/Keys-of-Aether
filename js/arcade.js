@@ -608,7 +608,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
       if (t) P.title = t;
       P.ver = $('renV').value.trim();
       if (sp >= 30 && sp <= 600) P.tempo = sp;
-      P.m = Date.now();
+      P.m = songStamp(P);
       if (!myStore()) toast('This device did not store the change. It is only on screen for now.');
       myLoad();
     }
@@ -671,6 +671,15 @@ const readFile = (f) =>
     rd.onerror = () => rej(new Error('could not be opened'));
     rd.readAsArrayBuffer(f);
   });
+/* the same notes at the same moments, whoever plays them */
+const impSame = (a, b) => {
+  const k = (x) =>
+    x.n
+      .map((n) => n[0] + '@' + n[1])
+      .sort()
+      .join();
+  return k(a) === k(b);
+};
 async function impMany(files) {
   /* several files at once: each is filed with the game's own guess, no check screen */
   const added = [],
@@ -690,22 +699,29 @@ async function impMany(files) {
           at: Date.now() + added.length,
           id: 'my-' + (Date.now() + added.length).toString(36) + Math.random().toString(36).slice(2, 5),
         });
-      const was = mySongs.findIndex((x) => x.src && x.src.file === f.name);
+      /* The same file again: the song is refreshed, and his own corrections (hands, speed, names) stay. A different
+         piece in a file of the same name is a new song. */
+      const N = IMP.pack(S),
+        was = mySongs.findIndex((x) => x.src && x.src.file === f.name && impSame(x, N));
       if (was >= 0) {
         const O = mySongs[was],
-          N = IMP.pack(S);
+          hand = new Map(O.n.map((a) => [a[0] + '@' + a[1], a[3]]));
+        N.n.forEach((a) => (a[3] = hand.get(a[0] + '@' + a[1])));
+        N.tempo = O.tempo;
         N.id = O.id;
         N.at = O.at;
         N.slot = O.slot || N.slot;
         N.title = O.title;
         N.ver = O.ver;
-        N.m = Date.now();
+        N.m = songStamp(O);
         N.t1 = O.t1;
         was0[O.id] = O;
         mySongs[was] = N;
         fresh.push(N.title + (N.ver ? ' · ' + N.ver : ''));
       } else {
-        mySongs.push(IMP.pack(S));
+        if (mySongs.some((x) => x.title === N.title && x.ver === N.ver))
+          S.ver = N.ver = ((N.ver || 'Version') + ' · another file').slice(0, 30);
+        mySongs.push(N);
         new0.push(S.id);
         added.push(S.title + (S.ver ? ' · ' + S.ver : ''));
       }
@@ -738,7 +754,7 @@ async function impMany(files) {
     (fresh.length
       ? '<span style="color:' +
         UI.good +
-        '">Already here, refreshed from the file (scores kept): ' +
+        '">Already here, refreshed from the file (scores and your corrections kept): ' +
         fresh.map(hesc).join(', ') +
         '.</span> '
       : '') +

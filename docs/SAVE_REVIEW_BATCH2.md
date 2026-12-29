@@ -2,6 +2,8 @@
 
 23 Dec 2026, code at 582b8bc. Two independent reviewers: one on storing, moving and getting data back, one on syncing and keeping the preview apart. No third was needed. Made-up data and simulated repos only. Nothing ran on the iPad, in the MIDIWeb app or in Safari.
 
+**29 Dec 2026: all nine P1 are fixed on the branch, and `review-batch2.mjs` now runs in the automatic checks. The P2 are open. What follows is the review as it was written.**
+
 **Recommendation: safe after specific fixes.** Batch 2 protects the save better than the live game does, and nothing found makes a normal day of playing lose progress. But three of the new safety nets have holes (1, 4 and 5), and the older problems below sit in the same few functions.
 
 Severity: P0 credible risk of permanent loss, P1 significant reliability or recovery issue, P2 improvement.
