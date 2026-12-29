@@ -368,7 +368,7 @@ function startArcade(id, d, listen) {
     learnPick(s);
     return;
   }
-  const lv = arcLv(s, listen && s.mine ? 3 : d);
+  const lv = arcLv(fingerSong(s), listen && s.mine ? 3 : d);
   current = null;
   startGame(listen ? 'listen' : 'perform', null, {
     id: 'arc-' + id,
@@ -994,7 +994,7 @@ function startLearn(id, k) {
   if (!s) return;
   if (myLocked(s) || (s.mine && !tierOpen(s))) return startArcade(id, 0);
   const step = learnSteps(s).find((x) => x[0] === k) || learnSteps(s)[0],
-    lv = arcLv(s, 5);
+    lv = arcLv(fingerSong(s), 5);
   current = null;
   startGame('wait', null, {
     id: 'arc-' + id,
@@ -1100,7 +1100,7 @@ function troubleShow(G, id, d) {
 function startLoop(id, d, bars, f) {
   const s = ARC.find((x) => x.id === id);
   if (!s) return;
-  const lv = arcLv(s, d),
+  const lv = arcLv(fingerSong(s), d),
     bar = s.timeSig[0],
     notes = [];
   bars.forEach((b, k) =>

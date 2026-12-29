@@ -163,10 +163,32 @@ function makeReps(L) {
   }
   return Object.assign({}, L, { notes: out.sort((a, b) => a.start - b.start), reps: true });
 }
+/* Which note a key press belongs to: the nearest one of that pitch still waiting. But on a key repeated quickly, a
+   press a little late is nearer to the NEXT note, and giving it that one left the first to be counted as missed;
+   so a note already due keeps its press for as long as it would still be a Perfect. Returns [note, ms off]. */
+function noteFor(notes, same, beatNow, spb) {
+  let n = null,
+    d = 1e9,
+    due = null;
+  for (const x of notes) {
+    if (x.state || !same(x.pitch)) continue;
+    const late = (beatNow - x.start) * spb * 1000;
+    if (late >= 0 && late <= PERFECT && (!due || x.start < due.start)) due = x;
+    if (Math.abs(late) < d) {
+      d = Math.abs(late);
+      n = x;
+    }
+  }
+  return due ? [due, (beatNow - due.start) * spb * 1000] : [n, d];
+}
+/* how far ahead the game's own notes are handed to the audio clock, in seconds. A picture that stutters for less
+   than this no longer makes a note late (it was 0.12, and 200 ms stutters were heard) */
+const NOTE_AHEAD = 0.25;
 function startGame(mode, tier, L0) {
   feelStop();
-  const L = L0 || current,
-    tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
+  const L = L0 || current;
+  if (L.fromSong) fingerNotes(L.notes, L.tempo); /* a piece of his own file has no fingers of its own */
+  const tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
     spb = 60 / tempo,
     bar = L.timeSig[0];
   const notes = L.notes.map((n) => ({ ...n, state: 0 })),
@@ -216,7 +238,10 @@ function startGame(mode, tier, L0) {
       if (this.mode === 'listen' || this.done) return;
       const byMic = src === 'mic',
         lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
-        beatNow = this.beat - lag / this.spb,
+        /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
+           drawn. In ordinary play the two are a few ms apart and the last picture is used, as always. */
+        off = t - this.last,
+        beatNow = this.beat + (Math.abs(off) > 50 ? off / 1000 / this.spb : 0) - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
       const stray = () => {
@@ -253,17 +278,7 @@ function startGame(mode, tier, L0) {
         } else stray();
         return;
       }
-      let bestN = null,
-        bestD = 1e9;
-      for (const n of this.notes) {
-        if (n.state) continue;
-        if (!same(n.pitch)) continue;
-        const d = Math.abs(n.start - beatNow) * this.spb * 1000;
-        if (d < bestD) {
-          bestD = d;
-          bestN = n;
-        }
-      }
+      const [bestN, bestD] = noteFor(this.notes, same, beatNow, this.spb);
       if (bestN && bestD <= win) {
         if (byMic) {
           const raw = (this.beat - bestN.start) * this.spb;
@@ -472,6 +487,8 @@ function frame(now) {
   }
   const dt = (now - G.last) / 1000;
   G.last = now;
+  /* after a stalled picture, keys pressed during it are still on their way here: let them in before calling a miss */
+  if (dt > 0.1) G.graceTo = now + 60;
   if (G.mode !== 'free') {
     let adv = dt / G.spb;
     if (G.mode === 'wait') {
@@ -487,7 +504,7 @@ function frame(now) {
     if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
-      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= 0.12 + outLag()) {
+      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
         /* the listen mode plays each note on the audio clock, a little ahead, timed so the sound reaches the
            speaker as the note reaches the line (the browser's reported output delay is taken off); it used to
            start the sound only once the note had arrived, one frame late plus that delay */
@@ -500,6 +517,7 @@ function frame(now) {
         G.hit(n, n.pitch === 'any' ? 72 : n.pitch, 'perfect');
       } else if (
         G.mode === 'perform' &&
+        !(now < G.graceTo) &&
         (G.beat - n.start) * G.spb * 1000 > (mic ? micLag() * 1000 + 430 : GOOD + Math.max(0, keyLag.ms))
       ) {
         n.state = 3;
@@ -515,7 +533,7 @@ function frame(now) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
       /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
-      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= 0.12 + outLag()) {
+      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
           tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));
@@ -732,8 +750,16 @@ function kbLayers(lay, G) {
 }
 /* Redrawn only when a light changes. A key being played takes the note's colour at its top and glows; the
    next key to be played is tinted at its top only. */
-function kbDraw(lay, G, played, next) {
-  const sig = [lay.W, lay.KH, G.lo, G.hi, JSON.stringify(played), JSON.stringify(next)].join('|');
+function kbDraw(lay, G, played, next, nextF) {
+  const sig = [
+    lay.W,
+    lay.KH,
+    G.lo,
+    G.hi,
+    JSON.stringify(played),
+    JSON.stringify(next),
+    JSON.stringify(nextF),
+  ].join('|');
   if (kb._sig === sig) return;
   kb._sig = sig;
   const { W, KH, ww, bw } = lay,
@@ -811,6 +837,16 @@ function kbDraw(lay, G, played, next) {
     k2.fillStyle = gr;
     if (p) glow(p, shape);
     shape();
+  }
+  /* the finger for the next key, on the key itself: dark on white keys, light on black ones */
+  for (const m in nextF) {
+    const b = isBlack(+m),
+      w = b ? bw : ww;
+    if (w < 9) continue;
+    k2.font = fontT(700, Math.min(b ? 14 : 17, w * 0.8));
+    k2.textAlign = 'center';
+    k2.fillStyle = b ? '#eef2ff' : '#0b1024';
+    k2.fillText(nextF[m], lay.keyX(+m), b ? bh * 0.78 : (bh + lay.seenY) / 2 + 2);
   }
 }
 
@@ -891,6 +927,7 @@ function draw(now) {
   /* the notes, and from them which keys are sounding and which come next */
   const played = {},
     next = {},
+    nextF = {} /* the finger for each key that comes next */,
     probe = window.__koaProbe ? [] : null;
   let nextAt = null;
   if (!blind)
@@ -905,7 +942,10 @@ function draw(now) {
         if (hitNow && a1 > 0) played[n.pitch] = noteCol(n);
         else if (!n.state && (nextAt == null || n.start <= nextAt + 1e-6)) {
           nextAt = n.start;
-          if (!next[n.pitch]) next[n.pitch] = col;
+          if (!next[n.pitch]) {
+            next[n.pitch] = col;
+            if (n.finger) nextF[n.pitch] = n.finger;
+          }
         }
       }
       const cxk = any ? W / 2 : lay.keyX(n.pitch),
@@ -1000,11 +1040,12 @@ function draw(now) {
         g2.globalAlpha = 1;
         g2.globalCompositeOperation = 'source-over';
       }
-      if (!n.state && !any && n.finger && h >= 22) {
+      if (!n.state && !any && n.finger && h >= 13.9) {
+        /* on a very short note the number sits in its middle */
         g2.fillStyle = '#06101c';
         g2.font = fontT(700, 12);
         g2.textAlign = 'center';
-        g2.fillText(n.finger, cxk, yb - 7);
+        g2.fillText(n.finger, cxk, h >= 22 ? yb - 7 : yb - h / 2 + 4.3);
       }
     }
   if (blind) {
@@ -1042,9 +1083,10 @@ function draw(now) {
     if (now - f.t < 200) played[m] = f.bad ? NOTE_COL.bad : f.col || PAL.R;
   }
   for (const m in played) delete next[m];
-  if (!nextAt || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
+  if (nextAt == null || nextAt - G.beat > LOOK) for (const m in next) delete next[m];
   for (const m in held) if (!played[m] && !next[m] && m >= G.lo && m <= G.hi) next[m] = '#5d6690';
-  kbDraw(lay, G, played, next);
+  for (const m in nextF) if (!next[m]) delete nextF[m];
+  kbDraw(lay, G, played, next, nextF);
   if (probe) G._probe = { notes: probe, keyX: lay.keyX, ww, bw: lay.bw, hitY, played, next };
   /* the burst where a sounding note meets the line, stronger for a moment on the hit */
   for (const m in played) {
