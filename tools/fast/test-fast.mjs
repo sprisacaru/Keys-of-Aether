@@ -254,6 +254,68 @@ const g = load(),
   ok(a.pick === 'slow', 'advice: it fell apart at once, go slower rather than loop the first bars');
 }
 
+/* ---- suggested fingers ---- */
+{
+  const hand = g.get('fingerHand'),
+    F = (ps, dir) =>
+      Array.from(
+        hand(
+          ps.flatMap((p, i) => [].concat(p).map((q) => ({ pitch: q, start: i / 2, len: 0.5 }))),
+          dir,
+          0.5,
+        ),
+      ).join(''),
+    up = [60, 62, 64, 65, 67, 69, 71, 72];
+  ok(F([60, 62, 64, 65, 67, 65, 64, 62, 60], 1) === '123454321', 'fingers: five neighbours, right hand');
+  ok(F([48, 50, 52, 53, 55, 53, 52, 50, 48], -1) === '543212345', 'fingers: five neighbours, left hand');
+  ok(F([67, 69, 71, 72, 74, 76, 78, 79], 1) === '12312345', 'fingers: the G major scale as it is taught');
+  ok(F([65, 67, 69, 70, 72, 74, 76, 77], 1) === '12341234', 'fingers: the F major scale as it is taught');
+  ok(F([48, 55, 52, 55, 48, 55, 52, 55], -1) === '51315131', 'fingers: a rocking left-hand chord');
+  ok(F([36, 48, 36, 48], -1) === '5151' && F([[60, 72], [62, 74]], 1) === '1515', 'fingers: octaves are 1 and 5');
+  ok(F(up, 1) === F(up.map((p) => 124 - p), -1), 'fingers: the left hand is the right hand in a mirror');
+  const kept = Array.from(hand([{ pitch: 60, start: 0, len: 1, finger: 2 }, { pitch: 62, start: 1, len: 1 }], 1, 0.5));
+  ok(kept[0] === 2 && kept[1] === 3, 'fingers: a finger the score gives is kept');
+  let none = 0,
+    cross = 0,
+    twice = 0,
+    pairs = 0,
+    n5 = 0;
+  for (const s of g.get('ARC')) {
+    g.get('fingerSong')(s);
+    for (const L of s.levels)
+      for (const h of ['R', 'L']) {
+        const at = new Map();
+        for (const x of L.notes.filter((x) => x.hand === h)) {
+          if (!(x.finger >= 1 && x.finger <= 5)) none++;
+          if (!at.has(x.start)) at.set(x.start, []);
+          at.get(x.start).push(x);
+        }
+        let prev = null;
+        for (const [, c] of [...at].sort((a, b) => a[0] - b[0])) {
+          c.sort((a, b) => (a.pitch - b.pitch) * (h === 'L' ? -1 : 1));
+          for (let i = 1; i < c.length; i++) if (c[i].finger <= c[i - 1].finger) cross++;
+          if (c.length === 1 && prev && prev.length === 1 && prev[0].pitch !== c[0].pitch) {
+            pairs++;
+            if (prev[0].finger === c[0].finger) twice++;
+          }
+          if (c.length > 5) n5++;
+          prev = c;
+        }
+      }
+  }
+  ok(none === 0 && n5 === 0, `fingers: every note of every built-in song has one (${none} without)`);
+  ok(cross === 0, `fingers: in a chord, five different fingers in order (${cross} wrong)`);
+  ok(twice < pairs * 0.05, `fingers: one finger rarely plays two different keys running (${twice} of ${pairs})`);
+}
+/* ---- where a piano recording's note begins ---- */
+{
+  const on = g.get('smpOnset'),
+    d = new Float32Array(48000);
+  for (let i = 960; i < 1920; i++) d[i] = 0.006; /* 20 ms of soft noise before the note */
+  for (let i = 1920; i < 48000; i++) d[i] = 0.4;
+  ok(Math.abs(on(d, 48000) - 0.037) < 0.001, 'sound: a recording starts at its note, not at the noise before it');
+}
+
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

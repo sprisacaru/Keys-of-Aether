@@ -59,14 +59,19 @@ function handCard(G, mode, tier) {
         ps = hn.map((n) => n.pitch),
         lo = Math.min(...ps),
         hi = Math.max(...ps),
-        th = hn.find((n) => n.finger === 1);
-      return `<b>${nm}:</b> starts on ${noteName(f.pitch)}${f.finger ? ' with ' + (f.finger === 1 ? 'the thumb' : FING[f.finger]) : ''}. Plays from ${noteName(lo)} up to ${noteName(hi)}${th ? ', thumb on ' + noteName(th.pitch) : ''}.`;
+        ths = [...new Set(hn.filter((n) => n.finger === 1).map((n) => n.pitch))],
+        th = ths.length === 1; /* a hand that moves has its thumb in many places */
+      return `<b>${nm}:</b> starts on ${noteName(f.pitch)}${f.finger ? ' with ' + (f.finger === 1 ? 'the thumb' : FING[f.finger]) : ''}. Plays from ${noteName(lo)} up to ${noteName(hi)}${th ? ', thumb on ' + noteName(ths[0]) : ''}.`;
     });
   $('hcKick').textContent =
     'BEFORE YOU START · ' +
     (G.L.title || '').toUpperCase() +
     (d >= 0 ? ' (' + DIFFSUB[d].replace('both hands · slow', 'both hands · slow speed') + ')' : '');
-  $('hcText').innerHTML = lines.join('<br>');
+  $('hcText').innerHTML =
+    lines.join('<br>') +
+    (d >= 0 && ns.some((n) => n.finger)
+      ? '<br><span style="color:var(--quiet)">The numbers on the notes are fingers, 1 for the thumb to 5 for the little finger. They are a suggestion: if another finger feels better, use it.</span>'
+      : '');
   const blacks = [...new Set(ns.filter((n) => isBlack(n.pitch)).map((n) => n.pitch % 12))].map((pc) =>
     noteName(pc + 12).replace(/\d+$/, ''),
   );
@@ -98,7 +103,9 @@ function handCard(G, mode, tier) {
   }
   const first = {};
   hands.forEach(([h]) => {
-    first[ns.find((n) => n.hand === h).pitch] = 1;
+    const f = ns.find((n) => n.hand === h);
+    first[f.pitch] = 1;
+    use[f.pitch].f = f.finger || 0; /* where the hand starts is always numbered */
   });
   const colOf = (u) => (u.h === 'L' ? G.pal[1] : G.pal[0]);
   wk.forEach((m, i) => {

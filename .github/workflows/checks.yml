@@ -70,6 +70,9 @@ jobs:
       - name: Journey (t19)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t19
+      - name: Suggested fingers and notes on time (t95)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t95
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33

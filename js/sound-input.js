@@ -151,6 +151,19 @@ const SND = {
 };
 const SMP = {};
 let smpAsked = false;
+/* Where a recording's note really begins, in seconds. The low strings start with 10 to 18 ms of soft hammer noise
+   before the note speaks, the high ones with 3 to 6, so bass notes used to sound late against the tune. All are now
+   started from the same point: just before the sound reaches a tenth of its peak. */
+function smpOnset(d, rate) {
+  let first = 0,
+    pk = 0;
+  while (first < d.length && Math.abs(d[first]) < 0.004) first++;
+  const end = Math.min(d.length, first + Math.round(rate * 0.5));
+  for (let i = first; i < end; i++) pk = Math.max(pk, Math.abs(d[i]));
+  let i = first;
+  while (i < end && Math.abs(d[i]) < pk * 0.1) i++;
+  return Math.max(0, i / rate - 0.003);
+}
 function loadSamples() {
   const S = window.KOA_SAMPLES;
   if (smpAsked || !S || !ctx) return;
@@ -164,9 +177,7 @@ function loadSamples() {
         u.buffer,
         (buf) => {
           const d = buf.getChannelData(0);
-          let i = 0;
-          while (i < d.length && Math.abs(d[i]) < 0.004) i++;
-          SMP[k] = { buf, off: Math.max(0, i / buf.sampleRate - 0.003) };
+          SMP[k] = { buf, off: smpOnset(d, buf.sampleRate) };
         },
         () => {},
       );
@@ -199,12 +210,13 @@ function tone(m, vel, dur, exact, at) {
       src.connect(lp);
       lp.connect(g);
       g.connect(master);
-      g.gain.setValueAtTime(v, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(v, now + 0.002); /* no click from starting inside the recording */
       g.gain.setValueAtTime(v, now + fadeAt);
       g.gain.exponentialRampToValueAtTime(0.0008, now + hold);
       src.start(now, S.off);
       src.stop(now + hold + 0.05);
-      voices[m] = { g, oscs: [src] };
+      voices[m] = { g, oscs: [src], t: now, v };
       return;
     }
   }
@@ -235,7 +247,7 @@ function tone(m, vel, dur, exact, at) {
   g.gain.exponentialRampToValueAtTime(v * 0.35, now + Math.min(0.25, decay * 0.5));
   g.gain.exponentialRampToValueAtTime(0.0008, now + decay);
   oscs.forEach((o) => o.stop(now + decay + 0.05));
-  voices[m] = { g, oscs };
+  voices[m] = { g, oscs, t: now, v };
 }
 function stopTone(m, hard, at) {
   const vc = voices[m];
@@ -245,7 +257,8 @@ function stopTone(m, hard, at) {
     rel = hard ? 0.03 : 0.2;
   try {
     vc.g.gain.cancelScheduledValues(now);
-    vc.g.gain.setValueAtTime(Math.max(vc.g.gain.value, 0.0008), now);
+    /* a note still waiting on the audio clock has no level of its own yet: use the one it will have */
+    vc.g.gain.setValueAtTime(vc.t > ctx.currentTime ? vc.v : Math.max(vc.g.gain.value, 0.0008), now);
     vc.g.gain.exponentialRampToValueAtTime(0.0005, now + rel);
     vc.oscs.forEach((o) => o.stop(now + rel + 0.02));
   } catch (e) {}
