@@ -160,12 +160,33 @@ const frontier = () => {
    design's 1112 by 834 frame and the whole frame is scaled to fit the screen. */
 const MAP_W = 1112,
   MAP_H = 834;
-/* the road: one smooth curve from the foreground (d = 0) to the horizon (d = 1); stop i of n sits at d = i / (n - 1) */
+/* the road: one smooth curve from the foreground (d = 0) to the horizon (d = 1). Its shape was found by a search
+   over a few thousand curves for one where fifteen stops fit with no town, number or panel touching another,
+   whichever stop is the current (larger) one. test-fast checks that this stays true. */
 const roadAt = (d) => [
-    575 + Math.pow(d + 0.05, 0.5) * (1 - d) * 1000 * Math.sin(2.6 * Math.PI * d + 0.35),
-    786 - 456 * (1 - Math.pow(1 - d, 1.4)),
+    617 - 11 * d + (343.8 - 19.4 * d) * Math.sin(3.57 * Math.PI * Math.pow(d, 1.044) - 0.182),
+    789.8 - 458.1 * (1 - Math.pow(1 - d, 1.584)),
   ],
-  roadScale = (d) => 1 - 0.58 * d /* everything shrinks with distance */,
+  roadScale = (d) => 1 - 0.536 * d /* everything shrinks with distance */,
+  /* where stop i of n sits: evenly along the road as the eye sees it, so far stops stand closer together */
+  roadStops = (n) => {
+    const M = 600,
+      L = [0];
+    let a = roadAt(0);
+    for (let i = 1; i <= M; i++) {
+      const b = roadAt(i / M);
+      L.push(L[i - 1] + Math.hypot(b[0] - a[0], (b[1] - a[1]) * 1.6) / roadScale((i - 0.5) / M));
+      a = b;
+    }
+    let j = 0;
+    return Array.from({ length: n }, (_, i) => {
+      if (n < 2) return 0;
+      while (j < M && L[j] < (L[M] * i) / (n - 1) - 1e-9) j++;
+      return j / M;
+    });
+  },
+  /* how wide a town is drawn: the current one larger, a boss's a little taller */
+  townW = (d, isCur) => (isCur ? 131 : 122) * roadScale(d),
   roadPath = (d0, d1) => {
     let s = '';
     for (let j = 0; j <= 14; j++) {
@@ -330,6 +351,12 @@ function townSvg(k, state, big, wait) {
       '</svg>',
   };
 }
+/* the lit road in one piece, for the light that walks along it to the current stop */
+const roadLong = (d) =>
+  Array.from({ length: 81 }, (_, j) => {
+    const p = roadAt((d * j) / 80);
+    return (j ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  }).join(' ');
 const stopName = (L) => String(L.title || '').replace(/^(MINI-BOSS|FINAL BOSS|BOSS|HEROIC|SONG) · /, ''),
   stopTag = (L) => (L.final ? ' · final boss' : L.boss ? ' · mini-boss' : L.heroic ? ' · heroic' : ''),
   xpChip = () => {
@@ -359,7 +386,8 @@ function renderMap() {
     doneN = o.filter((id) => starsOf(id) >= 1).length,
     all = doneN >= n,
     ci = all ? n - 1 : o.indexOf(cur),
-    dOf = (i) => (n > 1 ? i / (n - 1) : 0),
+    stopsAt = roadStops(n),
+    dOf = (i) => stopsAt[i],
     px = (v) => v.toFixed(1) + 'px',
     still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     fresh = mapSeen && !still ? o.filter((id) => starsOf(id) >= 1 && !mapSeen.has(id)) : [],
@@ -386,7 +414,7 @@ function renderMap() {
       road += `<g${isNew ? ' class="rdNew"' : ''}><path ${rd} pathLength="1" stroke="${UI.accent2}" stroke-width="${f(34)}" opacity="0.22" filter="url(#jb1)"/><path ${rd} pathLength="1" stroke="${UI.accent}" stroke-width="${f(12)}" opacity="0.55" filter="url(#jb2)"/><path ${rd} pathLength="1" stroke="#eafaff" stroke-width="${f(3.2)}"/></g>`;
   }
   let h =
-    `<svg id="scene" aria-hidden="true" width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}"><defs><filter id="jb1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="jb2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>${road}</svg>` +
+    `<svg id="scene" aria-hidden="true" width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}"><defs><filter id="jb1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="jb2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>${road}${ci > 0 && !still && fxLevel !== 'off' ? `<circle class="rdLight" r="4" fill="#fff"><animateMotion dur="${(2 + ci * 1.3).toFixed(1)}s" repeatCount="indefinite" path="${roadLong(dOf(ci))}"/></circle>` : ''}</svg>` +
     '<div class="mapMist a" aria-hidden="true"></div><div class="mapMist b" aria-hidden="true"></div>';
   /* the towns, the farthest first so that nearer ones sit in front */
   for (let i = n - 1; i >= 0; i--) {
@@ -399,7 +427,7 @@ function renderMap() {
       d = dOf(i),
       s = roadScale(d),
       [x, y] = roadAt(d),
-      w = (isCur ? 176 : l.boss || i === n - 1 ? 150 : 132) * s,
+      w = townW(d, isCur),
       th = (w * 134) / 160,
       acc = isCur ? UI.accent2 : UI.accent,
       isNew = moment && (isCur || fresh.includes(id)),
@@ -443,9 +471,9 @@ function renderMap() {
         h += `<div class="tBadge" style="left:${px(x - 60)};top:${px(y + 12)}"><span class="tOpen" style="${pill}">${i + 1}</span></div>`;
     }
     if (isCur) {
-      /* beside the tip of its own town's light, so it cannot be read as another town's label */
-      const flip = x + 160 > MAP_W - 28;
-      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 14)}` : `left:${px(x + 14)}`};top:${px(Math.max(8, y - th - 46))}"><span class="rLab">Stop ${i + 1}${stopTag(l)}</span></div>`;
+      /* beside its own number, so it cannot be read as another town's label */
+      const flip = x + 190 > MAP_W - 20;
+      h += `<div class="tCard${fade}${flip ? `right:${px(MAP_W - x + 24)}` : `left:${px(x + 24)}`};top:${px(y + 8)}">You are here${stopTag(l)}</div>`;
     }
   }
   $('sceneWrap').innerHTML = `<div id="mapStage"${moment ? ' class="moment"' : ''}>${h}</div>`;

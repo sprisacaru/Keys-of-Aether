@@ -41,6 +41,7 @@ GEN = r'''
     if (P(0.6)) {
       o.warm = { start: day(), days: {}, bpm: { R: 60 + I(40), L: 60 + I(40) }, stage: {}, prog: I(4), bonus: {} };
       if (P(0.5)) o.warm.progAt = 1 + I(5);
+      if (P(0.4)) o.warm.song = ['', 'my-a', 'prel'][I(3)];
       if (P(0.5)) { o.warm.seen = {}; for (const k of ['C', 'G', 'Am', 'F']) if (P(0.5)) o.warm.seen[k] = 1; }
       for (let i = 0; i < 6; i++) if (P(0.6)) o.warm.days[day()] = 1 + I(7);
       for (const k of ['a', 'b']) if (P(0.5)) o.warm.stage[k] = I(5);

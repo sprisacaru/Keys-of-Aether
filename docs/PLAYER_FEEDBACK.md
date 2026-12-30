@@ -29,3 +29,4 @@ New entry: date, what he saw, screen, device and sound output, how to repeat it,
 - Enjoying Fur Elise and Blinding Lights.
 - Has noticed that the same three or four chords turn up in most songs. Wants to practise the common ones in the Warm-up (it started with All of Me's), with a small window that says what the chord is and what it means: "if I'm learning the chord, I also want to learn the chord". Does not fully understand chords yet. Built, in the preview.
 - Does not want to be asked to bring his songs in again: "can you just fix it if you can see it?" The game kept only the notes it read, so this once it cannot be avoided.
+- 30 Dec, evening: put the chord warm-up live, no preview needed. Wants the chords in his own songs, though "name the chords as you play" was not clear to him as a phrase: explain it by what he sees. By heart: "you can leave it for now". Then better graphics.

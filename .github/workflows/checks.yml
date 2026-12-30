@@ -79,6 +79,9 @@ jobs:
       - name: Studio, starred songs and the Arcade order (t97)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t97
+      - name: Chords named in a song, and the moving sky (t98)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t98
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33

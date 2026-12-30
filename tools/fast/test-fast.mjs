@@ -416,6 +416,65 @@ const g = load(),
   const now = g.get('progNow');
   ok(now(W({ prog: 0 })) === 1 && now(W({ prog: 0, progAt: 1 })) === 0, 'chords: the big four until he chooses');
 }
+/* ---- the chords of a song, against pieces whose chords are known ---- */
+{
+  const ARC = g.get('ARC'),
+    song = (id) => ARC.find((s) => s.id === id),
+    CH = g.get('songChords'),
+    src = fs.readFileSync(new URL('../make-arcade.mjs', import.meta.url), 'utf8'),
+    /* the chord that fills most of a bar */
+    barChord = (H, bar, i) => {
+      const t = {};
+      H.list.forEach((c) => {
+        const o = Math.min(c.b, (i + 1) * bar) - Math.max(c.a, i * bar);
+        if (o > 0) t[c.name] = (t[c.name] || 0) + o;
+      });
+      return Object.keys(t).sort((a, b) => t[b] - t[a])[0];
+    },
+    check = (id, want) => {
+      const s = song(id), H = CH(s);
+      return want.map((w, i) => (w === '*' || barChord(H, s.timeSig[0], i) === w ? 0 : i + 1 + ':' + w + '/' + barChord(H, s.timeSig[0], i))).filter(Boolean);
+    };
+  let bars = 0;
+  const wrong = [];
+  ARC.filter((s) => !s.real && !s.mine).forEach((s) => {
+    const want = src.match(new RegExp("id: '" + s.id + "'[\\s\\S]*?chords: '([^']*)'"))[1].trim().split(/\s+/);
+    bars += want.length;
+    wrong.push(...check(s.id, want).map((x) => s.id + ' ' + x));
+  });
+  ok(bars === 56 && !wrong.length, 'song chords: the five arrangements, every bar as written: ' + wrong);
+  const bach = check('prel', 'C Dm G C Am D G C Am D G * Dm * C F Dm G C C F'.split(' '));
+  ok(!bach.length, 'song chords: Bach, Prelude in C, bars 1 to 21: ' + bach);
+  const chop = check('chop7', 'E E * A A E E A A E * A F♯ Bm E A'.split(' '));
+  ok(chop.length <= 1, 'song chords: Chopin, Prelude in A: ' + chop);
+  const satie = check('gym', 'G D G D G D G D G D G D G D G D'.split(' '));
+  ok(!satie.length, 'song chords: Satie, Gymnopédie No. 1, the two chords that rock: ' + satie);
+  const K = (id) => { const k = CH(song(id)).key; return g.get('FIF')(k.t) + (k.minor ? 'm' : ''); };
+  ok(['prel', 'chop7', 'moon', 'elise', 'clair', 'noct', 'chop4', 'gym'].map(K).join() === 'C,A,C♯m,Am,D♭,E♭,Em,D', 'song chords: the right home for eight pieces: ' + ['prel', 'chop7', 'moon', 'elise', 'clair', 'noct', 'chop4', 'gym'].map(K));
+  const all = ARC.flatMap((s) => CH(s).list.map((c) => c.name));
+  ok(!all.some((x) => /♯♯|♭♭/.test(x)), 'song chords: no name nobody would use');
+  const about = g.get('chordAbout'), sh = g.get('chordShape');
+  const D = about(['D'], { t: 1, minor: true }), E = about(sh('E♭m'), { t: -5 });
+  ok(Object.values(D.names).sort().join() === 'A,D,F♯', 'song chords: notes are spelled by the chord');
+  ok(E.long === 'E♭ minor' && E.numeral === 'ii' && Object.values(E.names).sort().join() === 'B♭,E♭,G♭', 'song chords: E flat minor in D flat');
+  ok(about(['A'], { t: 0 }).job === 'a surprise' && about(['E'], { t: 3, minor: true }).job === 'pulls home', 'song chords: borrowed chords are called that; the major V of a minor key is not');
+  ok([...new Set(all)].every((x) => { const c = sh(x), a = about(c, { t: 0 }); return c[1].map((m) => m % 12).sort().join() === [a.root, a.third, a.fifth].sort().join() && c[1][0] >= 55 && c[1][2] <= 81 && c[2] >= 40 && c[2] < 52 && c[2] % 12 === a.root; }), 'song chords: every shape holds its three notes, in reach');
+  const mw = g.get('mergeWarm'), W = (o) => Object.assign({ start: '2026-12-01', days: {}, bpm: {}, stage: {}, bonus: {}, prog: 0 }, o),
+    a = W({ song: 'my-x', progAt: 9, stage: { 'song:my-x': 3 } }), b = W({ song: '', prog: 3, progAt: 4, stage: { 'song:my-x': 1 } });
+  ok(mw(a, b).song === 'my-x' && mw(b, a).song === 'my-x' && mw(a, b).stage['song:my-x'] === 3 && !mw(a, W({ song: '', progAt: 12 })).song, 'song chords: the song chosen for the drill follows the newest choice');
+}
+/* ---- the map: no town, number or panel touches another, whichever stop is the current one ---- */
+{
+  const at = g.get('roadAt'), sc = g.get('roadScale'), tw = g.get('townW'), N = 15, ds = g.get('roadStops')(N),
+    box = (i, c) => { const [x, y] = at(ds[i]), w = tw(ds[i], c); return [x - w * 0.45, y - w * 0.8, x + w * 0.45, y + Math.max(14, 30 * sc(ds[i])) + 8]; },
+    hit = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 1 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 1,
+    panels = [[0, 0, 290, 215], [806, 0, 1112, 205], [20, 625, 416, 834]], bad = [];
+  for (let c = 0; c < N; c++) {
+    const B = ds.map((_, i) => box(i, i === c));
+    B.forEach((p, i) => { B.forEach((q, j) => j > i && hit(p, q) && bad.push(i + 1 + '+' + (j + 1))); panels.forEach((q, j) => hit(p, q) && bad.push(i + 1 + '+panel' + j)); if (p[0] < 0 || p[2] > 1112 || p[3] > 834) bad.push(i + 1 + ' off the screen'); });
+  }
+  ok(!bad.length && ds[0] === 0 && ds[N - 1] === 1, 'map: nothing overlaps: ' + [...new Set(bad)]);
+}
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);
