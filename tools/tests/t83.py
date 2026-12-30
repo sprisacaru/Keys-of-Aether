@@ -26,8 +26,9 @@ async def main():
         ok(len(early) >= 20, 'notes heard in order with their arrivals (%d)' % len(early))
         e2 = sorted(early[1:]); med = e2[len(e2) // 2]
         # the arrival is only seen at the next frame and the audio clock moves in small steps, so a few ms either
-        # way is measuring noise; before the fix every value sat near minus the output delay
-        ok(0 <= med <= 20 and min(e2) > -12, 'sounds are timed to the arrivals, the output delay taken off (median %.1f ms ahead, lowest %.1f)' % (med, min(e2)))
+        # way is measuring noise: up to a frame and a clock step late, about 25 ms on a slow machine (seen on GitHub,
+        # 30 Dec 2026, on code that had passed three times). Before the fix every value sat near minus the output delay
+        ok(-5 <= med <= 30 and min(e2) > -12, 'sounds are timed to the arrivals, the output delay taken off (median %.1f ms ahead, lowest %.1f)' % (med, min(e2)))
         await b.close()
     print('errors', errs); print('failed checks:', fails)
 asyncio.run(main())

@@ -229,6 +229,18 @@ function sudDraw() {
       const p = sud.parts[+b.dataset.part];
       b.setAttribute('aria-pressed', set.a === p.a && set.n === p.n);
     });
+  /* the chords in these bars */
+  const H = songChords(sud.s),
+    a = set.a * sud.bar,
+    z = a + set.n * sud.bar,
+    here = H ? [...new Set(H.list.filter((c) => c.b > a + 1e-6 && c.a < z - 1e-6).map((c) => c.name))] : [];
+  $('sudChords').innerHTML = here.length
+    ? here
+        .slice(0, 8)
+        .map((n) => `<button data-chord="${n}">${n}</button>`)
+        .join('') + (here.length > 8 ? `<span>and ${here.length - 8} more</span>` : '')
+    : '';
+  $('sudChRow').style.display = here.length ? '' : 'none';
   const none = !sudChart(sud.lv, Object.assign({}, set, { along: false }), sud.bar).notes.length;
   $('sudGo').disabled = none;
   $('sudNone').textContent = none
@@ -409,7 +421,15 @@ $('sudSet').onclick = (e) => {
   const D = b.dataset,
     { a, n } = sud.set,
     last = a + n;
-  if (D.part) sudChange(sud.parts[+D.part]);
+  if (D.chord) {
+    const s = sud.s,
+      k = 'song:' + s.id,
+      can = songProg(s);
+    songCards(songChords(s), D.chord, {
+      startT: 'Practise these chords in the Warm-up',
+      start: can && (() => (progSet(k), renderWarm())),
+    });
+  } else if (D.part) sudChange(sud.parts[+D.part]);
   else if (D.len) sudChange({ n: +D.len });
   else if (D.hand) sudChange({ h: D.hand });
   else if (D.step === 'a-' && a > 0) sudChange({ a: a - 1, n: n + 1 });

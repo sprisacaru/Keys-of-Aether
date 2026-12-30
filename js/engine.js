@@ -383,6 +383,9 @@ function startGame(mode, tier, L0) {
       } else stray();
     },
   });
+  /* the chords, named as they sound */
+  game.ch = tier === 'blind' ? null : runChords(L);
+  $('chordNow').style.display = game.ch ? '' : 'none';
   $('lyr').style.display = L.lyr ? 'block' : 'none';
   $('lyrNow').textContent = '';
   $('lyrNxt').textContent = '';
@@ -652,6 +655,7 @@ function frame(now) {
       }
     }
     if (G.L.lyr) lyrDraw(G);
+    if (G.ch) chordNow(G);
     if (pedalSeen && G.ped && G.mode === 'perform')
       for (const s of G.ped)
         if (!s.j && G.beat > s.a + 0.75) {
@@ -1011,6 +1015,7 @@ function draw(now) {
     blind = G.tier === 'blind',
     fieldH = hitY - topY,
     yAt = (ahead) => hitY - fieldH * Math.min(1, Math.max(0, ahead) / LOOK);
+  airPlay(G, now, lay);
   g2.clearRect(0, 0, W, lay.H);
   g2.globalAlpha = 1;
   const fdt = G.fxT ? Math.min(0.1, (now - G.fxT) / 1000) : 0,

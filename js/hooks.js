@@ -4,6 +4,9 @@ window.__koa = {
   layout,
   tierOf,
   chordAbout,
+  chordShape,
+  songChords,
+  songProg,
   PROGS,
   get card() {
     return cc;

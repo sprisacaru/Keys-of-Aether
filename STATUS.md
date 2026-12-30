@@ -833,3 +833,24 @@ Stefan: a mode to practise a few bars of any song on a loop, choosing hands and 
 - Stored: `warm.progAt` (when he chose the set, newest wins) and `warm.seen` (cards read), both merged; checked in `test-fast`, `t71`, `t67`.
 - Removed: the "Other chords" button.
 - **Not built**: chords named in his songs. **Not verified**: the iPad, the keyboard, whether the words land. **Guess**: a chord counts as played if its three notes come within a second and a half.
+
+## 30 Dec 2026, night: chords named in every song, and better graphics (live, at his word, without a preview)
+
+Stefan: "chords in your own songs ... By heart, nah, you can leave it for now. And then better graphics." The chord warm-up of the section above went live first (`main` 4ffe658).
+
+**Chords in his songs**
+
+- While any song plays (Arcade, Listen, Studio, practice), a small box under the score names the chord that is sounding, says what it does (home, away, pulls home, home but sad, a surprise) and which one comes next. A tap pauses and opens the card for it, with this song's other chords beside it.
+- Studio lists the chords of the chosen bars. The Warm-up's chord drill has "From a song...": the four chords in a row that song uses most, in its own key, with fingers.
+- `js/harmony.js` works them out from the notes, each time, stores nothing. Major, minor and diminished only: a seventh or suspended chord is named by its nearest plain one. Checked: all 56 bars of the five arrangements whose chords are written down; Bach's Prelude in C, Chopin's Prelude in A and Gymnopedie No. 1 against the usual reading. **It is the game's own reading and will sometimes be wrong**, most of all where only a melody sounds. Two rungs of one very easy tune cannot be placed and show no box. Not checked on his files.
+- Stored: `warm.song` (which song the drill uses; follows the newest choice, `progAt`), merged; `test-fast`, `t71`.
+
+**Graphics** (`js/air.js`)
+
+- Play screen: northern lights that take their colour from the chord and grow with his hits; the lake below mirrors them, and each hit throws its light on the water. Never as bright as a note. Light and Off in Settings, Effects, are obeyed.
+- Journey map: a new road, so that no two towns, numbers or panels touch, whichever stop is the current one (checked by `test-fast` for all fifteen). "You are here" beside the number, instead of a card that floated over another town. Stars, drifting mist, now and then a shooting star, a light walking the road to where he is.
+- Menu: light behind the piano slowly changing colour, dust in it.
+- Small print is larger everywhere (12px at least, on a screen the size of the iPad).
+
+- `t83`'s limit for the timing measurement is wider: GitHub's slow machines measured up to 25 ms on code that had passed. The fault it guards against would show at -32 ms.
+- Tests: `t98` new, 12 fast checks. Headless browser only. **Not verified**: how smooth it is on the iPad (one picture of the sky takes about 3 ms here), the keyboard, his files. **Guesses**: the colours for the chords, how bright the sky is.

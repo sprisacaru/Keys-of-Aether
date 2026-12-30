@@ -243,6 +243,11 @@ function mergeWarm(a, b) {
         : ((a.progAt || 0) > (b.progAt || 0) ? a : b).prog || 0,
     bonus: Object.assign({}, b.bonus, a.bonus),
   });
+  if (a.song || b.song)
+    o.song =
+      ((a.progAt || 0) === (b.progAt || 0)
+        ? [a.song || '', b.song || ''].sort()[1]
+        : ((a.progAt || 0) > (b.progAt || 0) ? a : b).song) || '';
   if (a.progAt || b.progAt) o.progAt = Math.max(a.progAt || 0, b.progAt || 0);
   /* chords whose card he has read */
   if (a.seen || b.seen) {
