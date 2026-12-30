@@ -184,16 +184,72 @@ function noteFor(notes, same, beatNow, spb) {
 /* how far ahead the game's own notes are handed to the audio clock, in seconds. A picture that stutters for less
    than this no longer makes a note late (it was 0.12, and 200 ms stutters were heard) */
 const NOTE_AHEAD = 0.25;
+/* The speed of a run whose song changes speed. tm: the changes, [beat, times its own speed].
+   at(b): seconds a beat at beat b; sec(b): seconds from beat 0 to beat b; beat(s): the way back. */
+function timeline(tm, spb) {
+  const seg = tm.map((x) => ({ b: x[0], spb: spb / x[1], s: 0 }));
+  if (seg[0].b > 0) seg.unshift({ b: 0, spb, s: 0 });
+  for (let i = 1; i < seg.length; i++) seg[i].s = seg[i - 1].s + (seg[i].b - seg[i - 1].b) * seg[i - 1].spb;
+  const find = (k, v) => {
+    let i = seg.length - 1;
+    while (i > 0 && seg[i][k] > v) i--;
+    return seg[i];
+  };
+  return {
+    at: (b) => find('b', b).spb,
+    sec: (b) => {
+      const g = find('b', b);
+      return g.s + (b - g.b) * g.spb;
+    },
+    beat: (s) => {
+      const g = find('s', s);
+      return g.b + (s - g.s) / g.spb;
+    },
+  };
+}
+/* seconds of music between two beats of a run */
+const secs = (G, a, b) => (G.tl ? G.tl.sec(b) - G.tl.sec(a) : (b - a) * (G.spb || 60 / 112));
+/* the beat reached a number of seconds after beat b */
+const beatIn = (G, b, s) => (G.tl ? G.tl.beat(G.tl.sec(b) + s) : b + s / (G.spb || 60 / 112));
+/* How a listened-to note sounds: v, how hard, and end, the beat it is let go. The loudness is the one in the song;
+   in a chord the notes under the top (or, in the left hand, over the bass) step back a little, and a song that
+   carries no loudness of its own leans slightly on the first beat of each bar. With the pedal down a note rings
+   until the foot lifts. The amounts are guesses, not measured on a player. */
+function listenShape(notes, pedal, bar) {
+  const lev = (n) => (n.dyn != null ? DYNV[n.dyn] : n.vel || (n.hand === 'L' ? 0.5 : 0.7)),
+    flat = new Set(notes.map(lev)).size <= 2,
+    grp = {};
+  notes.forEach((n) => {
+    const k = n.hand + n.start;
+    (grp[k] = grp[k] || []).push(n);
+  });
+  Object.values(grp).forEach((c) => {
+    const P = c.map((n) => (n.pitch === 'any' ? 72 : n.pitch)),
+      lead = c[0].hand === 'L' ? Math.min(...P) : Math.max(...P),
+      even = new Set(c.map(lev)).size === 1;
+    c.forEach((n, i) => {
+      const down = Math.abs(n.start / bar - Math.round(n.start / bar)) < 1e-3;
+      n._v = lev(n) * (even && P[i] !== lead ? 0.82 : 1) * (flat && !down ? 0.94 : 1);
+      n._end = n.start + n.len;
+    });
+  });
+  notes.forEach((n) => {
+    const p = (pedal || []).find((x) => n._end >= x[0] && n._end < x[1] && n.start < x[1]);
+    if (p) n._end = p[1];
+  });
+}
 function startGame(mode, tier, L0) {
   feelStop();
   const L = L0 || current;
   if (L.fromSong) fingerNotes(L.notes, L.tempo); /* a piece of his own file has no fingers of its own */
   const tempo = L.tempo * (tier === 'fast' ? 1.25 : tier === 'slow' ? 0.7 : 1),
-    spb = 60 / tempo,
+    tl = L.tm && L.tm.length ? timeline(L.tm, 60 / tempo) : null /* a steady song needs only spb */,
+    spb = tl ? tl.at(0) : 60 / tempo,
     bar = L.timeSig[0];
   const notes = L.notes.map((n) => ({ ...n, state: 0 })),
     [lo, hi] = rangeOf(L),
     end = Math.max(...notes.map((n) => n.start + n.len));
+  if (mode === 'listen') listenShape(notes, L.pedal, bar);
   if (L.dyn) {
     /* one loudness mark per bar: the level of the tune (the loudest right-hand note), shown only when it changes */ const bars =
       {};
@@ -217,6 +273,7 @@ function startGame(mode, tier, L0) {
   }
   game = baseGame({
     L,
+    L0 /* what it was started with, for "Start again" */,
     mode,
     tier,
     reps: !!L.reps,
@@ -225,6 +282,7 @@ function startGame(mode, tier, L0) {
     hi,
     end,
     spb,
+    tl,
     bar,
     dyn: !!L.dyn,
     live: {},
@@ -235,19 +293,32 @@ function startGame(mode, tier, L0) {
     beat: -bar - (0.08 + outLag()) / spb,
     two: notes.some((n) => n.hand === 'L'),
     bossy: !!(L.boss || L.heroic || L.final),
+    /* both hands written on the same key at the same moment: one press is all a piano can take, so it counts for both */
+    twins(n) {
+      if (n.pitch === 'any') return;
+      this.notes.forEach((x) => {
+        if (x.state || x.pitch !== n.pitch || Math.abs(x.start - n.start) > 1e-6) return;
+        x.state = n.state;
+        this.hit(x, x.pitch, n.q);
+      });
+    },
     onPress(m, t, src) {
-      if (this.mode === 'listen' || this.done) return;
+      if (this.mode === 'listen' || this.done || this.paused || this.hold) return;
       const byMic = src === 'mic',
         lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
         /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
            drawn. In ordinary play the two are a few ms apart and the last picture is used, as always. */
         off = t - this.last,
-        beatNow = this.beat + (Math.abs(off) > 50 ? off / 1000 / this.spb : 0) - lag / this.spb,
+        beatNow = this.beat + (Math.abs(off) > 20 ? off / 1000 / this.spb : 0) - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
       const stray = () => {
         if (this.L.improv) {
           this.flash[m] = { t: performance.now() };
+          return;
+        }
+        if (inLead(this)) {
+          this.flash[m] = { t: performance.now() }; /* playing along with the run-up costs nothing */
           return;
         }
         this.flash[m] = { t: performance.now(), bad: true };
@@ -269,6 +340,7 @@ function startGame(mode, tier, L0) {
         if (n && n.start - this.beat < 0.6) {
           n.state = 1;
           this.hit(n, n.pitch === 'any' ? m : n.pitch, 'perfect');
+          this.twins(n);
           hitWord('perfect', null);
           if (byMic)
             this.notes.forEach((x) => {
@@ -288,6 +360,7 @@ function startGame(mode, tier, L0) {
         const q = bestD <= (byMic ? 150 : PERFECT) ? 'perfect' : 'good';
         bestN.state = q === 'perfect' ? 1 : 2;
         this.hit(bestN, bestN.pitch === 'any' ? m : bestN.pitch, q);
+        this.twins(bestN);
         hitWord(q, byMic ? null : (beatNow - bestN.start) * this.spb * 1000);
         if (!byMic) {
           /* kept for the results screen: the average and how much it wandered */
@@ -338,8 +411,15 @@ function startGame(mode, tier, L0) {
   }
   palUse(arcSave().theme); /* the theme's colours, which the hand card and the results use too */
   game.pal = [PAL.R, PAL.L, PAL.R];
+  if (L.from) {
+    /* a practice run that starts part of the way in: one bar of count-in before that place */
+    game.leadTo = L.from * bar;
+    game.leadFrom = game.beat = game.leadTo - Math.max(bar, 3);
+  }
+  pauseShow();
   handCard(game, mode, tier);
-  if (mode === 'perform' && !L.arcade) game.rec = [];
+  $('play').classList.toggle('studio', !!(L.studio && !L.studio.listen));
+  if (mode === 'perform' && !L.arcade && !L.studio) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
     game.stakes = { lives: 3, meter: 0.6, dead: false };
   arcSetup(L.arcade && mode === 'perform' && !L.arcade.loop ? game : null);
@@ -354,10 +434,23 @@ $('btnQuit').addEventListener('click', () => {
 $('btnQuit').onclick = () => {
   cancelAnimationFrame(raf);
   const arc = game && game.L && game.L.arcade,
+    pr = game && game.L && game.L.prac,
+    sd = game && game.L && game.L.studio,
     wm = game && game.L && game.L.warm,
     back = game && game.mode !== 'free' && current;
   game = null;
-  wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
+  pauseShow();
+  sd
+    ? sudShow()
+    : pr
+      ? pr.src.back()
+      : wm
+        ? renderWarm()
+        : arc
+          ? renderArcade()
+          : back
+            ? openIntro(current.id)
+            : renderMap();
 };
 /* Sizes. The keyboard is 196px tall on an iPad-sized screen, as in the design, and the field is everything
    above it. The stylesheet gets the keyboard's height and the depth of its tilt as settings on #play. */
@@ -482,18 +575,23 @@ function frame(now) {
   const G = game;
   /* the first picture after a busy tap can carry a time from before the run began */
   now = Math.max(now, G.last || 0);
-  if (G.hold) {
+  if (G.hold || G.paused) {
     G.last = now;
     draw(now);
     raf = requestAnimationFrame(frame);
     return;
   }
   const dt = (now - G.last) / 1000;
+  if (dt > GAP_S && G.beat > 0 && pauseGame('gap')) {
+    raf = requestAnimationFrame(frame);
+    return;
+  }
   G.last = now;
   /* after a stalled picture, keys pressed during it are still on their way here: let them in before calling a miss */
   if (dt > 0.1) G.graceTo = now + 60;
   if (G.mode !== 'free') {
-    let adv = dt / G.spb;
+    if (G.tl) G.spb = G.tl.at(G.beat);
+    let adv = beatIn(G, G.beat, dt) - G.beat;
     if (G.mode === 'wait') {
       if (G.glide > G.beat) {
         /* close most of the gap to an early-played note in about a tenth of a second, then carry on as normal */
@@ -503,17 +601,22 @@ function frame(now) {
       const n = G.notes.find((x) => x.state === 0);
       if (n && G.beat + adv > n.start) adv = Math.max(0, n.start - G.beat);
     }
+    if (dt > GAP_S) adv = 0; /* a stall in the count-in: wait, do not start in the middle */
     G.beat += adv;
-    if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
+    const lead = inLead(G);
+    if (lead) leadSing(G);
+    /* listening to an Arcade song: the song alone, no click and no drums over it */
+    if (G.mode !== 'wait' && G.beat <= G.end && !(G.mode === 'listen' && (G.L.arcade || G.L.studio)))
+      drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
-      if (G.mode === 'listen' && !n._snd && (n.start - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
+      if (G.mode === 'listen' && !n._snd && secs(G, G.beat, n.start) <= NOTE_AHEAD + outLag()) {
         /* the listen mode plays each note on the audio clock, a little ahead, timed so the sound reaches the
            speaker as the note reaches the line (the browser's reported output delay is taken off); it used to
            start the sound only once the note had arrived, one frame late plus that delay */
         n._snd = 1;
         const m = n.pitch === 'any' ? 72 : n.pitch;
-        tone(m, n.hand === 'L' ? 0.45 : 0.6, n.len * G.spb * 1.1, false, audAt(G, n.start));
+        tone(m, n._v, secs(G, n.start, n._end) * 1.1, false, audAt(G, n.start));
       }
       if (G.mode === 'listen' && G.beat >= n.start) {
         n.state = 1;
@@ -536,10 +639,16 @@ function frame(now) {
       const gd = G.L.guide;
       G.gi = G.gi || 0;
       /* scheduled a little ahead on the audio clock, like the listen mode and the beat */
-      while (G.gi < gd.length && (gd[G.gi][1] - G.beat) * G.spb <= NOTE_AHEAD + outLag()) {
+      while (G.gi < gd.length && secs(G, G.beat, gd[G.gi][1]) <= NOTE_AHEAD + outLag()) {
         const x = gd[G.gi++];
         if (G.beat - x[1] < 1)
-          tone(x[0], G.mode === 'listen' ? 0.55 : 0.34, Math.max(0.12, x[2] * G.spb), true, audAt(G, x[1]));
+          tone(
+            x[0],
+            G.mode === 'listen' ? 0.55 : 0.34,
+            Math.max(0.12, secs(G, x[1], x[1] + x[2])),
+            true,
+            audAt(G, x[1]),
+          );
       }
     }
     if (G.L.lyr) lyrDraw(G);
@@ -550,10 +659,21 @@ function frame(now) {
           G.ex.pedN++;
         }
     const count = G.beat < 0 ? Math.min(G.bar, Math.ceil(-G.beat)) : 0;
-    $('hudMid').textContent = count ? 'Ready… ' + count : G.arc ? arcFrame(G, adv, now) : journeyHud(G);
-    if (G._cnt !== !!count) {
-      G._cnt = !!count;
-      $('hudMid').className = count ? 'mid count' : 'mid';
+    /* the run-up after a pause does not use up overdrive */
+    const mid = G.arc
+        ? count
+          ? ''
+          : arcFrame(G, lead ? 0 : adv, now)
+        : count
+          ? ''
+          : G.L.studio
+            ? sudFrame(G)
+            : journeyHud(G),
+      ready = lead ? leadCount(G) : count;
+    $('hudMid').textContent = ready ? 'Ready… ' + ready : mid;
+    if (G._cnt !== !!ready) {
+      G._cnt = !!ready;
+      $('hudMid').className = ready ? 'mid count' : 'mid';
     }
     if (!G.done && G.notes.every((n) => n.state) && G.beat > G.end + (G.mode === 'wait' ? 0 : 0.5)) {
       G.done = true;
@@ -914,7 +1034,7 @@ function draw(now) {
       pct = Math.round(100 * Math.max(0, Math.min(1, G.beat / (G.end || 1))));
     if (G._barNow !== barNow) {
       G._barNow = barNow;
-      $('hudBar').textContent = 'Bar ' + barNow + ' of ' + bars;
+      $('hudBar').textContent = G.L.studio ? sudBar(G) : 'Bar ' + barNow + ' of ' + bars;
       $('arcInfo').textContent = Math.round(60 / G.spb) + ' a minute';
     }
     if (G._pct !== pct) {

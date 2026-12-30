@@ -282,18 +282,37 @@ $('hfUndo').onclick = () => {
   hfDraw();
 };
 function hfSave() {
-  const P = hf.P;
-  P.n.forEach((a, i) => (a[3] = hf.hand[i] === 'R' ? 1 : 0));
-  P.m = Date.now();
-  myStore();
+  /* a sync may have replaced this song while the screen was open: write into the song as it is in the library now,
+     and only if it still has the same notes */
+  const P = mySongs.find((x) => x.id === hf.id),
+    same =
+      P &&
+      P.n.length === hf.P.n.length &&
+      P.n.every((a, i) => a[0] === hf.P.n[i][0] && a[1] === hf.P.n[i][1]);
+  if (!same) return false;
+  /* only the notes he moved: another device's corrections that came in meanwhile stay */
+  const moved = hf.P.n.map((a, i) => (a[3] ? 'R' : 'L') !== hf.hand[i]);
+  hf.P = P;
+  P.n.forEach((a, i) => {
+    if (moved[i]) a[3] = hf.hand[i] === 'R' ? 1 : 0;
+  });
+  P.m = songStamp(P);
+  const kept = myStore();
   myLoad();
   songsSync();
+  return kept;
 }
 $('hfSave').onclick = () => {
-  const n = hfChanged();
-  hfSave();
+  const n = hfChanged(),
+    kept = hfSave();
   hfStop();
-  toast(`Saved: ${n} note${n === 1 ? '' : 's'} moved to the other hand.`);
+  toast(
+    kept
+      ? `Saved: ${n} note${n === 1 ? '' : 's'} moved to the other hand.`
+      : hfChanged()
+        ? 'Not saved: this song was changed or removed on another device while it was open. Go back and open it again.'
+        : 'This device did not store the change. It is only on screen for now.',
+  );
   hfDraw();
 };
 $('hfBack').onclick = () => {

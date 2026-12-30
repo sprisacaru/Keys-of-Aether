@@ -166,5 +166,105 @@ for (const f of process.argv.slice(2)) {
     console.log('\n' + f + '\n  refused: ' + e.message);
   }
 }
+/* The order of the bars, speed changes, loudness and pedal, on made-up scores: bar 1 is a C, bar 2 a D, and so on. */
+{
+  const score = (bars) =>
+      `<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${bars
+        .map(
+          (b, i) =>
+            `<measure>${i ? '' : '<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>'}${b[0] || ''}<note><pitch><step>${'CDEFGAB'[i % 7]}</step><octave>${4 + Math.floor(i / 7)}</octave></pitch><duration>4</duration></note>${b[1] || ''}</measure>`,
+        )
+        .join('')}</part></score-partwise>`,
+    read = (bars) => I.parse(new TextEncoder().encode(score(bars)), 'made-up.musicxml'),
+    order = (bars) =>
+      read(bars)
+        .parts[0].notes.map(
+          (n) => [0, 2, 4, 5, 7, 9, 11].indexOf(n.p % 12) + 7 * (Math.floor(n.p / 12) - 5) + 1,
+        )
+        .join(' '),
+    E = (n, t) => `<barline><ending number="${n}" type="${t}"/></barline>`,
+    R = '<barline><repeat direction="backward"/></barline>',
+    F = '<barline><repeat direction="forward"/></barline>',
+    snd = (a) => `<sound ${a}/>`,
+    say = (t) => `<direction><direction-type><words>${t}</words></direction-type></direction>`,
+    is = (name, bars, want) => ok(order(bars) === want, `${name}: played ${order(bars)}, want ${want}`),
+    n = [];
+  is('plain repeat', [[F], ['', R], n], '1 2 1 2 3');
+  is(
+    'one-bar endings',
+    [n, [E(1, 'start'), E(1, 'stop') + R], [E(2, 'start'), E(2, 'stop')], n],
+    '1 2 1 3 4',
+  );
+  is(
+    'two-bar endings',
+    [n, [E(1, 'start')], ['', E(1, 'stop') + R], [E(2, 'start')], ['', E(2, 'discontinue')], n],
+    '1 2 3 1 4 5 6',
+  );
+  is(
+    'endings 1 and 2, then 3',
+    [n, [E('1, 2', 'start'), E('1, 2', 'stop') + R], [E(3, 'start'), E(3, 'stop')], n],
+    '1 2 1 2 1 3 4',
+  );
+  is(
+    'a second repeat after endings',
+    [n, [E(1, 'start'), E(1, 'stop') + R], [E(2, 'start'), E(2, 'stop')], [F], ['', R]],
+    '1 2 1 3 4 5 4 5',
+  );
+  is(
+    'D.S. al Coda',
+    [n, [snd('segno="s"')], ['', snd('tocoda="c"')], ['', snd('dalsegno="s"')], [snd('coda="c"')]],
+    '1 2 3 4 2 3 5',
+  );
+  is('D.C. al Fine, in words', [n, ['', say('Fine')], ['', say('D.C. al Fine')]], '1 2 3 1 2');
+  is(
+    'after a jump only the last ending',
+    [n, [E(1, 'start'), E(1, 'stop') + R], [E(2, 'start'), E(2, 'stop') + snd('dacapo="yes"')], n],
+    '1 2 1 3 1 3 4',
+  );
+  const T = read([[snd('tempo="60"')], [snd('tempo="120"')], n, n, [snd('tempo="90"')]]);
+  ok(
+    T.tempo === 120 && T.tempo0 === 60 && JSON.stringify(T.tm) === '[[0,0.5],[4,1],[16,0.75]]',
+    'speed changes: ' + JSON.stringify([T.tempo, T.tm]),
+  );
+  const mark = (m) => `<direction><direction-type><dynamics><${m}/></dynamics></direction-type></direction>`,
+    wedge = (t) => `<direction><direction-type><wedge type="${t}"/></direction-type></direction>`,
+    D = read([[mark('p')], [wedge('crescendo')], n, [wedge('stop') + mark('f')], n]);
+  ok(
+    D.parts[0].notes.map((x) => Math.round(x.v)).join() === '49,49,73,96,96',
+    'loudness marks and a hairpin: ' + D.parts[0].notes.map((x) => x.v),
+  );
+  const U = I.unpack(JSON.parse(JSON.stringify(I.pack(I.build(T, ['R'], {})))));
+  ok(
+    U.levels.every((l) => l.tm.length === 3),
+    'the speed changes survive storage',
+  );
+  /* a MIDI file with a slow opening bar, then its real speed, and the pedal down for a bar */
+  const ev = [
+      [0, 0xff, 0x51, 3, 0x0f, 0x42, 0x40],
+      [0, 0xb0, 64, 127],
+      [0, 0x90, 60, 90],
+      [96, 0x80, 60, 0],
+      [96, 0xff, 0x51, 3, 0x07, 0xa1, 0x20],
+      [0, 0xb0, 64, 0],
+      [0, 0x90, 62, 40],
+      [127, 0x80, 62, 0],
+      [127, 0x90, 64, 90],
+      [127, 0x80, 64, 0],
+      [0, 0xff, 0x2f, 0],
+    ].flat(),
+    M = I.parse(
+      new Uint8Array([
+        ...[0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0, 48],
+        ...[0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, ev.length],
+        ...ev,
+      ]),
+      'made-up.mid',
+    );
+  ok(
+    M.tempo === 120 && M.tempo0 === 60 && JSON.stringify(M.tm) === '[[0,0.5],[4,1]]',
+    'MIDI speed: ' + JSON.stringify([M.tempo, M.tm]),
+  );
+  ok(JSON.stringify(M.pedal) === '[[0,4]]', 'MIDI pedal: ' + JSON.stringify(M.pedal));
+}
 console.log(bad ? bad + ' import check(s) FAILED' : 'Song import: all checks pass');
 process.exit(bad ? 1 : 0);

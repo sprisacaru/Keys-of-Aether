@@ -34,6 +34,10 @@ jobs:
           node tools/check-names.mjs
       - name: Fast tests (the game's rules in Node, no browser)
         run: node tools/fast/test-fast.mjs
+      - name: Save protection (damaged saves, refused writes, backup and restore, song sync; in Node)
+        run: node tools/fast/test-save.mjs
+      - name: The save review's findings stay fixed
+        run: node tools/fast/review-batch2.mjs
       - name: Formatting (the code must already be formatted, so diffs stay small)
         run: npx --yes prettier@3.10.1 --check .
       - name: Bundle and syntax check
@@ -69,6 +73,12 @@ jobs:
       - name: Suggested fingers and notes on time (t95)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t95
+      - name: Listen sounds like the piece (t96)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t96
+      - name: Studio, starred songs and the Arcade order (t97)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t97
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33
@@ -105,6 +115,15 @@ jobs:
       - name: Sound comes back; lights wait for it (t87)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t87
+      - name: Saves, sync and the full backup (t90)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t90
+      - name: Pause and interruptions (t91)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t91
+      - name: Ways on after a failed run (t92)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t92
       - name: Lesson pictures (t88)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t88

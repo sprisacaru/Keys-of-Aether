@@ -737,6 +737,12 @@ Stefan: the menu said "3-day streak" after a week away; "Sound is paused: tap he
 - **Lesson pictures** (`js/pictures.js`, `pic` on a page): lesson 5's four bare pages now have drawings: the tune in words and as a graph; no line, one line, the red F and yellow C lines beside a keyboard on its side; four, five and seven lines; the whole lesson on one staff. Buttons change the view; notes light as they sound. Noteheads on a page's staff light with their demo too. **35 pages in the other lessons are still bare** (no picture, staff, wave or keys to use).
 - Tests: new `t86`, `t87`, `t88`, and streak rules in the fast tests. Headless browser only: the iPad's own audio behaviour and AirPods cannot be tested here.
 
+## 23 Dec 2026, later: Aether 2.0, batch 1 (discovery; documents only, nothing in the game changed)
+
+- Stefan's 2.0 brief is in `docs/AETHER_2_MASTER_BRIEF.md` (word for word, less one sentence about his work, since this repo is public). Beside it: roadmap, save architecture, QA log, product decisions, player feedback, and a one-page handoff that future sessions read first (`CLAUDE.md` says so).
+- Found and reproduced on made-up data, **live today**: a song brought in while another is still syncing is lost; a save the browser cannot read is overwritten with an empty one; a refused write says nothing; putting the app away mid-run races the song on and fails it. Full lists in `docs/SAVE_ARCHITECTURE.md` and `docs/QA_LOG.md`. Not fixed here: batch 2.
+- Not verified: anything on the iPad; his real save was not read.
+
 ## 23 Dec 2026 (later): World 1, longer plays, clearer lessons
 
 At his request, across the whole world and not one stop:
@@ -747,6 +753,31 @@ At his request, across the whole world and not one stop:
 - **The right-hand side matches the page**: 39 new drawings in `js/pictures-w1.js`, many with sounds per view (`tunes`). Pages about particular keys keep the keyboard, with those keys marked.
 
 Checked in a headless browser only. Not checked on the iPad, on the Alesis, or by ear: how hard the longer plays feel, and how loud the band is under real playing.
+
+## 23 Dec 2026, latest: Aether 2.0, batch 2 (nothing gets lost, no run is unfair). On the branch and in the preview, not live
+
+- **Songs lost during a sync** (live today): fixed. Arriving songs are joined into the library as it is at that moment; the same song edited on two devices keeps both versions; a sync cut off halfway carries on where it stopped and tries again by itself.
+- **Damaged saves**: never taken for a new player, never written over. The text is kept aside, the game goes on from the last good copy and says so. A damaged save, here or in the cloud, is never sent or replaced.
+- **Refused saves** show a warning that stays until it works. The menu and Settings tell apart: not saved, this device only, on its way, backed up, backup failed.
+- **Full backup** (Settings, Backup): one file or text with progress, songs with corrected hands and speeds, and device settings; never the token. Restoring shows what is inside first, can add or replace, keeps the state before, and can be undone. Old backups still work.
+- **Pause**: a button; by itself when the app is put away, the sound is cut, the keyboard is unplugged or the picture stalls. Resuming has a short run-up where nothing counts.
+- **After a failed run**: practise the hard bars, slower, or carry on from there without a score, with one of them suggested from what went wrong. Practice never changes stars, scores or XP.
+- **Lost notes on fast repeats** (live today): a slightly late press counted for the next note. Fixed. Stalls no longer cost notes. See `docs/QA_LOG.md`.
+- **"Trouble spots" was invisible** on the Arcade results (live today), hidden behind the sky. Fixed.
+- The "Stop" card on the map sits beside its own town. The Arcade's directions to cloud save are right.
+- Removed: the empty star row on a run without stars; "Restore from text" as a single unguarded step.
+- Tests: new `t90`, `t91`, `t92` and `tools/fast/test-save.mjs`; `t90` and `t91` fail on today's live game, as they should. `t66`'s outdated check repaired.
+- **Not verified**: anything on the iPad (pausing in the MIDIWeb app, whether a backup file downloads there, sound returning after sleep), the real GitHub, his real save. Guesses: run-up length, 75% practice speed, retry times, when each suggestion is made.
+
+## 29 Dec 2026: the nine save findings fixed (batch 2 branch, held, not live)
+
+- A second restore keeps the fullest earlier state as well as the last one, each with its own button. A second reset never hides the bigger save; the button says how much XP it brings back.
+- Bringing in the same file again keeps corrected hands and speed. A different piece under the same file name becomes a new song.
+- When the device is full, copies the game can make again give way before his progress does.
+- A backup file is noted only once he says it arrived. The menu says when a song is still waiting to be backed up.
+- A correction this device could not store is fetched back from the cloud, not overwritten there. The same song corrected on two devices keeps both.
+- The game open twice joins what the other page stored, songs and removals included.
+- New: `docs/TECH_DEBT.md`. Simulated browser and made-up data only.
 
 ## 29 Dec 2026: fingers on every Arcade song, and notes that sounded late
 
@@ -759,3 +790,33 @@ Stefan: Blinding Lights was hard because the Arcade did not say which finger goe
 - The next key was not lit in Learn when a piece starts on its very first beat. Fixed.
 - **The first click of the count-in** came about 40 ms late, or not at all (live today, found by `t85`): the run began exactly on it, and sound needs a moment to get out. The run now starts just before it.
 - Checks: `t95` new, 14 new fast checks. Headless browser only. **Not heard on the iPad or through AirPods, whose own delay the game can only correct with Settings, Sound delay.** Which delay he noticed is not known.
+
+## 30 Dec 2026: songs that sound like the real piece, and a clean-up (batch 2 branch, held, not live)
+
+Stefan: Blinding Lights is the first song he wants to play, but it, Interstellar and Loki do not feel like the real ones; check all songs; fix the tech debt; make sure everything works. He heard the late notes on the iPad's own speaker, not on AirPods.
+
+- **The reader of his files got the music wrong in ways that depend on the file.** Found by reading the code and with made-up scores; his own files are not here, so which of these applied to which song is not known. Second endings longer than one bar played the wrong bars; "D.S.", "D.C.", "To Coda" and "Fine" were ignored; only the first speed in the file was used, for the whole piece; loudness marks and hairpins in MusicXML and the pedal in MIDI files were dropped; parts for transposing instruments were at the wrong pitch. All are followed now. The song's own speed is the one it spends most beats at. Both hands follow speed changes when he plays Easy, Left hand, Hard, Medium and Expert too; Learn and the bar loop stay steady.
+- **Listen played every song at one loudness and without the pedal**, though the game had both. It now uses the song's loudness, lets the top note of a chord lead, and lets notes ring while the pedal is down. How much chords and weak beats step back are guesses.
+- **Songs he brought in before must be brought in once more**: the game stores the notes, not the file. The Arcade names them at the top. A second reading keeps scores, unlocks and names, his corrected hands (matched bar by bar if the order of bars changed) and a speed he set himself.
+- **The 22 built-in songs**: note data checked by script: no note out of range, none without length, no faulty silences. One fault: in Frere Jacques both hands are written on the same key four times, so four notes could not be hit. One press now counts for both hands, in every song.
+- **Six smaller save faults fixed** (from the P2 list in `docs/SAVE_REVIEW_BATCH2.md`): an unreadable song list is never written over; the spare copy of the save is refreshed every ten minutes of play; choices, undos and resets hold when a clock is wrong; damaged song libraries are the last copies given up; Fix the hands writes only the notes he moved; a file's name no longer reaches the diagnostics.
+- "Solo piano" ran into "Details" on his song cards. Fixed.
+- Stored: `rv` (which reader) and `tm` (speed changes) on an imported song. Nothing new in the save.
+- Tests: `t96`; 12 checks in `check-import`, 5 in `test-fast`, 8 in `test-save`.
+- **Not built**: grace notes are still left out; the drum track and other instruments of a band file are not played; swing and rolled chords. **Not verified**: his files, the iPad, how it sounds to an ear.
+
+## 30 Dec 2026, later: Studio, starred songs, the Arcade in order (batch 2 branch, held, not live)
+
+Stefan: a mode to practise a few bars of any song on a loop, choosing hands and speed while playing; star songs so they go to the top; the Arcade should run easy to hard; Clair de Lune feels wrong, check that everything has both hands; another pass on the finger numbers.
+
+- **Studio**, a fourth door on the menu (`js/studio.js`). Any song, built-in or his own, none locked, no score, no XP. A picture of the whole song with its bars; tap or drag to choose them, or 1, 2, 4, 8 bars, or a part (the game's own split into fours or eights, same letter for nearly the same notes). Right, left or both hands, 20 to 120% speed. The bars go round without a break until he stops. Beside him while he plays, and while paused: speed slider, hands, the bars before and after, and how the last round went. Optional: the game softly plays what he leaves out; a bar of rest before each round. The set-up of each song is remembered on the device (`koa_studio_v1`, in the full backup). A round with half the notes or more counts for the day streak, nothing else.
+- **Listen on built-in songs played the Easy version**: right hand only, slow, cut short, sometimes in another key. That is why Clair de Lune felt wrong. It now plays the whole piece, both hands, at its own speed, without click or drums. A drum kit also played under the classical scores; those now get a soft click. His own files and the arrangements keep the beat setting. Listen now also works on songs in a tier that is not open yet.
+- **Clair de Lune's notes** were compared with the published score: they match, both hands. It is the first 26 bars, not the whole piece, as its card says. The suggested pedal blurred two harmonies together in bars 5 to 8 and in other pieces; it now also changes where the bass moves inside a bar (`tools/make-arcade.mjs`).
+- **The other 16 real scores were compared with their sources**: same notes, apart from held notes struck again in Moonlight and three extra notes in one bar of the Liszt. Both hands are there in all 22.
+- **His own files cannot be checked from here.** The game now says on the card when a hand is missing or nearly empty.
+- **Order**: every tier runs from easy to hard, his files and the built-in songs together, by the same measure. A built-in song may have moved to an earlier tier, never a later one. Level 1 is now called "Very easy" ("Gentle" came after "Medium" and read wrong).
+- **Starred songs** at the top of the Arcade and of Studio. In the save as `fav`: { id: { on, at } }, last tap wins.
+- **Finger numbers, second pass**: compared with 3,183 fingers printed in 50 public-domain scores. Before: the same finger 56%, within one finger 89%. Now 58% and 89%. Scales of two octaves were wrong (another pattern in the second octave) and now follow the scale books: 21 of 22 checked exactly, the last a common alternative. Retuning every number was tried and thrown away: no better on pieces it had not seen. Known difference: on fast repeated keys printed scores change fingers, the game keeps one.
+- **A small timing fault, also in the live game**: after a stutter, a press within 50 ms of the last picture was measured from that picture, so the early or late number could be up to 50 ms wrong (the note still counted). The limit is now 20 ms, just over one picture. Found by `t91`, which had failed on it now and then.
+- Tests: `t97` new; 14 fast checks, 3 save checks; `t71` merges stars.
+- **Not verified**: the iPad, the keyboard, his files, an ear. **Guesses**: when two parts count as the same, half a round for the streak, what "nearly empty" means.

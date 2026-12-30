@@ -336,8 +336,8 @@ function arcFinish(G) {
       : '');
   $('arPctL').textContent = 'NOTES ON TIME';
   $('arBody').insertAdjacentHTML('beforeend', lagOffer(G));
+  arBtns('Play again', () => startArcade(id, d));
   troubleShow(G, id, d);
-  $('arAgain').onclick = () => startArcade(id, d);
   const nx = $('arNext');
   {
     let nd = RUNGS[RUNGS.indexOf(d) + 1];
@@ -368,12 +368,14 @@ function startArcade(id, d, listen) {
     learnPick(s);
     return;
   }
-  const lv = arcLv(fingerSong(s), listen && s.mine ? 3 : d);
+  const lv = arcLv(fingerSong(s), listen ? 3 : d);
   current = null;
   startGame(listen ? 'listen' : 'perform', null, {
     id: 'arc-' + id,
-    title: s.title + ' · ' + DIFF[d],
+    title: s.title + (listen ? '' : ' · ' + DIFF[d]),
     tempo: lv.tempo,
+    tm: lv.tm,
+    kit: !!s.mine || !s.real,
     timeSig: s.timeSig,
     key: lv.key || s.key,
     dyn: !!s.dyn,
@@ -435,7 +437,7 @@ const STAR_PATH = 'M6 0.8l1.6 3.3 3.6 0.5-2.6 2.5 0.6 3.6L6 9l-3.2 1.7 0.6-3.6L0
     return (
       '<span class="lvd" title="difficulty">' +
       [1, 2, 3, 4, 5].map((i) => `<i${i <= lv ? ' class="on"' : ''}></i>`).join('') +
-      `<span>${['Gentle', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}</span></span>`
+      `<span>${['Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}</span></span>`
     );
   },
   rungSpeed = (s, d) => {
@@ -480,6 +482,28 @@ const rungLines = (s) =>
 const bestOf = (s) => Math.max(0, ...RUNGS.map((d) => arcRec(s.id, d).score || 0));
 /* which songs the list shows: all of them, only those he can play now, or only his own files (not saved) */
 let arcFilter = 'all';
+const favBtn = (s) =>
+  `<button class="sFav${isFav(s.id) ? ' on' : ''}" data-fav="${s.id}" aria-pressed="${isFav(s.id)}" aria-label="${isFav(s.id) ? 'Unstar' : 'Star'} ${hesc(s.title)}" title="${isFav(s.id) ? 'Starred: kept at the top' : 'Star it to keep it at the top'}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 12 12"><path d="${STAR_PATH}"/></svg></button>`;
+/* what a hand is missing, said on the card: a file with one hand only can never sound like the piece */
+const handsNote = (s) =>
+  !s.hands.l
+    ? 'Right hand only: this file has no left hand'
+    : !s.hands.r
+      ? 'Left hand only: this file has no right hand'
+      : Math.min(s.hands.l, s.hands.r) < 0.08 * Math.max(s.hands.l, s.hands.r)
+        ? 'Almost no ' + (s.hands.l < s.hands.r ? 'left' : 'right') + ' hand: see Fix the hands'
+        : '';
+function builtCard(s, open) {
+  const best = bestOf(s);
+  return (
+    `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
+    `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : !open && isFav(s.id) ? `<span class="bestL">OPENS AT ${TIERS[tierOf(s)].need} ★</span>` : ''}</div>` +
+    favBtn(s) +
+    `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>` +
+    `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+  );
+}
 function arcCards() {
   const tot = arcStars(),
     mineAll = ARC.filter((s) => s.mine),
@@ -494,35 +518,35 @@ function arcCards() {
     .join('');
   const head = `<div class="rungHead" aria-hidden="true"><div class="rh">${RUNGS.map((d) => `<b>${DIFF[d]}</b>`).join('')}</div></div>`;
   let shown = 0;
+  const wanted = (s) => f !== 'mine' || s.mine,
+    card = (s) => {
+      const ti = tierOf(s),
+        open = tot >= TIERS[ti].need;
+      return s.mine ? myCard(s, open, TIERS[ti], tot, first) : builtCard(s, open);
+    },
+    /* the songs he starred come first, easiest first, whatever tier they are in */
+    favHtml = () => {
+      const L = ARC.filter(
+        (s) => isFav(s.id) && wanted(s) && (f !== 'play' || (tierOpen(s) && !myLocked(s))),
+      ).sort(byHard);
+      shown += L.length;
+      return L.length
+        ? `<div class="tierH" id="favH"><h2 class="disp" style="color:var(--gold)">Starred</h2><span class="small">the songs you want to play</span><span class="hair" aria-hidden="true"></span></div><div class="tierSongs">${L.map(card).join('')}</div>`
+        : '';
+    };
   $('arcList').innerHTML =
     head +
+    favHtml() +
     TIERS.map((t, ti) => {
       const open = tot >= t.need,
-        mine = mineAll
-          .filter((s) => myTier(s) === ti && (f !== 'play' || (open && !myLocked(s))))
-          .sort(
-            (a, b) => myLocked(a) - myLocked(b) || myLevel(a) - myLevel(b) || (a.title < b.title ? -1 : 1),
-          ),
-        built = f === 'mine' || (f === 'play' && !open) ? [] : ARC.filter((s) => !s.mine && s.tier === ti);
-      if ((t.extra || f !== 'all') && !mine.length && !built.length) return '';
-      shown += mine.length + built.length;
-      const n = built.length + mine.length,
+        here = ARC.filter(
+          (s) => tierOf(s) === ti && wanted(s) && !isFav(s.id) && (f !== 'play' || (open && !myLocked(s))),
+        ).sort(byHard);
+      if ((t.extra || f !== 'all') && !here.length) return '';
+      shown += here.length;
+      const n = here.length,
         hd = `<h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot + ` · <b>${n} song${n === 1 ? '' : 's'}, tap to look</b>`}</span><span class="hair" aria-hidden="true"></span>`,
-        songs =
-          built
-            .map((s) => {
-              const best = bestOf(s);
-              return (
-                `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
-                rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
-                `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : ''}</div>` +
-                (open
-                  ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
-                  : '<span class="sListen off" aria-hidden="true"></span>') +
-                `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
-              );
-            })
-            .join('') + mine.map((s) => myCard(s, open, t, tot, first)).join('');
+        songs = here.map(card).join('');
       /* a tier he cannot play yet is folded to its heading, so the list is mostly what he can play */
       return open || f !== 'all'
         ? `<div class="tierH">${hd}</div><div class="tierSongs">${songs}</div>`
@@ -538,8 +562,13 @@ function myDraw() {
     el.innerHTML = '';
     return;
   }
-  const mine = ARC.filter((s) => s.mine);
-  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (the Cloud save button on the Journey map) and they reach your other devices by themselves.'}</p>`;
+  const mine = ARC.filter((s) => s.mine),
+    old = mySongs.filter((P) => (P.rv || 0) < IMP.READER);
+  /* at the top, beside the button that does it */
+  if (!impNote && old.length)
+    $('impMsg').innerHTML =
+      `<span id="mineOld" style="color:var(--gold)">To sound like the real piece, bring ${old.length === 1 ? 'this file' : 'these files'} in once more: ${old.map((P) => hesc(P.title)).join(', ')}. The game now follows second endings, jumps, changes of speed, loud and soft, and the pedal. Scores, unlocks and your corrections stay.</span>`;
+  el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (in Settings, from the menu) and they reach your other devices by themselves.'}</p>`;
 }
 function myCard(s, open, t, tot, first) {
   const lock = myLocked(s),
@@ -549,7 +578,7 @@ function myCard(s, open, t, tot, first) {
     best = bestOf(s),
     ren = renId === s.id;
   return (
-    `<div class="song srow mine${lock || !open ? ' shut' : ''}"><div class="sInfo"><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    `<div class="song srow mine${lock || !open ? ' shut' : ''}"><div class="sInfo"><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span>${handsNote(s) ? `<span class="sNote warn" style="text-align:left">${handsNote(s)}</span>` : ''}<span class="sLv">${lvDotsRow(s)}</span></div>` +
     rungRow(s, (d) =>
       lock || !open ? 'locked' : (d < 2 && !s.hands.r) || (d > 1 && !s.hands.l) ? 'no part' : '',
     ) +
@@ -565,6 +594,7 @@ function myCard(s, open, t, tot, first) {
           ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>`
           : '') +
     '</div>' +
+    favBtn(s) +
     `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>` +
     `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
     (ren
@@ -582,6 +612,16 @@ $('impPick').onclick = () => {
 $('arcList').onclick = $('arcMine').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
+  if (b.dataset.fav) {
+    const id = b.dataset.fav,
+      on = !isFav(id);
+    if (!favSet(id, on)) toast('This device did not store the change. It is only on screen for now.');
+    myDraw();
+    toast(on ? 'Starred: it is at the top now' : 'No longer starred');
+    const again = $('arcList').querySelector(`[data-fav="${id}"]`);
+    if (again) again.focus({ preventScroll: true });
+    return;
+  }
   if (b.dataset.unlock) {
     const u = ARC.find((x) => x.id === b.dataset.unlock);
     if (!u || !myLocked(u)) return;
@@ -608,23 +648,21 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
       if (t) P.title = t;
       P.ver = $('renV').value.trim();
       if (sp >= 30 && sp <= 600) P.tempo = sp;
-      P.m = Date.now();
-      myStore();
+      P.m = songStamp(P);
+      if (!myStore()) toast('This device did not store the change. It is only on screen for now.');
       myLoad();
     }
     renId = null;
     myDraw();
     songsSync();
   } else if (b.dataset.listen)
-    startArcade(b.dataset.listen, (ARC.find((x) => x.id === b.dataset.listen) || {}).mine ? 3 : 0, true);
+    startArcade(b.dataset.listen, 3, true); /* the whole piece, both hands, at its own speed */
   else if (b.dataset.song) startArcade(b.dataset.song, +b.dataset.d);
   else if (b.dataset.del) {
     if (b.dataset.sure) {
       mySongs = mySongs.filter((x) => x.id !== b.dataset.del);
       myGone.push(b.dataset.del);
-      try {
-        localStorage.setItem('koa_songs_gone', JSON.stringify(myGone));
-      } catch (e) {}
+      goneStore();
       myStore();
       myLoad();
       myDraw();
@@ -673,12 +711,49 @@ const readFile = (f) =>
     rd.onerror = () => rej(new Error('could not be opened'));
     rd.readAsArrayBuffer(f);
   });
+/* the bars of a stored song, each as the notes in it, whoever plays them and wherever it comes */
+const impBars = (x) => {
+  const bar = x.timeSig[0],
+    by = {};
+  x.n.forEach((n) => {
+    const b = Math.floor(n[1] / bar + 1e-6);
+    (by[b] = by[b] || []).push(n);
+  });
+  return Object.keys(by).map((b) => {
+    const at = (n) => n[0] + '@' + Math.round((n[1] - b * bar) * 96);
+    return { k: by[b].map(at).sort().join(), n: by[b], at };
+  });
+};
+/* The same piece, though the bars may come in another order: files read before 30 Dec 2026 had second endings and
+   "back to the sign" jumps wrong. Nine in ten of the old song's bars must be in the new one. */
+const impSame = (a, b) => {
+  const B = new Set(impBars(b).map((x) => x.k)),
+    A = impBars(a);
+  return A.length > 0 && A.filter((x) => B.has(x.k)).length >= 0.9 * A.length;
+};
+/* his hands for a song read again: by the exact place, else from the same bar elsewhere in the song */
+function impHands(O, N) {
+  const place = (n) => n[0] + '@' + n[1],
+    exact = new Map(O.n.map((n) => [place(n), n[3]])),
+    same = O.n.length === N.n.length && N.n.every((n) => exact.has(place(n))),
+    bars = new Map();
+  impBars(O).forEach((x) => {
+    if (!bars.has(x.k)) bars.set(x.k, new Map(x.n.map((n) => [x.at(n), n[3]])));
+  });
+  if (same) N.n.forEach((n) => (n[3] = exact.get(place(n))));
+  else
+    impBars(N).forEach((x) => {
+      const h = bars.get(x.k);
+      if (h) x.n.forEach((n) => (n[3] = h.get(x.at(n))));
+    });
+}
 async function impMany(files) {
   /* several files at once: each is filed with the game's own guess, no check screen */
   const added = [],
     fresh = [],
     notes = [],
-    before = mySongs.slice();
+    was0 = {}, // id -> the song as it was, for those refreshed from a file
+    new0 = [];
   for (const f of files) {
     try {
       const R = IMP.parse(await readFile(f), f.name),
@@ -691,21 +766,30 @@ async function impMany(files) {
           at: Date.now() + added.length,
           id: 'my-' + (Date.now() + added.length).toString(36) + Math.random().toString(36).slice(2, 5),
         });
-      const was = mySongs.findIndex((x) => x.src && x.src.file === f.name);
+      /* The same file again: the song is refreshed, and his own corrections (hands, speed, names) stay. A different
+         piece in a file of the same name is a new song. */
+      const N = IMP.pack(S),
+        was = mySongs.findIndex((x) => x.src && x.src.file === f.name && impSame(x, N));
       if (was >= 0) {
-        const O = mySongs[was],
-          N = IMP.pack(S);
+        const O = mySongs[was];
+        impHands(O, N);
+        /* a speed he set stays; the old reader's (the first in the file) gives way to the one the song mostly has */
+        if (O.tempo !== R.tempo0) N.tempo = O.tempo;
         N.id = O.id;
         N.at = O.at;
         N.slot = O.slot || N.slot;
         N.title = O.title;
         N.ver = O.ver;
-        N.m = Date.now();
+        N.m = songStamp(O);
         N.t1 = O.t1;
+        was0[O.id] = O;
         mySongs[was] = N;
         fresh.push(N.title + (N.ver ? ' · ' + N.ver : ''));
       } else {
-        mySongs.push(IMP.pack(S));
+        if (mySongs.some((x) => x.title === N.title && x.ver === N.ver))
+          S.ver = N.ver = ((N.ver || 'Version') + ' · another file').slice(0, 30);
+        mySongs.push(N);
+        new0.push(S.id);
         added.push(S.title + (S.ver ? ' · ' + S.ver : ''));
       }
       if (R.warn.length) notes.push(f.name + ': ' + R.warn[0]);
@@ -714,7 +798,8 @@ async function impMany(files) {
     }
   }
   if ((added.length || fresh.length) && !myStore()) {
-    mySongs = before;
+    /* take back only what this import did: a sync may have brought other songs in meanwhile */
+    mySongs = mySongs.filter((x) => !new0.includes(x.id)).map((x) => was0[x.id] || x);
     notes.unshift('This device would not store the songs.');
     added.length = 0;
     fresh.length = 0;
@@ -736,7 +821,7 @@ async function impMany(files) {
     (fresh.length
       ? '<span style="color:' +
         UI.good +
-        '">Already here, refreshed from the file (scores kept): ' +
+        '">Already here, refreshed from the file (scores and your corrections kept): ' +
         fresh.map(hesc).join(', ') +
         '.</span> '
       : '') +
@@ -754,7 +839,7 @@ function impOpen(bytes, name) {
     impNote = hesc((e && e.message) || 'That file could not be read.');
     const m = $('impMsg');
     if (m) m.innerHTML = impNote;
-    window.koaLog('import', (e && e.message) + ' [' + name + ']');
+    window.koaLog('import', e && e.message); /* never the file's name: this line can reach the diagnostics */
     return false;
   }
   imp = { R, roles: R.roles.slice() };
@@ -921,7 +1006,6 @@ $('arcFilt').onclick = (e) => {
   arcFilter = b.dataset.filt;
   arcCards();
 };
-$('arList').onclick = () => renderArcade();
 $('btnArcade').onclick = () => {
   initAudio();
   initMidi();
@@ -1053,7 +1137,7 @@ function learnFinish(G) {
     (newOpen ? '<b>' + st[idx + 1][1] + ' is open.</b><br>' : '') +
     'Learn is optional: every other rung is open whether you play it or not.';
   $('arTrouble').innerHTML = '';
-  $('arAgain').onclick = () => startLearn(id, step);
+  arBtns('Play again', () => startLearn(id, step));
   const nx = $('arNext');
   nx.style.display = '';
   nx.textContent = nextK ? 'Next: ' + st[idx + 1][1].toLowerCase() : 'Next: Easy';
@@ -1086,7 +1170,14 @@ const barList = (bars) =>
 function troubleShow(G, id, d) {
   const tb = troubleBars(G),
     el = $('arTrouble');
-  if (!tb.length || G.arc.failed) {
+  if (G.arc.failed) {
+    /* the crowd left: say why, and offer the way back in that fits what happened */
+    el.innerHTML = failHtml(G);
+    failWire(el, G, pracArc(id, d), (bars) => startLoop(id, d, bars, LOOP_F0));
+    $('arAgain').classList.toggle('gold', G.failA.pick === 'again');
+    return;
+  }
+  if (!tb.length) {
     el.innerHTML = '';
     return;
   }

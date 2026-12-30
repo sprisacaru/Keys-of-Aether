@@ -186,6 +186,39 @@ const songs = [
 ];
 // Real piano scores, converted by tools/real2arcade.py from public-domain engravings. Hard is the score as written.
 const real = JSON.parse(readFileSync('arcade/real.json', 'utf8'));
+/* Suggested pedalling was one change a bar. Where the left hand's bass moves again inside the bar, with nothing of
+   its own still held, the harmony has changed: lift and press there too, so the two do not blur (Clair de Lune,
+   bars 5 to 8). A chord above the bass, as in a waltz, is not a new bass and stays under the same pedal. */
+real.songs
+  .filter((s) => s.pedalFrom === 'bar')
+  .forEach((s) => {
+    const P = s.levels[2],
+      L = P.notes.filter((n) => n.hand === 'L'),
+      at = [...new Set(L.map((n) => n.start))].sort((a, b) => a - b),
+      low = (t) => Math.min(...L.filter((n) => n.start === t).map((n) => n.pitch)),
+      gap = 0.25;
+    P.pedal = P.pedal.flatMap(([a, b]) => {
+      const out = [];
+      let from = a,
+        bass = null;
+      for (const t of at) {
+        if (t < a - 1e-6 || t >= b - 1e-6) continue;
+        const p = low(t);
+        if (bass === null) bass = p;
+        else if (
+          p !== bass &&
+          p <= bass + 2 &&
+          t - from >= 1.5 &&
+          !L.some((n) => n.start < t - 1e-6 && n.start >= from - 1e-6 && n.start + n.len > t + 1e-6)
+        ) {
+          out.push([from, Math.round((t - gap) * 1000) / 1000]);
+          from = t;
+          bass = p;
+        }
+      }
+      return out.concat([[from, b]]);
+    });
+  });
 const built = songs
   .map(build)
   .concat(real.songs)

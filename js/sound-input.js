@@ -11,6 +11,7 @@ function initAudio() {
   if (ctx && ctx.state !== 'closed') return void ctx.resume().catch(() => {});
   try {
     ctx = new AudioContext();
+    ctx.onstatechange = audioState;
     const comp = ctx.createDynamicsCompressor();
     master = ctx.createGain();
     master.gain.value = 0.5;
@@ -20,6 +21,16 @@ function initAudio() {
     if (mic) micWire();
     setTimeout(loadSamples, 100); /* unpack the piano now, not on the first note */
   } catch (e) {}
+}
+/* a call, an alarm or another app stops the engine while a piece is running: stop the piece too */
+let audRan = false;
+function audioState() {
+  if (this !== ctx) return;
+  if (ctx.state === 'running') audRan = true;
+  else if (audRan) {
+    audRan = false;
+    pauseGame('sound');
+  }
 }
 /* throw the engine away and start a new one; must be called from a tap, or the iPad keeps it silent */
 function audioRebuild() {
@@ -335,13 +346,12 @@ const BEAT_AHEAD = 0.1; /* seconds of beats scheduled ahead */
    is placed again only if the music drifts from it by more than 30 ms (a pause, a stalled frame). */
 let clockOff = null;
 function audAt(G, b) {
-  const spb = G.spb || 60 / 112,
-    sample = ctx.currentTime - performance.now() / 1000;
+  const sample = ctx.currentTime - performance.now() / 1000;
   if (clockOff == null || Math.abs(sample - clockOff) > 0.05) clockOff = sample;
   else clockOff += 0.1 * (sample - clockOff);
-  const est = (G.last || performance.now()) / 1000 + (b - G.beat) * spb + clockOff,
+  const est = (G.last || performance.now()) / 1000 + secs(G, G.beat, b) + clockOff,
     A = G.aud;
-  let t = A ? A.t + (b - A.b) * spb : est;
+  let t = A ? A.t + secs(G, A.b, b) : est;
   if (!A || Math.abs(t - est) > 0.03) {
     G.aud = { t: est, b };
     t = est;
@@ -349,10 +359,11 @@ function audAt(G, b) {
   return t - ctx.currentTime - outLag();
 }
 function drums(G, beat, bar) {
-  const spb = G.spb || 60 / 112,
-    when = (b) => audAt(G, b),
+  const when = (b) => audAt(G, b),
     ahead = BEAT_AHEAD + outLag(),
-    upTo = Math.floor(beat + ahead / spb + 1e-6),
+    kit = save.beat && !(G.L && G.L.kit === false) /* a classical score gets the click, not a drum kit */,
+    reach = beatIn(G, beat, ahead),
+    upTo = Math.floor(reach + 1e-6),
     /* from the beat after the last one scheduled; at the start (or after a jump) from the current beat */
     from = (last, b0) => (last == null || last < Math.floor(b0) - 1 ? Math.ceil(b0 - 1e-6) : last + 1),
     quiet = (at) => {
@@ -373,7 +384,7 @@ function drums(G, beat, bar) {
   for (let fb = from(G.lastClick, beat); fb <= upTo; fb++) {
     const i = ((fb % bar) + bar) % bar,
       at = when(fb);
-    if (save.beat && fb >= 0) {
+    if (kit && fb >= 0) {
       kick(i === 0 ? 0.95 : 0.7, at);
       if (bar === 4 ? i === 1 || i === 3 : i === bar - 1) snare(0.3, at);
     } else {
@@ -382,8 +393,8 @@ function drums(G, beat, bar) {
     }
   }
   G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
-  if (save.beat && beat >= 0) {
-    const hUp = Math.floor((beat + ahead / spb) * 2 + 1e-6);
+  if (kit && beat >= 0) {
+    const hUp = Math.floor(reach * 2 + 1e-6);
     for (let hb = from(G.lastHat, beat * 2); hb <= hUp; hb++)
       if (((hb % 2) + 2) % 2 === 1) hat(0.1, when(hb / 2));
     G.lastHat = Math.max(G.lastHat == null ? -1e9 : G.lastHat, hUp);
@@ -421,7 +432,8 @@ function press(m, vel, src, at) {
     t = at > 0 && at <= now && now - at < 1000 ? at : now;
   if (echoOn(src)) tone(m, vel);
   held[m] = true;
-  if (game && game.rec) game.rec.push({ m, vel: vel || 0.6, t: performance.now(), off: 0 });
+  if (game && game.rec && !game.paused && !(inLead(game) && game.leadTo - game.beat > 0.3))
+    game.rec.push({ m, vel: vel || 0.6, t: performance.now(), off: 0 });
   if (game) {
     game.cur = { src, vel };
     game.onPress(m, t, src);
@@ -448,6 +460,7 @@ async function initMidi() {
     const hook = () => {
       const names = [];
       acc.inputs.forEach((inp) => {
+        if (inp.state === 'disconnected') return;
         names.push(inp.name || 'keyboard');
         inp.onmidimessage = (ev) => {
           const [st, d1, d2] = ev.data,
@@ -457,8 +470,10 @@ async function initMidi() {
           else if (c === 0xb0 && d1 === 64) setPedal(d2 >= 64);
         };
       });
+      const had = midiName;
       midiName = names.join(', ');
       chipIn();
+      if (had && !midiName && game && game.cur && game.cur.src === 'midi') pauseGame('keys');
     };
     acc.onstatechange = hook;
     hook();

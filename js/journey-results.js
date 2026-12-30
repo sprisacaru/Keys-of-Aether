@@ -45,6 +45,7 @@ function handCard(G, mode, tier) {
     mode !== 'perform' ||
     tier === 'blind' ||
     !ns.length ||
+    G.L.studio ||
     (d >= 2 && save.handSkip) ||
     (navigator.webdriver && !window.__koaCard)
   )

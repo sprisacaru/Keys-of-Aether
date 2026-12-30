@@ -2,8 +2,17 @@
 'use strict';
 window.__koa = {
   layout,
+  tierOf,
+  sudOpen,
   kbScreen,
   syncSnaps,
+  saveStatus,
+  songsPend,
+  pauseGame,
+  resumeGame,
+  failAdvice,
+  bkMake,
+  bkRead,
   syncUndo,
   ctxNow: () => ctx,
   startWarm,

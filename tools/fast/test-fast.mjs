@@ -162,6 +162,25 @@ const g = load(),
   console.log(`hands: ${((100 * m) / t).toFixed(1)}% right, middle-C split ${((100 * f) / t).toFixed(1)}%`);
 }
 
+/* ---- the speed of a run, the sound of a listen, and a song read again ---- */
+{
+  const tl = g.get('timeline')([[0, 0.5], [4, 1], [8, 2]], 0.5); // prettier-ignore
+  ok(tl.sec(4) === 4 && tl.sec(8) === 6 && tl.sec(12) === 7 && tl.sec(-1) === -1, 'speed: seconds follow the changes');
+  let far = 0;
+  for (let b = -4; b < 20; b += 0.37) far = Math.max(far, Math.abs(tl.beat(tl.sec(b)) - b));
+  ok(far < 1e-9, 'speed: there and back again is the same beat');
+  const N = [60, 64, 67].map((pitch) => ({ pitch, start: 0, len: 1, hand: 'R', vel: 0.7 }));
+  N.push({ pitch: 72, start: 1, len: 1, hand: 'R', vel: 0.7 });
+  g.get('listenShape')(N, [[0, 4]], 4);
+  ok(N[2]._v > N[0]._v && N[3]._v < N[2]._v && N.every((n) => n._end === 4), 'listen: the top note leads and the pedal holds');
+  const song = (bars, hand) => ({ timeSig: [4, 4], n: bars.map((p, i) => [p, i * 4, 1, hand(p), 70, -1]) }),
+    O = song([60, 62, 64, 60, 64, 65], (p) => (p === 65 ? 0 : 1)),
+    W = song([60, 62, 64, 60, 65, 67], () => 1);
+  ok(g.get('impSame')(O, W) && !g.get('impSame')(song([70, 71, 72], () => 1), W), 'read again: the same bars in another order are the same song');
+  g.get('impHands')(O, W);
+  ok(W.n.map((n) => n[3]).join('') === '111101', 'read again: corrected hands follow their bar');
+}
+
 /* ---- the day streak runs out by itself ---- */
 {
   const save = g.get('save'),
@@ -186,6 +205,72 @@ const g = load(),
   ok(save.streak.count === 4 && save.streak.grace === real, 'streak: playing after one missed day carries on and uses the free miss');
   ok(g.get('dayBefore')('2026-03-09', 1) === '2026-03-08' && g.get('dayBefore')('2027-01-01', 1) === '2026-12-31', 'streak: days are counted on the calendar');
   save.streak = keep;
+}
+
+/* ---- a key repeated quickly: a press a little late belongs to the note it was meant for ---- */
+{
+  const noteFor = g.get('noteFor'),
+    GOOD = g.get('GOOD'),
+    nearest = (N, same, b, spb) => {
+      let r = [null, 1e9];
+      for (const x of N) if (!x.state) { const d = Math.abs(b - x.start) * spb * 1000; if (d < r[1]) r = [x, d]; }
+      return r;
+    },
+    /* one key, sixteen notes gap ms apart, every press late by the same amount; skip leaves one out */
+    play = (pick, gap, late, skip) => {
+      const N = Array.from({ length: 16 }, (_, i) => ({ pitch: 60, start: i, state: 0 })),
+        spb = gap / 1000;
+      let extra = 0;
+      const miss = (b) => N.forEach((x) => { if (!x.state && (b - x.start) * gap > GOOD) x.state = 3; });
+      for (let i = 0; i < 16; i++) {
+        if (i === skip) continue;
+        const b = i + late / gap;
+        miss(b);
+        const [x, d] = pick(N, () => true, b, spb);
+        if (x && d <= GOOD) x.state = d <= 90 ? 1 : 2;
+        else extra++;
+      }
+      miss(99);
+      return N.filter((x) => x.state === 3).length + extra;
+    };
+  let old = 0,
+    now = 0,
+    worse = 0;
+  for (const gap of [70, 80, 100, 120, 150, 180, 250])
+    for (let late = -80; late <= 85; late += 5)
+      for (const skip of [-1, 0, 7]) {
+        const p = play(nearest, gap, late, skip),
+          q = play(noteFor, gap, late, skip);
+        old += p;
+        now += q;
+        if (q > p) worse++;
+      }
+  ok(play(nearest, 100, 60, -1) === 2, 'repeats: the old rule lost a note when every press was 60 ms late (this shows the test sees the bug)');
+  ok(play(noteFor, 100, 60, -1) === 0, 'repeats: 60 ms late on every note of a fast repeat loses nothing');
+  ok(play(noteFor, 100, 0, 7) === 1 && play(noteFor, 150, 0, 7) === 1, 'repeats: leaving one out costs that one and no other');
+  ok(worse === 0 && now < old, `repeats: never worse than the old rule, over 714 ways of playing (${old} wrong before, ${now} now)`);
+}
+
+/* ---- the advice after a failed run, from planted mistakes ---- */
+{
+  const adv = g.get('failAdvice'),
+    run = (bars, to, bad, strays) => ({
+      bar: 4,
+      end: bars * 4,
+      beat: to * 4,
+      strays: strays || 0,
+      notes: Array.from({ length: bars * 4 }, (_, i) => ({ start: i, len: 1, state: i < to * 4 ? (bad(i) ? 3 : 1) : 0 })),
+    });
+  let a = adv(run(16, 12, (i) => i >= 24 && i < 31));
+  ok(a.pick === 'loop' && a.bars.join() === '6,7' && /7 of your 7 misses were in bars 7 to 8/.test(a.why), 'advice: misses in one place, practise that place: ' + a.why);
+  a = adv(run(16, 10, (i) => i % 3 === 0));
+  ok(a.pick === 'slow' && /spread out/.test(a.why), 'advice: misses everywhere, go slower');
+  a = adv(run(16, 14, (i) => i % 9 === 0));
+  ok(a.pick === 'again', 'advice: nearly there, try again');
+  a = adv(run(16, 6, (i) => i % 8 === 0, 20));
+  ok(a.pick === 'slow' && /extra keys/.test(a.why), 'advice: mostly extra keys, go slower');
+  a = adv(run(16, 2, () => true));
+  ok(a.pick === 'slow', 'advice: it fell apart at once, go slower rather than loop the first bars');
 }
 
 /* ---- suggested fingers ---- */
@@ -249,7 +334,59 @@ const g = load(),
   for (let i = 1920; i < 48000; i++) d[i] = 0.4;
   ok(Math.abs(on(d, 48000) - 0.037) < 0.001, 'sound: a recording starts at its note, not at the noise before it');
 }
-
+/* ---- starred songs ---- */
+{
+  const M = g.get('mergeSaves'),
+    blank = JSON.stringify(g.get('save')),
+    mk = (fav) => Object.assign(JSON.parse(blank), fav ? { fav } : {}),
+    A = mk({ clair: { on: true, at: 10 }, ode: { on: true, at: 5 } }),
+    B = mk({ clair: { on: false, at: 20 }, moon: { on: true, at: 7 } }),
+    x = M(A, B).fav,
+    y = M(B, A).fav;
+  ok(!x.clair.on && x.ode.on && x.moon.on, 'stars: for each song the last tap wins, and nothing starred is lost');
+  ok(JSON.stringify(x) === JSON.stringify(y), 'stars: which device merges first makes no difference');
+  ok(M(A, mk()).fav.clair.on && !('fav' in M(mk(), mk())), 'stars: a device that has none removes none');
+}
+/* ---- the Arcade's order ---- */
+{
+  const T = g.get('tierOf');
+  ok(
+    g.get('ARC').every((s) => s.mine || T(s) <= s.tier),
+    'order: no built-in song sits in a later tier than it was given',
+  );
+}
+/* ---- Studio ---- */
+{
+  const cut = g.get('sudChart'),
+    fit = g.get('sudFit'),
+    parts = g.get('sudParts'),
+    N = (pitch, start, len, hand) => ({ pitch, start, len, hand }),
+    lv = {
+      notes: [N(60, 0, 1, 'R'), N(48, 0, 4, 'L'), N(62, 4, 1, 'R'), N(64, 7, 3, 'R'), N(50, 4, 4, 'L'), N(65, 8, 1, 'R')],
+      pedal: [[3, 5], [6, 9]],
+      tm: [[0, 1], [6, 0.5]],
+    },
+    S0 = { a: 1, n: 1, h: 'R', rest: false, along: true },
+    C = cut(lv, S0, 4, null);
+  ok(C.notes.filter((x) => x.lapN === 0).map((x) => x.pitch + '@' + x.start + '/' + x.len).join() === '62@0/1,64@3/1', 'studio: only the chosen bar and hand, cut where the bar ends');
+  ok(C.notes[2].start === 4 && C.laps === 60 && C.notes.length === 120, 'studio: the bar comes round again straight away');
+  ok(JSON.stringify(C.guide.slice(0, 2)) === '[[50,0,4],[50,4,4]]', 'studio: the other hand can be played by the game');
+  ok(JSON.stringify(C.tm.slice(0, 4)) === '[[0,1],[2,0.5],[4,1],[6,0.5]]', 'studio: speed changes inside the bars come round too');
+  ok(JSON.stringify(C.pedal.slice(0, 2)) === '[[0,1],[2,4]]', 'studio: and so does the pedal');
+  ok(cut(lv, Object.assign({}, S0, { rest: true }), 4).lap === 8, 'studio: a bar can rest between rounds');
+  const f = fit({ a: 99, n: 'x', h: 'L', f: 7 }, 10, true, false);
+  ok(f.a === 8 && f.n === 2 && f.h === 'R' && f.f === 20, 'studio: a stored set-up that no longer fits is put right');
+  const same = [0, 1, 2, 3].flatMap((b) => [N(60 + b, b * 4, 1, 'R'), N(60 + b, 16 + b * 4, 1, 'R'), N(70 - b, 32 + b * 4, 1, 'R')]);
+  ok(parts(same, 4, 12).map((x) => x.name).join('') === 'AAB', 'studio: a part that comes back carries the same letter');
+}
+/* ---- fingers on long scales ---- */
+{
+  const FH = g.get('fingerHand'),
+    major = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24],
+    go = (root, hand) => FH(major.map((x, i) => ({ pitch: root + x, start: i / 2, len: 0.5 })), hand, 0.6).join('');
+  ok(go(60, 1) === '123123412312345' && go(48, -1) === '543213214321321', 'fingers: two octaves of C as the scale books have it');
+  ok(go(62, 1) === '123123412312345' && go(61, 1) === '231234123123412', 'fingers: D and D flat too');
+}
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

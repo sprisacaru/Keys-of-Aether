@@ -125,3 +125,11 @@ They are **direction, not specification**. They were made as pictures, one scree
 - **Backdrops:** use the three supplied images.
 
 There are no open questions. If something in the brief is not covered here, choose the option that keeps the game functional and the instrument the focus, say what you chose, and carry on; he reviews each screen in the preview before it is merged.
+
+## Notes from the 2.0 review (23 Dec 2026)
+
+This file is the design system; the values live in `:root` in `index.html` and in `design/screens/`. Three things to hold new work to, measured on the live game at 1112 by 834:
+
+- **Reading from a music stand.** 26 to 30% of the text on the menu and the map is under 12px, and the theme prices are 8.5px. New screens: nothing he must read while seated at the piano under 14px; labels under 12px only for decoration.
+- **Room on the map.** With 15 stops the towns overlap: stop 3 covers stop 4's badge, 7 to 9 and 11 to 14 bunch up, and the "Stop N" card can float over a different town. Any new map must lay out 15 stops with no town, badge or label touching another.
+- **Pictures** still come from Stefan, or are drawn in code in the style of the towns. The 2.0 brief asks for song artwork, which this file rules out; see `docs/PRODUCT_DECISIONS.md`.
