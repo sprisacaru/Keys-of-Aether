@@ -38,7 +38,6 @@ const CH = {
 function backing(o) {
   if (!o.chords) return {};
   const out = [],
-    up = o.high ? 24 : 0,
     add = (m, t, len) => out.push([m, t, len]);
   o.chords
     .trim()
@@ -48,9 +47,12 @@ function backing(o) {
         w = 4 / parts.length,
         how = o.band[Math.min(o.band.length - 1, Math.floor(b / 8))];
       parts.forEach((name, i) => {
-        const [bass, ...tri] = CH[name],
+        /* a name ending in ^ is played high and without its bass: for bars where the left hand plays */
+        const hi = o.high || name.endsWith('^'),
+          up = hi ? 24 : 0,
+          [bass, ...tri] = CH[name.replace('^', '')],
           t = b * 4 + i * w;
-        if (!o.high) add(bass, t, how === 'hold' ? w : w / 2 - 0.1);
+        if (!hi) add(bass, t, how === 'hold' ? w : w / 2 - 0.1);
         if (how === 'hold') tri.forEach((m) => add(m + up, t, w - 0.1));
         else if (how === 'step') for (let k = 1; k < w; k += 2) tri.forEach((m) => add(m + up, t + k, 0.8));
         else for (let k = 0; k < w * 2; k++) add(tri[[0, 1, 2, 1][k % 4]] + up, t + k / 2, 0.45);
@@ -142,10 +144,11 @@ const lessons = [
       id: 'r1-03-five',
       title: 'Five fingers, C to G',
       tempo: 96,
-      chords: 'C C F-G C C Dm G-C C C-G C-F C Dm C-F G C G-C C C G C C C G-C C C G C C C G C C',
-      band: ['hold', 'step', 'step', 'arp'],
+      chords:
+        'C C F-G C C Dm G-C C C-G C-F C Dm C-F G C G-C C C G C C C G-C C C G C C C G C C C^ C^ F^-G^ C^ C^ Dm^ G^-C^ C^',
+      band: ['hold', 'step', 'step', 'arp', 'hold'],
       skills: ['technique', 'reading'],
-      introduces: { pitches: ['F4'], lengths: [] },
+      introduces: { pitches: ['F4', 'C3', 'D3', 'E3', 'F3', 'G3'], lengths: [] },
       technique: {
         title: 'Loose wrist',
         feel: 'Your wrist floats level with your hand. If the forearm tightens, stop, shake the hand out and start slower.',
@@ -158,9 +161,10 @@ const lessons = [
         },
       ],
       intro:
-        'Thirty-two bars with all five fingers. Steps, then skips, then two whole tunes: Mary Had a Little Lamb (the full version this time) and the German folk song Lightly Row.',
+        'Forty bars with all five fingers. Steps, then skips, then two whole tunes: Mary Had a Little Lamb (the full version this time) and the German folk song Lightly Row. The last eight bars are for the left hand alone, in its own colour: pinky on the C below Middle C, thumb on G, and the opening again, mirrored.',
     },
-    'C4:1:1 D4:1:2 E4:1:3 F4:1:4 | G4:2:5 E4:2:3 | F4:1:4 E4:1:3 D4:1:2 C4:1:1 | E4:2:3 C4:2:1 | C4:1:1 E4:1:3 G4:1:5 E4:1:3 | F4:1:4 D4:1:2 F4:2:4 | G4:1:5 F4:1:4 E4:1:3 D4:1:2 | C4:2:1 C4:2:1 | C4:1:1 E4:1:3 D4:1:2 F4:1:4 | E4:1:3 G4:1:5 F4:1:4 D4:1:2 | C4:1:1 G4:1:5 E4:1:3 G4:1:5 | F4:2:4 D4:2:2 | E4:1:3 C4:1:1 F4:1:4 D4:1:2 | G4:1:5 E4:1:3 F4:1:4 D4:1:2 | C4:1:1 E4:1:3 G4:1:5 E4:1:3 | D4:2:2 C4:2:1 | E4:1:3 D4:1:2 C4:1:1 D4:1:2 | E4:1:3 E4:1:3 E4:2:3 | D4:1:2 D4:1:2 D4:2:2 | E4:1:3 G4:1:5 G4:2:5 | E4:1:3 D4:1:2 C4:1:1 D4:1:2 | E4:1:3 E4:1:3 E4:1:3 E4:1:3 | D4:1:2 D4:1:2 E4:1:3 D4:1:2 | C4:2:1 C4:2:1 | G4:1:5 E4:1:3 E4:2:3 | F4:1:4 D4:1:2 D4:2:2 | C4:1:1 D4:1:2 E4:1:3 F4:1:4 | G4:1:5 G4:1:5 G4:2:5 | G4:1:5 E4:1:3 E4:2:3 | F4:1:4 D4:1:2 D4:2:2 | C4:1:1 E4:1:3 G4:1:5 G4:1:5 | C4:2:1 C4:2:1',
+    'C4:1:1 D4:1:2 E4:1:3 F4:1:4 | G4:2:5 E4:2:3 | F4:1:4 E4:1:3 D4:1:2 C4:1:1 | E4:2:3 C4:2:1 | C4:1:1 E4:1:3 G4:1:5 E4:1:3 | F4:1:4 D4:1:2 F4:2:4 | G4:1:5 F4:1:4 E4:1:3 D4:1:2 | C4:2:1 C4:2:1 | C4:1:1 E4:1:3 D4:1:2 F4:1:4 | E4:1:3 G4:1:5 F4:1:4 D4:1:2 | C4:1:1 G4:1:5 E4:1:3 G4:1:5 | F4:2:4 D4:2:2 | E4:1:3 C4:1:1 F4:1:4 D4:1:2 | G4:1:5 E4:1:3 F4:1:4 D4:1:2 | C4:1:1 E4:1:3 G4:1:5 E4:1:3 | D4:2:2 C4:2:1 | E4:1:3 D4:1:2 C4:1:1 D4:1:2 | E4:1:3 E4:1:3 E4:2:3 | D4:1:2 D4:1:2 D4:2:2 | E4:1:3 G4:1:5 G4:2:5 | E4:1:3 D4:1:2 C4:1:1 D4:1:2 | E4:1:3 E4:1:3 E4:1:3 E4:1:3 | D4:1:2 D4:1:2 E4:1:3 D4:1:2 | C4:2:1 C4:2:1 | G4:1:5 E4:1:3 E4:2:3 | F4:1:4 D4:1:2 D4:2:2 | C4:1:1 D4:1:2 E4:1:3 F4:1:4 | G4:1:5 G4:1:5 G4:2:5 | G4:1:5 E4:1:3 E4:2:3 | F4:1:4 D4:1:2 D4:2:2 | C4:1:1 E4:1:3 G4:1:5 G4:1:5 | C4:2:1 C4:2:1 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4',
+    'r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | C3:1:5 D3:1:4 E3:1:3 F3:1:2 | G3:2:1 E3:2:3 | F3:1:2 E3:1:3 D3:1:4 C3:1:5 | E3:2:3 C3:2:5 | C3:1:5 E3:1:3 G3:1:1 E3:1:3 | F3:1:2 D3:1:4 F3:2:2 | G3:1:1 F3:1:2 E3:1:3 D3:1:4 | C3:2:5 C3:2:5',
   ),
   L(
     {
@@ -192,8 +196,9 @@ const lessons = [
       id: 'r1-05-g-home',
       title: 'Same shape, new home: G',
       tempo: 92,
-      chords: 'G G C-G D-G G D G G G-D G G-D G-D G D-G Am-D G G G G G C C-G G-D D G G G G C C-G D G',
-      band: ['hold', 'step', 'step', 'arp'],
+      chords:
+        'G G C-G D-G G D G G G-D G G-D G-D G D-G Am-D G G G G G C C-G G-D D G G G G C C-G D G G^ G^ G^ G^ G^ D^ D^ G^',
+      band: ['hold', 'step', 'step', 'arp', 'hold'],
       skills: ['technique', 'reading'],
       introduces: { pitches: ['A4', 'B4', 'C5', 'D5'], lengths: [] },
       technique: {
@@ -208,9 +213,10 @@ const lessons = [
         },
       ],
       intro:
-        'Thirty-two bars with your thumb on G. Two rounds of the five-finger shape with half beats, then the whole chorus of Jingle Bells.',
+        'Forty bars with your thumb on G. Two rounds of the five-finger shape with half beats, then the whole chorus of Jingle Bells. In the last eight bars the left hand joins, in its own colour: thumb on the G below Middle C, two long notes a bar under the opening shape. Land both hands together on beat 1.',
     },
-    'G4:1:1 A4:1:2 B4:1:3 C5:1:4 | D5:2:5 B4:2:3 | C5:.5:4 B4:.5:3 A4:1:2 B4:1:3 G4:1:1 | A4:2:2 G4:2:1 | G4:1:1 B4:1:3 D5:1:5 B4:1:3 | C5:.5:4 D5:.5:5 C5:.5:4 B4:.5:3 A4:2:2 | D5:1:5 C5:1:4 B4:1:3 A4:1:2 | G4:2:1 G4:2:1 | G4:.5:1 A4:.5:2 B4:1:3 A4:.5:2 B4:.5:3 C5:1:4 | B4:.5:3 C5:.5:4 D5:1:5 B4:2:3 | D5:.5:5 C5:.5:4 B4:1:3 C5:.5:4 B4:.5:3 A4:1:2 | B4:.5:3 A4:.5:2 G4:1:1 A4:2:2 | G4:1:1 D5:1:5 B4:1:3 D5:1:5 | C5:1:4 A4:1:2 B4:1:3 G4:1:1 | A4:.5:2 B4:.5:3 C5:.5:4 B4:.5:3 A4:1:2 D5:1:5 | G4:2:1 G4:2:1 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 D5:1:5 G4:1:1 A4:1:2 | B4:2:3 B4:2:3 | C5:1:4 C5:1:4 C5:1:4 C5:1:4 | C5:1:4 B4:1:3 B4:1:3 B4:.5:3 B4:.5:3 | B4:1:3 A4:1:2 A4:1:2 B4:1:3 | A4:2:2 D5:2:5 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 D5:1:5 G4:1:1 A4:1:2 | B4:2:3 B4:2:3 | C5:1:4 C5:1:4 C5:1:4 C5:1:4 | C5:1:4 B4:1:3 B4:1:3 B4:.5:3 B4:.5:3 | D5:1:5 D5:1:5 C5:1:4 A4:1:2 | G4:2:1 G4:2:1',
+    'G4:1:1 A4:1:2 B4:1:3 C5:1:4 | D5:2:5 B4:2:3 | C5:.5:4 B4:.5:3 A4:1:2 B4:1:3 G4:1:1 | A4:2:2 G4:2:1 | G4:1:1 B4:1:3 D5:1:5 B4:1:3 | C5:.5:4 D5:.5:5 C5:.5:4 B4:.5:3 A4:2:2 | D5:1:5 C5:1:4 B4:1:3 A4:1:2 | G4:2:1 G4:2:1 | G4:.5:1 A4:.5:2 B4:1:3 A4:.5:2 B4:.5:3 C5:1:4 | B4:.5:3 C5:.5:4 D5:1:5 B4:2:3 | D5:.5:5 C5:.5:4 B4:1:3 C5:.5:4 B4:.5:3 A4:1:2 | B4:.5:3 A4:.5:2 G4:1:1 A4:2:2 | G4:1:1 D5:1:5 B4:1:3 D5:1:5 | C5:1:4 A4:1:2 B4:1:3 G4:1:1 | A4:.5:2 B4:.5:3 C5:.5:4 B4:.5:3 A4:1:2 D5:1:5 | G4:2:1 G4:2:1 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 D5:1:5 G4:1:1 A4:1:2 | B4:2:3 B4:2:3 | C5:1:4 C5:1:4 C5:1:4 C5:1:4 | C5:1:4 B4:1:3 B4:1:3 B4:.5:3 B4:.5:3 | B4:1:3 A4:1:2 A4:1:2 B4:1:3 | A4:2:2 D5:2:5 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 B4:1:3 B4:2:3 | B4:1:3 D5:1:5 G4:1:1 A4:1:2 | B4:2:3 B4:2:3 | C5:1:4 C5:1:4 C5:1:4 C5:1:4 | C5:1:4 B4:1:3 B4:1:3 B4:.5:3 B4:.5:3 | D5:1:5 D5:1:5 C5:1:4 A4:1:2 | G4:2:1 G4:2:1 | G4:1:1 A4:1:2 B4:1:3 C5:1:4 | D5:2:5 B4:2:3 | C5:.5:4 B4:.5:3 A4:1:2 B4:1:3 G4:1:1 | A4:2:2 G4:2:1 | G4:1:1 B4:1:3 D5:1:5 B4:1:3 | C5:.5:4 D5:.5:5 C5:.5:4 B4:.5:3 A4:2:2 | D5:1:5 C5:1:4 B4:1:3 A4:1:2 | G4:2:1 G4:2:1',
+    'r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | G3:2:1 G3:2:1 | G3:2:1 G3:2:1 | G3:2:1 G3:2:1 | G3:2:1 G3:2:1 | G3:2:1 G3:2:1 | D3:2:4 D3:2:4 | D3:2:4 D3:2:4 | G3:2:1 G3:2:1',
   ),
   L(
     {
@@ -218,8 +224,9 @@ const lessons = [
       title: 'New home: F + black key',
       key: 'F',
       tempo: 92,
-      chords: 'F F Bb-F C-F F Bb-C C-F F F-C F F-Bb F-C Bb-F Bb-F C F F F F F F F F C F F F Bb-F F F-C F F',
-      band: ['hold', 'step', 'step', 'arp'],
+      chords:
+        'F F Bb-F C-F F Bb-C C-F F F-C F F-Bb F-C Bb-F Bb-F C F F F F F F F F C F F F Bb-F F F-C F F F^ F^ F^ F^ F^ F^ C^ F^',
+      band: ['hold', 'step', 'step', 'arp', 'hold'],
       skills: ['technique', 'theory'],
       introduces: { pitches: ['Bb4'], lengths: [] },
       technique: {
@@ -234,9 +241,10 @@ const lessons = [
         },
       ],
       intro:
-        'Thirty-two bars with your thumb on F and finger 4 on B flat. Two rounds of the shape, then When the Saints Go Marching In. Watch for the empty first beats.',
+        'Forty bars with your thumb on F and finger 4 on B flat. Two rounds of the shape, then When the Saints Go Marching In. Watch for the empty first beats. In the last eight bars the left hand joins, in its own colour: finger 2 on the F below Middle C, two long notes a bar under the opening shape.',
     },
-    'F4:1:1 G4:1:2 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | Bb4:.5:4 A4:.5:3 G4:1:2 A4:1:3 F4:1:1 | G4:2:2 F4:2:1 | F4:1:1 A4:1:3 C5:1:5 A4:1:3 | Bb4:.5:4 C5:.5:5 Bb4:.5:4 A4:.5:3 G4:2:2 | C5:1:5 Bb4:1:4 A4:1:3 G4:1:2 | F4:2:1 F4:2:1 | F4:.5:1 G4:.5:2 A4:1:3 G4:.5:2 A4:.5:3 Bb4:1:4 | A4:.5:3 Bb4:.5:4 C5:1:5 A4:2:3 | C5:1:5 Bb4:.5:4 A4:.5:3 Bb4:1:4 A4:.5:3 G4:.5:2 | A4:1:3 F4:1:1 G4:2:2 | F4:1:1 Bb4:1:4 A4:1:3 C5:1:5 | Bb4:1:4 G4:1:2 A4:1:3 F4:1:1 | G4:.5:2 A4:.5:3 Bb4:.5:4 A4:.5:3 G4:1:2 C5:1:5 | F4:2:1 F4:2:1 | r:1 F4:1:1 A4:1:3 Bb4:1:4 | C5:2:5 C5:2:5 | r:1 F4:1:1 A4:1:3 Bb4:1:4 | C5:2:5 C5:2:5 | r:1 F4:1:1 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | F4:2:1 A4:2:3 | G4:2:2 G4:2:2 | r:1 A4:1:3 A4:1:3 G4:1:2 | F4:2:1 r:1 F4:1:1 | A4:1:3 C5:1:5 C5:1:5 C5:1:5 | Bb4:2:4 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | F4:2:1 G4:2:2 | F4:2:1 C5:2:5 | F4:2:1 F4:2:1',
+    'F4:1:1 G4:1:2 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | Bb4:.5:4 A4:.5:3 G4:1:2 A4:1:3 F4:1:1 | G4:2:2 F4:2:1 | F4:1:1 A4:1:3 C5:1:5 A4:1:3 | Bb4:.5:4 C5:.5:5 Bb4:.5:4 A4:.5:3 G4:2:2 | C5:1:5 Bb4:1:4 A4:1:3 G4:1:2 | F4:2:1 F4:2:1 | F4:.5:1 G4:.5:2 A4:1:3 G4:.5:2 A4:.5:3 Bb4:1:4 | A4:.5:3 Bb4:.5:4 C5:1:5 A4:2:3 | C5:1:5 Bb4:.5:4 A4:.5:3 Bb4:1:4 A4:.5:3 G4:.5:2 | A4:1:3 F4:1:1 G4:2:2 | F4:1:1 Bb4:1:4 A4:1:3 C5:1:5 | Bb4:1:4 G4:1:2 A4:1:3 F4:1:1 | G4:.5:2 A4:.5:3 Bb4:.5:4 A4:.5:3 G4:1:2 C5:1:5 | F4:2:1 F4:2:1 | r:1 F4:1:1 A4:1:3 Bb4:1:4 | C5:2:5 C5:2:5 | r:1 F4:1:1 A4:1:3 Bb4:1:4 | C5:2:5 C5:2:5 | r:1 F4:1:1 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | F4:2:1 A4:2:3 | G4:2:2 G4:2:2 | r:1 A4:1:3 A4:1:3 G4:1:2 | F4:2:1 r:1 F4:1:1 | A4:1:3 C5:1:5 C5:1:5 C5:1:5 | Bb4:2:4 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | F4:2:1 G4:2:2 | F4:2:1 C5:2:5 | F4:2:1 F4:2:1 | F4:1:1 G4:1:2 A4:1:3 Bb4:1:4 | C5:2:5 A4:2:3 | Bb4:.5:4 A4:.5:3 G4:1:2 A4:1:3 F4:1:1 | G4:2:2 F4:2:1 | F4:1:1 A4:1:3 C5:1:5 A4:1:3 | Bb4:.5:4 C5:.5:5 Bb4:.5:4 A4:.5:3 G4:2:2 | C5:1:5 Bb4:1:4 A4:1:3 G4:1:2 | F4:2:1 F4:2:1',
+    'r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | r:4 | F3:2:2 F3:2:2 | F3:2:2 F3:2:2 | F3:2:2 F3:2:2 | F3:2:2 F3:2:2 | F3:2:2 F3:2:2 | F3:2:2 F3:2:2 | C3:2:5 C3:2:5 | F3:2:2 F3:2:2',
   ),
   L(
     {
@@ -248,7 +256,7 @@ const lessons = [
       band: ['hold', 'step', 'step', 'hold'],
       high: true,
       skills: ['technique', 'reading'],
-      introduces: { pitches: ['C3', 'D3', 'E3', 'F3', 'G3'], lengths: [] },
+      introduces: { pitches: [], lengths: [] },
       technique: {
         title: 'Mirror image',
         feel: 'Left pinky (5) on the C below Middle C, thumb (1) on G. The finger numbers run the other way: going up the keys, the left hand counts 5, 4, 3, 2, 1.',

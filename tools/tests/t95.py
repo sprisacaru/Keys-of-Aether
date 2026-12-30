@@ -34,6 +34,7 @@ async def main():
         # a key repeated quickly, each press 60 ms late: every press belongs to its own note
         r = await pg.evaluate("""() => { const N = [0, 0.25, 0.5, 0.75].map((s) => ({ pitch: 60, start: s, state: 0 })), got = []; for (const n of N) { const [x] = noteFor(N, (p) => p === 60, n.start + 0.12, 0.5); x.state = 1; got.push(N.indexOf(x)); } return got; }""")
         ok(r == [0, 1, 2, 3], 'a key repeated quickly and a little late: each press counts for its own note')
+        d = await pg.evaluate("() => { const k = window.__koa; k.startArcade('ode', 0, false); const q = document.getElementById('hcGo'); if (q.offsetParent) q.click(); const G = k.game, n = G.notes[0], out = []; for (const ms of [0, 12, -9]) { const x = G.notes[out.length]; G.leadTo = null; G.beat = x.start; G.last = performance.now(); const b = G.tm ? G.tm.s : 0; G.onPress(x.pitch, G.last + ms, 'touch'); out.push(Math.round((G.tm ? G.tm.s : 0) - b)); } document.getElementById('btnQuit').click(); return out; }"); ok(d == [0, 12, -9], 'a press is judged by its own time, between two pictures too: ' + str(d))
         await b.close()
     print('errors', errs); print('failed checks:', fails)
 asyncio.run(main())

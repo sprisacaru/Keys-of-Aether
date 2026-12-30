@@ -391,6 +391,14 @@ function arcWhy(id) {
     LS = stop && SHRINES.find((x) => x.learn === stop || (x.also || []).includes(stop));
   return LS ? ` <span style="color:var(--gold)">Why it works: Journey lesson “${LS.title}”.</span>` : '';
 }
+/* the colour themes: chosen in Settings since 30 Dec 2026, so the song list is only songs */
+function themesDraw() {
+  const S = arcSave();
+  $('arcThemes').innerHTML = THEMES.map((t) => {
+    const open = themeOpen(t);
+    return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i><span class="thN">${t.name}</span>${open ? '' : `<span class="thT">${themeTag(t)}</span>`}</button>`;
+  }).join('');
+}
 function renderArcade() {
   const S = arcSave(),
     tot = arcStars(),
@@ -401,12 +409,9 @@ function renderArcade() {
   $('arcRank').title = nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} Arcade XP (you have ${S.xp}).` : '';
   $('impPick').style.display = IMP ? '' : 'none';
   $('arcTop').innerHTML = `<button class="chipB" id="arcMic">${$('btnMic').textContent}</button>`;
-  $('arcThemes').innerHTML = THEMES.map((t) => {
-    const open = themeOpen(t);
-    return `<button class="thSw${S.theme === t.id ? ' on' : ''}${open ? '' : ' lock'}" data-theme="${t.id}" style="--a:${t.R};--b:${t.L}" aria-pressed="${S.theme === t.id}" aria-label="${t.name}${open ? '' : ', locked: ' + themeEarn(t)}" title="${t.name}${open ? '' : ': ' + themeEarn(t)}"><i></i><span class="thN">${t.name}</span>${open ? '' : `<span class="thT">${themeTag(t)}</span>`}</button>`;
-  }).join('');
+  themesDraw();
   $('arcNote').innerHTML =
-    'Six rungs a song: learn it, right hand slow, right hand, left hand, both hands slow, both hands. ' +
+    'Tap a song to see its six rungs, from learning it to both hands at full speed. ' +
     '<details class="more inl"><summary>How the rungs and scoring work</summary><span class="moreBody">' +
     (nextR ? `Next rank, ${nextR[1]}, at ${nextR[0]} XP. ` : '') +
     '<b>Learn:</b> optional. Each note waits at the line until you play it, right hand, then left, then both; stars count the keys right on the first press. <b>Easy:</b> the right hand, slow. <b>Medium:</b> the right hand at full speed. <b>Left hand:</b> the left hand alone, slow, so it knows its part before it has company. <b>Hard:</b> both hands at half speed; pass it with three stars and it speeds up, to 65% and then 80%. <b>Expert:</b> both hands at full speed, and on a real piano score that means every note the composer wrote. On your own files the slow rungs are set by how busy the song is, and Easy climbs too. Arrangements are tunes that were never piano pieces. Everything is in time. Hit streaks to multiply your score, play the gold phrases cleanly to charge overdrive (it switches on by itself and doubles your points), and keep the crowd meter off the floor. After a run, the results name the bars you missed most; Loop these bars plays just those, slow at first and faster after each clean pass.</span></details>' +
@@ -481,6 +486,15 @@ const rungLines = (s) =>
 const bestOf = (s) => Math.max(0, ...RUNGS.map((d) => arcRec(s.id, d).score || 0));
 /* which songs the list shows: all of them, only those he can play now, or only his own files (not saved) */
 let arcFilter = 'all';
+/* the one song whose rungs are showing; undefined until the list is first drawn, null once he has closed it */
+let arcOpenId;
+const rowOpen = (s) => (arcOpenId === s.id ? ' open' : ''),
+  rowHead = (s) => `role="button" tabindex="0" aria-expanded="${arcOpenId === s.id}"`,
+  /* on a closed row: one dot a rung, lit when it has stars */
+  rungPips = (s) => {
+    const on = RUNGS.map((d) => (arcRec(s.id, d).stars || 0) > 0);
+    return `<span class="sSum" role="img" aria-label="${on.filter(Boolean).length} of ${RUNGS.length} rungs done">${on.map((x) => `<i${x ? ' class="on"' : ''}></i>`).join('')}</span>`;
+  };
 const favBtn = (s) =>
   `<button class="sFav${isFav(s.id) ? ' on' : ''}" data-fav="${s.id}" aria-pressed="${isFav(s.id)}" aria-label="${isFav(s.id) ? 'Unstar' : 'Star'} ${hesc(s.title)}" title="${isFav(s.id) ? 'Starred: kept at the top' : 'Star it to keep it at the top'}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 12 12"><path d="${STAR_PATH}"/></svg></button>`;
 /* what a hand is missing, said on the card: a file with one hand only can never sound like the piece */
@@ -495,7 +509,8 @@ const handsNote = (s) =>
 function builtCard(s, open) {
   const best = bestOf(s);
   return (
-    `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    `<div class="song srow${open ? '' : ' locked'}${rowOpen(s)}" data-row="${s.id}"><div class="sInfo" ${rowHead(s)}><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    rungPips(s) +
     rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
     `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : !open && isFav(s.id) ? `<span class="bestL">OPENS AT ${TIERS[tierOf(s)].need} ★</span>` : ''}</div>` +
     favBtn(s) +
@@ -515,7 +530,7 @@ function arcCards() {
   ]
     .map(([k, n]) => `<button data-filt="${k}" aria-pressed="${f === k}">${n}</button>`)
     .join('');
-  const head = `<div class="rungHead" aria-hidden="true"><div class="rh">${RUNGS.map((d) => `<b>${DIFF[d]}</b>`).join('')}</div></div>`;
+  const head = '';
   let shown = 0;
   const wanted = (s) => f !== 'mine' || s.mine,
     card = (s) => {
@@ -533,6 +548,12 @@ function arcCards() {
         ? `<div class="tierH" id="favH"><h2 class="disp" style="color:var(--gold)">Starred</h2><span class="small">the songs you want to play</span><span class="hair" aria-hidden="true"></span></div><div class="tierSongs">${L.map(card).join('')}</div>`
         : '';
     };
+  if (arcOpenId === undefined) {
+    const L0 = ARC.filter((s) => wanted(s) && tierOpen(s)).sort(
+      (a, b) => isFav(b.id) - isFav(a.id) || byHard(a, b),
+    );
+    arcOpenId = L0.length ? L0[0].id : null;
+  }
   $('arcList').innerHTML =
     head +
     favHtml() +
@@ -577,7 +598,8 @@ function myCard(s, open, t, tot, first) {
     best = bestOf(s),
     ren = renId === s.id;
   return (
-    `<div class="song srow mine${lock || !open ? ' shut' : ''}"><div class="sInfo"><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span>${handsNote(s) ? `<span class="sNote warn" style="text-align:left">${handsNote(s)}</span>` : ''}<span class="sLv">${lvDotsRow(s)}</span></div>` +
+    `<div class="song srow mine${lock || !open ? ' shut' : ''}${rowOpen(s) || (ren ? ' open' : '')}" data-row="${s.id}"><div class="sInfo" ${rowHead(s)}><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span>${handsNote(s) ? `<span class="sNote warn" style="text-align:left">${handsNote(s)}</span>` : ''}<span class="sLv">${lvDotsRow(s)}</span></div>` +
+    rungPips(s) +
     rungRow(s, (d) =>
       lock || !open ? 'locked' : (d < 2 && !s.hands.r) || (d > 1 && !s.hands.l) ? 'no part' : '',
     ) +
@@ -608,7 +630,27 @@ $('impPick').onclick = () => {
   $('impFile').value = '';
   $('impFile').click();
 };
+/* a tap on a song opens its rungs and closes the one that was open */
+function arcRowToggle(id) {
+  arcOpenId = arcOpenId === id ? null : id;
+  $('arcList')
+    .querySelectorAll('.srow')
+    .forEach((el) => {
+      const on = el.dataset.row === arcOpenId;
+      el.classList.toggle('open', on);
+      el.querySelector('.sInfo').setAttribute('aria-expanded', on);
+    });
+}
+$('arcList').onkeydown = (e) => {
+  const h = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.sInfo');
+  if (!h) return;
+  e.preventDefault();
+  arcRowToggle(h.closest('.srow').dataset.row);
+};
 $('arcList').onclick = $('arcMine').onclick = (e) => {
+  const row = e.target.closest('.srow');
+  if (row && row.dataset.row && !e.target.closest('button,details,input,a,label'))
+    return arcRowToggle(row.dataset.row);
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   if (b.dataset.fav) {
@@ -988,15 +1030,15 @@ $('arcThemes').onclick = (e) => {
   if (!b) return;
   const t = THEMES.find((x) => x.id === b.dataset.theme);
   if (!themeOpen(t)) {
-    $('impMsg').textContent = `${t.name} is locked: ${themeEarn(t)}.`;
+    $('setThemeMsg').textContent = `${t.name} is locked: ${themeEarn(t)}.`;
     return;
   }
   arcSave().theme = t.id;
   prefSet('theme');
   persist();
   palUse(t.id);
-  renderArcade();
-  $('impMsg').textContent = `Highway theme: ${t.name}.`;
+  themesDraw();
+  $('setThemeMsg').textContent = `Colours: ${t.name}.`;
 };
 $('arcBack').onclick = () => show('title');
 $('arcFilt').onclick = (e) => {

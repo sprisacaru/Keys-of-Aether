@@ -2533,7 +2533,7 @@ window.KOA_LEARN = (window.KOA_LEARN || []).concat([
         't': [
           'Until now you have played one note at a time. A single note has a pitch and a length, and that is about all you can say about it. It is not happy or sad or tense. It is just a note.',
           'Play two together and something new appears that was in neither of them: a <b>mood</b>. Sweet, hollow, tense, sour. Nobody has to explain it to you. A two-year-old flinches at a clash and settles at a resolution.',
-          'This is the stop where your hands play together for the first time, which means that for the first time you are making those moods yourself. So this lesson is about what happens <b>between</b> notes: how the distances are named, why some pairs blend and others fight, and why the fights are the best part.',
+          'This is the stop where your hands play a whole piece together, which means that you are now making those moods yourself. So this lesson is about what happens <b>between</b> notes: how the distances are named, why some pairs blend and others fight, and why the fights are the best part.',
         ],
         'pic': 'moods',
       },

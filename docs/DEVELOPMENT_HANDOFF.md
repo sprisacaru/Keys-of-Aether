@@ -29,14 +29,13 @@ All of it is live. Number 9 is for the preview only, which cannot change his rea
 
 ## Next
 
-Live since 30 Dec, late: Studio's "Two hands, step by step", the folded controls. **His order for what is next (30 Dec): 1 calm the Arcade, 3 the left hand earlier, 4 the press timing.** Number 2 was not chosen.
+Built 30 Dec, at his word ("calm the arcade, left hand earlier, fix the press timing ... run it to completion"), and live once the release at the end of `STATUS.md` says so:
 
-From the scan of 30 Dec (full list at the end of `STATUS.md`), proposed to him, none agreed yet, in this order:
+- **A calmer Arcade.** Each song is one line (name, kind, difficulty, a dot for each rung done, star, Listen). A tap opens its six rungs and closes the one that was open; the first playable song is open when the screen first appears. Colour themes are in Settings ("Colours").
+- **The left hand earlier.** The stops kept their order (the theory lessons build on one another), but stop 3 now ends with eight bars for the left hand alone, and stops 5 and 6 end with eight bars of both hands (the left holds two long notes a bar). So the left hand arrives at stop 3, not 7, and hands together at stop 5, not 8. Stars already earned stay.
+- **Each press judged by its own time** (G5).
 
-1. **A calmer Arcade.** It shows 57 things to press and 371 words on one screen. One line per song; the six rungs appear when a song is tapped; colour themes move to Settings.
-2. **One way to learn a song.** The Learn rung takes the whole song right hand, then left, then both. Point it at the step-by-step path instead, and have one "Continue" on the menu that goes to where he left off in the song he starred.
-3. **Left hand earlier in the Journey.** Stops 1 to 6 are right hand only; hands together first appears at stop 8.
-4. Judge each press by its own time (G5): up to 17 ms of error today.
+Still proposed, not agreed: **one way to learn a song** (point the Learn rung at Studio's step-by-step path; one "Continue" on the menu for the song he starred).
 
 His ear and hands first: do the chord names in Blinding Lights look right, is the sky pleasant, is it smooth on the iPad, does step by step help. By heart stays parked.
 

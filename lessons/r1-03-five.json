@@ -5,7 +5,7 @@
   4
  ],
  "key": "C",
- "hand": "R",
+ "hand": "both",
  "pass": {
   "stars2": 0.7,
   "stars3": 0.9
@@ -19,7 +19,12 @@
  ],
  "introduces": {
   "pitches": [
-   "F4"
+   "F4",
+   "C3",
+   "D3",
+   "E3",
+   "F3",
+   "G3"
   ],
   "lengths": []
  },
@@ -40,7 +45,7 @@
    "a": "Jumping over one letter: line to the next line, or space to the next space. On the keys you skip one white key. C to E is a skip; so is E to G."
   }
  ],
- "intro": "Thirty-two bars with all five fingers. Steps, then skips, then two whole tunes: Mary Had a Little Lamb (the full version this time) and the German folk song Lightly Row.",
+ "intro": "Forty bars with all five fingers. Steps, then skips, then two whole tunes: Mary Had a Little Lamb (the full version this time) and the German folk song Lightly Row. The last eight bars are for the left hand alone, in its own colour: pinky on the C below Middle C, thumb on G, and the opening again, mirrored.",
  "notes": [
   {
    "pitch": 60,
@@ -881,6 +886,206 @@
    "hand": "R",
    "finger": 1,
    "vel": 0.7
+  },
+  {
+   "pitch": 48,
+   "start": 128,
+   "len": 1,
+   "hand": "L",
+   "finger": 5,
+   "vel": 0.55
+  },
+  {
+   "pitch": 50,
+   "start": 129,
+   "len": 1,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 130,
+   "len": 1,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 53,
+   "start": 131,
+   "len": 1,
+   "hand": "L",
+   "finger": 2,
+   "vel": 0.55
+  },
+  {
+   "pitch": 55,
+   "start": 132,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 134,
+   "len": 2,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 53,
+   "start": 136,
+   "len": 1,
+   "hand": "L",
+   "finger": 2,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 137,
+   "len": 1,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 50,
+   "start": 138,
+   "len": 1,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 48,
+   "start": 139,
+   "len": 1,
+   "hand": "L",
+   "finger": 5,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 140,
+   "len": 2,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 48,
+   "start": 142,
+   "len": 2,
+   "hand": "L",
+   "finger": 5,
+   "vel": 0.55
+  },
+  {
+   "pitch": 48,
+   "start": 144,
+   "len": 1,
+   "hand": "L",
+   "finger": 5,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 145,
+   "len": 1,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 55,
+   "start": 146,
+   "len": 1,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 147,
+   "len": 1,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 53,
+   "start": 148,
+   "len": 1,
+   "hand": "L",
+   "finger": 2,
+   "vel": 0.55
+  },
+  {
+   "pitch": 50,
+   "start": 149,
+   "len": 1,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 53,
+   "start": 150,
+   "len": 2,
+   "hand": "L",
+   "finger": 2,
+   "vel": 0.55
+  },
+  {
+   "pitch": 55,
+   "start": 152,
+   "len": 1,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 53,
+   "start": 153,
+   "len": 1,
+   "hand": "L",
+   "finger": 2,
+   "vel": 0.55
+  },
+  {
+   "pitch": 52,
+   "start": 154,
+   "len": 1,
+   "hand": "L",
+   "finger": 3,
+   "vel": 0.55
+  },
+  {
+   "pitch": 50,
+   "start": 155,
+   "len": 1,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 48,
+   "start": 156,
+   "len": 2,
+   "hand": "L",
+   "finger": 5,
+   "vel": 0.55
+  },
+  {
+   "pitch": 48,
+   "start": 158,
+   "len": 2,
+   "hand": "L",
+   "finger": 5,
+   "vel": 0.55
   }
  ],
  "guide": [
@@ -2028,6 +2233,156 @@
    52,
    127.5,
    0.45
+  ],
+  [
+   72,
+   128,
+   3.9
+  ],
+  [
+   76,
+   128,
+   3.9
+  ],
+  [
+   79,
+   128,
+   3.9
+  ],
+  [
+   72,
+   132,
+   3.9
+  ],
+  [
+   76,
+   132,
+   3.9
+  ],
+  [
+   79,
+   132,
+   3.9
+  ],
+  [
+   72,
+   136,
+   1.9
+  ],
+  [
+   77,
+   136,
+   1.9
+  ],
+  [
+   81,
+   136,
+   1.9
+  ],
+  [
+   71,
+   138,
+   1.9
+  ],
+  [
+   74,
+   138,
+   1.9
+  ],
+  [
+   79,
+   138,
+   1.9
+  ],
+  [
+   72,
+   140,
+   3.9
+  ],
+  [
+   76,
+   140,
+   3.9
+  ],
+  [
+   79,
+   140,
+   3.9
+  ],
+  [
+   72,
+   144,
+   3.9
+  ],
+  [
+   76,
+   144,
+   3.9
+  ],
+  [
+   79,
+   144,
+   3.9
+  ],
+  [
+   74,
+   148,
+   3.9
+  ],
+  [
+   77,
+   148,
+   3.9
+  ],
+  [
+   81,
+   148,
+   3.9
+  ],
+  [
+   71,
+   152,
+   1.9
+  ],
+  [
+   74,
+   152,
+   1.9
+  ],
+  [
+   79,
+   152,
+   1.9
+  ],
+  [
+   72,
+   154,
+   1.9
+  ],
+  [
+   76,
+   154,
+   1.9
+  ],
+  [
+   79,
+   154,
+   1.9
+  ],
+  [
+   72,
+   156,
+   3.9
+  ],
+  [
+   76,
+   156,
+   3.9
+  ],
+  [
+   79,
+   156,
+   3.9
   ]
  ],
  "band": true
