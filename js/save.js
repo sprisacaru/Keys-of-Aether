@@ -236,9 +236,21 @@ function mergeWarm(a, b) {
     days: Object.assign({}, a.days),
     bpm: {},
     stage: {},
-    prog: Math.max(a.prog || 0, b.prog || 0),
+    /* the set of chords chosen last; before the time was kept, the higher number */
+    prog:
+      (a.progAt || 0) === (b.progAt || 0)
+        ? Math.max(a.prog || 0, b.prog || 0)
+        : ((a.progAt || 0) > (b.progAt || 0) ? a : b).prog || 0,
     bonus: Object.assign({}, b.bonus, a.bonus),
   });
+  if (a.progAt || b.progAt) o.progAt = Math.max(a.progAt || 0, b.progAt || 0);
+  /* chords whose card he has read */
+  if (a.seen || b.seen) {
+    o.seen = {};
+    Object.keys(Object.assign({}, a.seen, b.seen))
+      .sort()
+      .forEach((k) => (o.seen[k] = 1));
+  }
   for (const d in b.days || {}) o.days[d] = (o.days[d] || 0) | b.days[d];
   for (const k of new Set(Object.keys(a.bpm || {}).concat(Object.keys(b.bpm || {}))))
     o.bpm[k] = Math.max((a.bpm || {})[k] || 0, (b.bpm || {})[k] || 0);

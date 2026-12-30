@@ -387,6 +387,35 @@ const g = load(),
   ok(go(60, 1) === '123123412312345' && go(48, -1) === '543213214321321', 'fingers: two octaves of C as the scale books have it');
   ok(go(62, 1) === '123123412312345' && go(61, 1) === '231234123123412', 'fingers: D and D flat too');
 }
+/* ---- chord cards and the chord drill ---- */
+{
+  const about = g.get('chordAbout'),
+    PR = g.get('PROGS'),
+    mw = g.get('mergeWarm'),
+    wrong = [];
+  PR.forEach((P) =>
+    P.ch.forEach((c) => {
+      const A = about(c, P.key),
+        want = [A.root, A.third, A.fifth].sort((a, b) => a - b).join(),
+        have = c[1].map((m) => m % 12).sort((a, b) => a - b).join();
+      if (want !== have || c[2] % 12 !== A.root || !A.numeral) wrong.push(P.name + ' ' + c[0]);
+      if (P.name.split(' · ')[P.ch.indexOf(c)] !== c[0]) wrong.push(P.name + ': name');
+    }),
+  );
+  ok(!wrong.length, 'chords: every card names the notes the drill plays, the left hand has the root: ' + wrong);
+  const am = about(PR[1].ch[2], 0), gM = about(PR[1].ch[1], 0);
+  ok(am.long === 'A minor' && am.numeral === 'vi' && am.other.join() === '61,64,69', 'chords: A minor, the sad twin; one key up makes it A major');
+  ok(gM.long === 'G major' && gM.numeral === 'V' && gM.other.join() === '58,62,67' && gM.turned, 'chords: G major in C');
+  ok(about(PR[0].ch[1], 7).numeral === 'IV' && about(PR[1].ch[0], 0).numeral === 'I', 'chords: C is home in C and away in G');
+  ok(PR.map((P) => P.name).slice(0, 3).join('|') === 'Em · C · G · D|C · G · Am · F|G · D · Em · C', 'chords: sets keep their places (the save counts by place)');
+  const W = (o) => Object.assign({ start: '2026-12-01', days: {}, bpm: {}, stage: {}, bonus: {}, prog: 0 }, o),
+    x = W({ prog: 4, progAt: 5, seen: { C: 1 } }), y = W({ prog: 1, progAt: 9, seen: { Am: 1 } }), m = mw(x, y), m2 = mw(y, x);
+  ok(m.prog === 1 && m2.prog === 1 && m.progAt === 9, 'chords: the set chosen last wins');
+  ok(Object.keys(m.seen).join() === 'Am,C' && Object.keys(m2.seen).join() === 'Am,C', 'chords: cards read on either device stay read');
+  ok(mw(W({ prog: 2, stage: { 0: 3 } }), W({ prog: 1, stage: { 0: 5 } })).prog === 2, 'chords: older saves merge as before');
+  const now = g.get('progNow');
+  ok(now(W({ prog: 0 })) === 1 && now(W({ prog: 0, progAt: 1 })) === 0, 'chords: the big four until he chooses');
+}
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

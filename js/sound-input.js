@@ -439,6 +439,7 @@ function press(m, vel, src, at) {
     game.onPress(m, t, src);
   }
   shrine && shrine.onPress(m);
+  if (cc) cc.hit[m % 12] = now; /* a chord card is open */
 }
 function release(m) {
   delete held[m];

@@ -3,6 +3,11 @@
 window.__koa = {
   layout,
   tierOf,
+  chordAbout,
+  PROGS,
+  get card() {
+    return cc;
+  },
   sudOpen,
   kbScreen,
   syncSnaps,
