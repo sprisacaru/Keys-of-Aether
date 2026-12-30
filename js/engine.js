@@ -309,7 +309,7 @@ function startGame(mode, tier, L0) {
         /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
            drawn. In ordinary play the two are a few ms apart and the last picture is used, as always. */
         off = t - this.last,
-        beatNow = this.beat + (Math.abs(off) > 50 ? off / 1000 / this.spb : 0) - lag / this.spb,
+        beatNow = this.beat + (Math.abs(off) > 20 ? off / 1000 / this.spb : 0) - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
       const stray = () => {
