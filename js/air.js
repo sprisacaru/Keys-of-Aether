@@ -62,12 +62,12 @@ function airPlay(G, now, lay) {
   }
   if (A.on !== true) el.style.display = '';
   A.on = true;
-  /* half the pictures are enough for something this slow */
+  /* it drifts slowly: ten pictures a second are enough, and it must never cost the notes their smoothness */
   const dt = (now - A.t) / 1000;
-  if (dt >= 0 && dt < (lv === 'full' ? 0.03 : 0.06)) return;
+  if (dt >= 0 && dt < (lv === 'full' ? 0.1 : 0.2)) return;
   A.t = now;
   const PH = cv._ph || lay.H,
-    q = 4,
+    q = 8,
     w = Math.max(60, Math.round(lay.W / q)),
     h = Math.max(60, Math.round(PH / q));
   if (!A.x || el.width !== w || el.height !== h) {
@@ -76,7 +76,7 @@ function airPlay(G, now, lay) {
     A.x = el.getContext('2d');
   }
   const g = A.x,
-    step = Math.min(0.1, Math.max(0, dt)),
+    step = Math.min(0.25, Math.max(0, dt)),
     run = G.fx || [];
   if (A.G !== G) {
     A.G = G;
@@ -103,8 +103,8 @@ function airPlay(G, now, lay) {
     warm = 0.34 + 0.5 * A.e + 0.16 * Math.min(1, (G.combo || 0) / 50);
   g.clearRect(0, 0, w, h);
   g.globalCompositeOperation = 'lighter';
-  const cols = lv === 'full' ? 3 : 5;
-  for (let r = 0; r < (lv === 'full' ? 3 : 2); r++) {
+  const cols = lv === 'full' ? 2 : 3;
+  for (let r = 0; r < 2; r++) {
     const rgb = r === 1 ? A.rgb.map((v, i) => v * 0.55 + second[i] * 0.45) : A.rgb,
       sp = airStrip(rgb);
     for (let x = 0; x < w; x += cols) {
@@ -112,7 +112,7 @@ function airPlay(G, now, lay) {
         n1 = Math.sin(u * (5 + r * 2.3) + T * (0.16 + r * 0.05) + r * 2.1),
         n2 = Math.sin(u * (13 + r * 5) - T * (0.31 - r * 0.06) + r),
         n3 = Math.sin(u * 31 + T * 0.7 + r * 4 + n1 * 2),
-        a = Math.max(0, 0.42 + 0.34 * n1 + 0.2 * n2 + 0.09 * n3) * warm * (r === 2 ? 0.6 : 0.95);
+        a = Math.max(0, 0.42 + 0.34 * n1 + 0.2 * n2 + 0.09 * n3) * warm;
       if (a < 0.02) continue;
       const foot = hz * (0.66 + r * 0.1 + 0.1 * n1 + 0.05 * n2),
         tall = hz * (0.42 + 0.16 * n2 + 0.22 * A.e);
@@ -123,13 +123,22 @@ function airPlay(G, now, lay) {
   /* the lake: the lights upside down, broken up by small waves */
   g.globalCompositeOperation = 'source-over';
   const deep = Math.min(h - hz, hz * 0.8);
+  /* from a copy of the sky: a canvas drawn onto itself is copied whole each time on an iPad */
+  if (!A.sky) A.sky = document.createElement('canvas');
+  if (A.sky.width !== w || A.sky.height !== h) {
+    A.sky.width = w;
+    A.sky.height = h;
+  }
+  const sk = A.sky.getContext('2d');
+  sk.clearRect(0, 0, w, h);
+  sk.drawImage(el, 0, 0);
   for (let y = 0; y < deep; y += 2) {
     const k = y / deep,
       from = hz - 1 - (y / deep) * hz * 0.92,
-      off = Math.sin(y * 0.9 + T * 1.7) * (0.6 + 3.2 * k);
+      off = Math.sin(y * 1.8 + T * 1.7) * (0.3 + 1.6 * k);
     if (from < 1) break;
     g.globalAlpha = 0.6 * (1 - k * 0.75);
-    g.drawImage(el, 0, from, w, 2, off, hz + y, w, 2);
+    g.drawImage(A.sky, 0, from, w, 2, off, hz + y, w, 2);
   }
   /* each note he hits throws its light across the water */
   g.globalCompositeOperation = 'lighter';
@@ -138,11 +147,11 @@ function airPlay(G, now, lay) {
     for (const b of A.hits) {
       const k = (now - b.t) / 1300,
         sp = fxSprite(b.col, 'dot');
-      for (let y = 2, i = 0; y < h - hz; y += 5, i++) {
+      for (let y = 1, i = 0; y < h - hz; y += 3, i++) {
         const z = y / (h - hz),
-          wd = (5 + 15 * z) * (0.7 + 0.5 * k) * (0.75 + 0.25 * Math.sin(i * 2.4 + T * 5));
+          wd = (2.5 + 7.5 * z) * (0.7 + 0.5 * k) * (0.75 + 0.25 * Math.sin(i * 2.4 + T * 5));
         g.globalAlpha = (1 - k) * 0.55 * (0.45 + 0.55 * z);
-        g.drawImage(sp, b.x - wd + Math.sin(i * 1.9 + T * 3) * 1.6, hz + y - 1.6, wd * 2, 4);
+        g.drawImage(sp, b.x - wd + Math.sin(i * 1.9 + T * 3) * 0.8, hz + y - 0.8, wd * 2, 2);
       }
     }
   g.globalAlpha = 1;
@@ -162,7 +171,7 @@ const AIRS = {
 };
 function airFrame(now) {
   requestAnimationFrame(airFrame);
-  if (game || document.hidden || now - (airFrame.t || 0) < 32) return;
+  if (game || document.hidden || now - (airFrame.t || 0) < 48) return;
   airFrame.t = now;
   for (const id in AIRS) {
     const S = AIRS[id],
@@ -173,12 +182,16 @@ function airFrame(now) {
       S.drawn = false;
       continue;
     }
+    /* drawn at half size and stretched: it is all soft light */
     const w = window.innerWidth,
-      h = window.innerHeight;
-    if (el.width !== w || el.height !== h || !S.g) {
-      el.width = w;
-      el.height = h;
+      h = window.innerHeight,
+      cw = Math.ceil(w / 2),
+      ch = Math.ceil(h / 2);
+    if (el.width !== cw || el.height !== ch || !S.g) {
+      el.width = cw;
+      el.height = ch;
       S.g = el.getContext('2d');
+      S.g.setTransform(0.5, 0, 0, 0.5, 0, 0);
     }
     if (!S.p) {
       const R = rng(id === 'mapAir' ? 77 : 41);
@@ -204,7 +217,7 @@ function airMap(S, g, w, h, T, light) {
     /* fewer and fainter towards the mountains */
     const y = p.y * p.y * 0.3;
     g.globalAlpha = p.a * (1 - y / 0.31) * (0.65 + 0.35 * Math.sin(T * p.v + p.f));
-    g.fillRect(p.x * w, y * h, p.s, p.s);
+    g.fillRect(p.x * w, y * h, p.s + 1.2, p.s + 1.2);
   });
   /* mist: large soft clouds crossing the valley, each at its own pace */
   const soft = fxSprite('#8fa6e8', 'dot');

@@ -29,7 +29,7 @@ All of it is live. Number 9 is for the preview only, which cannot change his rea
 
 ## Next
 
-Built 30 Dec, late, **in the preview, not live until he says**: Studio's "Two hands, step by step".
+Live since 30 Dec, late: Studio's "Two hands, step by step", the folded controls. **His order for what is next (30 Dec): 1 calm the Arcade, 3 the left hand earlier, 4 the press timing.** Number 2 was not chosen.
 
 From the scan of 30 Dec (full list at the end of `STATUS.md`), proposed to him, none agreed yet, in this order:
 
