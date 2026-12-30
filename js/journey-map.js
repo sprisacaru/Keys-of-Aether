@@ -523,6 +523,7 @@ const swSet = (id, on) => {
 };
 function renderSettings() {
   chipIn();
+  themesDraw();
   $('setKb').textContent = midiName ? 'Connected' : mic ? 'Microphone' : 'Not connected';
   $('setKb').className = midiName ? 'ok' : '';
   swSet('btnMic', !!mic);

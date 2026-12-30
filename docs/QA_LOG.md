@@ -12,7 +12,6 @@ Done 23 Dec 2026: `SAVE_REVIEW_BATCH2.md`. No P0 with cloud save on, nine P1, fi
 |---|---|---|---|---|
 | G3 | Stars punish spread-out misses hard. Sums below | Calculated | Medium | 5 |
 | G4 | Holding notes does not affect stars, only bonus points | By reading | Low | 5 |
-| G5 | A key press is judged from the last drawn frame, not from the time the keyboard sent it: up to a frame of error, more if frames drop | By reading | Medium | 5 |
 | L1 | Long reading before the first thing to do on the keys: lesson 4, 975 words; 5, 1,154; 7, 815; 8, 895; 10, 955 | Counted | Medium | 6 |
 | L2 | About 35 lesson pages have no picture or demonstration | Counted 23 Dec, `STATUS.md` | Medium | 6 |
 
@@ -51,7 +50,7 @@ Fixes: a note already due, up to 90 ms late, keeps its press; after a stall, a p
 The one left was caught by overloading the machine: the bot, which sees the music only when a picture is drawn, pressed 125 ms late, exactly on the next repeat 125 ms away. No rule can tell which note that was meant for, and it needs 4 times speed and a choking machine. A bot pressing at the true moment lost none of 1,204 notes. **Status: causes found and fixed in the simulated browser; not confirmed on the iPad.**
 
 
-Small everyday lag between pressing and judging (G5) is a separate matter, still open.
+Small everyday lag between pressing and judging (G5): fixed 30 Dec 2026. Every press is judged by the time the key went down (`onPress` in `js/engine.js`), not by the last picture; `t95` checks it.
 
 ## How stars are worked out today (G3)
 

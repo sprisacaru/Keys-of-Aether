@@ -889,3 +889,13 @@ Stefan: "I'm really struggling with the both hands thing." Is right, left, then 
 - The keyboard: the connection code is the same as in the morning's version (one added line, which only matters while a chord card is open). No cause found in the game. **Not reproduced; cannot be from here.** If it happens again: Settings shows whether the game sees the keyboard.
 - His order for what comes next: calm the Arcade, the left hand earlier in the Journey, fix the press timing.
 - **Not verified**: that the lag is gone on the iPad itself.
+
+## 30 Dec 2026, last: the calmer Arcade, the left hand earlier, each press by its own time
+
+At his word: "work on everything else and just run it to completion".
+
+- **Arcade.** One line a song; a tap opens its six rungs (and closes the other); a dot for each rung done shows on the closed line. The first playable song is open when the screen first appears, so the rungs are seen without a hint. The row of rung names at the top is gone (the names are on the open song). The seven colour themes moved to Settings as "Colours". Removed: `#arcThemes` from the Arcade's header, `.rungHead`. On his locked files the Unlock button is inside the opened line.
+- **Journey.** Stop 3 ends with eight bars for the left hand alone (the opening, mirrored); stops 5 and 6 end with eight bars of both hands, the left holding two long notes a bar. Forty bars each, not thirty-two. The order of stops is unchanged: moving the left-hand stop itself would have put theory lesson 7 before lessons 5 and 6, which it builds on. **Guesses:** which stops, eight bars, two long notes a bar. Stars already earned on those stops stay; the pieces are longer if he replays them.
+- **Timing.** Every press is judged by the time the key went down, not by the last picture drawn (it was up to 17 ms out, and only corrected after a stutter of over 20 ms). G5 closed.
+- Tests changed for the new Arcade: `t66`, `t74`, `t77`, `t64`, `t65`, `t68`, `t75`; `t95` has a check for the timing rule.
+- **Not verified**: anything on the iPad. The left-hand bars have not been played by a person.

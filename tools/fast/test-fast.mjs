@@ -489,6 +489,27 @@ const g = load(),
   }
   ok(!bad.length && ds[0] === 0 && ds[N - 1] === 1, 'map: nothing overlaps: ' + [...new Set(bad)]);
 }
+{
+  /* the left hand early in the Journey: alone at the end of stop 3, under the right hand at the end of stops 5 and 6 */
+  const les = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, 'lessons', id + '.json'), 'utf8')),
+    lh = (l) => l.notes.filter((n) => n.hand === 'L'),
+    order = JSON.parse(fs.readFileSync(path.join(ROOT, 'lessons/index.json'), 'utf8')).regions[0].lessons,
+    five = les('r1-03-five');
+  ok(
+    order.indexOf('r1-03-five') === 2 && lh(five).length >= 20 && lh(five).every((n) => n.start >= 128),
+    'journey: the left hand plays at stop 3, in its last eight bars',
+  );
+  ok(!five.notes.some((n) => n.hand !== 'L' && n.start >= 128), 'journey: and it plays them alone');
+  for (const id of ['r1-05-g-home', 'r1-06-f-home']) {
+    const l = les(id),
+      R = l.notes.filter((n) => n.hand !== 'L' && n.start >= 128);
+    ok(
+      lh(l).length === 16 && lh(l).every((n) => n.start >= 128 && n.len === 2) && R.length > 8,
+      'journey: both hands in the last eight bars of ' + id,
+    );
+    ok(!(l.guide || []).some((g) => g[1] >= 128 && g[0] < 60), 'journey: the backing keeps out of the left hand there: ' + id);
+  }
+}
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

@@ -306,10 +306,11 @@ function startGame(mode, tier, L0) {
       if (this.mode === 'listen' || this.done || this.paused || this.hold) return;
       const byMic = src === 'mic',
         lag = byMic ? micLag() : src === 'midi' ? keyLag.ms / 1000 : 0,
-        /* When the picture has stalled, the press is judged by when the key went down, not by the last picture
-           drawn. In ordinary play the two are a few ms apart and the last picture is used, as always. */
+        /* A press is judged by when the key went down, not by the last picture drawn: between two pictures
+           the music has moved on by up to 17 ms, more when the picture stutters. (Until 30 Dec 2026 this was
+           only done after a stutter of over 20 ms.) */
         off = t - this.last,
-        beatNow = this.beat + (Math.abs(off) > 20 ? off / 1000 / this.spb : 0) - lag / this.spb,
+        beatNow = this.beat + (Math.abs(off) < 1000 ? off / 1000 / this.spb : 0) - lag / this.spb,
         same = (p) => p === 'any' || p === m || (byMic && p % 12 === m % 12),
         win = byMic ? 420 : GOOD;
       const stray = () => {

@@ -25,7 +25,7 @@ async def main():
         ok(lad['learnD'] == '5' and lad['rows'] == lad['withLearn'] and lad['rows'] > 5, 'Learn is rung 5 on every song (%d of %d)' % (lad['withLearn'], lad['rows']))
         ok(await pg.evaluate("() => !document.querySelector('#arcList .lv [data-d=\"0\"]').disabled"), 'Easy is open with Learn never played')
         # the step picker
-        await pg.click('#arcList .lv [data-song="ode"][data-d="5"]'); await pg.wait_for_timeout(200)
+        await pg.evaluate("(s) => { const e = document.querySelector(s), r = e && e.closest('.srow'); if (r && !r.classList.contains('open')) r.querySelector('.sInfo').click(); }", '#arcList .lv [data-song="ode"][data-d="5"]'); await pg.click('#arcList .lv [data-song="ode"][data-d="5"]'); await pg.wait_for_timeout(200)
         st = await pg.evaluate("() => [...document.querySelectorAll('#lpSteps .lpStep')].map(b => [b.dataset.lstep, b.disabled])")
         ok(st == [['r', False], ['l', True], ['b', True]], 'Learn offers right hand first; left and both wait: %s' % st)
         async def learn(step, wrong):

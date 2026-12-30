@@ -5,7 +5,7 @@
   4
  ],
  "key": "C",
- "hand": "R",
+ "hand": "both",
  "pass": {
   "stars2": 0.7,
   "stars3": 0.9
@@ -45,7 +45,7 @@
    "a": "Five neighbouring notes under five fingers. The same pattern can start on any key."
   }
  ],
- "intro": "Thirty-two bars with your thumb on G. Two rounds of the five-finger shape with half beats, then the whole chorus of Jingle Bells.",
+ "intro": "Forty bars with your thumb on G. Two rounds of the five-finger shape with half beats, then the whole chorus of Jingle Bells. In the last eight bars the left hand joins, in its own colour: thumb on the G below Middle C, two long notes a bar under the opening shape. Land both hands together on beat 1.",
  "notes": [
   {
    "pitch": 67,
@@ -990,6 +990,358 @@
    "hand": "R",
    "finger": 1,
    "vel": 0.7
+  },
+  {
+   "pitch": 67,
+   "start": 128,
+   "len": 1,
+   "hand": "R",
+   "finger": 1,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 128,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 69,
+   "start": 129,
+   "len": 1,
+   "hand": "R",
+   "finger": 2,
+   "vel": 0.7
+  },
+  {
+   "pitch": 71,
+   "start": 130,
+   "len": 1,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 130,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 72,
+   "start": 131,
+   "len": 1,
+   "hand": "R",
+   "finger": 4,
+   "vel": 0.7
+  },
+  {
+   "pitch": 74,
+   "start": 132,
+   "len": 2,
+   "hand": "R",
+   "finger": 5,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 132,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 71,
+   "start": 134,
+   "len": 2,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 134,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 72,
+   "start": 136,
+   "len": 0.5,
+   "hand": "R",
+   "finger": 4,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 136,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 71,
+   "start": 136.5,
+   "len": 0.5,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 69,
+   "start": 137,
+   "len": 1,
+   "hand": "R",
+   "finger": 2,
+   "vel": 0.7
+  },
+  {
+   "pitch": 71,
+   "start": 138,
+   "len": 1,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 138,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 67,
+   "start": 139,
+   "len": 1,
+   "hand": "R",
+   "finger": 1,
+   "vel": 0.7
+  },
+  {
+   "pitch": 69,
+   "start": 140,
+   "len": 2,
+   "hand": "R",
+   "finger": 2,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 140,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 67,
+   "start": 142,
+   "len": 2,
+   "hand": "R",
+   "finger": 1,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 142,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 67,
+   "start": 144,
+   "len": 1,
+   "hand": "R",
+   "finger": 1,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 144,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 71,
+   "start": 145,
+   "len": 1,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 74,
+   "start": 146,
+   "len": 1,
+   "hand": "R",
+   "finger": 5,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 146,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 71,
+   "start": 147,
+   "len": 1,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 72,
+   "start": 148,
+   "len": 0.5,
+   "hand": "R",
+   "finger": 4,
+   "vel": 0.7
+  },
+  {
+   "pitch": 50,
+   "start": 148,
+   "len": 2,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 74,
+   "start": 148.5,
+   "len": 0.5,
+   "hand": "R",
+   "finger": 5,
+   "vel": 0.7
+  },
+  {
+   "pitch": 72,
+   "start": 149,
+   "len": 0.5,
+   "hand": "R",
+   "finger": 4,
+   "vel": 0.7
+  },
+  {
+   "pitch": 71,
+   "start": 149.5,
+   "len": 0.5,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 69,
+   "start": 150,
+   "len": 2,
+   "hand": "R",
+   "finger": 2,
+   "vel": 0.7
+  },
+  {
+   "pitch": 50,
+   "start": 150,
+   "len": 2,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 74,
+   "start": 152,
+   "len": 1,
+   "hand": "R",
+   "finger": 5,
+   "vel": 0.7
+  },
+  {
+   "pitch": 50,
+   "start": 152,
+   "len": 2,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 72,
+   "start": 153,
+   "len": 1,
+   "hand": "R",
+   "finger": 4,
+   "vel": 0.7
+  },
+  {
+   "pitch": 71,
+   "start": 154,
+   "len": 1,
+   "hand": "R",
+   "finger": 3,
+   "vel": 0.7
+  },
+  {
+   "pitch": 50,
+   "start": 154,
+   "len": 2,
+   "hand": "L",
+   "finger": 4,
+   "vel": 0.55
+  },
+  {
+   "pitch": 69,
+   "start": 155,
+   "len": 1,
+   "hand": "R",
+   "finger": 2,
+   "vel": 0.7
+  },
+  {
+   "pitch": 67,
+   "start": 156,
+   "len": 2,
+   "hand": "R",
+   "finger": 1,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 156,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
+  },
+  {
+   "pitch": 67,
+   "start": 158,
+   "len": 2,
+   "hand": "R",
+   "finger": 1,
+   "vel": 0.7
+  },
+  {
+   "pitch": 55,
+   "start": 158,
+   "len": 2,
+   "hand": "L",
+   "finger": 1,
+   "vel": 0.55
   }
  ],
  "guide": [
@@ -2152,6 +2504,126 @@
    50,
    127.5,
    0.45
+  ],
+  [
+   71,
+   128,
+   3.9
+  ],
+  [
+   74,
+   128,
+   3.9
+  ],
+  [
+   79,
+   128,
+   3.9
+  ],
+  [
+   71,
+   132,
+   3.9
+  ],
+  [
+   74,
+   132,
+   3.9
+  ],
+  [
+   79,
+   132,
+   3.9
+  ],
+  [
+   71,
+   136,
+   3.9
+  ],
+  [
+   74,
+   136,
+   3.9
+  ],
+  [
+   79,
+   136,
+   3.9
+  ],
+  [
+   71,
+   140,
+   3.9
+  ],
+  [
+   74,
+   140,
+   3.9
+  ],
+  [
+   79,
+   140,
+   3.9
+  ],
+  [
+   71,
+   144,
+   3.9
+  ],
+  [
+   74,
+   144,
+   3.9
+  ],
+  [
+   79,
+   144,
+   3.9
+  ],
+  [
+   74,
+   148,
+   3.9
+  ],
+  [
+   78,
+   148,
+   3.9
+  ],
+  [
+   81,
+   148,
+   3.9
+  ],
+  [
+   74,
+   152,
+   3.9
+  ],
+  [
+   78,
+   152,
+   3.9
+  ],
+  [
+   81,
+   152,
+   3.9
+  ],
+  [
+   71,
+   156,
+   3.9
+  ],
+  [
+   74,
+   156,
+   3.9
+  ],
+  [
+   79,
+   156,
+   3.9
   ]
  ],
  "band": true
