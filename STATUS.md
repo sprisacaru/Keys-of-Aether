@@ -880,3 +880,12 @@ Stefan: "I'm really struggling with the both hands thing." Is right, left, then 
 - The Learn rung goes through a whole song with one hand before the other is touched, against what the research says.
 - Still open: G5 (a press judged by the last picture, up to 17 ms off), G3 and G4 (stars), L1 and L2 (long lessons, pages without pictures); long functions (`draw`, `startGame`, `renderArcade`, `songsSync`); nothing verified on the iPad.
 - Proposed, not built: see `docs/DEVELOPMENT_HANDOFF.md`, Next.
+
+## 30 Dec 2026, later still: the step-by-step mode is live; a lag at the start of songs, found and fixed
+
+- Live at `main` b4c3e4b (his approval of the exact push): Studio's two hands step by step, the folded controls, bars added while playing. The copy before it: `live-2026-12-30d`.
+- **He reported from the iPad: "a weird lag at the beginning now", and once the iPad would not connect to the keyboard.**
+- The lag was the new sky. Measured in a headless browser with the processor slowed six times: in the first seconds of a song the sky took about three quarters of all drawing time; slow pictures went from 11 to 33 in four seconds, and the menu from 60 to 48 pictures a second. Now the sky is drawn at half the size, ten times a second (it drifts slowly), from a copy and not onto itself; the map and menu lights are drawn at half size. After: 15 slow pictures, the menu at 60 again, the sky's cost down by four fifths. It looks the same in screenshots.
+- The keyboard: the connection code is the same as in the morning's version (one added line, which only matters while a chord card is open). No cause found in the game. **Not reproduced; cannot be from here.** If it happens again: Settings shows whether the game sees the keyboard.
+- His order for what comes next: calm the Arcade, the left hand earlier in the Journey, fix the press timing.
+- **Not verified**: that the lag is gone on the iPad itself.
