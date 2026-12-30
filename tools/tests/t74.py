@@ -30,7 +30,7 @@ async def main():
         ok([s['tag'] for s in sw if s['lock']] == ['10 ★', '25 ★', 'FC', '400 XP', '600 XP', '800 XP'], 'locked swatches show what earns them: %s' % [s['tag'] for s in sw if s['lock']])
         await pg.click('#arcThemes [data-theme="ember"]'); await pg.wait_for_timeout(200)
         ok(await pg.evaluate("() => window.__koa.save.arcade.theme") == 'neon' and 'earn 10 Arcade stars' in await pg.text_content('#setThemeMsg'), 'a locked swatch says how to earn it and is not picked')
-        await pg.evaluate("() => { window.__koa.save.owned = Object.assign(window.__koa.save.owned || {}, { ice: true }); window.__koa.renderArcade(); }"); await pg.wait_for_timeout(200)
+        await pg.evaluate("() => { window.__koa.save.owned = Object.assign(window.__koa.save.owned || {}, { ice: true }); window.__koa.openSettings(); }"); await pg.wait_for_timeout(200)
         await pg.click('#arcThemes [data-theme="ice"]'); await pg.wait_for_timeout(200)
         st = await pg.evaluate("() => ({ th: window.__koa.save.arcade.theme, at: (window.__koa.save.prefAt || {}).theme, on: document.querySelector('#arcThemes .thSw.on').dataset.theme, stored: JSON.parse(localStorage.getItem('koa_save_v1')).arcade.theme })")
         ok(st['th'] == 'ice' and st['on'] == 'ice' and st['stored'] == 'ice' and st['at'], 'an owned theme is picked, ringed, saved and its time kept for the merge: %s' % st)
