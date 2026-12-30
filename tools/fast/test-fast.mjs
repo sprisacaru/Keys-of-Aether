@@ -376,6 +376,20 @@ const g = load(),
   ok(cut(lv, Object.assign({}, S0, { rest: true }), 4).lap === 8, 'studio: a bar can rest between rounds');
   const f = fit({ a: 99, n: 'x', h: 'L', f: 7 }, 10, true, false);
   ok(f.a === 8 && f.n === 2 && f.h === 'R' && f.f === 20, 'studio: a stored set-up that no longer fits is put right');
+  /* two hands, step by step */
+  {
+    const steps = g.get('sudSteps'), judge = g.get('sudJudge'),
+      two = [N(60, 0, 1, 'R'), N(48, 0, 1, 'L'), N(52, 2, 1, 'L'), N(62, 4, 1, 'R'), N(50, 4, 4, 'L'), N(64, 8, 1, 'R'), N(65, 12, 1, 'R'), N(53, 12, 1, 'L')],
+      st = steps(two, 4, 0, 4), show = (x) => x.h + (x.thin ? 't' : '') + (x.a + 1) + (x.n > 1 ? '-' + (x.a + x.n) : '');
+    ok(st.map(show).join() === 'R1,L1,Bt1,B1,R2,L2,B2,B1-2,R3,B2-3,R4,L4,B4,B3-4,B1-4', 'two hands: each bar right, left, thinned, both, then joined, then all: ' + st.map(show));
+    const T = cut({ notes: two }, { a: 0, n: 1, h: 'B', thin: true }, 4, null).notes.filter((x) => x.lapN === 0);
+    ok(T.map((x) => x.pitch).join() === '60,48', 'two hands: the thinned left hand keeps only its first note of the bar');
+    const B = { h: 'B' }, R = { h: 'R' };
+    ok(JSON.stringify(judge(40, 60, B, { hit: 10, of: 10 })) === '{"f":50}' && judge(60, 60, B, { hit: 9, of: 10 }).next && judge(50, 60, R, { hit: 10, of: 10 }).next && judge(40, 60, { h: 'B', thin: true }, { hit: 10, of: 10 }).next, 'two hands: clean rounds climb to his speed, then move on; one hand moves on at once');
+    ok(judge(40, 60, B, { hit: 5, of: 10 }).f === 35 && judge(20, 60, B, { hit: 0, of: 10 }).f === 20 && judge(40, 60, B, { hit: 7, of: 10 }).f === 40 && !judge(40, 60, B, { hit: 7, of: 10 }).next, 'two hands: a poor round slows it, never under the slowest; a middling one stays');
+    const k = fit({ a: 2, n: 2, h: 'B', f: 60, g: { a: 2, n: 2, i: 5 } }, 10, true, true);
+    ok(k.g.i === 5 && !('g' in fit({ a: 2 }, 10, true, true)) && fit({ g: { i: 'x' } }, 10, true, true).g.i === 0, 'two hands: the step he was at is kept, and a damaged one put right');
+  }
   const same = [0, 1, 2, 3].flatMap((b) => [N(60 + b, b * 4, 1, 'R'), N(60 + b, 16 + b * 4, 1, 'R'), N(70 - b, 32 + b * 4, 1, 'R')]);
   ok(parts(same, 4, 12).map((x) => x.name).join('') === 'AAB', 'studio: a part that comes back carries the same letter');
 }

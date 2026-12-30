@@ -10,6 +10,7 @@ const ST_KEY = 'koa_studio_v1' /* the last set-up of each song, on this device o
     ['L', 'Left'],
     ['B', 'Both'],
   ];
+let sudShown = false; /* the controls beside the notes: folded away until he asks, always there while paused */
 let sud = null; /* { s: song, lv: its full score, bar, bars, set: { a, n, h, f, rest, along } } */
 const sudMem = () => {
   try {
@@ -32,6 +33,10 @@ function sudFit(o, bars, hasR, hasL) {
     f: Math.round(int(p.f, 60, ST_MIN, ST_MAX) / 5) * 5,
     rest: !!p.rest,
     along: !!p.along,
+    /* where "Two hands, step by step" had got to: { a, n, i } */
+    ...(p.g && typeof p.g === 'object'
+      ? { g: { a: int(p.g.a, 0, 0, bars), n: int(p.g.n, 1, 1, bars), i: int(p.g.i, 0, 0, 999) } }
+      : {}),
   };
 }
 /* the notes of the chosen bars, moved to the start and cut where the bars end */
@@ -51,7 +56,19 @@ function sudChart(lv, set, bar, guide) {
     span = set.n * bar,
     lap = span + (set.rest ? bar : 0),
     all = sudCut(lv.notes, at, span),
-    mine = all.filter((n) => set.h === 'B' || n.hand === set.h),
+    /* thin: the left hand keeps only the first thing it plays in each bar */
+    firstL = {},
+    barOf = (n) => Math.floor((n.start + 1e-6) / bar),
+    mine = all
+      .filter((n) => set.h === 'B' || n.hand === set.h)
+      .filter((n) => {
+        if (!set.thin || n.hand !== 'L') return true;
+        if (firstL[barOf(n)] == null)
+          firstL[barOf(n)] = Math.min(
+            ...all.filter((x) => x.hand === 'L' && barOf(x) === barOf(n)).map((x) => x.start),
+          );
+        return n.start <= firstL[barOf(n)] + 1e-6;
+      }),
     laps = mine.length ? Math.max(2, Math.min(60, Math.floor(1200 / mine.length))) : 0,
     tm0 = lv.tm && lv.tm.length ? lv.tm : null,
     out = { notes: [], pedal: [], tm: tm0 ? [] : null, guide: null, lap, laps };
@@ -243,6 +260,20 @@ function sudDraw() {
   $('sudChRow').style.display = here.length ? '' : 'none';
   const none = !sudChart(sud.lv, Object.assign({}, set, { along: false }), sud.bar).notes.length;
   $('sudGo').disabled = none;
+  {
+    const st = sud.hasR && sud.hasL ? sudSteps(sud.lv.notes, sud.bar, set.a, set.n) : [],
+      g = set.g,
+      at = g && g.a === set.a && g.n === set.n ? g.i : 0;
+    $('sudGuide').disabled = !st.some((x) => x.h === 'B');
+    $('sudGdHint').textContent = !st.some((x) => x.h === 'B')
+      ? ''
+      : 'Step by step: each bar with the right hand, the left, then both, slowly at first. ' +
+        (at >= st.length
+          ? 'You have done all ' + st.length + ' steps of these bars.'
+          : at > 0
+            ? `You are at step ${at + 1} of ${st.length}.`
+            : st.length + ' steps.');
+  }
   $('sudNone').textContent = none
     ? `There is nothing for the ${set.h === 'L' ? 'left' : set.h === 'R' ? 'right' : ''} hand${set.h === 'B' ? 's' : ''} in ${sudBars(set.a, set.n).toLowerCase()}.`
     : '';
@@ -300,7 +331,9 @@ function sudRoll() {
 /* ---- playing ---- */
 function sudPlay(listen) {
   if (!sud) return;
-  const { s, lv, bar, set } = sud,
+  if (listen) sud.gd = null;
+  const { s, lv, bar } = sud,
+    set = sudUse(),
     use = listen ? Object.assign({}, set, { h: 'B', along: false, rest: false }) : set,
     C = sudChart(lv, use, bar, s.guide);
   if (!C.notes.length) return;
@@ -318,16 +351,22 @@ function sudPlay(listen) {
     pedal: listen ? once(C.pedal, (p) => p[0]) : C.pedal,
     guide: C.guide,
     skills: [],
-    studio: { lap: C.lap, laps: C.laps, listen: !!listen },
+    studio: { lap: C.lap, span: use.n * bar, laps: C.laps, listen: !!listen, guide: !!sud.gd },
   });
   sudPanel();
 }
 /* a new speed takes hold at once, wherever the music is */
 function sudSpeed(f) {
   sudChange({ f });
+  /* in the step-by-step mode his own speed becomes the one to reach, and the one he is at */
+  if (sud.gd) sud.gd.T = sud.gd.f = sud.set.f;
+  sudTempoNow(sud.set.f);
+  sudPanel();
+}
+function sudTempoNow(f) {
   const G = game;
   if (!G || !G.L.studio) return;
-  const spb = 60 / ((sud.lv.tempo * sud.set.f) / 100);
+  const spb = 60 / ((sud.lv.tempo * f) / 100);
   if (G.tl) {
     G.tl = timeline(G.L.tm, spb);
     G.spb = G.tl.at(Math.max(0, G.beat));
@@ -351,10 +390,11 @@ function sudFrame(G) {
     k = Math.max(0, Math.min(S.laps - 1, Math.floor(G.beat / S.lap)));
   if (S.listen) return 'listening';
   /* judged once the last notes can no longer be hit */
-  const done = Math.floor((G.beat - 0.4 / G.spb) / S.lap) - 1;
+  const done = Math.floor((G.beat - 0.4 / G.spb - S.span) / S.lap);
   if (done > (S.done == null ? -1 : S.done)) {
     S.done = done;
     S.last = sudLap(G, done);
+    if (S.guide && sud.gd) sudGuideLap(G, S.last);
     if (S.last.hit >= S.last.of / 2 && !S.day) {
       S.day = true; /* real practice: it counts for the day streak, and for nothing else */
       touchStreak();
@@ -362,34 +402,57 @@ function sudFrame(G) {
     }
     sudPanel();
   }
-  return 'Round ' + (k + 1);
+  return S.guide && sud.gd ? 'Step ' + (sud.gd.i + 1) + ' of ' + sud.gd.steps.length : 'Round ' + (k + 1);
 }
 /* the bar he is in, in the song's own numbers */
 function sudBar(G) {
   const S = G.L.studio,
     t = ((G.beat % S.lap) + S.lap) % S.lap,
-    b = Math.min(sud.set.n - 1, Math.floor(t / sud.bar));
-  return 'Bar ' + (sud.set.a + (G.beat < 0 ? 0 : b) + 1);
+    set = sudUse(),
+    b = Math.min(set.n - 1, Math.floor(t / sud.bar));
+  return 'Bar ' + (set.a + (G.beat < 0 ? 0 : b) + 1);
 }
 function sudPanel() {
   const G = game;
   if (!sud || !G || !G.L.studio) return;
-  const { set, bars } = sud,
+  const { bars } = sud,
+    set = sudUse(),
+    gd = G.L.studio.guide && sud.gd,
     L = G.L.studio.last;
+  $('play').classList.toggle('spShow', sudShown || !!G.paused);
+  $('spOpen').setAttribute('aria-expanded', sudShown || !!G.paused);
   $('spBars').textContent = sudBars(set.a, set.n);
-  $('spPrev').disabled = set.a <= 0;
-  $('spNext').disabled = set.a + set.n >= bars;
-  $('spHands').innerHTML = sudSeg('hand', ST_HANDS, set.h, sudNoHand);
+  $('spLenRow').style.display = gd ? 'none' : '';
+  $('spLen').textContent = set.n + (set.n === 1 ? ' bar' : ' bars');
+  $('spLess').disabled = set.n <= 1;
+  $('spMore').disabled = set.n >= bars;
+  /* step by step: the arrows go to the step before and the step after */
+  $('spPrev').disabled = gd ? gd.i <= 0 : set.a <= 0;
+  $('spNext').disabled = gd ? gd.i >= gd.steps.length - 1 : set.a + set.n >= bars;
+  $('spPrev').setAttribute('aria-label', gd ? 'The step before' : 'The bars before');
+  $('spNext').setAttribute('aria-label', gd ? 'The next step' : 'The bars after');
+  $('spHands').style.display = gd ? 'none' : '';
+  $('spStep').style.display = gd ? '' : 'none';
+  if (gd) $('spStep').textContent = sudStepName(gd.steps[gd.i]);
+  else $('spHands').innerHTML = sudSeg('hand', ST_HANDS, set.h, sudNoHand);
   if (+$('spSpeed').value !== set.f) $('spSpeed').value = set.f;
   $('spSpeedN').textContent = set.f + '%';
-  $('spLast').textContent = L
-    ? L.hit === L.of
-      ? 'Last time round: every note'
-      : `Last time round: ${L.hit} of ${L.of} notes`
-    : 'Goes round until you stop';
+  $('spLast').textContent = gd
+    ? (L ? (L.hit === L.of ? 'Every note. ' : `${L.hit} of ${L.of} notes. `) : '') +
+      (gd.done
+        ? 'All the steps are done. Go round as long as you like.'
+        : gd.f < gd.T && sudFull(gd.steps[gd.i])
+          ? `A clean round makes it faster, up to ${gd.T}%.`
+          : 'A clean round moves on.')
+    : L
+      ? L.hit === L.of
+        ? 'Last time round: every note'
+        : `Last time round: ${L.hit} of ${L.of} notes`
+      : 'Goes round until you stop';
 }
 /* other bars or other hands need new notes: start them, or wait for Resume if he is paused */
 function sudRestart(o) {
+  sud.gd = null;
   const before = JSON.stringify(sud.set),
     paused = !!(game && game.paused);
   sudChange(o);
@@ -404,6 +467,104 @@ function sudRestart(o) {
 }
 const sudMove = (d) =>
   sudRestart({ a: Math.max(0, Math.min(sud.bars - sud.set.n, sud.set.a + d * sud.set.n)) });
+
+/* ---- Two hands, step by step. The chosen bars one at a time: the right hand, the left hand, both with only the
+   left hand's first note, both; then joined to the bar before; at the end all of them. Both hands begin well
+   under his speed and climb to it with each clean round; a poor round slows it. What research there is says two
+   hands together is a skill of its own, learned by doing it slowly in small pieces (STATUS.md, 30 Dec 2026).
+   The numbers are guesses. ---- */
+const GD = { clean: 0.9, poor: 0.6, under: 20, underOne: 10, up: 10, down: 5 };
+const sudFull = (st) => st.h === 'B' && !st.thin;
+function sudSteps(notes, bar, a, n) {
+  const inBar = (i) => notes.filter((x) => x.start >= i * bar - 1e-6 && x.start < (i + 1) * bar - 1e-6),
+    out = [];
+  for (let i = a; i < a + n; i++) {
+    const N = inBar(i),
+      L = N.filter((x) => x.hand === 'L'),
+      r = N.length > L.length;
+    if (r && L.length) {
+      out.push({ a: i, n: 1, h: 'R' }, { a: i, n: 1, h: 'L' });
+      if (L.some((x) => x.start > Math.min(...L.map((y) => y.start)) + 1e-6))
+        out.push({ a: i, n: 1, h: 'B', thin: true });
+      out.push({ a: i, n: 1, h: 'B' });
+    } else if (N.length) out.push({ a: i, n: 1, h: r ? 'R' : 'L' });
+    if (i > a && N.length && inBar(i - 1).length) out.push({ a: i - 1, n: 2, h: 'B' });
+  }
+  if (n > 2) out.push({ a, n, h: 'B' });
+  return out;
+}
+const sudStepName = (st) =>
+  st.n > 2
+    ? 'All of it, both hands'
+    : st.n === 2
+      ? `Bars ${st.a + 1} and ${st.a + 2} joined`
+      : st.h === 'R'
+        ? 'Right hand alone'
+        : st.h === 'L'
+          ? 'Left hand alone'
+          : st.thin
+            ? 'Both hands: the left plays only its first note'
+            : 'Both hands';
+/* after a round: the speed to go on at, and whether the step is done */
+function sudJudge(f, T, st, last) {
+  const share = last.of ? last.hit / last.of : 0;
+  if (share >= GD.clean) return !sudFull(st) || f >= T ? { f, next: true } : { f: Math.min(T, f + GD.up) };
+  return { f: share < GD.poor ? Math.max(ST_MIN, f - GD.down) : f };
+}
+/* the set-up being played: his own, or the step's */
+function sudUse() {
+  const gd = sud.gd;
+  if (!gd) return sud.set;
+  const st = gd.steps[gd.i];
+  return Object.assign({}, sud.set, {
+    a: st.a,
+    n: st.n,
+    h: st.h,
+    thin: !!st.thin,
+    f: gd.f,
+    rest: true,
+    along: false,
+  });
+}
+function sudGuide() {
+  const { set } = sud,
+    steps = sudSteps(sud.lv.notes, sud.bar, set.a, set.n),
+    g = set.g;
+  if (!steps.length) return;
+  sud.gd = { a: set.a, n: set.n, steps, T: set.f };
+  sudStep(g && g.a === set.a && g.n === set.n && g.i < steps.length ? g.i : 0);
+}
+function sudStep(i) {
+  const gd = sud.gd,
+    paused = !!(game && game.paused);
+  gd.i = Math.max(0, Math.min(gd.steps.length - 1, i));
+  gd.done = false;
+  gd.f = Math.max(ST_MIN, gd.T - (sudFull(gd.steps[gd.i]) || gd.steps[gd.i].thin ? GD.under : GD.underOne));
+  sudChange({ g: { a: gd.a, n: gd.n, i: gd.i } });
+  sudPlay();
+  if (paused) pauseGame('hand');
+  else toast(`Step ${gd.i + 1} of ${gd.steps.length}: ${sudStepName(gd.steps[gd.i]).toLowerCase()}`);
+}
+function sudGuideLap(G, last) {
+  const gd = sud.gd,
+    r = sudJudge(gd.f, gd.T, gd.steps[gd.i], last);
+  if (r.next) {
+    if (gd.i + 1 >= gd.steps.length) {
+      if (!gd.done) {
+        gd.done = true;
+        /* done: the next time starts from the first step */
+        sudChange({ g: { a: gd.a, n: gd.n, i: gd.steps.length } });
+        toast('All the steps are done');
+      }
+      return;
+    }
+    /* the next step has other notes: begin it once this picture is drawn */
+    setTimeout(() => game === G && sud.gd === gd && !G.paused && sudStep(gd.i + 1), 0);
+  } else if (r.f !== gd.f) {
+    gd.f = r.f;
+    sudTempoNow(r.f);
+  }
+}
 
 $('btnStudio').onclick = () => {
   initAudio();
@@ -442,7 +603,8 @@ $('sudSet').onclick = (e) => {
 $('sudSpeed').oninput = (e) => sudChange({ f: +e.target.value });
 $('sudAlong').onchange = (e) => sudChange({ along: e.target.checked });
 $('sudRest').onchange = (e) => sudChange({ rest: e.target.checked });
-$('sudGo').onclick = () => sudPlay();
+$('sudGo').onclick = () => ((sud.gd = null), sudPlay());
+$('sudGuide').onclick = () => sudGuide();
 $('sudHear').onclick = () => sudPlay(true);
 {
   /* a tap on the picture moves the chosen bars there; a drag chooses the bars it crosses */
@@ -468,12 +630,20 @@ window.addEventListener('resize', () => {
   if (sud && !game && $('studio').classList.contains('on')) sudRoll();
 });
 $('spSpeed').oninput = (e) => sudSpeed(+e.target.value);
+$('spOpen').onclick = () => {
+  sudShown = !sudShown;
+  sudPanel();
+};
 $('studioPanel').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled || !game || !game.L.studio) return;
   if (b.dataset.hand) sudRestart({ h: b.dataset.hand });
+  else if (b.id === 'spLess') sudRestart({ n: sud.set.n - 1 });
+  else if (b.id === 'spMore') sudRestart({ n: sud.set.n + 1 });
   else if (b.id === 'spSlow') sudSpeed(sud.set.f - 5);
   else if (b.id === 'spFast') sudSpeed(sud.set.f + 5);
+  else if (sud.gd && game.L.studio.guide && (b.id === 'spPrev' || b.id === 'spNext'))
+    sudStep(sud.gd.i + (b.id === 'spNext' ? 1 : -1));
   else if (b.id === 'spPrev') sudMove(-1);
   else if (b.id === 'spNext') sudMove(1);
 };

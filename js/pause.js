@@ -41,6 +41,7 @@ function pauseShow() {
     P = G && G.paused;
   $('pauseBox').style.display = P ? 'flex' : 'none';
   $('btnPause').style.visibility = P ? 'hidden' : '';
+  if (G && G.L.studio) sudPanel();
   if (!P) return;
   const bar = Math.max(1, Math.floor(Math.max(0, G.beat) / G.bar) + 1),
     bars = Math.max(1, Math.ceil(G.end / G.bar - 1e-6));

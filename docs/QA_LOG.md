@@ -13,8 +13,6 @@ Done 23 Dec 2026: `SAVE_REVIEW_BATCH2.md`. No P0 with cloud save on, nine P1, fi
 | G3 | Stars punish spread-out misses hard. Sums below | Calculated | Medium | 5 |
 | G4 | Holding notes does not affect stars, only bonus points | By reading | Low | 5 |
 | G5 | A key press is judged from the last drawn frame, not from the time the keyboard sent it: up to a frame of error, more if frames drop | By reading | Medium | 5 |
-| J1 | Map: stop 3 hides stop 4's badge; stops 7 to 9 and 11 to 14 overlap | Tried | Medium | 8 |
-| J3 | Small text on the menu and map (see `design/DESIGN.md`) | Tried | Medium | 2, 8 |
 | L1 | Long reading before the first thing to do on the keys: lesson 4, 975 words; 5, 1,154; 7, 815; 8, 895; 10, 955 | Counted | Medium | 6 |
 | L2 | About 35 lesson pages have no picture or demonstration | Counted 23 Dec, `STATUS.md` | Medium | 6 |
 
@@ -27,6 +25,8 @@ Done 23 Dec 2026: `SAVE_REVIEW_BATCH2.md`. No P0 with cloud save on, nine P1, fi
 | G6 | Keyboard unplugged mid-run: now pauses |
 | G7 | The Arcade said cloud save is "on the Journey map" |
 | G8 | Lesson 1 told him to use the microphone or tap (fixed by the rewritten World 1 lessons) |
+| J1 | Map: towns and badges overlapped. New road, 30 Dec; `test-fast` checks all fifteen stops |
+| J3 | Small text: nothing under 12px on an iPad-sized screen, 30 Dec |
 | J2 | The "Stop N" card floated above another town; now it sits beside its own |
 | G9 | **Found in batch 2, live today:** "Trouble spots" on the Arcade results screen was drawn behind the sky and could not be seen, so "Loop these bars" was hidden |
 | G10 | **Found in batch 2, live today:** a key repeated quickly and pressed a little late counted for the next note, so the first was lost (see below) |

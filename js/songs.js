@@ -566,16 +566,12 @@ function myLevel(s) {
   s._d = d;
   return (s._lv = d < 2.3 ? 1 : d < 3.1 ? 2 : d < 3.9 ? 3 : d < 4.8 ? 4 : 5);
 }
-const lvDots = (s) => {
-    const lv = myLevel(s);
-    return `<span title="difficulty" style="color:${UI.warn};letter-spacing:1px">${'●●●●●'.slice(0, lv)}<span style="opacity:.3">${'●●●●●'.slice(lv)}</span></span> ${['Gentle', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}`;
-  },
-  myFirst = () => {
-    const c = ARC.filter((s) => s.mine && myLocked(s) && tierOpen(s));
-    c.forEach(myLevel);
-    c.sort((a, b) => a._d - b._d);
-    return c[0] ? myKey(c[0]) : '';
-  };
+const myFirst = () => {
+  const c = ARC.filter((s) => s.mine && myLocked(s) && tierOpen(s));
+  c.forEach(myLevel);
+  c.sort((a, b) => a._d - b._d);
+  return c[0] ? myKey(c[0]) : '';
+};
 const myTier = (s) => [0, 0, 1, 2, 3][myLevel(s) - 1],
   /* a built-in song sits where its difficulty puts it, but never in a later tier than it was given by hand, so no
      song he could already play gets locked */
