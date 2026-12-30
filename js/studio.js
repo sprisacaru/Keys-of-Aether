@@ -10,6 +10,7 @@ const ST_KEY = 'koa_studio_v1' /* the last set-up of each song, on this device o
     ['L', 'Left'],
     ['B', 'Both'],
   ];
+let sudShown = false; /* the controls beside the notes: folded away until he asks, always there while paused */
 let sud = null; /* { s: song, lv: its full score, bar, bars, set: { a, n, h, f, rest, along } } */
 const sudMem = () => {
   try {
@@ -418,7 +419,13 @@ function sudPanel() {
     set = sudUse(),
     gd = G.L.studio.guide && sud.gd,
     L = G.L.studio.last;
+  $('play').classList.toggle('spShow', sudShown || !!G.paused);
+  $('spOpen').setAttribute('aria-expanded', sudShown || !!G.paused);
   $('spBars').textContent = sudBars(set.a, set.n);
+  $('spLenRow').style.display = gd ? 'none' : '';
+  $('spLen').textContent = set.n + (set.n === 1 ? ' bar' : ' bars');
+  $('spLess').disabled = set.n <= 1;
+  $('spMore').disabled = set.n >= bars;
   /* step by step: the arrows go to the step before and the step after */
   $('spPrev').disabled = gd ? gd.i <= 0 : set.a <= 0;
   $('spNext').disabled = gd ? gd.i >= gd.steps.length - 1 : set.a + set.n >= bars;
@@ -623,10 +630,16 @@ window.addEventListener('resize', () => {
   if (sud && !game && $('studio').classList.contains('on')) sudRoll();
 });
 $('spSpeed').oninput = (e) => sudSpeed(+e.target.value);
+$('spOpen').onclick = () => {
+  sudShown = !sudShown;
+  sudPanel();
+};
 $('studioPanel').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled || !game || !game.L.studio) return;
   if (b.dataset.hand) sudRestart({ h: b.dataset.hand });
+  else if (b.id === 'spLess') sudRestart({ n: sud.set.n - 1 });
+  else if (b.id === 'spMore') sudRestart({ n: sud.set.n + 1 });
   else if (b.id === 'spSlow') sudSpeed(sud.set.f - 5);
   else if (b.id === 'spFast') sudSpeed(sud.set.f + 5);
   else if (sud.gd && game.L.studio.guide && (b.id === 'spPrev' || b.id === 'spNext'))

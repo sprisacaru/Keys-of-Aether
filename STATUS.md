@@ -867,12 +867,13 @@ Stefan: "I'm really struggling with the both hands thing." Is right, left, then 
 - One hand alone moves on after one clean round. Both hands begin 20 points under the speed he set and gain 10 with every clean round until they reach it, then move on. A poor round takes 5 off. A bar's rest between rounds. The arrows beside the bar number go a step back or on; the speed can still be changed by hand.
 - Where he had got to is kept on the device with Studio's other set-up, not in the save.
 - A round is now judged as soon as its last note has passed, not a bar later.
+- **From his iPad (first report from real hardware): the bars, speed and hands box was in the way of the notes.** It is now folded into one button under the song's name, like the buttons on the left; a tap opens it, and it is always open while paused. It also has a row to play one bar more or fewer without leaving.
 - **Guesses**: clean is 90% of the notes, poor is under 60%, the 20, 10 and 5 points.
 - Tests: `t97` plays it through with a bot (clean rounds, missed rounds, the arrows, Start again); 5 fast checks. Headless browser only.
 
 **The scan**
 
-- Broken by the recent builds: nothing found. 33 browser tests and the Node checks are clean; eight screens opened with no error.
+- Broken by the recent builds: nothing found. 25 browser tests and the Node checks are clean; eight screens opened with no error.
 - Removed: three functions nothing called (`stars5`, `shrineOpen`, `lvDots`). The list of open problems in `QA_LOG.md` brought up to date (map overlaps and small print are fixed).
 - Counted on an iPad-sized screen, things to press and words in view: menu 5 and 80; map 17 and 49; **Arcade 57 and 371**; Studio set-up 30 and 119; Warm-up 15 and 310; Settings 11 and 201; playing 4 and 30.
 - The Journey's first six stops are right hand only; the left hand arrives at stop 7, hands together at stop 8 of 15.
