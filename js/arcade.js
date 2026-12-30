@@ -368,13 +368,14 @@ function startArcade(id, d, listen) {
     learnPick(s);
     return;
   }
-  const lv = arcLv(fingerSong(s), listen && s.mine ? 3 : d);
+  const lv = arcLv(fingerSong(s), listen ? 3 : d);
   current = null;
   startGame(listen ? 'listen' : 'perform', null, {
     id: 'arc-' + id,
-    title: s.title + ' · ' + DIFF[d],
+    title: s.title + (listen ? '' : ' · ' + DIFF[d]),
     tempo: lv.tempo,
     tm: lv.tm,
+    kit: !!s.mine || !s.real,
     timeSig: s.timeSig,
     key: lv.key || s.key,
     dyn: !!s.dyn,
@@ -436,7 +437,7 @@ const STAR_PATH = 'M6 0.8l1.6 3.3 3.6 0.5-2.6 2.5 0.6 3.6L6 9l-3.2 1.7 0.6-3.6L0
     return (
       '<span class="lvd" title="difficulty">' +
       [1, 2, 3, 4, 5].map((i) => `<i${i <= lv ? ' class="on"' : ''}></i>`).join('') +
-      `<span>${['Gentle', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}</span></span>`
+      `<span>${['Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'][lv - 1]}</span></span>`
     );
   },
   rungSpeed = (s, d) => {
@@ -481,6 +482,28 @@ const rungLines = (s) =>
 const bestOf = (s) => Math.max(0, ...RUNGS.map((d) => arcRec(s.id, d).score || 0));
 /* which songs the list shows: all of them, only those he can play now, or only his own files (not saved) */
 let arcFilter = 'all';
+const favBtn = (s) =>
+  `<button class="sFav${isFav(s.id) ? ' on' : ''}" data-fav="${s.id}" aria-pressed="${isFav(s.id)}" aria-label="${isFav(s.id) ? 'Unstar' : 'Star'} ${hesc(s.title)}" title="${isFav(s.id) ? 'Starred: kept at the top' : 'Star it to keep it at the top'}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 12 12"><path d="${STAR_PATH}"/></svg></button>`;
+/* what a hand is missing, said on the card: a file with one hand only can never sound like the piece */
+const handsNote = (s) =>
+  !s.hands.l
+    ? 'Right hand only: this file has no left hand'
+    : !s.hands.r
+      ? 'Left hand only: this file has no right hand'
+      : Math.min(s.hands.l, s.hands.r) < 0.08 * Math.max(s.hands.l, s.hands.r)
+        ? 'Almost no ' + (s.hands.l < s.hands.r ? 'left' : 'right') + ' hand: see Fix the hands'
+        : '';
+function builtCard(s, open) {
+  const best = bestOf(s);
+  return (
+    `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
+    `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : !open && isFav(s.id) ? `<span class="bestL">OPENS AT ${TIERS[tierOf(s)].need} ★</span>` : ''}</div>` +
+    favBtn(s) +
+    `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>` +
+    `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
+  );
+}
 function arcCards() {
   const tot = arcStars(),
     mineAll = ARC.filter((s) => s.mine),
@@ -495,35 +518,35 @@ function arcCards() {
     .join('');
   const head = `<div class="rungHead" aria-hidden="true"><div class="rh">${RUNGS.map((d) => `<b>${DIFF[d]}</b>`).join('')}</div></div>`;
   let shown = 0;
+  const wanted = (s) => f !== 'mine' || s.mine,
+    card = (s) => {
+      const ti = tierOf(s),
+        open = tot >= TIERS[ti].need;
+      return s.mine ? myCard(s, open, TIERS[ti], tot, first) : builtCard(s, open);
+    },
+    /* the songs he starred come first, easiest first, whatever tier they are in */
+    favHtml = () => {
+      const L = ARC.filter(
+        (s) => isFav(s.id) && wanted(s) && (f !== 'play' || (tierOpen(s) && !myLocked(s))),
+      ).sort(byHard);
+      shown += L.length;
+      return L.length
+        ? `<div class="tierH" id="favH"><h2 class="disp" style="color:var(--gold)">Starred</h2><span class="small">the songs you want to play</span><span class="hair" aria-hidden="true"></span></div><div class="tierSongs">${L.map(card).join('')}</div>`
+        : '';
+    };
   $('arcList').innerHTML =
     head +
+    favHtml() +
     TIERS.map((t, ti) => {
       const open = tot >= t.need,
-        mine = mineAll
-          .filter((s) => myTier(s) === ti && (f !== 'play' || (open && !myLocked(s))))
-          .sort(
-            (a, b) => myLocked(a) - myLocked(b) || myLevel(a) - myLevel(b) || (a.title < b.title ? -1 : 1),
-          ),
-        built = f === 'mine' || (f === 'play' && !open) ? [] : ARC.filter((s) => !s.mine && s.tier === ti);
-      if ((t.extra || f !== 'all') && !mine.length && !built.length) return '';
-      shown += mine.length + built.length;
-      const n = built.length + mine.length,
+        here = ARC.filter(
+          (s) => tierOf(s) === ti && wanted(s) && !isFav(s.id) && (f !== 'play' || (open && !myLocked(s))),
+        ).sort(byHard);
+      if ((t.extra || f !== 'all') && !here.length) return '';
+      shown += here.length;
+      const n = here.length,
         hd = `<h2 class="disp">${t.name}</h2><span class="small">${open ? 'open' : 'opens at ' + t.need + ' ★ · you have ' + tot + ` · <b>${n} song${n === 1 ? '' : 's'}, tap to look</b>`}</span><span class="hair" aria-hidden="true"></span>`,
-        songs =
-          built
-            .map((s) => {
-              const best = bestOf(s);
-              return (
-                `<div class="song srow${open ? '' : ' locked'}"><div class="sInfo"><span class="t">${s.title}</span><span class="sKind">${s.real ? 'Real score' : 'Arrangement'} · ${s.by}, ${s.year}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
-                rungRow(s, (d) => (!open ? 'locked' : d === 4 && !hasL(s) ? 'no part' : '')) +
-                `<div class="sRight">${best ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>` : ''}</div>` +
-                (open
-                  ? `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>`
-                  : '<span class="sListen off" aria-hidden="true"></span>') +
-                `<details class="more"><summary>About this piece</summary><div class="moreBody">${s.blurb}${arcWhy(s.id)}${s.lic ? ` <span style="opacity:.75">Chart made from the Mutopia Project engraving by ${s.credit}, ${s.lic}.</span>` : ''}${progChart(s)}${s.dyn || (s.levels[2].pedal || []).length ? ' <i>Has ' + [s.dyn ? 'loud/soft marks' : '', (s.levels[2].pedal || []).length ? (s.pedalFrom === 'bar' ? 'suggested pedalling' : 'pedal marks') : ''].filter(Boolean).join(' and ') + '.</i>' : ''} ${rungLines(s)}</div></details></div>`
-              );
-            })
-            .join('') + mine.map((s) => myCard(s, open, t, tot, first)).join('');
+        songs = here.map(card).join('');
       /* a tier he cannot play yet is folded to its heading, so the list is mostly what he can play */
       return open || f !== 'all'
         ? `<div class="tierH">${hd}</div><div class="tierSongs">${songs}</div>`
@@ -555,7 +578,7 @@ function myCard(s, open, t, tot, first) {
     best = bestOf(s),
     ren = renId === s.id;
   return (
-    `<div class="song srow mine${lock || !open ? ' shut' : ''}"><div class="sInfo"><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span><span class="sLv">${lvDotsRow(s)}</span></div>` +
+    `<div class="song srow mine${lock || !open ? ' shut' : ''}"><div class="sInfo"><span class="t">${hesc(s.title)}</span><span class="sKind"><span class="yf">YOUR FILE</span><span class="sep">·</span>${s.sing ? 'Sing and play' : 'Solo piano'}${nv > 1 ? ' · ' + nv + ' versions' : ''}</span>${handsNote(s) ? `<span class="sNote warn" style="text-align:left">${handsNote(s)}</span>` : ''}<span class="sLv">${lvDotsRow(s)}</span></div>` +
     rungRow(s, (d) =>
       lock || !open ? 'locked' : (d < 2 && !s.hands.r) || (d > 1 && !s.hands.l) ? 'no part' : '',
     ) +
@@ -571,6 +594,7 @@ function myCard(s, open, t, tot, first) {
           ? `<span class="bestN">${best.toLocaleString()}</span><span class="bestL">BEST</span>`
           : '') +
     '</div>' +
+    favBtn(s) +
     `<button class="sListen" data-listen="${s.id}" aria-label="Listen to ${hesc(s.title)}">${LISTEN_ICON}</button>` +
     `<details class="more"${ren ? ' open' : ''}><summary>Details · rename · remove</summary><div class="moreBody">` +
     (ren
@@ -588,6 +612,16 @@ $('impPick').onclick = () => {
 $('arcList').onclick = $('arcMine').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
+  if (b.dataset.fav) {
+    const id = b.dataset.fav,
+      on = !isFav(id);
+    if (!favSet(id, on)) toast('This device did not store the change. It is only on screen for now.');
+    myDraw();
+    toast(on ? 'Starred: it is at the top now' : 'No longer starred');
+    const again = $('arcList').querySelector(`[data-fav="${id}"]`);
+    if (again) again.focus({ preventScroll: true });
+    return;
+  }
   if (b.dataset.unlock) {
     const u = ARC.find((x) => x.id === b.dataset.unlock);
     if (!u || !myLocked(u)) return;
@@ -622,7 +656,7 @@ $('arcList').onclick = $('arcMine').onclick = (e) => {
     myDraw();
     songsSync();
   } else if (b.dataset.listen)
-    startArcade(b.dataset.listen, (ARC.find((x) => x.id === b.dataset.listen) || {}).mine ? 3 : 0, true);
+    startArcade(b.dataset.listen, 3, true); /* the whole piece, both hands, at its own speed */
   else if (b.dataset.song) startArcade(b.dataset.song, +b.dataset.d);
   else if (b.dataset.del) {
     if (b.dataset.sure) {

@@ -418,7 +418,8 @@ function startGame(mode, tier, L0) {
   }
   pauseShow();
   handCard(game, mode, tier);
-  if (mode === 'perform' && !L.arcade) game.rec = [];
+  $('play').classList.toggle('studio', !!(L.studio && !L.studio.listen));
+  if (mode === 'perform' && !L.arcade && !L.studio) game.rec = [];
   if (game.bossy && mode === 'perform' && !tier && !L.reps)
     game.stakes = { lives: 3, meter: 0.6, dead: false };
   arcSetup(L.arcade && mode === 'perform' && !L.arcade.loop ? game : null);
@@ -434,11 +435,22 @@ $('btnQuit').onclick = () => {
   cancelAnimationFrame(raf);
   const arc = game && game.L && game.L.arcade,
     pr = game && game.L && game.L.prac,
+    sd = game && game.L && game.L.studio,
     wm = game && game.L && game.L.warm,
     back = game && game.mode !== 'free' && current;
   game = null;
   pauseShow();
-  pr ? pr.src.back() : wm ? renderWarm() : arc ? renderArcade() : back ? openIntro(current.id) : renderMap();
+  sd
+    ? sudShow()
+    : pr
+      ? pr.src.back()
+      : wm
+        ? renderWarm()
+        : arc
+          ? renderArcade()
+          : back
+            ? openIntro(current.id)
+            : renderMap();
 };
 /* Sizes. The keyboard is 196px tall on an iPad-sized screen, as in the design, and the field is everything
    above it. The stylesheet gets the keyboard's height and the depth of its tilt as settings on #play. */
@@ -593,7 +605,9 @@ function frame(now) {
     G.beat += adv;
     const lead = inLead(G);
     if (lead) leadSing(G);
-    if (G.mode !== 'wait' && G.beat <= G.end) drums(G, G.beat, G.bar);
+    /* listening to an Arcade song: the song alone, no click and no drums over it */
+    if (G.mode !== 'wait' && G.beat <= G.end && !(G.mode === 'listen' && (G.L.arcade || G.L.studio)))
+      drums(G, G.beat, G.bar);
     for (const n of G.notes) {
       if (n.state) continue;
       if (G.mode === 'listen' && !n._snd && secs(G, G.beat, n.start) <= NOTE_AHEAD + outLag()) {
@@ -646,7 +660,15 @@ function frame(now) {
         }
     const count = G.beat < 0 ? Math.min(G.bar, Math.ceil(-G.beat)) : 0;
     /* the run-up after a pause does not use up overdrive */
-    const mid = G.arc ? (count ? '' : arcFrame(G, lead ? 0 : adv, now)) : count ? '' : journeyHud(G),
+    const mid = G.arc
+        ? count
+          ? ''
+          : arcFrame(G, lead ? 0 : adv, now)
+        : count
+          ? ''
+          : G.L.studio
+            ? sudFrame(G)
+            : journeyHud(G),
       ready = lead ? leadCount(G) : count;
     $('hudMid').textContent = ready ? 'Ready… ' + ready : mid;
     if (G._cnt !== !!ready) {
@@ -1012,7 +1034,7 @@ function draw(now) {
       pct = Math.round(100 * Math.max(0, Math.min(1, G.beat / (G.end || 1))));
     if (G._barNow !== barNow) {
       G._barNow = barNow;
-      $('hudBar').textContent = 'Bar ' + barNow + ' of ' + bars;
+      $('hudBar').textContent = G.L.studio ? sudBar(G) : 'Bar ' + barNow + ' of ' + bars;
       $('arcInfo').textContent = Math.round(60 / G.spb) + ' a minute';
     }
     if (G._pct !== pct) {

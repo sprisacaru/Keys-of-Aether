@@ -49,6 +49,7 @@ GEN = r'''
     if (P(0.5)) o.sound = pick(['grand', 'epiano', 'synth']);
     if (P(0.5)) o.sheet = P(0.5);
     if (P(0.3)) o.handSkip = P(0.5);
+    if (P(0.6)) { o.fav = {}; for (const id of SONGS) if (P(0.5)) o.fav[id] = { on: P(0.5), at: 1 + I(4) * 1000 }; }
     if (P(0.5)) o.prefAt = { theme: 1 + I(3) * 1000, sound: 1 + I(3) * 1000, sheet: 1 + I(3) * 1000, handSkip: 1 + I(3) * 1000 };
     if (P(0.15)) o.resetAt = 1 + I(3);
     o.micLag = I(200); o.echo = pick(['auto', 'on', 'off']); o.beat = P(0.5);

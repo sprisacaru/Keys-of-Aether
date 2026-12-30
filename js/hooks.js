@@ -2,6 +2,8 @@
 'use strict';
 window.__koa = {
   layout,
+  tierOf,
+  sudOpen,
   kbScreen,
   syncSnaps,
   saveStatus,

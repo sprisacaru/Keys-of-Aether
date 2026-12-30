@@ -277,6 +277,24 @@ function mergePrefs(out, a, b) {
   if (Object.keys(at).length) out.prefAt = at;
   else delete out.prefAt;
 }
+/* starred songs: { song id: { on, at } }. For each song the last tap wins, whichever device it was on */
+function mergeFav(a, b) {
+  if (!a && !b) return undefined;
+  const o = {};
+  for (const id of Object.keys(Object.assign({}, a, b)).sort()) {
+    const p = (a || {})[id],
+      q = (b || {})[id];
+    if (!p || !q) o[id] = p || q;
+    else o[id] = (p.at || 0) === (q.at || 0) ? mergePick(p, q) : (p.at || 0) > (q.at || 0) ? p : q;
+  }
+  return o;
+}
+const isFav = (id) => !!((save.fav || {})[id] || {}).on;
+function favSet(id, on) {
+  save.fav = save.fav || {};
+  save.fav[id] = { on: !!on, at: Math.max(Date.now(), ((save.fav[id] || {}).at || 0) + 1) };
+  return persist();
+}
 function mergeSaves(a, b) {
   /* never lose progress: take the best of both, unless one side was deliberately reset later */
   if ((a.resetAt || 0) !== (b.resetAt || 0)) {
@@ -323,6 +341,8 @@ function mergeSaves(a, b) {
       : (sa.last || '') === (sb.last || '') && (sa.count || 0) === (sb.count || 0)
         ? mergePick(sa, sb)
         : sa;
+  out.fav = mergeFav(a.fav, b.fav);
+  if (!out.fav) delete out.fav;
   mergePrefs(out, a, b);
   return out;
 }

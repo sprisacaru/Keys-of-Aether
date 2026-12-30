@@ -76,6 +76,9 @@ jobs:
       - name: Listen sounds like the piece (t96)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t96
+      - name: Studio, starred songs and the Arcade order (t97)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t97
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33

@@ -577,7 +577,12 @@ const lvDots = (s) => {
     return c[0] ? myKey(c[0]) : '';
   };
 const myTier = (s) => [0, 0, 1, 2, 3][myLevel(s) - 1],
-  tierOpen = (s) => arcStars() >= TIERS[s.mine ? myTier(s) : s.tier].need;
+  /* a built-in song sits where its difficulty puts it, but never in a later tier than it was given by hand, so no
+     song he could already play gets locked */
+  tierOf = (s) => (s.mine ? myTier(s) : Math.min(s.tier, myTier(s))),
+  tierOpen = (s) => arcStars() >= TIERS[tierOf(s)].need,
+  /* easiest first */
+  byHard = (a, b) => myLevel(a) - myLevel(b) || a._d - b._d || (a.title < b.title ? -1 : 1);
 const myKey = (s) =>
     s.slot ||
     'my:' +

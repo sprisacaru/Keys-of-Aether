@@ -33,6 +33,7 @@ function renderToday() {
   $('btnWarm').classList.toggle('first', !warmDone);
   $('btnStart').classList.toggle('first', warmDone);
   $('btnArcade').classList.toggle('first', warmDone);
+  $('btnStudio').classList.toggle('first', warmDone);
   /* today's three warm-up drills show on the Warm-up door itself */
   $('tsWarm').innerHTML = 'Today ' + [1, 2, 4].map((b) => dot(had & b)).join('');
   {
@@ -87,6 +88,7 @@ function finish() {
     Object.keys(G.live || {}).forEach((m) => G.endHold(G.live[m]));
     (G.sus || []).forEach((n) => G.endHold(n));
   }
+  if (G.L.studio) return G.L.studio.listen ? sudShow() : sudPlay(); /* the rounds ran out: straight on */
   if (G.L.prac) return pracFinish(G);
   if (G.L.warm) {
     warmFinish(G);

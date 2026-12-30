@@ -11,7 +11,7 @@ const PAUSE_WHY = {
   keys: 'The keyboard was disconnected. Plug it back in, then resume.',
   gap: 'The device stopped for a moment, so the game waited.',
 };
-const practising = (G) => !!(G.mode === 'wait' || G.L.prac || (G.L.arcade && G.L.arcade.loop));
+const practising = (G) => !!(G.mode === 'wait' || G.L.prac || G.L.studio || (G.L.arcade && G.L.arcade.loop));
 /* true while the run-up after a pause is passing */
 const inLead = (G) => G.leadTo != null && G.beat < G.leadTo;
 function pauseGame(why) {
@@ -44,7 +44,10 @@ function pauseShow() {
   if (!P) return;
   const bar = Math.max(1, Math.floor(Math.max(0, G.beat) / G.bar) + 1),
     bars = Math.max(1, Math.ceil(G.end / G.bar - 1e-6));
-  $('pzWhere').textContent = $('hudTitle').textContent + ' · bar ' + Math.min(bar, bars) + ' of ' + bars;
+  $('pzWhere').textContent =
+    $('hudTitle').textContent +
+    ' · ' +
+    (G.L.studio ? sudBar(G).toLowerCase() : 'bar ' + Math.min(bar, bars) + ' of ' + bars);
   $('pzWhy').textContent = PAUSE_WHY[P.why] || '';
   $('pzNote').textContent =
     G.mode === 'listen'
@@ -123,7 +126,8 @@ $('pzAgain').onclick = () => {
   const G = game;
   if (!G) return;
   const w = G.L.warm;
-  if (w) startWarm(w.kind, w.kind === 'five' ? w.hand : w.st);
+  if (G.L.studio) sudPlay(G.L.studio.listen);
+  else if (w) startWarm(w.kind, w.kind === 'five' ? w.hand : w.st);
   else startGame(G.mode, G.tier, G.L0);
 };
 $('pzQuit').onclick = () => $('btnQuit').click();

@@ -367,6 +367,17 @@ g.sb.hf0 = { id: 'my-a', P, hand: P.n.map((a, i) => ((i === 0 ? !a[3] : a[3]) ? 
   const h = JSON.parse(g.mem.get('koa_songs_v1'))[0].n.map((a) => a[3]);
   ok(h.join() === '0,1,1,1', 'Fix the hands writes only the notes he moved: ' + h);
 }
+/* ---- starred songs ---- */
+{
+  const g = load({ koa_save_v1: J(Object.assign({}, SAVE, { fav: { clair: { on: true, at: 5 } } })) });
+  ok(g.get('isFav')('clair'), 'a starred song is still starred after loading');
+  g.get('favSet')('moon', true);
+  g.get('favSet')('clair', false);
+  const f = JSON.parse(g.mem.get('koa_save_v1')).fav;
+  ok(f.moon.on && !f.clair.on && f.clair.at > 5, 'starring and unstarring are written at once');
+  const h = load({ koa_save_v1: J(Object.assign({}, SAVE, { fav: 'x' })) });
+  ok(h.get('save').xp === SAVE.xp && !h.get('save').fav, 'a damaged star list costs only the stars');
+}
 console.log(`${n} save checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

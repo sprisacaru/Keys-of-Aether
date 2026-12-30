@@ -361,6 +361,7 @@ function audAt(G, b) {
 function drums(G, beat, bar) {
   const when = (b) => audAt(G, b),
     ahead = BEAT_AHEAD + outLag(),
+    kit = save.beat && !(G.L && G.L.kit === false) /* a classical score gets the click, not a drum kit */,
     reach = beatIn(G, beat, ahead),
     upTo = Math.floor(reach + 1e-6),
     /* from the beat after the last one scheduled; at the start (or after a jump) from the current beat */
@@ -383,7 +384,7 @@ function drums(G, beat, bar) {
   for (let fb = from(G.lastClick, beat); fb <= upTo; fb++) {
     const i = ((fb % bar) + bar) % bar,
       at = when(fb);
-    if (save.beat && fb >= 0) {
+    if (kit && fb >= 0) {
       kick(i === 0 ? 0.95 : 0.7, at);
       if (bar === 4 ? i === 1 || i === 3 : i === bar - 1) snare(0.3, at);
     } else {
@@ -392,7 +393,7 @@ function drums(G, beat, bar) {
     }
   }
   G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
-  if (save.beat && beat >= 0) {
+  if (kit && beat >= 0) {
     const hUp = Math.floor(reach * 2 + 1e-6);
     for (let hb = from(G.lastHat, beat * 2); hb <= hUp; hb++)
       if (((hb % 2) + 2) % 2 === 1) hat(0.1, when(hb / 2));

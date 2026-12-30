@@ -334,7 +334,59 @@ const g = load(),
   for (let i = 1920; i < 48000; i++) d[i] = 0.4;
   ok(Math.abs(on(d, 48000) - 0.037) < 0.001, 'sound: a recording starts at its note, not at the noise before it');
 }
-
+/* ---- starred songs ---- */
+{
+  const M = g.get('mergeSaves'),
+    blank = JSON.stringify(g.get('save')),
+    mk = (fav) => Object.assign(JSON.parse(blank), fav ? { fav } : {}),
+    A = mk({ clair: { on: true, at: 10 }, ode: { on: true, at: 5 } }),
+    B = mk({ clair: { on: false, at: 20 }, moon: { on: true, at: 7 } }),
+    x = M(A, B).fav,
+    y = M(B, A).fav;
+  ok(!x.clair.on && x.ode.on && x.moon.on, 'stars: for each song the last tap wins, and nothing starred is lost');
+  ok(JSON.stringify(x) === JSON.stringify(y), 'stars: which device merges first makes no difference');
+  ok(M(A, mk()).fav.clair.on && !('fav' in M(mk(), mk())), 'stars: a device that has none removes none');
+}
+/* ---- the Arcade's order ---- */
+{
+  const T = g.get('tierOf');
+  ok(
+    g.get('ARC').every((s) => s.mine || T(s) <= s.tier),
+    'order: no built-in song sits in a later tier than it was given',
+  );
+}
+/* ---- Studio ---- */
+{
+  const cut = g.get('sudChart'),
+    fit = g.get('sudFit'),
+    parts = g.get('sudParts'),
+    N = (pitch, start, len, hand) => ({ pitch, start, len, hand }),
+    lv = {
+      notes: [N(60, 0, 1, 'R'), N(48, 0, 4, 'L'), N(62, 4, 1, 'R'), N(64, 7, 3, 'R'), N(50, 4, 4, 'L'), N(65, 8, 1, 'R')],
+      pedal: [[3, 5], [6, 9]],
+      tm: [[0, 1], [6, 0.5]],
+    },
+    S0 = { a: 1, n: 1, h: 'R', rest: false, along: true },
+    C = cut(lv, S0, 4, null);
+  ok(C.notes.filter((x) => x.lapN === 0).map((x) => x.pitch + '@' + x.start + '/' + x.len).join() === '62@0/1,64@3/1', 'studio: only the chosen bar and hand, cut where the bar ends');
+  ok(C.notes[2].start === 4 && C.laps === 60 && C.notes.length === 120, 'studio: the bar comes round again straight away');
+  ok(JSON.stringify(C.guide.slice(0, 2)) === '[[50,0,4],[50,4,4]]', 'studio: the other hand can be played by the game');
+  ok(JSON.stringify(C.tm.slice(0, 4)) === '[[0,1],[2,0.5],[4,1],[6,0.5]]', 'studio: speed changes inside the bars come round too');
+  ok(JSON.stringify(C.pedal.slice(0, 2)) === '[[0,1],[2,4]]', 'studio: and so does the pedal');
+  ok(cut(lv, Object.assign({}, S0, { rest: true }), 4).lap === 8, 'studio: a bar can rest between rounds');
+  const f = fit({ a: 99, n: 'x', h: 'L', f: 7 }, 10, true, false);
+  ok(f.a === 8 && f.n === 2 && f.h === 'R' && f.f === 20, 'studio: a stored set-up that no longer fits is put right');
+  const same = [0, 1, 2, 3].flatMap((b) => [N(60 + b, b * 4, 1, 'R'), N(60 + b, 16 + b * 4, 1, 'R'), N(70 - b, 32 + b * 4, 1, 'R')]);
+  ok(parts(same, 4, 12).map((x) => x.name).join('') === 'AAB', 'studio: a part that comes back carries the same letter');
+}
+/* ---- fingers on long scales ---- */
+{
+  const FH = g.get('fingerHand'),
+    major = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24],
+    go = (root, hand) => FH(major.map((x, i) => ({ pitch: root + x, start: i / 2, len: 0.5 })), hand, 0.6).join('');
+  ok(go(60, 1) === '123123412312345' && go(48, -1) === '543213214321321', 'fingers: two octaves of C as the scale books have it');
+  ok(go(62, 1) === '123123412312345' && go(61, 1) === '231234123123412', 'fingers: D and D flat too');
+}
 console.log(`${n} fast checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

@@ -136,6 +136,8 @@ function saveCheck(s) {
     for (const k in s.arcade.songs || {}) if (!obj(s.arcade.songs[k])) return 'an Arcade record is damaged';
   }
   if (s.warm != null && !obj(s.warm)) return 'the warm-up record is damaged';
+  if (s.fav !== undefined && !obj(s.fav)) return 'the list of starred songs is damaged';
+  for (const k in s.fav || {}) if (!obj(s.fav[k])) return 'the list of starred songs is damaged';
   return '';
 }
 /* keep what can still be used of a damaged save: the broken parts are left out, one by one, until the rest is sound */
@@ -147,9 +149,21 @@ function saveMend(s) {
       for (const k in m) if (!obj(m[k])) delete m[k];
     };
   if (!obj(o.stats)) o.stats = {};
-  for (const k of ['xp', 'reps', 'resetAt', 'lessons', 'shrines', 'owned', 'streak', 'arcade', 'warm']) {
+  for (const k of [
+    'xp',
+    'reps',
+    'resetAt',
+    'lessons',
+    'shrines',
+    'owned',
+    'streak',
+    'arcade',
+    'warm',
+    'fav',
+  ]) {
     if (saveCheck({ stats: {}, [k]: o[k] }) === '') continue;
     if (k === 'lessons' && obj(o.lessons)) dropBad(o.lessons);
+    else if (k === 'fav' && obj(o.fav)) dropBad(o.fav);
     else if (k === 'arcade' && obj(o.arcade) && obj(o.arcade.songs)) {
       dropBad(o.arcade.songs);
       if (saveCheck({ stats: {}, arcade: o.arcade })) o.arcade.xp = 0;

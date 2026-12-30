@@ -21,3 +21,9 @@ New entry: date, what he saw, screen, device and sound output, how to repeat it,
 - The imported songs do not feel like the real ones (Blinding Lights, Interstellar, Loki). Causes found in the file reader and in Listen, see `STATUS.md`. To be confirmed by his ear.
 - He listens on the iPad's own speaker, so the late notes of 29 Dec were not AirPods.
 - Wants a clean, polished game where everything works, then better graphics.
+- The finger numbers "help a ton". Asked for a second check of them.
+- Clair de Lune feels wrong: Listen was playing the Easy version (right hand, slow, cut short), with a beat over it. Fixed on the branch, to be confirmed by ear.
+- The Arcade's order made no sense (easy, medium, gentle). Fixed on the branch.
+- Wants to star the songs he most wants to play. Built.
+- Wants to practise one or two bars on a loop, with either hand or both, changing the speed while playing. Built as Studio.
+- Enjoying Fur Elise and Blinding Lights.

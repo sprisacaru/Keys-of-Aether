@@ -6,7 +6,7 @@ const BK_V = 1,
     'koa_before_restore_v1' /* [{ at, was }]: everything as it was just before a restore, two at most */,
   BK_AT = 'koa_backup_at',
   /* small settings that belong to this device, kept as the text they are stored as */
-  BK_DEVICE = ['koa_keylag_v1', 'koa_sndlag_v1', FXKEY, HF_KEY],
+  BK_DEVICE = ['koa_keylag_v1', 'koa_sndlag_v1', FXKEY, HF_KEY, ST_KEY],
   /* older copies the game keeps; restored only where this device has none of its own */
   BK_COPIES = ['koa_save_before_reset', SNAPKEY, DMGKEY];
 /* a short fingerprint of the contents, to notice a text that was cut off or changed on the way */
