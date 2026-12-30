@@ -1,5 +1,7 @@
 # Tech debt: what could break, and what to do first
 
+**Update, 30 Dec 2026: batch 2 is live, so the right-hand column below is now the live game.** Code debt number 1 is down to two lines of work: live, and batch 3, which must be brought up to date before it goes on.
+
 29 Dec 2026, at Stefan's request: "make sure everything plays right, make sure everything syncs right before I push a bunch of changes". Covers the live game, batch 2 (held) and batch 3 (held). Everything was run in a simulated browser; nothing on the iPad.
 
 ## Does everything play right?

@@ -40,6 +40,8 @@ GEN = r'''
     }
     if (P(0.6)) {
       o.warm = { start: day(), days: {}, bpm: { R: 60 + I(40), L: 60 + I(40) }, stage: {}, prog: I(4), bonus: {} };
+      if (P(0.5)) o.warm.progAt = 1 + I(5);
+      if (P(0.5)) { o.warm.seen = {}; for (const k of ['C', 'G', 'Am', 'F']) if (P(0.5)) o.warm.seen[k] = 1; }
       for (let i = 0; i < 6; i++) if (P(0.6)) o.warm.days[day()] = 1 + I(7);
       for (const k of ['a', 'b']) if (P(0.5)) o.warm.stage[k] = I(5);
       if (P(0.3)) o.warm.bonus['2026-W' + (40 + I(5))] = 1;
@@ -100,6 +102,7 @@ GEN = r'''
       for (const W of [WA, WB]) if (W) for (const d in W.days) if (((WC.days[d] || 0) & W.days[d]) !== W.days[d]) bad.push('lost warm-up day ' + d);
       for (const k of ['R', 'L']) lo(WC.bpm[k], 'warm-up speed ' + k, (WA || { bpm: {} }).bpm[k], (WB || { bpm: {} }).bpm[k]);
       for (const W of [WA, WB]) if (W) for (const k in W.bonus) if (!WC.bonus[k]) bad.push('lost warm-up bonus');
+      for (const W of [WA, WB]) if (W) for (const k in W.seen || {}) if (!(WC.seen || {})[k]) bad.push('lost a chord card read');
     }
     return bad;
   };

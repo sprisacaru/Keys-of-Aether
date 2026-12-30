@@ -27,3 +27,5 @@ New entry: date, what he saw, screen, device and sound output, how to repeat it,
 - Wants to star the songs he most wants to play. Built.
 - Wants to practise one or two bars on a loop, with either hand or both, changing the speed while playing. Built as Studio.
 - Enjoying Fur Elise and Blinding Lights.
+- Has noticed that the same three or four chords turn up in most songs. Wants to practise the common ones in the Warm-up (it started with All of Me's), with a small window that says what the chord is and what it means: "if I'm learning the chord, I also want to learn the chord". Does not fully understand chords yet. Built, in the preview.
+- Does not want to be asked to bring his songs in again: "can you just fix it if you can see it?" The game kept only the notes it read, so this once it cannot be avoided.

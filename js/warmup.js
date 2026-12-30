@@ -5,8 +5,11 @@ const WKEYS = [0, 2, 4, 5, 7, 9, 11],
   wk = (i) => 12 * Math.floor(i / 7) + WKEYS[i % 7] /* i-th white key above a C */,
   WBPM0 = 60,
   WBPM1 = 132;
+/* The place in this list is what the save remembers: add at the end, never reorder. key: the keynote, C = 0 */
 const PROGS = [
   {
+    label: 'All of Me',
+    key: 7,
     name: 'Em · C · G · D',
     why: 'The four chords under All of Me, in G: the key of your easy version.',
     ch: [
@@ -17,6 +20,8 @@ const PROGS = [
     ],
   },
   {
+    label: 'The big four',
+    key: 0,
     name: 'C · G · Am · F',
     why: 'The most used four chords in pop: Let It Be, No Woman No Cry, and hundreds more.',
     ch: [
@@ -27,8 +32,10 @@ const PROGS = [
     ],
   },
   {
+    label: 'The big four in G',
+    key: 7,
     name: 'G · D · Em · C',
-    why: 'The same four chords as the first set, starting from home. Listen to how different it feels.',
+    why: 'The same four jobs as the big four, moved up to G. Songs change key; the jobs stay.',
     ch: [
       ['G', [62, 67, 71], 43],
       ['D', [62, 66, 69], 50],
@@ -36,7 +43,34 @@ const PROGS = [
       ['C', [64, 67, 72], 48],
     ],
   },
+  {
+    label: 'Three-chord song',
+    key: 0,
+    name: 'C · F · G · C',
+    why: 'Home, away, the pull, home again. Countless folk, country, blues and rock and roll songs need nothing else.',
+    ch: [
+      ['C', [60, 64, 67], 48],
+      ['F', [60, 65, 69], 41],
+      ['G', [59, 62, 67], 43],
+      ['C', [60, 64, 67], 48],
+    ],
+  },
+  {
+    label: 'The big four, minor first',
+    key: 0,
+    name: 'Am · F · C · G',
+    why: 'The big four again, starting on the sad one. The same chords, and a darker song.',
+    ch: [
+      ['Am', [60, 64, 69], 45],
+      ['F', [60, 65, 69], 41],
+      ['C', [60, 64, 67], 48],
+      ['G', [59, 62, 67], 43],
+    ],
+  },
 ];
+const PROG_ORDER = [1, 3, 4, 2, 0] /* as he sees them, the most useful first */,
+  /* the set he chose; until he chooses one, the four chords most pop songs use */
+  progNow = (w) => (w.progAt && PROGS[w.prog] ? w.prog : 1);
 const WSTAGE = [
   ['Right hand: the first two chords', 'R', 2],
   ['Right hand: add the third', 'R', 3],
@@ -111,7 +145,65 @@ function warmChords(pi, st) {
     }
     if (n < 4) t += 4; /* he says "stop": a bar of rest before going round again */
   }
-  return notes;
+  /* the usual fingers for a chord of three; the left hand's below */
+  const at = {};
+  notes.forEach((x) => x.hand === 'R' && (at[x.start] = at[x.start] || []).push(x));
+  Object.values(at).forEach((c) =>
+    (c[2].pitch - c[1].pitch === 5 ? [1, 2, 5] : [1, 3, 5]).forEach((f, i) => (c[i].finger = f)),
+  );
+  /* bass notes that all fit under one hand keep the hand still: the little finger on the lowest, one finger a key */
+  const lh = P.ch.map((c) => c[2]),
+    lo = Math.min(...lh),
+    white = (a, b) => {
+      let k = 0;
+      for (let m = a + 1; m <= b; m++) if (!isBlack(m)) k++;
+      return k;
+    };
+  if (Math.max(...lh) - lo <= 7)
+    notes.forEach((x) => {
+      if (x.hand === 'L') x.finger = 5 - white(lo, x.pitch);
+    });
+  return fingerNotes(notes, 66);
+}
+/* the chord's name over the notes, in the place a song has its words: what it is and what it does */
+function warmNames(pi, st) {
+  const P = PROGS[pi],
+    n = WSTAGE[st][2],
+    out = [];
+  for (let r = 0, t = 0; r < (n === 4 ? 3 : 4); r++) {
+    for (let c = 0; c < n; c++, t += 4) {
+      const A = chordAbout(P.ch[c], P.key);
+      out.push({ a: t, w: [[t, A.long + ' · ' + A.job]] });
+    }
+    if (n < 4) t += 4;
+  }
+  return out;
+}
+/* the chords of a step he has not read about yet come up as cards first */
+function warmGo(st) {
+  const w = warmSave(),
+    P = PROGS[progNow(w)],
+    k = st == null ? w.stage[progNow(w)] || 0 : st,
+    list = P.ch.slice(0, WSTAGE[Math.min(k, WSTAGE.length - 1)][2]),
+    at = list.findIndex((c) => !(w.seen || {})[c[0]]);
+  if (at < 0) startWarm('chords', st);
+  else warmCard(at, () => startWarm('chords', st), 'Start the drill');
+}
+function warmCard(at, start, startT) {
+  const w = warmSave(),
+    P = PROGS[progNow(w)];
+  chordCard(P.ch.slice(0, P.ch[3][0] === P.ch[0][0] ? 3 : 4), {
+    key: P.key,
+    at,
+    start,
+    startT,
+    seen: (name) => {
+      w.seen = w.seen || {};
+      if (w.seen[name]) return;
+      w.seen[name] = 1;
+      persist();
+    },
+  });
 }
 function warmImprov() {
   const notes = [];
@@ -148,16 +240,18 @@ function startWarm(kind, arg) {
       warm: { kind, hand: arg },
     };
   else if (kind === 'chords') {
-    const st = Math.min(arg == null ? w.stage[w.prog] || 0 : arg, WSTAGE.length - 1);
+    const pi = progNow(w),
+      st = Math.min(arg == null ? w.stage[pi] || 0 : arg, WSTAGE.length - 1);
     L = {
       id: 'warm-chords',
-      title: PROGS[w.prog].name + ' · ' + WSTAGE[st][0],
+      title: PROGS[pi].name + ' · ' + WSTAGE[st][0],
       tempo: 66,
       timeSig: [4, 4],
-      key: w.prog === 1 ? 'C' : 'G',
-      notes: warmChords(w.prog, st),
+      key: PROGS[pi].key ? 'G' : 'C',
+      notes: warmChords(pi, st),
+      lyr: warmNames(pi, st),
       skills: [],
-      warm: { kind, st },
+      warm: { kind, st, pi },
     };
   } else
     L = {
@@ -276,11 +370,11 @@ function warmFinish(G) {
     h = `${(w.days[d] & 24) === 24 ? '<b>Both hands done: the five-finger drill counts for today.</b> ' : `<b>${K.hand === 'R' ? 'Right hand done. Now the left hand.' : 'Left hand done. Now the right hand.'}</b> `}<b>${K.hand === 'R' ? 'Right' : 'Left'} hand: ${hit} of ${total} notes${E ? ' · evenness ' + E.even + '%' : ''}.</b> ${E ? E.tips.join(' ') : ''} ${up ? '<span style="color:' + UI.good + '">Clean and even: next time it runs at ' + w.bpm[K.hand] + ' a minute.</span>' : acc < 0.95 ? 'It speeds up once 95% of the notes land.' : E && E.even < 80 ? 'It speeds up once the evenness reaches 80%. Slow wrists, not fast fingers.' : ''}`;
   } else {
     xp = warmTally(2);
-    const cur = w.stage[w.prog] || 0,
+    const cur = w.stage[K.pi] || 0,
       up = acc >= 0.9 && K.st === cur && cur < WSTAGE.length - 1;
-    if (up) w.stage[w.prog] = cur + 1;
+    if (up) w.stage[K.pi] = cur + 1;
     persist();
-    h = `<b>${PROGS[w.prog].name}: ${hit} of ${total} notes.</b> ${up ? '<span style="color:' + UI.good + '">Got it. Next: ' + WSTAGE[cur + 1][0].toLowerCase() + '.</span>' : acc >= 0.9 && K.st >= WSTAGE.length - 1 ? 'That is the whole ladder for these chords. Keep them warm, or pick the next set of four.' : acc < 0.9 ? 'The next step opens at 90%. Same again tomorrow is fine: he suggests a week per song.' : ''}`;
+    h = `<b>${PROGS[K.pi].name}: ${hit} of ${total} notes.</b> ${up ? '<span style="color:' + UI.good + '">Got it. Next: ' + WSTAGE[cur + 1][0].toLowerCase() + '.</span>' : acc >= 0.9 && K.st >= WSTAGE.length - 1 ? 'That is the whole ladder for these chords. Keep them warm, or pick the next set of four.' : acc < 0.9 ? 'The next step opens at 90%. Same again tomorrow is fine: he suggests a week per song.' : ''}`;
   }
   renderWarm();
   $('warmMsg').innerHTML = h + (xp ? ' <b style="color:var(--gold)">+' + xp + ' XP</b>' : '');
@@ -292,8 +386,9 @@ function renderWarm() {
     d = today(),
     had = w.days[d] || 0,
     k = Math.max(0, wWeek(d)),
-    st = Math.min(w.stage[w.prog] || 0, WSTAGE.length - 1),
-    P = PROGS[w.prog],
+    pi = progNow(w),
+    st = Math.min(w.stage[pi] || 0, WSTAGE.length - 1),
+    P = PROGS[pi],
     cnt = (wkI, b) => Object.keys(w.days).filter((x) => wWeek(x) === wkI && w.days[x] & b).length,
     nToday = [1, 2, 4].filter((b) => had & b).length,
     streak = streakNow(),
@@ -330,8 +425,14 @@ function renderWarm() {
       'Chord changes',
       '4 minutes',
       2,
-      `<b>${P.name}</b>. ${P.why} Step ${st + 1} of ${WSTAGE.length}: ${WSTAGE[st][0].toLowerCase()}.`,
-      `<button class="mBtn prim" data-warm="chords">Play step ${st + 1}</button>${st > 0 ? `<button class="mBtn" data-warm="chords" data-arg="${st - 1}">Step ${st} again</button>` : ''}<button class="mBtn" data-prog="1">Other chords</button>`,
+      `<div class="wSets" role="group" aria-label="Which chords">${PROG_ORDER.map((i) => `<button data-prog="${i}" aria-pressed="${i === pi}">${PROGS[i].label}</button>`).join('')}</div>${P.why} Step ${st + 1} of ${WSTAGE.length}: ${WSTAGE[st][0].toLowerCase()}.<div class="wChs"><span>Tap a chord to see what it is:</span>${P.ch
+        .map((c, i) =>
+          i === 3 && c[0] === P.ch[0][0]
+            ? ''
+            : `<button data-chord="${i}" aria-label="What is ${chordAbout(c, P.key).long}?">${c[0]}</button>`,
+        )
+        .join('')}</div>`,
+      `<button class="mBtn prim" data-warm="chords">Play step ${st + 1}</button>${st > 0 ? `<button class="mBtn" data-warm="chords" data-arg="${st - 1}">Step ${st} again</button>` : ''}`,
     ) +
     row(
       3,
@@ -363,10 +464,13 @@ $('warmBody').onclick = (e) => {
   if (!b) return;
   if (b.dataset.prog) {
     const w = warmSave();
-    w.prog = (w.prog + 1) % PROGS.length;
+    w.prog = +b.dataset.prog;
+    w.progAt = Math.max(Date.now(), (w.progAt || 0) + 1);
     persist();
     renderWarm();
-  } else if (b.dataset.warm)
+  } else if (b.dataset.chord) warmCard(+b.dataset.chord);
+  else if (b.dataset.warm === 'chords') warmGo(b.dataset.arg != null ? +b.dataset.arg : null);
+  else if (b.dataset.warm)
     startWarm(
       b.dataset.warm,
       b.dataset.warm === 'five' ? b.dataset.arg : b.dataset.arg != null ? +b.dataset.arg : null,

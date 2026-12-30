@@ -338,6 +338,11 @@
   /* ---- the theme tints the app (set on <html> when a theme other than Neon is chosen) ---- */
   html.themed .scrShade::after,html.themed #menuShade::after{content:'';position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at 78% 12%,rgba(var(--accent-rgb),.11),transparent 62%),radial-gradient(ellipse at 14% 96%,rgba(var(--accent2-rgb),.09),transparent 60%)}
   .thSw{width:46px;gap:2px;font-size:9px;color:var(--quiet)} .thSw .thN{font-weight:600;letter-spacing:.02em} .thSw .thT{color:var(--dim);font-size:8.5px} .thSw.on .thN{color:var(--ink)}
+  /* ---- chord cards ---- */
+  .gPanel.lpBox.ccBox{width:min(600px,100%);max-height:100%;overflow:auto;gap:12px;box-sizing:border-box} .ccTop{display:flex;justify-content:space-between;align-items:center;gap:10px} #ccTabs button{font-size:15px;font-weight:600} .ccHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap} .ccHead h2{margin:0;font:500 32px/1.1 var(--font-disp);letter-spacing:.03em;color:#fff;text-transform:none} #ccJob{color:var(--gold);font-size:15px;font-weight:600}
+  #ccKeys{position:relative;height:128px;touch-action:none;flex:none} .ccK{position:absolute;top:0;margin:0;padding:0;border-radius:0 0 7px 7px;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font:600 15px var(--font-text);text-transform:none;letter-spacing:0} .ccK.wh{height:100%;background:linear-gradient(180deg,#b9c2e6,#e8ecff);border:1px solid #0a0c1c;color:#0b1024;padding-bottom:8px} .ccK.bl{height:62%;background:#10142a;border:1px solid #05060f;color:#fff;z-index:1;padding-bottom:6px} .ccK i{font-style:normal;font-size:12px;opacity:.75} .ccK.on{background:linear-gradient(180deg,#e8ecff,var(--accent))} .ccK.bl.on{background:linear-gradient(180deg,#10142a,var(--accent2))} .ccK.on.root{background:linear-gradient(180deg,#fff6df,var(--gold))} .ccK.down,.ccK.ring{box-shadow:0 0 22px 4px var(--accent),inset 0 0 0 3px #fff}
+  #ccAsk{margin:0;font-size:14px;color:var(--soft)} #ccAsk.got{color:var(--good);font-weight:600} .ccBtns{display:flex;flex-wrap:wrap;gap:8px} .ccBtns .mBtn{letter-spacing:.06em;padding:0 14px} #ccText p{margin:0 0 9px;font-size:15px;line-height:1.5;color:var(--ink)} #ccText p:last-child{margin:0} #ccGo{justify-content:center;min-height:52px;flex:none}
+  .wSets,.wChs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px} .wChs{margin:10px 0 0} .wSets{margin-top:10px} .wSets button,.wChs button{min-height:44px;min-width:44px;margin:0;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.55);color:var(--soft);font:500 13px var(--font-text);letter-spacing:.02em;text-transform:none;box-shadow:none} .wChs button{color:#fff;font-weight:600;font-size:15px} .wSets button[aria-pressed="true"]{border-color:var(--accent);color:#fff;background:rgba(var(--accent-rgb),.18)}
   /* ---- Studio ---- */
   #sudSky{background:url(assets/backdrops/play.jpg) 50% 30%/cover no-repeat;filter:brightness(.8) saturate(1.2)} #sudShade{background:linear-gradient(180deg,rgba(5,6,16,.72),rgba(5,6,16,.86))}
   .sudSongs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px} .sudRow{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:84px;padding:14px 16px;text-align:left;border-radius:14px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.55);color:var(--ink);text-transform:none;letter-spacing:0;box-shadow:none;font-weight:400;margin:0} .sudRow .t{font-size:16px;font-weight:600}
@@ -474,6 +479,10 @@
 </div>
 
 <div class="lpWrap" id="pauseBox" style="display:none" role="dialog" aria-label="Paused"><div class="gPanel lpBox pzBox"><div class="resLab">PAUSED</div><div class="pzT" id="pzWhere"></div><p class="pzWhy" id="pzWhy"></p><button class="mBtn prim" id="pzGo">Resume</button><p class="lpNote" id="pzNote"></p><div class="pzB"><button class="mBtn" id="pzAgain">Start again</button><button class="mBtn" id="pzQuit">Leave the song</button></div></div></div>
+<div class="lpWrap" id="chordCard" style="display:none" role="dialog" aria-modal="true" aria-labelledby="ccName"><div class="gPanel lpBox ccBox"><div class="ccTop"><div class="sudSeg" id="ccTabs" role="group" aria-label="Chords"></div><button class="mBtn" id="ccClose">Close</button></div>
+  <div class="ccHead"><h2 id="ccName"></h2><span id="ccJob"></span></div><div id="ccKeys"></div><p id="ccAsk" role="status"></p>
+  <div class="ccBtns"><button class="mBtn" id="ccHear">Hear it</button><button class="mBtn" id="ccApart">One note at a time</button><button class="mBtn" id="ccOther"></button></div>
+  <div id="ccText"></div><button class="mBtn prim" id="ccGo"></button></div></div>
 <div class="gPanel" id="studioPanel" role="group" aria-label="Studio controls"><div class="spRow"><button class="spBtn" id="spPrev" aria-label="The bars before">‹</button><b id="spBars"></b><button class="spBtn" id="spNext" aria-label="The bars after">›</button></div>
   <div class="spRow"><button class="spBtn" id="spSlow" aria-label="Slower">−</button><b id="spSpeedN"></b><button class="spBtn" id="spFast" aria-label="Faster">+</button></div><div class="spRow"><input type="range" id="spSpeed" min="20" max="120" step="5" aria-label="Speed"></div>
   <div class="sudSeg" id="spHands" role="group" aria-label="Hands"></div><div class="sudHint" id="spLast"></div></div>
@@ -616,6 +625,7 @@ document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) 
 <script src="js/arcade.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/studio.js"></script>
+<script src="js/chords.js"></script>
 <script src="js/warmup.js"></script>
 <script src="js/hands.js"></script>
 <script src="js/backup.js"></script>

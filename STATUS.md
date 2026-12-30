@@ -820,3 +820,16 @@ Stefan: a mode to practise a few bars of any song on a loop, choosing hands and 
 - **A small timing fault, also in the live game**: after a stutter, a press within 50 ms of the last picture was measured from that picture, so the early or late number could be up to 50 ms wrong (the note still counted). The limit is now 20 ms, just over one picture. Found by `t91`, which had failed on it now and then.
 - Tests: `t97` new; 14 fast checks, 3 save checks; `t71` merges stars.
 - **Not verified**: the iPad, the keyboard, his files, an ear. **Guesses**: when two parts count as the same, half a round for the streak, what "nearly empty" means.
+
+## 30 Dec 2026, evening: batch 2 and everything since is live; the common chords (preview)
+
+**Live, with his yes** ("push the prod. Just don't fuck up any of the saves"): everything in the sections above marked held. `main` 0bb5172; the version before is the branch `live-2026-12-30`. Before the push, the merged version passed the save tests, the ten findings of the save review, a save made in the live game on 2 Dec, and `t73` (the old live game and this one syncing through one simulated repo, 20 checks). After it, all 45 files on the site were compared with the tested ones: the same.
+
+**On the branch, in the preview, not live:** the chords.
+
+- The Warm-up's chord drill now starts with **the big four** (C, G, Am, F). Five sets to choose from by name, instead of a button that stepped through three: the big four, a three-chord song (C, F, G), the big four starting on the minor, the big four in G, All of Me. Each set keeps its own step, as before.
+- **Chord cards** (`js/chords.js`): a small window with the chord's keys on a keyboard, right-hand fingers, the root in gold; what it is, how to count it out, why another note can be at the bottom, and its job in the key (home, away, pulls home, home but sad). Hear it, one note at a time, or as its major or minor twin. He plays it on the piano and the card says so. A chord he has not met opens its card before the drill; each can be opened again from the Warm-up.
+- In the drill: the chord's name and job over the notes, and finger numbers for both hands (there were none).
+- Stored: `warm.progAt` (when he chose the set, newest wins) and `warm.seen` (cards read), both merged; checked in `test-fast`, `t71`, `t67`.
+- Removed: the "Other chords" button.
+- **Not built**: chords named in his songs. **Not verified**: the iPad, the keyboard, whether the words land. **Guess**: a chord counts as played if its three notes come within a second and a half.
