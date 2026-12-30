@@ -854,3 +854,28 @@ Stefan: "chords in your own songs ... By heart, nah, you can leave it for now. A
 
 - `t83`'s limit for the timing measurement is wider: GitHub's slow machines measured up to 25 ms on code that had passed. The fault it guards against would show at -32 ms.
 - Tests: `t98` new, 12 fast checks. Headless browser only. **Not verified**: how smooth it is on the iPad (one picture of the sky takes about 3 ms here), the keyboard, his files. **Guesses**: the colours for the chords, how bright the sky is.
+
+## 30 Dec 2026, late: two hands, step by step; a scan of the whole game (preview, not live)
+
+Stefan: "I'm really struggling with the both hands thing." Is right, left, then together the wrong way to learn? Then: build it, step back, scan the game, keep it fun and not overwhelming.
+
+**What the research says** (read 30 Dec; no good study of complete beginners at a piano was found): two hands together is a skill of its own, which training one hand at a time does not build (a Leuven study, read in summary only); one hand alone still helps as a supplement (Hayashi and Nozaki 2016, arm movements); what predicts playing well the next day is few mistakes while practising, not time or repeats (Duke, Simmons and Cash 2009, 17 advanced pianists). So: small pieces, both hands early and slowly, each hand alone only briefly.
+
+**Built: Studio, "Two hands, step by step"** (`js/studio.js`)
+
+- Takes the bars he chose one at a time: right hand, left hand, both hands with the left playing only its first note of the bar (left out when the left hand has only one thing to play), both hands. Then that bar joined to the one before. At the end all the bars.
+- One hand alone moves on after one clean round. Both hands begin 20 points under the speed he set and gain 10 with every clean round until they reach it, then move on. A poor round takes 5 off. A bar's rest between rounds. The arrows beside the bar number go a step back or on; the speed can still be changed by hand.
+- Where he had got to is kept on the device with Studio's other set-up, not in the save.
+- A round is now judged as soon as its last note has passed, not a bar later.
+- **Guesses**: clean is 90% of the notes, poor is under 60%, the 20, 10 and 5 points.
+- Tests: `t97` plays it through with a bot (clean rounds, missed rounds, the arrows, Start again); 5 fast checks. Headless browser only.
+
+**The scan**
+
+- Broken by the recent builds: nothing found. 33 browser tests and the Node checks are clean; eight screens opened with no error.
+- Removed: three functions nothing called (`stars5`, `shrineOpen`, `lvDots`). The list of open problems in `QA_LOG.md` brought up to date (map overlaps and small print are fixed).
+- Counted on an iPad-sized screen, things to press and words in view: menu 5 and 80; map 17 and 49; **Arcade 57 and 371**; Studio set-up 30 and 119; Warm-up 15 and 310; Settings 11 and 201; playing 4 and 30.
+- The Journey's first six stops are right hand only; the left hand arrives at stop 7, hands together at stop 8 of 15.
+- The Learn rung goes through a whole song with one hand before the other is touched, against what the research says.
+- Still open: G5 (a press judged by the last picture, up to 17 ms off), G3 and G4 (stars), L1 and L2 (long lessons, pages without pictures); long functions (`draw`, `startGame`, `renderArcade`, `songsSync`); nothing verified on the iPad.
+- Proposed, not built: see `docs/DEVELOPMENT_HANDOFF.md`, Next.

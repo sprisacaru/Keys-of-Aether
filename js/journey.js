@@ -11,7 +11,6 @@ const BLEND = {
   6: 'restless',
 };
 const SHRINES = window.KOA_LEARN || []; /* lesson content lives in learn/*.js */
-const shrineOpen = (S) => starsOf(S.after) >= 1 || starsOf(bossId()) >= 1;
 let shrine = null;
 const SKLO = 60,
   SKHI = 84;

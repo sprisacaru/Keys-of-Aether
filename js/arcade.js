@@ -100,8 +100,7 @@ const themeEarn = (t) =>
       : `earn ${t.need} Arcade stars`;
 const themeTag = (t) => (t.price ? t.price + ' XP' : t.fc ? 'FC' : t.need + ' ★');
 const themeOpen = (t) => (t.price ? !!(save.owned || {})[t.id] : t.fc ? arcAnyFC() : arcStars() >= t.need);
-const stars5 = (n) => '★'.repeat(n) + '☆'.repeat(5 - n),
-  starsH = (n) => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span>';
+const starsH = (n) => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span>';
 function arcSetup(G) {
   palUse(arcSave().theme);
   $('arcHud').style.display = G ? 'flex' : 'none';

@@ -29,7 +29,16 @@ All of it is live. Number 9 is for the preview only, which cannot change his rea
 
 ## Next
 
-His ear and hands first: do the chord names in Blinding Lights look right to him, is the sky pleasant or distracting, does it run smoothly on the iPad. Nothing further is agreed. Candidates: more life in each town of the map (needs pictures from him), the coach (batch 5), By heart (parked).
+Built 30 Dec, late, **in the preview, not live until he says**: Studio's "Two hands, step by step".
+
+From the scan of 30 Dec (full list at the end of `STATUS.md`), proposed to him, none agreed yet, in this order:
+
+1. **A calmer Arcade.** It shows 57 things to press and 371 words on one screen. One line per song; the six rungs appear when a song is tapped; colour themes move to Settings.
+2. **One way to learn a song.** The Learn rung takes the whole song right hand, then left, then both. Point it at the step-by-step path instead, and have one "Continue" on the menu that goes to where he left off in the song he starred.
+3. **Left hand earlier in the Journey.** Stops 1 to 6 are right hand only; hands together first appears at stop 8.
+4. Judge each press by its own time (G5): up to 17 ms of error today.
+
+His ear and hands first: do the chord names in Blinding Lights look right, is the sky pleasant, is it smooth on the iPad, does step by step help. By heart stays parked.
 
 ## Batch 3, "By heart: first slice"
 
