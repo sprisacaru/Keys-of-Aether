@@ -77,6 +77,7 @@ const ARC = (window.KOA_ARCADE || { songs: [] }).songs,
         key: hi.key,
         notes: d === 0 ? lo.notes : d === 4 ? hi.notes.filter((n) => n.hand === 'L') : hi.notes,
         pedal: d === 2 ? hi.pedal || [] : [],
+        tm: hi.tm,
       };
     return d === 0
       ? lo
@@ -105,6 +106,10 @@ const IMP = window.KOA_IMPORT,
 /* a stored list: empty if there is none; if it is there and cannot be read, it is copied aside before anything else */
 function listLoad(key) {
   const R = storeRead(key);
+  if (R.fail) {
+    storeUnread[key] = true;
+    storeLast[key] = ''; /* so whatever is there is joined, not written over, once it can be read */
+  }
   if (R.text === null) return [];
   storeLast[key] = R.text;
   try {

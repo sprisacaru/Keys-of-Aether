@@ -1,6 +1,6 @@
 # Handoff
 
-Keep this short. Updated 29 Dec 2026.
+Keep this short. Updated 30 Dec 2026.
 
 - **Phase / batch:** batch 2 ("nothing gets lost, no run is unfair") is built and in the preview. **Not merged, not live.** It changes what is stored on the device, so it needs his yes.
 - **Branch:** `claude/modest-turing-ltrpp8`, which contains `main` at 900bffd. Live game: `main`.
@@ -8,6 +8,7 @@ Keep this short. Updated 29 Dec 2026.
 - **Tests:** baseline in `QA_LOG.md`. Everything was run in a simulated browser. Nothing on the iPad.
 - **Decisions:** his eleven of 23 Dec are in `PRODUCT_DECISIONS.md`. Numbers 1 to 3 (All of Me free, Learn, Loop and Listen open everywhere) are decided but **not built**: they open batch 3.
 - **Independent save review:** done, `SAVE_REVIEW_BATCH2.md`. The nine P1 are fixed (29 Dec) and checked on every push by `node tools/fast/review-batch2.mjs`. He asked on 29 Dec to hold bigger changes: **merge only when he says so.** Where things stand overall: `TECH_DEBT.md`.
+- **30 Dec, same branch:** imported songs are read properly (endings, jumps, speed changes, loudness, pedal) and Listen plays all of it; six smaller save faults fixed. He must bring his files in once more. His first song is now **Blinding Lights**, then Nuvole Bianche. Batch 3 does not contain this yet.
 - **Batch 3** is on its own branch, `claude/batch3-by-heart`, built on this one.
 
 ## His checklist: iPad and piano (preview, about 15 minutes)

@@ -790,3 +790,17 @@ Stefan: Blinding Lights was hard because the Arcade did not say which finger goe
 - The next key was not lit in Learn when a piece starts on its very first beat. Fixed.
 - **The first click of the count-in** came about 40 ms late, or not at all (live today, found by `t85`): the run began exactly on it, and sound needs a moment to get out. The run now starts just before it.
 - Checks: `t95` new, 14 new fast checks. Headless browser only. **Not heard on the iPad or through AirPods, whose own delay the game can only correct with Settings, Sound delay.** Which delay he noticed is not known.
+
+## 30 Dec 2026: songs that sound like the real piece, and a clean-up (batch 2 branch, held, not live)
+
+Stefan: Blinding Lights is the first song he wants to play, but it, Interstellar and Loki do not feel like the real ones; check all songs; fix the tech debt; make sure everything works. He heard the late notes on the iPad's own speaker, not on AirPods.
+
+- **The reader of his files got the music wrong in ways that depend on the file.** Found by reading the code and with made-up scores; his own files are not here, so which of these applied to which song is not known. Second endings longer than one bar played the wrong bars; "D.S.", "D.C.", "To Coda" and "Fine" were ignored; only the first speed in the file was used, for the whole piece; loudness marks and hairpins in MusicXML and the pedal in MIDI files were dropped; parts for transposing instruments were at the wrong pitch. All are followed now. The song's own speed is the one it spends most beats at. Both hands follow speed changes when he plays Easy, Left hand, Hard, Medium and Expert too; Learn and the bar loop stay steady.
+- **Listen played every song at one loudness and without the pedal**, though the game had both. It now uses the song's loudness, lets the top note of a chord lead, and lets notes ring while the pedal is down. How much chords and weak beats step back are guesses.
+- **Songs he brought in before must be brought in once more**: the game stores the notes, not the file. The Arcade names them at the top. A second reading keeps scores, unlocks and names, his corrected hands (matched bar by bar if the order of bars changed) and a speed he set himself.
+- **The 22 built-in songs**: note data checked by script: no note out of range, none without length, no faulty silences. One fault: in Frere Jacques both hands are written on the same key four times, so four notes could not be hit. One press now counts for both hands, in every song.
+- **Six smaller save faults fixed** (from the P2 list in `docs/SAVE_REVIEW_BATCH2.md`): an unreadable song list is never written over; the spare copy of the save is refreshed every ten minutes of play; choices, undos and resets hold when a clock is wrong; damaged song libraries are the last copies given up; Fix the hands writes only the notes he moved; a file's name no longer reaches the diagnostics.
+- "Solo piano" ran into "Details" on his song cards. Fixed.
+- Stored: `rv` (which reader) and `tm` (speed changes) on an imported song. Nothing new in the save.
+- Tests: `t96`; 12 checks in `check-import`, 5 in `test-fast`, 8 in `test-save`.
+- **Not built**: grace notes are still left out; the drum track and other instruments of a band file are not played; swing and rolled chords. **Not verified**: his files, the iPad, how it sounds to an ear.

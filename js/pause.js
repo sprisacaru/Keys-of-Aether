@@ -76,7 +76,7 @@ function resumeGame() {
         }
       });
     /* a recorded take: close the gap, so what is played after the pause follows on from what came before */
-    const gap = now - P.at + (target - from) * G.spb * 1000;
+    const gap = now - P.at + secs(G, from, target) * 1000;
     (G.rec || []).forEach((e) => {
       e.off = (e.off || P.at) + gap;
       e.t += gap;
@@ -111,10 +111,10 @@ function leadSing(G) {
       n.pitch !== 'any' &&
       n.start >= G.leadFrom &&
       n.start < G.leadTo - 1e-6 &&
-      (n.start - G.beat) * G.spb <= 0.12 + outLag()
+      secs(G, G.beat, n.start) <= 0.12 + outLag()
     ) {
       n._lead = G.leadN;
-      tone(n.pitch, 0.35, n.len * G.spb, true, audAt(G, n.start));
+      tone(n.pitch, 0.35, secs(G, n.start, n.start + n.len), true, audAt(G, n.start));
     }
 }
 $('btnPause').onclick = () => pauseGame('hand');

@@ -303,6 +303,138 @@
     r4 = function (x) {
       return Math.round(x * 1e4) / 1e4;
     };
+  /* Speed changes. ev: [beat, quarter notes a minute] in order. The song's own speed is the one it spends most of its
+     beats at (the middle value by beats, so a slow opening or a long rit. does not set it); map holds the changes
+     as [beat, how many times faster or slower than that]. Changes under 3% are dropped. */
+  function speeds(ev, end) {
+    ev = ev.filter(function (e, i) {
+      return e[1] > 0 && !(ev[i + 1] && ev[i + 1][0] <= e[0] + 1e-6);
+    });
+    if (!ev.length) return { q: null, map: [] };
+    var w = ev.map(function (e, i) {
+        var from = i ? e[0] : 0;
+        return [e[1], Math.max(0, (ev[i + 1] ? Math.min(end, ev[i + 1][0]) : end) - from)];
+      }),
+      all = 0,
+      sum = 0,
+      q = ev[0][1];
+    w.sort(function (a, b) {
+      return a[0] - b[0];
+    });
+    w.forEach(function (x) {
+      all += x[1];
+    });
+    for (var i = 0; i < w.length; i++) {
+      sum += w[i][1];
+      if (sum >= all / 2) {
+        q = w[i][0];
+        break;
+      }
+    }
+    var map = [],
+      cur = 1;
+    ev.forEach(function (e, j) {
+      var k = Math.max(0.2, Math.min(5, e[1] / q));
+      if (Math.abs(k / cur - 1) < 0.03) return;
+      map.push([j ? r96(e[0]) : 0, r4(k)]);
+      cur = k;
+    });
+    return { q: q, map: map };
+  }
+  /* The order the bars are played in: repeats, first and second endings of any length, and the jumps
+     (D.C., D.S., To Coda, Fine). After a jump the repeats are not taken again and only the last ending is played. */
+  function barOrder(st, n) {
+    var i,
+      ends = [],
+      top = [],
+      on = null;
+    for (i = 0; i < n; i++) {
+      var S = st[i] || (st[i] = {});
+      if (S.ends) {
+        on = null;
+        for (var j = i; j < n && !on; j++) {
+          if (j > i && st[j] && st[j].ends) break;
+          if (st[j] && (st[j].endStop || st[j].back)) on = j;
+        }
+        var to = on === null ? i : on;
+        for (j = i; j <= to; j++) ends[j] = S.ends;
+        on = null;
+      }
+    }
+    for (i = 0; i < n;) {
+      if (!ends[i]) {
+        i++;
+        continue;
+      }
+      var a = i,
+        m = 0;
+      for (; i < n && ends[i] && !(i > a && st[i].fwd); i++) m = Math.max(m, Math.max.apply(null, ends[i]));
+      for (; a < i; a++) top[a] = m;
+    }
+    var seq = [],
+      start = 0,
+      pass = 1,
+      jumped = false,
+      done = {},
+      find = function (key, name) {
+        var any = -1;
+        for (var x = 0; x < n; x++)
+          if (st[x][key] != null) {
+            if (st[x][key] === name) return x;
+            if (any < 0) any = x;
+          }
+        return any;
+      };
+    i = 0;
+    while (i < n) {
+      if (seq.length >= 5000) return null;
+      var B = st[i];
+      if (B.fwd && start !== i) {
+        start = i;
+        pass = 1;
+      }
+      if (ends[i] && (jumped ? ends[i].indexOf(top[i]) < 0 : ends[i].indexOf(pass) < 0)) {
+        i++;
+        continue;
+      }
+      seq.push(i);
+      if (B.back && !jumped) {
+        var here = ends[i] ? Math.max.apply(null, ends[i]) : 0,
+          times = here ? (here < top[i] ? here + 1 : here) : B.back;
+        if (pass < times) {
+          pass++;
+          i = start;
+          continue;
+        }
+        pass = 1;
+        start = i + 1;
+      } else if (ends[i] && ends[i + 1] !== ends[i]) {
+        pass = 1;
+        start = i + 1;
+      }
+      if (jumped && B.fine) break;
+      if (jumped && B.toCoda != null) {
+        var c = find('coda', B.toCoda);
+        if (c > i) {
+          i = c;
+          continue;
+        }
+      }
+      if (B.jump && !done[i]) {
+        var g = B.jump === 'dc' ? 0 : find('segno', B.segnoTo);
+        if (g >= 0 && g <= i) {
+          done[i] = 1;
+          jumped = true;
+          i = g;
+          continue;
+        }
+      }
+      i++;
+    }
+    return seq;
+  }
+  /* loudness marks as key speeds, 0 to 127 (the values common score programs play them at) */
+  var MARKV = { pppp: 10, ppp: 16, pp: 33, p: 49, mp: 64, mf: 80, f: 96, ff: 112, fff: 126, ffff: 127 };
   function parseXml(text) {
     var doc = xmlTree(text),
       score = find(doc, 'score-partwise'),
@@ -334,20 +466,20 @@
     var ts = null,
       tsChanges = 0,
       fifths = null,
-      tempoQ = null,
       structure = [],
       partsRaw = [],
       graces = 0;
     kids(score, 'part').forEach(function (part, pi) {
       var div = 1,
         measures = [],
+        shift = 0,
         staves = 1;
       kids(part, 'measure').forEach(function (me, mi) {
         var cur = 0,
           maxc = 0,
           last = 0,
-          M = { notes: [], len: 0, ped: [] },
-          st = structure[mi] || (structure[mi] = { fwd: false, back: 0, ends: null });
+          M = { notes: [], len: 0, ped: [], dyn: [], wedge: [] },
+          st = structure[mi] || (structure[mi] = { fwd: false, back: 0, ends: null, speed: [] });
         me.c.forEach(function (el) {
           if (el.n === 'attributes') {
             var d = kid(el, 'divisions');
@@ -360,6 +492,8 @@
               if (!ts) ts = nt;
               else if (pi === 0 && (nt[0] !== ts[0] || nt[1] !== ts[1])) tsChanges++;
             }
+            var tr = kid(el, 'transpose');
+            if (tr) shift = (+txt(kid(tr, 'chromatic')) || 0) + 12 * (+txt(kid(tr, 'octave-change')) || 0);
             var k = kid(el, 'key');
             if (k && fifths === null) fifths = +txt(kid(k, 'fifths')) || 0;
           } else if (el.n === 'direction' || el.n === 'sound') {
@@ -367,13 +501,45 @@
             if (pd && attr(pd, 'type')) M.ped.push({ t: cur, k: attr(pd, 'type') });
             var snd = el.n === 'sound' ? el : kid(el, 'sound'),
               tq = snd && attr(snd, 'tempo');
-            if (tq && tempoQ === null) tempoQ = +tq;
             var mt = find(el, 'metronome');
-            if (mt && tempoQ === null) {
+            if (!tq && mt) {
               var pm = parseFloat(txt(kid(mt, 'per-minute'))),
                 bu = UNITQ[txt(kid(mt, 'beat-unit'))] || 1;
               if (kid(mt, 'beat-unit-dot')) bu *= 1.5;
-              if (pm > 0) tempoQ = pm * bu;
+              if (pm > 0) tq = pm * bu;
+            }
+            if (+tq > 0) st.speed.push([cur, +tq]);
+            var dy = el.n === 'direction' && find(el, 'dynamics'),
+              dv = snd && attr(snd, 'dynamics') ? +attr(snd, 'dynamics') * 0.9 : 0;
+            if (dy)
+              dy.c.forEach(function (x) {
+                if (!dv && MARKV[x.n]) dv = MARKV[x.n];
+              });
+            if (dv > 0) M.dyn.push([cur, Math.min(127, dv)]);
+            var we = el.n === 'direction' && find(el, 'wedge');
+            if (we) M.wedge.push([cur, attr(we, 'type')]);
+            /* jumps: from the playback hints where the file has them, else from the sign or the words */
+            var words =
+              el.n === 'direction'
+                ? kids(el, 'direction-type')
+                    .map(function (x) {
+                      return kids(x, 'words').map(txt).join(' ');
+                    })
+                    .join(' ')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                : '';
+            if (snd && attr(snd, 'segno')) st.segno = attr(snd, 'segno');
+            else if (el.n === 'direction' && find(el, 'segno') && st.segno == null) st.segno = '';
+            if (snd && attr(snd, 'tocoda')) st.toCoda = attr(snd, 'tocoda');
+            else if (/^to coda\b/i.test(words) && st.toCoda == null) st.toCoda = '';
+            else if (snd && attr(snd, 'coda')) st.coda = attr(snd, 'coda');
+            else if (el.n === 'direction' && find(el, 'coda') && st.coda == null && !words) st.coda = '';
+            if ((snd && attr(snd, 'fine')) || /^fine\.?$/i.test(words)) st.fine = true;
+            if ((snd && attr(snd, 'dacapo') === 'yes') || /^(d\. ?c\.|da capo)/i.test(words)) st.jump = 'dc';
+            else if ((snd && attr(snd, 'dalsegno')) || /^(d\. ?s\.|dal segno)/i.test(words)) {
+              st.jump = 'ds';
+              st.segnoTo = (snd && attr(snd, 'dalsegno')) || '';
             }
           } else if (el.n === 'barline') {
             var rp = kid(el, 'repeat'),
@@ -382,6 +548,7 @@
               if (attr(rp, 'direction') === 'forward') st.fwd = true;
               else st.back = Math.max(st.back, +(attr(rp, 'times') || 2));
             }
+            if (en && attr(en, 'type') !== 'start') st.endStop = true;
             if (en && attr(en, 'type') === 'start')
               st.ends = (attr(en, 'number') || '1')
                 .split(/[\s,]+/)
@@ -413,7 +580,8 @@
             var midi =
                 12 * ((+txt(kid(p, 'octave')) || 0) + 1) +
                 (STEP[txt(kid(p, 'step'))] || 0) +
-                Math.round(+txt(kid(p, 'alter')) || 0),
+                Math.round(+txt(kid(p, 'alter')) || 0) +
+                shift,
               ties = kids(el, 'tie').map(function (t) {
                 return attr(t, 'type');
               }),
@@ -454,35 +622,9 @@
           return p.measures.length;
         }),
       ),
-      seq = [],
-      i = 0,
-      repStart = 0,
-      pass = 1,
-      endless = false;
-    while (i < nMeas && seq.length < 5000) {
-      var S = structure[i] || {};
-      if (S.fwd && repStart !== i) {
-        repStart = i;
-        pass = 1;
-      }
-      if (S.ends && S.ends.indexOf(pass) < 0) {
-        i++;
-        continue;
-      }
-      seq.push(i);
-      if (S.back) {
-        if (pass < S.back) {
-          pass++;
-          i = repStart;
-          continue;
-        }
-        pass = 1;
-        repStart = i + 1;
-      }
-      i++;
-    }
-    if (seq.length >= 5000) {
-      endless = true;
+      i,
+      seq = barOrder(structure, nMeas);
+    if (!seq) {
       seq = [];
       for (i = 0; i < nMeas; i++) seq.push(i);
       warn.push('The repeats in this score could not be followed, so it is played straight through once.');
@@ -500,6 +642,81 @@
       tsOut = ts[1] === 2 ? [ts[0] * 2, 4] : ts,
       parts = [],
       lead = lens[seq[0]] < full - 1e-6 && seq.length > 2 ? full - lens[seq[0]] : 0;
+    /* what is in force when each bar begins, in written order, then laid out in playing order */
+    var sp0 = [],
+      spNow = null,
+      ev = [],
+      t0 = lead;
+    for (i = 0; i < nMeas; i++) {
+      sp0[i] = spNow;
+      structure[i].speed.sort(function (a, b) {
+        return a[0] - b[0];
+      });
+      if (structure[i].speed.length) spNow = structure[i].speed[structure[i].speed.length - 1][1];
+    }
+    seq.forEach(function (mi) {
+      if (sp0[mi]) ev.push([t0 * f, sp0[mi]]);
+      structure[mi].speed.forEach(function (x) {
+        ev.push([(t0 + x[0]) * f, x[1]]);
+      });
+      t0 += lens[mi];
+    });
+    var SPD = speeds(ev, t0 * f),
+      first = ev.length ? ev[0][1] : null;
+    /* loudness of one part over time: steps at the marks, straight lines along the hairpins */
+    function loud(P) {
+      var at0 = [],
+        now = null,
+        pts = [],
+        wed = [],
+        open = null,
+        T = lead,
+        n = 0;
+      P.measures.forEach(function (M, mi) {
+        at0[mi] = now;
+        if (M.dyn.length) now = M.dyn[M.dyn.length - 1][1];
+        n += M.dyn.length;
+      });
+      if (!n) return null;
+      seq.forEach(function (mi) {
+        var M = P.measures[mi];
+        if (M) {
+          if (at0[mi]) pts.push([T, at0[mi]]);
+          M.dyn.forEach(function (x) {
+            pts.push([T + x[0], x[1]]);
+          });
+          M.wedge.forEach(function (x) {
+            if (x[1] === 'crescendo' || x[1] === 'diminuendo')
+              open = { a: T + x[0], up: x[1] === 'crescendo' };
+            else if (x[1] === 'stop' && open) {
+              open.b = T + x[0];
+              if (open.b > open.a) wed.push(open);
+              open = null;
+            }
+          });
+        }
+        T += lens[mi];
+      });
+      var step = function (t) {
+        var v = null;
+        for (var x = 0; x < pts.length && pts[x][0] <= t + 1e-6; x++) v = pts[x][1];
+        return v === null ? 80 : v;
+      };
+      wed.forEach(function (w) {
+        w.from = step(w.a);
+        var to = step(w.b + 0.26); /* the mark a hairpin leads to stands at its end */
+        w.to = (w.up ? to > w.from : to < w.from)
+          ? to
+          : Math.max(20, Math.min(120, w.from + (w.up ? 16 : -16)));
+      });
+      return function (t) {
+        for (var x = 0; x < wed.length; x++) {
+          var w = wed[x];
+          if (t >= w.a - 1e-6 && t < w.b) return w.from + ((w.to - w.from) * (t - w.a)) / (w.b - w.a);
+        }
+        return step(t);
+      };
+    }
     /* sustain pedal marks, where the score has them: the part with the most marks, unrolled through the repeats like the notes */
     var pedal = [],
       pbest = null;
@@ -534,6 +751,7 @@
       }); /* the foot lifts briefly at every change */
     }
     partsRaw.forEach(function (P) {
+      var level = loud(P);
       for (var sn = 1; sn <= P.staves; sn++) {
         var T = lead,
           notes = [],
@@ -551,6 +769,7 @@
                 if (!n.ts) delete open[n.p];
               } else {
                 var N = { p: n.p, s: s, l: n.l };
+                if (level) N.v = level(s);
                 notes.push(N);
                 if (n.ts) open[n.p] = N;
                 else delete open[n.p];
@@ -574,6 +793,8 @@
             notes: notes,
             lyr: lyr,
             staff: P.staves > 1 ? sn : 0,
+            dyn: !!level,
+            marks: !!level,
           });
       }
     });
@@ -598,8 +819,10 @@
       by: by,
       timeSig: tsOut,
       key: KEYN[(fifths || 0) + 7] || 'C',
-      tempo: Math.round((tempoQ || 120) * f),
-      tempoKnown: tempoQ !== null,
+      tempo: Math.round((SPD.q || 120) * f),
+      tempo0: Math.round((first || 120) * f),
+      tempoKnown: SPD.q !== null,
+      tm: SPD.map,
       bars: bars,
       parts: parts,
       pedal: pedal,
@@ -613,7 +836,8 @@
       tpq = (b[12] << 8) | b[13],
       o = 8 + u32be(b, 4),
       warn = [],
-      tempoQ = null,
+      tempos = [],
+      feet = {},
       ts = null,
       fifths = null,
       groups = {},
@@ -661,8 +885,8 @@
           } while (c & 128);
           var md = b.subarray(p, p + ml);
           p += ml;
-          if (mt === 0x51 && tempoQ === null && ml === 3)
-            tempoQ = 6e7 / ((md[0] << 16) | (md[1] << 8) | md[2]);
+          if (mt === 0x51 && ml === 3)
+            tempos.push([tick, 6e7 / ((md[0] << 16) | (md[1] << 8) | md[2] || 5e5)]);
           else if (mt === 0x58) {
             tss.push({ k: tick, n: md[0], d: 1 << md[1] });
             if (!ts) ts = [md[0], 1 << md[1]];
@@ -694,6 +918,7 @@
           progs[ch] = d1;
           continue;
         }
+        if (hi === 0xb0 && d1 === 64) (feet[key] || (feet[key] = [])).push([tick, d2 >= 64]);
         if (hi === 0x90 && d2 > 0) {
           G = groups[key];
           if (!G) {
@@ -882,8 +1107,35 @@
         endB = Math.max(endB, n.s + n.l);
       });
     });
+    tempos.sort(function (a, b) {
+      return a[0] - b[0];
+    });
+    var first = tempos.length ? tempos[0][1] : null,
+      SPD = speeds(
+        tempos.map(function (x) {
+          return [conv(x[0]), x[1]];
+        }),
+        endB,
+      ),
+      pedal = [],
+      foot = Object.keys(feet).sort(function (a, b) {
+        return feet[b].length - feet[a].length;
+      })[0]; /* the pedal: the line that uses it most */
+    if (foot && +foot.split(':')[1] !== 9) {
+      var down = null;
+      feet[foot].forEach(function (x) {
+        if (x[1] && down === null) down = conv(x[0]);
+        else if (!x[1] && down !== null) {
+          var up = conv(x[0]);
+          if (up - down > 0.2) pedal.push([down, up]);
+          down = null;
+        }
+      });
+      if (down !== null && endB - down > 0.2) pedal.push([down, endB]);
+    }
     return {
       fmt: 'MIDI',
+      pedal: pedal,
       title:
         title &&
         !/^(track|piano|untitled)/i.test(title) &&
@@ -895,8 +1147,10 @@
       by: '',
       timeSig: tsOut,
       key: fifths === null ? null : KEYN[fifths + 7] || 'C',
-      tempo: Math.round((tempoQ || 120) * f),
-      tempoKnown: tempoQ !== null,
+      tempo: Math.round((SPD.q || 120) * f),
+      tempo0: Math.round((first || 120) * f),
+      tempoKnown: SPD.q !== null,
+      tm: SPD.map,
       bars: Math.ceil(endB / tsOut[0] - 1e-6),
       parts: parts,
       warn: warn,
@@ -1323,7 +1577,8 @@
         }
         var N = { pitch: n.p, start: n.s, len: n.l, hand: h, finger: 0, vel: h === 'R' ? 0.7 : 0.5 };
         if (p.dyn && n.v) {
-          N.vel = Math.max(0.2, Math.min(1, n.v / 110));
+          /* a printed mark is for the whole piano, and the left hand keeps under the tune */
+          N.vel = Math.max(0.2, Math.min(1, (n.v / 110) * (p.marks && h === 'L' ? 0.8 : 1)));
           anyDyn = true;
           N._dv = 1;
         }
@@ -1383,6 +1638,7 @@
       timeSig: R.timeSig,
       key: R.key,
       tempo: tempo,
+      tm: R.tm || [],
       bars: R.bars,
       src: { file: R.file, fmt: R.fmt },
       at: opt.at || 0,
@@ -1395,8 +1651,11 @@
     };
   }
   /* compact form for storage, and back to the shape the Arcade plays */
+  /* which reader a stored song came through. 2 (30 Dec 2026): second endings, jumps, speed changes, loudness marks,
+     the pedal in MIDI files, transposing parts. Songs with none were read before that. */
+  var READER = 2;
   function pack(S) {
-    return {
+    var P = {
       id: S.id,
       slot: S.slot,
       title: S.title,
@@ -1430,6 +1689,9 @@
         return [r4(a[0]), r4(a[1])];
       }),
     };
+    P.rv = READER;
+    if (S.tm && S.tm.length) P.tm = S.tm; /* speed changes, see speeds() */
+    return P;
   }
   function unpack(P) {
     var notes = P.n.map(function (a) {
@@ -1467,14 +1729,15 @@
       bars: P.bars,
       hands: { r: rh.length, l: notes.length - rh.length },
       levels: [
-        { tempo: slow, notes: lo },
-        { tempo: P.tempo, notes: lo },
-        { tempo: P.tempo, notes: notes, pedal: P.pd || [] },
+        { tempo: slow, notes: lo, tm: P.tm },
+        { tempo: P.tempo, notes: lo, tm: P.tm },
+        { tempo: P.tempo, notes: notes, pedal: P.pd || [], tm: P.tm },
       ],
       pedalFrom: P.pd && P.pd.length ? 'source' : '',
     };
   }
   root.KOA_IMPORT = {
+    READER: READER,
     parse: parse,
     build: build,
     pack: pack,

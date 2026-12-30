@@ -346,13 +346,12 @@ const BEAT_AHEAD = 0.1; /* seconds of beats scheduled ahead */
    is placed again only if the music drifts from it by more than 30 ms (a pause, a stalled frame). */
 let clockOff = null;
 function audAt(G, b) {
-  const spb = G.spb || 60 / 112,
-    sample = ctx.currentTime - performance.now() / 1000;
+  const sample = ctx.currentTime - performance.now() / 1000;
   if (clockOff == null || Math.abs(sample - clockOff) > 0.05) clockOff = sample;
   else clockOff += 0.1 * (sample - clockOff);
-  const est = (G.last || performance.now()) / 1000 + (b - G.beat) * spb + clockOff,
+  const est = (G.last || performance.now()) / 1000 + secs(G, G.beat, b) + clockOff,
     A = G.aud;
-  let t = A ? A.t + (b - A.b) * spb : est;
+  let t = A ? A.t + secs(G, A.b, b) : est;
   if (!A || Math.abs(t - est) > 0.03) {
     G.aud = { t: est, b };
     t = est;
@@ -360,10 +359,10 @@ function audAt(G, b) {
   return t - ctx.currentTime - outLag();
 }
 function drums(G, beat, bar) {
-  const spb = G.spb || 60 / 112,
-    when = (b) => audAt(G, b),
+  const when = (b) => audAt(G, b),
     ahead = BEAT_AHEAD + outLag(),
-    upTo = Math.floor(beat + ahead / spb + 1e-6),
+    reach = beatIn(G, beat, ahead),
+    upTo = Math.floor(reach + 1e-6),
     /* from the beat after the last one scheduled; at the start (or after a jump) from the current beat */
     from = (last, b0) => (last == null || last < Math.floor(b0) - 1 ? Math.ceil(b0 - 1e-6) : last + 1),
     quiet = (at) => {
@@ -394,7 +393,7 @@ function drums(G, beat, bar) {
   }
   G.lastClick = Math.max(G.lastClick == null ? -1e9 : G.lastClick, upTo);
   if (save.beat && beat >= 0) {
-    const hUp = Math.floor((beat + ahead / spb) * 2 + 1e-6);
+    const hUp = Math.floor(reach * 2 + 1e-6);
     for (let hb = from(G.lastHat, beat * 2); hb <= hUp; hb++)
       if (((hb % 2) + 2) % 2 === 1) hat(0.1, when(hb / 2));
     G.lastHat = Math.max(G.lastHat == null ? -1e9 : G.lastHat, hUp);

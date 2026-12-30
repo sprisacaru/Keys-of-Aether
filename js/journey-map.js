@@ -729,7 +729,7 @@ $('btnTest').onclick = () => {
       return;
     }
     const keep = { micLag: save.micLag, echo: save.echo, beat: save.beat };
-    save = Object.assign(blank(), keep, { resetAt: now });
+    save = Object.assign(blank(), keep, { resetAt: Math.max(now, resetNow()) });
     persist();
     if (cloud) cloudSync();
     b.textContent = 'Reset progress';

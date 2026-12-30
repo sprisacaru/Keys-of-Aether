@@ -30,6 +30,8 @@ All nine were reproduced twice: by a reviewer, and again by `node tools/fast/rev
 
 ## P2
 
+*Fixed on 30 Dec 2026: the song list that fails to read; the good copy refreshed only at opening; the fifth damaged text; clocks that disagree (choices, resets and undos; songs were done on 29 Dec); Fix the hands during a sync; the file name in the diagnostics. The rest are open.*
+
 - A song list that fails to read once is taken as empty (the save is protected against this, the songs are not).
 - A failed attempt to keep a copy can erase the earlier undo copies, and a failed "Undo the last restore" loses the copy it came from.
 - The last good copy is refreshed only when the game opens, and not after a Replace.

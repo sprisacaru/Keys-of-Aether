@@ -374,6 +374,7 @@ function startArcade(id, d, listen) {
     id: 'arc-' + id,
     title: s.title + ' · ' + DIFF[d],
     tempo: lv.tempo,
+    tm: lv.tm,
     timeSig: s.timeSig,
     key: lv.key || s.key,
     dyn: !!s.dyn,
@@ -538,7 +539,12 @@ function myDraw() {
     el.innerHTML = '';
     return;
   }
-  const mine = ARC.filter((s) => s.mine);
+  const mine = ARC.filter((s) => s.mine),
+    old = mySongs.filter((P) => (P.rv || 0) < IMP.READER);
+  /* at the top, beside the button that does it */
+  if (!impNote && old.length)
+    $('impMsg').innerHTML =
+      `<span id="mineOld" style="color:var(--gold)">To sound like the real piece, bring ${old.length === 1 ? 'this file' : 'these files'} in once more: ${old.map((P) => hesc(P.title)).join(', ')}. The game now follows second endings, jumps, changes of speed, loud and soft, and the pedal. Scores, unlocks and your corrections stay.</span>`;
   el.innerHTML = `<div class="tierH" id="mineH"><h2 class="disp" style="color:var(--gold)">Your files</h2><span class="hair" aria-hidden="true"></span></div><p class="arcLine" id="mineNote">${mine.length} song${mine.length === 1 ? '' : 's'} from files you own, placed in the tiers above by how hard they are · ${cloud ? songsNote || 'syncing…' : 'kept on this device only'}</p><p class="arcLine dim">Bring in a MusicXML (.mxl) or MIDI (.mid) file you bought or downloaded with your own account. Pick one to check it first, or pick several at once and the game files them all. ${cloud ? 'With cloud save on, they reach your other devices by themselves.' : 'Turn on cloud save (in Settings, from the menu) and they reach your other devices by themselves.'}</p>`;
 }
 function myCard(s, open, t, tot, first) {
@@ -671,15 +677,42 @@ const readFile = (f) =>
     rd.onerror = () => rej(new Error('could not be opened'));
     rd.readAsArrayBuffer(f);
   });
-/* the same notes at the same moments, whoever plays them */
-const impSame = (a, b) => {
-  const k = (x) =>
-    x.n
-      .map((n) => n[0] + '@' + n[1])
-      .sort()
-      .join();
-  return k(a) === k(b);
+/* the bars of a stored song, each as the notes in it, whoever plays them and wherever it comes */
+const impBars = (x) => {
+  const bar = x.timeSig[0],
+    by = {};
+  x.n.forEach((n) => {
+    const b = Math.floor(n[1] / bar + 1e-6);
+    (by[b] = by[b] || []).push(n);
+  });
+  return Object.keys(by).map((b) => {
+    const at = (n) => n[0] + '@' + Math.round((n[1] - b * bar) * 96);
+    return { k: by[b].map(at).sort().join(), n: by[b], at };
+  });
 };
+/* The same piece, though the bars may come in another order: files read before 30 Dec 2026 had second endings and
+   "back to the sign" jumps wrong. Nine in ten of the old song's bars must be in the new one. */
+const impSame = (a, b) => {
+  const B = new Set(impBars(b).map((x) => x.k)),
+    A = impBars(a);
+  return A.length > 0 && A.filter((x) => B.has(x.k)).length >= 0.9 * A.length;
+};
+/* his hands for a song read again: by the exact place, else from the same bar elsewhere in the song */
+function impHands(O, N) {
+  const place = (n) => n[0] + '@' + n[1],
+    exact = new Map(O.n.map((n) => [place(n), n[3]])),
+    same = O.n.length === N.n.length && N.n.every((n) => exact.has(place(n))),
+    bars = new Map();
+  impBars(O).forEach((x) => {
+    if (!bars.has(x.k)) bars.set(x.k, new Map(x.n.map((n) => [x.at(n), n[3]])));
+  });
+  if (same) N.n.forEach((n) => (n[3] = exact.get(place(n))));
+  else
+    impBars(N).forEach((x) => {
+      const h = bars.get(x.k);
+      if (h) x.n.forEach((n) => (n[3] = h.get(x.at(n))));
+    });
+}
 async function impMany(files) {
   /* several files at once: each is filed with the game's own guess, no check screen */
   const added = [],
@@ -704,10 +737,10 @@ async function impMany(files) {
       const N = IMP.pack(S),
         was = mySongs.findIndex((x) => x.src && x.src.file === f.name && impSame(x, N));
       if (was >= 0) {
-        const O = mySongs[was],
-          hand = new Map(O.n.map((a) => [a[0] + '@' + a[1], a[3]]));
-        N.n.forEach((a) => (a[3] = hand.get(a[0] + '@' + a[1])));
-        N.tempo = O.tempo;
+        const O = mySongs[was];
+        impHands(O, N);
+        /* a speed he set stays; the old reader's (the first in the file) gives way to the one the song mostly has */
+        if (O.tempo !== R.tempo0) N.tempo = O.tempo;
         N.id = O.id;
         N.at = O.at;
         N.slot = O.slot || N.slot;
@@ -772,7 +805,7 @@ function impOpen(bytes, name) {
     impNote = hesc((e && e.message) || 'That file could not be read.');
     const m = $('impMsg');
     if (m) m.innerHTML = impNote;
-    window.koaLog('import', (e && e.message) + ' [' + name + ']');
+    window.koaLog('import', e && e.message); /* never the file's name: this line can reach the diagnostics */
     return false;
   }
   imp = { R, roles: R.roles.slice() };

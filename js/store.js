@@ -7,6 +7,7 @@ const DMGKEY =
 const storeBad = {}, // key -> why its last write failed
   storeHeld = {}; // key -> { text, why }: unreadable and not copied yet, so it must not be written over
 const storeLast = {}; // key -> the text this page last read or wrote there: anything else was written by another page
+const storeUnread = {}; // key -> true: the browser would not read it when the game opened
 const storeWarn = { note: '' }; // what to tell him about a save that had to be recovered
 function storeRead(key) {
   try {
@@ -28,7 +29,12 @@ function damageKeep(key, text, why) {
   const L = damaged();
   if (L.some((x) => x.key === key && x.text === text)) return true;
   L.push({ at: Date.now(), key, why, text });
-  const out = JSON.stringify(L.slice(-4));
+  /* four at most: the oldest goes, but his song library only when nothing else is left to give up */
+  while (L.length > 4) {
+    const i = L.findIndex((x) => x.key !== 'koa_songs_v1');
+    L.splice(i >= 0 && i < L.length - 1 ? i : 0, 1);
+  }
+  const out = JSON.stringify(L);
   try {
     localStorage.setItem(DMGKEY, out);
     return localStorage.getItem(DMGKEY) === out;
@@ -68,6 +74,12 @@ function storeRoom() {
 function stSet(key, text) {
   const H = storeHeld[key];
   let why = '';
+  if (storeUnread[key]) {
+    /* it could not be read when the game opened: until it can be, nothing is written over it */
+    const R = storeRead(key);
+    if (R.fail) why = R.fail;
+    else delete storeUnread[key];
+  }
   if (H) {
     if (damageKeep(key, H.text, H.why)) delete storeHeld[key];
     else why = 'the old copy could not be read and there is no room to keep it';

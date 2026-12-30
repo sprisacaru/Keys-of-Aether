@@ -162,6 +162,25 @@ const g = load(),
   console.log(`hands: ${((100 * m) / t).toFixed(1)}% right, middle-C split ${((100 * f) / t).toFixed(1)}%`);
 }
 
+/* ---- the speed of a run, the sound of a listen, and a song read again ---- */
+{
+  const tl = g.get('timeline')([[0, 0.5], [4, 1], [8, 2]], 0.5); // prettier-ignore
+  ok(tl.sec(4) === 4 && tl.sec(8) === 6 && tl.sec(12) === 7 && tl.sec(-1) === -1, 'speed: seconds follow the changes');
+  let far = 0;
+  for (let b = -4; b < 20; b += 0.37) far = Math.max(far, Math.abs(tl.beat(tl.sec(b)) - b));
+  ok(far < 1e-9, 'speed: there and back again is the same beat');
+  const N = [60, 64, 67].map((pitch) => ({ pitch, start: 0, len: 1, hand: 'R', vel: 0.7 }));
+  N.push({ pitch: 72, start: 1, len: 1, hand: 'R', vel: 0.7 });
+  g.get('listenShape')(N, [[0, 4]], 4);
+  ok(N[2]._v > N[0]._v && N[3]._v < N[2]._v && N.every((n) => n._end === 4), 'listen: the top note leads and the pedal holds');
+  const song = (bars, hand) => ({ timeSig: [4, 4], n: bars.map((p, i) => [p, i * 4, 1, hand(p), 70, -1]) }),
+    O = song([60, 62, 64, 60, 64, 65], (p) => (p === 65 ? 0 : 1)),
+    W = song([60, 62, 64, 60, 65, 67], () => 1);
+  ok(g.get('impSame')(O, W) && !g.get('impSame')(song([70, 71, 72], () => 1), W), 'read again: the same bars in another order are the same song');
+  g.get('impHands')(O, W);
+  ok(W.n.map((n) => n[3]).join('') === '111101', 'read again: corrected hands follow their bar');
+}
+
 /* ---- the day streak runs out by itself ---- */
 {
   const save = g.get('save'),

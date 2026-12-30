@@ -67,6 +67,23 @@ function saveLoad() {
       : 'No earlier copy was found on this device.') +
     ' If cloud save is on, the next sync brings back anything that is missing. If not, restore your latest backup.';
 }
+/* the date of a reset or an undo: always later than the last one, whatever this device's clock says */
+const resetNow = () => Math.max(Date.now(), (save.resetAt || 0) + 1);
+/* The good copy used to be refreshed only when the game opened, so a long evening was not in it. Now also every ten
+   minutes of saving, by the same rule: never by a save that holds less, or by one from after a reset. */
+let goodAt = Date.now();
+function goodKeep(text) {
+  if (Date.now() - goodAt < 6e5) return;
+  goodAt = Date.now();
+  try {
+    const g = JSON.parse(storeRead(GOODKEY).text);
+    if (g && !saveCheck(g) && ((g.resetAt || 0) !== (save.resetAt || 0) || (g.xp || 0) > (save.xp || 0)))
+      return;
+  } catch (e) {}
+  try {
+    localStorage.setItem(GOODKEY, text);
+  } catch (e) {}
+}
 let saveRev = 0,
   cloudRev = 0; /* counts changes, and which of them the cloud has */
 function saveWrite() {
@@ -104,7 +121,10 @@ function saveWrite() {
     storeSay();
     return false;
   }
-  return stSet(KEY, JSON.stringify(save));
+  const text = JSON.stringify(save),
+    kept = stSet(KEY, text);
+  if (kept) goodKeep(text);
+  return kept;
 }
 const persist = () => {
   saveRev++;
@@ -233,7 +253,7 @@ const PREFS = { sound: 'grand', theme: 'neon', sheet: false, handSkip: false };
 const prefGet = (s, k) => (k === 'theme' ? (s.arcade || {}).theme : s[k]);
 function prefSet(k) {
   save.prefAt = save.prefAt || {};
-  save.prefAt[k] = Date.now();
+  save.prefAt[k] = Math.max(Date.now(), (save.prefAt[k] || 0) + 1);
 }
 function mergePrefs(out, a, b) {
   const at = {};
@@ -420,7 +440,7 @@ function syncUndo() {
   if (saveCheck(s)) return false;
   L.push({ at: Date.now(), why: 'undo', save: JSON.stringify(save) });
   if (!syncSnapStore(L)) return false;
-  save = Object.assign(blank(), s, { resetAt: Date.now() });
+  save = Object.assign(blank(), s, { resetAt: resetNow() });
   persist();
   return true;
 }

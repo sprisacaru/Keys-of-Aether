@@ -317,6 +317,56 @@ const CL = { koa_cloud_v1: J({ repo: 'me/s', token: 't' }) },
     ok((await g.get('cloudSync')()) === false && !B.puts.length && /damaged/.test(g.get('cloudNote')) && g.get('save').xp === 1234, 'a cloud save that cannot be read is not written over: ' + bad.slice(0, 12));
   }
 }
+
+/* the smaller findings of the save review, fixed on 30 Dec 2026 */
+{
+  let shut = true;
+  const g = load({ koa_songs_v1: J([song('my-a', 5, 'Tune One'), song('my-b', 6, 'Tune Two')]) }, { unread: (k) => shut && k === 'koa_songs_v1' });
+  g.get('mySongs').push(song('my-c', 7, 'Tune Three'));
+  ok(g.get('myStore')() === false && JSON.parse(g.mem.get('koa_songs_v1')).length === 2, 'a song list that will not read is not written over');
+  shut = false;
+  ok(g.get('myStore')() && JSON.parse(g.mem.get('koa_songs_v1')).map((x) => x.id).sort().join() === 'my-a,my-b,my-c', 'and once it reads again, both lists are joined');
+}
+{
+  const g = load({ koa_save_v1: J(SAVE) });
+  g.get('save').xp = 2000;
+  g.get('persist')();
+  ok(JSON.parse(g.mem.get('koa_save_good_v1')).xp === 1234, 'the good copy is not rewritten at every note');
+  g.run('goodAt = 0');
+  g.get('persist')();
+  ok(JSON.parse(g.mem.get('koa_save_good_v1')).xp === 2000, 'but is refreshed during a long evening');
+  g.get('save').xp = 5;
+  g.run('goodAt = 0');
+  g.get('persist')();
+  ok(JSON.parse(g.mem.get('koa_save_good_v1')).xp === 2000, 'and never by a save that holds less');
+  const far = Date.now() + 3600e3;
+  g.get('save').prefAt = { sound: far };
+  g.get('prefSet')('sound');
+  g.get('save').resetAt = far;
+  ok(g.get('save').prefAt.sound > far && g.get('resetNow')() > far, 'a choice or an undo is later than the one it replaces, whatever the clock says');
+}
+{
+  const g = load({ koa_save_v1: J(SAVE) }),
+    keep = g.get('damageKeep');
+  keep('koa_songs_v1', 'his songs', 'x');
+  for (let i = 0; i < 6; i++) keep('koa_save_v1', 'save ' + i, 'x');
+  const L = g.get('damaged')();
+  ok(L.length === 4 && L[0].text === 'his songs' && L[3].text === 'save 5', 'damaged texts: his song library is the last to be given up');
+}
+{
+  /* two notes: he moves the first here while a correction of the second arrives from the other device */
+  const g = load({ koa_save_v1: J(SAVE), koa_songs_v1: J([song('my-a', 5, 'Tune One')]) }),
+    P = g.get('mySongs')[0],
+    N = JSON.parse(J(P));
+g.sb.hf0 = { id: 'my-a', P, hand: P.n.map((a, i) => ((i === 0 ? !a[3] : a[3]) ? 'R' : 'L')) };
+  g.run('hf = globalThis.hf0');
+  N.n[1][3] = 1 - N.n[1][3];
+  N.m = 9;
+  g.get('mySongs')[0] = N;
+  g.get('hfSave')();
+  const h = JSON.parse(g.mem.get('koa_songs_v1'))[0].n.map((a) => a[3]);
+  ok(h.join() === '0,1,1,1', 'Fix the hands writes only the notes he moved: ' + h);
+}
 console.log(`${n} save checks, ${fails.length} failed`);
 console.log('failed checks:', fails);
 process.exit(fails.length ? 1 : 0);

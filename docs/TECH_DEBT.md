@@ -29,7 +29,7 @@ The nine P1 of `SAVE_REVIEW_BATCH2.md` are fixed on the branch, with one more fo
 |---|---|---|---|
 | 1 | Three lines of work (live, batch 2, batch 3) that all touch `engine.js`, `save.js`, `arcade.js` | Every change is made two or three times | Try batch 2 on the iPad, put it live, then batch 3. No batch 4 before that |
 | 2 | Nothing is confirmed on the iPad with the Alesis | Tests prove the rules, not the feel | The 15-minute checklist in `DEVELOPMENT_HANDOFF.md` |
-| 3 | 15 smaller save findings (P2) | Low each; the clock and "removed on one, corrected on the other" ones could lose a correction | One small batch after batch 2 is live |
+| 3 | Nine smaller save findings (P2); six were fixed on 30 Dec | Low each; "removed on one device, corrected on the other" still loses the correction | One small batch after batch 2 is live |
 | 4 | A press is judged by the last picture drawn (G5) | Up to a frame of error, 8 to 17 ms | Judge every press by its own time; the code for it is already there, used only in a stutter |
 | 5 | Long functions: `draw`, `startGame`, `renderArcade`, `songsSync` | Slow to change safely | Split one only when a batch works in it. No rewrite |
 | 6 | All files share one set of names; load order matters | A clash is a blank game | Guarded by `check-names` and `check-syntax`. Leave it |

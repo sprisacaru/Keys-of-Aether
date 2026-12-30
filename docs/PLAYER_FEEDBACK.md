@@ -14,3 +14,10 @@ What Stefan reports from real playing. Newest first. Older reports, all resolved
 | 3 Dec | Hit effect was "just a little poof" | Arcade | Notes now disintegrate. iPad frame rate unknown |
 
 New entry: date, what he saw, screen, device and sound output, how to repeat it, priority, what was done, whether he confirmed it.
+
+## 30 Dec 2026
+
+- Playing Nuvole Bianche and The Phantom of the Opera, but **Blinding Lights is the one he wants to be able to play first**.
+- The imported songs do not feel like the real ones (Blinding Lights, Interstellar, Loki). Causes found in the file reader and in Listen, see `STATUS.md`. To be confirmed by his ear.
+- He listens on the iPad's own speaker, so the late notes of 29 Dec were not AirPods.
+- Wants a clean, polished game where everything works, then better graphics.

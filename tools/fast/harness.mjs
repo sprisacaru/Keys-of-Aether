@@ -31,11 +31,14 @@ function stub() {
   return p;
 }
 /* seed: what the storage already holds. opts.full: refuse writes of more than this many characters in all.
-   opts.fetch: a simulated network. opts.refuse(key): refuse to write that key. */
+   opts.unread(key): refuse to read that key. opts.fetch: a simulated network. opts.refuse(key): refuse to write that key. */
 export function load(seed = {}, opts = {}) {
   const mem = new Map(Object.entries(seed));
   const localStorage = {
-    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    getItem: (k) => {
+      if (opts.unread && opts.unread(k)) throw new Error('SecurityError');
+      return mem.has(k) ? mem.get(k) : null;
+    },
     setItem: (k, v) => {
       if (opts.refuse && opts.refuse(k)) throw new Error('QuotaExceededError');
       let n = String(v).length;

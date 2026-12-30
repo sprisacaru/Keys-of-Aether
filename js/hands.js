@@ -290,8 +290,12 @@ function hfSave() {
       P.n.length === hf.P.n.length &&
       P.n.every((a, i) => a[0] === hf.P.n[i][0] && a[1] === hf.P.n[i][1]);
   if (!same) return false;
+  /* only the notes he moved: another device's corrections that came in meanwhile stay */
+  const moved = hf.P.n.map((a, i) => (a[3] ? 'R' : 'L') !== hf.hand[i]);
   hf.P = P;
-  P.n.forEach((a, i) => (a[3] = hf.hand[i] === 'R' ? 1 : 0));
+  P.n.forEach((a, i) => {
+    if (moved[i]) a[3] = hf.hand[i] === 'R' ? 1 : 0;
+  });
   P.m = songStamp(P);
   const kept = myStore();
   myLoad();

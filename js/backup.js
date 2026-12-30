@@ -228,7 +228,7 @@ function bkUndo(at) {
     },
     s = JSON.parse(o.was[KEY]);
   if (saveCheck(s)) return false;
-  s.resetAt = Date.now(); /* he chose this: it wins over what the cloud picked up from the restore */
+  s.resetAt = resetNow(); /* he chose this: it wins over what the cloud picked up from the restore */
   const want = Object.assign({}, o.was, { [KEY]: JSON.stringify(s) });
   if (
     !bkBeforeKeep(
@@ -481,7 +481,7 @@ $('btnUndoReset').onclick = () => {
   if (!s || saveCheck(s)) return bkSay('That copy could not be read. Nothing was changed.');
   if (!syncSnapKeep(JSON.stringify(save), 'undo'))
     return bkSay('No room to keep a copy of what is here now. Nothing was changed.');
-  save = Object.assign(blank(), s, { resetAt: Date.now() });
+  save = Object.assign(blank(), s, { resetAt: resetNow() });
   persist();
   if (cloud) cloudSync();
   $('backupBox').style.display = 'none';

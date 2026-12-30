@@ -73,6 +73,9 @@ jobs:
       - name: Suggested fingers and notes on time (t95)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t95
+      - name: Listen sounds like the piece (t96)
+        if: ${{ !cancelled() }}
+        run: python3 tools/run-test.py t96
       - name: Arcade (t33)
         if: ${{ !cancelled() }}
         run: python3 tools/run-test.py t33
